@@ -113,7 +113,29 @@ code{background:var(--chip);padding:.05rem .35rem;border-radius:6px}
 .quickbar label{font-size:.74rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.14em;white-space:nowrap}
 .quickbar input{flex:1;min-width:10rem;width:auto}
 /* catalog */
-.cattools{display:grid;gap:.7rem;margin:1.2rem 0 .2rem}
+.cattools{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;margin:1.2rem 0 .2rem}
+.catbar{display:flex;gap:.5rem;align-items:center}
+.catbar input{flex:1;min-width:0;width:auto}
+.tbtn{display:inline-flex;align-items:center;gap:.4rem;height:2.6rem;padding:0 .9rem;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;white-space:nowrap;transition:border-color .2s,color .2s}
+.tbtn:hover{border-color:var(--gold)}
+.tbtn.on{border-color:var(--gold);color:var(--gold)}
+.tbtn.icon{width:2.6rem;justify-content:center;padding:0;font-size:1.35rem;line-height:1;letter-spacing:.05em}
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + .4rem);z-index:15;min-width:13.5rem;background:var(--card-solid);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow),var(--glow);padding:.35rem;display:grid}
+.menu hr{border:0;border-top:1px solid var(--line);margin:.3rem .3rem;width:auto}
+.mitem{display:flex;align-items:center;gap:.65rem;padding:.62rem .75rem;border:0;background:none;color:var(--ink);font:inherit;font-size:.93rem;text-align:left;border-radius:10px;cursor:pointer}
+.mitem:hover,.mitem:focus-visible{background:var(--chip)}
+.mitem svg.i{color:var(--gold)}
+.mcheck{margin-left:auto;color:var(--teal);font-weight:800}
+.fpanel{display:grid;gap:.55rem;padding:.8rem .9rem;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.fgroup{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.flabel{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);width:5.4rem}
+.linkbtn{background:none;border:0;color:var(--teal);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;justify-self:start;padding:.1rem 0}
+.modestrip{display:flex;align-items:center;gap:.6rem;padding:.5rem .6rem .5rem .85rem;border-radius:12px;background:var(--gold-soft);border:1px solid var(--gold);font-size:.9rem}
+.modestrip>svg.i{color:var(--gold)}
+.modestrip span{flex:1}
+.ci-alt{margin-top:.25rem}
+@media (max-width:560px){ .flabel{width:100%} .altgrid{grid-template-columns:1fr} }
 .fchips{display:flex;flex-wrap:wrap;gap:.45rem}
 .fchip{display:inline-flex;align-items:center;gap:.4rem;padding:.42rem .85rem;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--mute);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s}
 .fchip:hover{color:var(--ink);border-color:var(--gold)}
@@ -165,6 +187,13 @@ code{background:var(--chip);padding:.05rem .35rem;border-radius:6px}
 .drvnote b{color:var(--ink)}
 .drvnote a.btn{text-decoration:none;display:inline-flex;align-items:center;font-size:.85rem;padding:.3rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
 .offchip{color:var(--warn);border-color:var(--warn)}
+.libnote{margin:-.3rem 0 .4rem;font-size:.85rem}
+.acts{display:flex;gap:.4rem;flex:0 0 auto;align-items:center}
+@media (max-width:560px){
+  .list li{flex-wrap:wrap}
+  .list li .t{flex:1 1 calc(100% - 7rem);white-space:normal}
+  .list li .acts{flex:1 1 100%;justify-content:flex-end}
+}
 #localpick,#localre{display:none}
 /* history */
 .lastp{color:var(--teal)}
@@ -230,7 +259,7 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
 </style>
 </head>
 <body>
-<div id="authbar" hidden><span>Google sign-in expired.</span><button class="btn" data-act="reauth">Sign in again</button></div>
+<div id="authbar" hidden role="status"><span>Google sign-in expired.</span><button class="btn" data-act="reauth">Sign in again</button></div>
 <div id="gate"></div>
 
 <div id="app" hidden>
@@ -275,6 +304,10 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
   </div>
   <label class="f">Meditation <small>library number (e.g. 12) or a link</small><input id="ci-link" placeholder="12  or  https://…"><span class="hint" id="ci-link-h"></span></label>
   <label class="f">Introduction video <small>optional, number or link</small><input id="ci-intro" placeholder="e.g. 13"><span class="hint" id="ci-intro-h"></span></label>
+  <div class="grid2 altgrid">
+    <label class="f">Alternate video <small>optional</small><input id="ci-alt" placeholder="e.g. 14 or a link"><span class="hint" id="ci-alt-h"></span></label>
+    <label class="f">Alternate label <small>shown on the button</small><input id="ci-altlabel" placeholder="e.g. Short version"></label>
+  </div>
   <fieldset id="ci-when"><legend>When</legend></fieldset>
   <fieldset id="ci-where"><legend>Where</legend></fieldset>
   <fieldset id="ci-pose"><legend>Position</legend></fieldset>
@@ -321,6 +354,13 @@ function parseNumbers(text){
       const step = a <= b ? 1 : -1;
       for (let n = a; n !== b + step; n += step) nums.push(n);
     } else if (/^\d+$/.test(part)) nums.push(+part);
+    else if ((r2 => r2 && (() => {            // device files: D3, D2-5, D2-D5
+      const a = +r2[1], b = r2[2] ? +r2[2] : a;
+      if (Math.abs(b - a) > 500) return false;
+      const step = a <= b ? 1 : -1;
+      for (let n = a; n !== b + step; n += step) nums.push('D' + n);
+      return true;
+    })())(part.match(/^d(\d+)(?:-d?(\d+))?$/i))) {}
     else bad.push(part);
   }
   return { nums, bad };
@@ -363,8 +403,11 @@ function onToken(r){
   if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)){ p?.rej(new Error('Drive access was not allowed — tick the Drive box when signing in')); return; }
   S.token = r.access_token;
   S.tokenExp = Date.now() + (Number(r.expires_in || 3600) - 120) * 1000;
-  try { sessionStorage.setItem('fp_tok', JSON.stringify({ token: S.token, exp: S.tokenExp })); } catch {}
+  // Kept in this browser (not just this tab) so coming back to the player — or iOS reloading it after
+  // you switch apps — doesn't ask you to sign in again. Google tokens stop working after ~1 hour anyway.
+  store.set('fp_tok', JSON.stringify({ token: S.token, exp: S.tokenExp })); store.set('fp_signedout', null);
   sendTokenToSW(); scheduleRefresh(); $('#authbar').hidden = true;
+  if (S.signedOut){ S.signedOut = false; goOnline(); }
   p?.res();
 }
 function onTokenError(err){
@@ -375,13 +418,18 @@ function onTokenError(err){
 const tokenValid = () => !!S.token && Date.now() < S.tokenExp;
 function scheduleRefresh(){
   clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(() => requestToken('').catch(() => showAuthBanner()), Math.max(10000, S.tokenExp - Date.now()));
+  refreshTimer = setTimeout(() => { if (!tokenValid() && S.cfg) showAuthBanner(); }, Math.max(10000, S.tokenExp - Date.now() + 1000));
 }
 function withToken(fn){
   if (tokenValid()) return fn();
   requestToken('').then(fn).catch(e => { toast(e.message, 4000); showAuthBanner(); });
 }
-function showAuthBanner(){ if (S.cfg) $('#authbar').hidden = false; }
+function showAuthBanner(msg){
+  if (!S.cfg || S.offline) return;
+  $('#authbar span').textContent = msg || (S.signedOut ? "You're signed out of Google — tap Sign in to play Drive videos and save changes." : 'Google sign-in expired.');
+  $('#authbar button').textContent = S.signedOut ? 'Sign in' : 'Sign in again';
+  $('#authbar').hidden = false;
+}
 function sendTokenToSW(){ navigator.serviceWorker?.controller?.postMessage({ type: 'token', token: S.token }); }
 
 /* ---------- service worker (streams Drive videos with your sign-in) ---------- */
@@ -533,6 +581,7 @@ function saveCfg(mutator, opts = {}){
   }
   const run = saving.then(async () => {
     if (!tokenValid() && tokenClient) await requestToken('');   // sign-in lasts ~1 hour; renew it before saving
+    if (!S.cfgId) S.cfgId = await findConfig(S.folderId);         // opened signed-out from an older saved copy
     const latest = await readConfig(S.cfgId);
     const res = mutator(latest);
     latest.updatedAt = new Date().toISOString();
@@ -625,7 +674,9 @@ async function addYouTube(input){
 }
 
 /* ---------- lookups ---------- */
-const itemByNum = n => S.cfg.items.find(i => i.num === n);
+const isDevNum = n => typeof n === 'string' && /^d\d+$/i.test(n);
+const itemByNum = n => isDevNum(n) ? S.dev.find(i => i.num === n.toUpperCase()) : S.cfg.items.find(i => i.num === Number(n) && i.type !== 'local');
+const numLabel = n => isDevNum(String(n)) ? String(n) : '#' + n;
 const curProfile = (cfg = S.cfg) => cfg?.profiles.find(p => p.id === S.profileId);
 
 /* ---------- player ---------- */
@@ -667,7 +718,7 @@ const curItem = () => S.queue[S.qi];
 function playQueue(nums, label){
   const items = [], skipped = [];
   nums.forEach(n => { const it = itemByNum(n); if (it && (it.type === 'local' || !it.missing)) items.push(it); else skipped.push(n); });
-  if (skipped.length) toast(`Skipped #${skipped.join(', #')} (not in library)`, 4000);
+  if (skipped.length) toast(`Skipped ${skipped.map(numLabel).join(', ')} (not in library${skipped.some(isDevNum) ? ' or not on this device' : ''})`, 4000);
   if (!items.length) return;
   startQueue(items, label);
 }
@@ -933,7 +984,10 @@ function setupVideoEvents(){
     if (S.sess && !S.sess.dur && isFinite(vid.duration)) S.sess.dur = Math.round(vid.duration);
   });
   setInterval(() => { if (S.sess) checkpointSession(); }, 10000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') checkpointSession(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') checkpointSession();
+    else if (S.cfg && !S.offline && !tokenValid()) showAuthBanner();
+  });
   setInterval(() => {   // YouTube: count seconds while its player reports "playing"
     const x = S.sess;
     if (!x || curItem()?.type !== 'youtube' || ytPlayer?.getPlayerState?.() !== 1) return;
@@ -967,14 +1021,13 @@ function showApp(){ $('#gate').hidden = true; $('#app').hidden = false; render()
 
 function srcLabel(it){
   if (it.type === 'youtube') return 'YouTube';
-  if (it.type === 'local') return it.deviceId === DEVICE_ID ? 'This device' : esc(it.deviceName || 'Other device');
+  if (it.type === 'local') return it.media === 'audio' ? 'Audio' : 'Video';
   return it.media === 'audio' ? 'Audio' : 'Drive';
 }
 function itemRow(it, actions){
-  const localNote = it.type !== 'local' ? '' : it.deviceId !== DEVICE_ID ? ' <span class="mute">(saved on that device only)</span>'
-    : !S.localIds.has(it.id) ? ` <span class="warn">(copy cleared by the browser)</span> <button class="btn sm" data-act="localre" data-id="${esc(it.id)}">Add it again</button>` : '';
+  const localNote = it.type !== 'local' ? '' : !S.localIds.has(it.id) ? ` <span class="warn">(copy cleared by the browser)</span> <button class="btn sm" data-act="localre" data-id="${esc(it.id)}">Add it again</button>` : '';
   return `<li><span class="num">${it.num}</span><span class="src ${it.type === 'youtube' ? 'yt' : ''}">${srcLabel(it)}</span>
-    <span class="t" title="${esc(it.title)}">${esc(it.title)}${localNote}${it.missing ? ' <span class="warn">(missing from Drive)</span>' : ''}${it.noDownload ? ' <span class="src" title="Downloads are turned off for this file; it plays in Google Drive\'s own viewer">view-only</span>' : ''}</span>${actions}</li>`;
+    <span class="t" title="${esc(it.title)}">${esc(it.title)}${localNote}${it.missing ? ' <span class="warn">(missing from Drive)</span>' : ''}${it.noDownload ? ' <span class="src" title="Downloads are turned off for this file; it plays in Google Drive\'s own viewer">view-only</span>' : ''}</span><span class="acts">${actions}</span></li>`;
 }
 function render(){
   if (!S.cfg || $('#app').hidden) return;
@@ -998,44 +1051,45 @@ function viewPlay(p){
     ${plans.map(({ pl }) => `<div class="row todayrow"><span class="big serif" style="flex:1;font-size:1.45rem">${esc(pl.name)} <span class="mute" style="font-family:inherit;font-size:.9rem">· ${pl.items.length} item${pl.items.length === 1 ? '' : 's'}</span></span>
       <button class="btn pri" data-act="playpl" data-id="${pl.id}">▶ Play</button></div>`).join('')}</div>` : ''}
   <div class="card quickbar"><label for="quick">Play by number</label>
-    <input id="quick" inputmode="numeric" placeholder="e.g. 3, 7, 12 or 4-9" value="${esc(S.quick)}">
+    <input id="quick" inputmode="numeric" placeholder="e.g. 3, 7, 12 · 4-9 · D2" value="${esc(S.quick)}">
     <button class="btn pri" data-act="quickplay">▶ Play</button></div>
   ${viewCatalog()}
   ${p.playlists.length ? `<div class="card"><h2>${esc(p.name)}'s playlists</h2>
     <ul class="list">${p.playlists.map(pl => `<li><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length}</span></span>
       <button class="btn sm" data-act="playpl" data-id="${pl.id}">▶ Play</button></li>`).join('')}</ul></div>` : ''}`;
 }
-function libRows(){
+function libRows(device = false){
   const f = S.filter.trim().toLowerCase();
-  const items = S.cfg.items.slice().sort((a, b) => a.num - b.num)
-    .filter(i => !f || String(i.num) === f || i.title.toLowerCase().includes(f));
+  const list = device ? S.dev.slice().sort((a, b) => a.dn - b.dn) : S.cfg.items.filter(i => i.type !== 'local').sort((a, b) => a.num - b.num);
+  const items = list.filter(i => !f || String(i.num).toLowerCase() === f || i.title.toLowerCase().includes(f));
   return items.map(it => itemRow(it, `
     <button class="btn sm" data-act="playone" data-n="${it.num}" ${playable(it) ? '' : 'disabled'} title="Play now">▶</button>
     <button class="btn sm" data-act="enqueue" data-n="${it.num}" ${playable(it) ? '' : 'disabled'} title="Add to queue">＋</button>
-    <button class="btn sm" data-act="renumber" data-n="${it.num}" title="Change number">#</button>
+    ${device ? '' : `<button class="btn sm" data-act="renumber" data-n="${it.num}" title="Change number">#</button>`}
     <button class="btn sm" data-act="rename" data-n="${it.num}" title="Rename">✎</button>
     ${it.type === 'youtube' || it.type === 'local' || it.missing ? `<button class="btn sm danger" data-act="remove" data-n="${it.num}" title="Remove">✕</button>` : ''}`)).join('')
-    || '<li class="mute">No videos match.</li>';
+    || `<li class="mute">${f ? 'No files match.' : device ? 'No files saved on this device yet.' : 'No files yet.'}</li>`;
 }
 function viewLibrary(){
   setTimeout(updateStorageInfo);
+  const online = S.cfg.items.filter(i => i.type !== 'local').length;
   return `
-  <div class="card"><h2>Files on this device</h2>
-    <p class="mute" style="margin-top:0">Add videos or audio from this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'}${/iPhone|iPad/.test(navigator.userAgent) ? ' — this opens the Files app, including iCloud Drive' : ''}. A copy is kept in the player on this device, so it plays without internet. Each file gets a library number; other family members' devices can't play it.</p>
-    <div class="row"><button class="btn pri" data-act="localpick">＋ Add files from this device</button></div>
+  <div class="row" style="margin:1rem 0 .2rem"><input id="filter" placeholder="Search by name or number (12, D3)" value="${esc(S.filter)}"></div>
+  <div class="card"><h2>Online · Google Drive & YouTube · ${online}</h2>
+    <p class="mute libnote">Shared with the family. Numbers 1, 2, 3…</p>
+    <ul class="list" id="librows">${libRows()}</ul>
+    <div class="row" style="margin-top:.8rem"><button class="btn" data-act="sync" ${S.syncing || S.offline ? 'disabled' : ''}>${S.syncing ? 'Syncing…' : '↻ Sync Drive folder'}</button>
+      <input id="yturl" placeholder="Add a YouTube link" style="flex:1;min-width:12rem"><button class="btn" data-act="addyt">Add</button></div>
+    ${scanInfo()}
+    <p class="mute" style="font-size:.85rem">New video and audio files (.mp4, .m4a, .mp3 …) added to the Drive folder get the next number when you sync. Numbers only change when you change them with the # button; playlists follow automatically.</p>
+  </div>
+  <div class="card"><h2>Offline · On this device · ${S.dev.length}</h2>
+    <p class="mute libnote">Saved in the player on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} only, so they play without internet. Their own numbers, D1, D2…, so the shared numbers above never change.${/iPhone|iPad/.test(navigator.userAgent) ? ' Adding opens the Files app, including iCloud Drive.' : ''}</p>
+    <ul class="list" id="devrows">${libRows(true)}</ul>
+    <div class="row" style="margin-top:.8rem"><button class="btn pri" data-act="localpick">＋ Add files from this device</button></div>
     <input type="file" id="localpick" multiple accept="video/*,audio/*,.mp4,.m4v,.mov,.m4a,.mp3,.aac,.wav,.ogg,.opus,.flac">
     <input type="file" id="localre" accept="video/*,audio/*,.mp4,.m4v,.mov,.m4a,.mp3,.aac,.wav,.ogg,.opus,.flac">
     <p class="mute" id="storageinfo" style="font-size:.85rem;margin-bottom:0"></p>
-  </div>
-  <div class="card"><h2>Add a YouTube video</h2>
-    <div class="row"><input id="yturl" placeholder="Paste a YouTube link"><button class="btn pri" data-act="addyt">Add</button></div>
-  </div>
-  <div class="card"><h2>Library · ${S.cfg.items.length} videos</h2>
-    <div class="row" style="margin-bottom:.5rem"><input id="filter" placeholder="Search by name or number" value="${esc(S.filter)}">
-      <button class="btn" data-act="sync" ${S.syncing ? 'disabled' : ''}>${S.syncing ? 'Syncing…' : '↻ Sync Drive folder'}</button></div>
-    <ul class="list" id="librows">${libRows()}</ul>
-    ${scanInfo()}
-    <p class="mute" style="font-size:.85rem">New video and audio files (.mp4, .m4a, .mp3 …) added to the Drive folder get the next number when you sync. Numbers only change when you change them with the # button; playlists follow automatically.</p>
   </div>`;
 }
 function scanInfo(){
@@ -1052,7 +1106,7 @@ function scanInfo(){
 function viewPlaylists(p){
   return `
   <div class="card"><h2>${esc(p.name)}'s playlists</h2>
-    <ul class="list">${p.playlists.map(pl => `<li><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length} · ${pl.items.slice(0, 8).map(n => '#' + n).join(' ')}${pl.items.length > 8 ? ' …' : ''}</span></span>
+    <ul class="list">${p.playlists.map(pl => `<li><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length} · ${pl.items.slice(0, 8).map(numLabel).join(' ')}${pl.items.length > 8 ? ' …' : ''}</span></span>
       <button class="btn sm" data-act="playpl" data-id="${pl.id}">▶</button>
       <button class="btn sm" data-act="editpl" data-id="${pl.id}">Edit</button></li>`).join('') || '<li class="mute">No playlists yet.</li>'}</ul>
     <p><button class="btn pri" data-act="newpl">＋ New playlist</button></p>
@@ -1128,15 +1182,78 @@ function deviceName(){
     : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'PC' : 'device';
   const n = `${curProfile()?.name || 'This'}'s ${kind}`; store.set('fp_device_name', n); return n;
 }
-S.localIds = new Set();
-async function loadLocalIndex(){ try { S.localIds = new Set(await idbKeys('files')); } catch { S.localIds = new Set(); } }
-const isHere = it => it?.type === 'local' && it.deviceId === DEVICE_ID && S.localIds.has(it.id);
+S.localIds = new Set(); S.dev = [];
+/* Files on this device have their own numbers, D1, D2…, kept only on this device (IndexedDB),
+   so they never use up the family's shared numbers. */
+const devItem = d => ({ type: 'local', id: d.id, num: 'D' + d.n, dn: d.n, title: d.title, file: d.file, size: d.size, media: d.media, deviceId: DEVICE_ID });
+async function loadLocalIndex(){
+  try { S.localIds = new Set(await idbKeys('files')); } catch { S.localIds = new Set(); }
+  try { S.dev = ((await idbGet('meta', 'devitems')) || []).map(devItem); } catch { S.dev = []; }
+}
+function saveDev(){
+  return idbPut('meta', 'devitems', S.dev.map(d => ({ id: d.id, n: d.dn, title: d.title, file: d.file, size: d.size, media: d.media }))).catch(e => toast('Couldn\'t save the device file list: ' + e.message, 5000));
+}
+const nextDevNum = () => { const n = Math.max(S.dev.reduce((m, d) => Math.max(m, d.dn), 0), Number(store.get('fp_devmax') || 0)) + 1; store.set('fp_devmax', String(n)); return n; };
+const isHere = it => it?.type === 'local' && S.localIds.has(it.id) && S.dev.some(d => d.id === it.id);
+/* Earlier versions gave device files shared numbers. Give them D-numbers here, take them out of the
+   shared library, point playlists at the D-numbers, and hand back the shared numbers they used. */
+async function migrateLegacyLocal(){
+  const legacy = S.cfg.items.filter(i => i.type === 'local' && i.deviceId === DEVICE_ID).sort((a, b) => a.num - b.num);
+  if (!legacy.length) return;
+  const map = {};
+  for (const it of legacy){
+    let d = S.dev.find(x => x.id === it.id);
+    if (!d){ d = devItem({ id: it.id, n: nextDevNum(), title: it.title, file: it.file, size: it.size, media: it.media }); S.dev.push(d); }
+    map[it.num] = d.num;
+  }
+  await saveDev();
+  if (S.offline || !tokenValid()) return;   // shared library tidied the next time we're signed in
+  const ok = await saveCfg(cfg => {
+    const moved = new Set(cfg.items.filter(i => i.type === 'local' && i.deviceId === DEVICE_ID).map(i => i.num));
+    cfg.items = cfg.items.filter(i => !(i.type === 'local' && i.deviceId === DEVICE_ID));
+    cfg.profiles.forEach(pr => pr.playlists.forEach(pl => { pl.items = pl.items.map(x => map[x] ?? x); }));
+    const top = cfg.items.reduce((m, i) => Math.max(m, typeof i.num === 'number' ? i.num : 0), 0);
+    let free = true; for (let k = top + 1; k < cfg.nextNumber; k++) if (!moved.has(k)) free = false;
+    if (free) cfg.nextNumber = top + 1;   // only the device files used those numbers: give them back
+  }, { quiet: true });
+  if (ok) toast(`Files saved on this device now have their own numbers: ${Object.values(map).join(', ')}`, 6000);
+}
 function playable(it){
   if (!it || it.missing) return false;
   if (it.type === 'local') return isHere(it);
   return !S.offline;
 }
-function cacheCfg(){ if (S.folderId && S.cfg && !S.offline){ idbPut('meta', 'cfg_' + S.folderId, S.cfg).then(() => store.set('fp_hascache', '1')).catch(() => {}); } }
+function cacheCfg(){
+  if (!S.folderId || !S.cfg || S.offline) return;
+  if (S.cfgId) store.set('fp_cfgid_' + S.folderId, S.cfgId);
+  idbPut('meta', 'cfg_' + S.folderId, S.cfg).then(() => store.set('fp_hascache', '1')).catch(() => {});
+}
+/* Signed out (token expired) but this device has a saved copy of the library: open the app anyway.
+   The catalog, history, playlists, YouTube and files saved on this device all work; a Drive video
+   or a change asks for one tap to sign in, then everything refreshes from Drive. */
+async function enterSignedOut(){
+  S.folderId = store.get('fp_folder');
+  let cached = null; try { cached = S.folderId && await idbGet('meta', 'cfg_' + S.folderId); } catch {}
+  if (!cached) return false;
+  S.signedOut = true; S.cfg = normalizeCfg(cached); S.cfgId = store.get('fp_cfgid_' + S.folderId);
+  S.profileId = store.get('fp_profile_' + S.folderId);
+  if (!curProfile()){ S.signedOut = false; S.cfg = null; return false; }
+  await migrateLegacyLocal(); showApp(); recoverLiveSession(); runPendingPlay();
+  showAuthBanner();
+  return true;
+}
+/* Just signed in again after a signed-out start: get the latest library from Drive, quietly. */
+async function goOnline(){
+  if (!S.folderId) return;
+  try {
+    if (!S.cfgId) S.cfgId = await findConfig(S.folderId);
+    if (!S.cfgId) return;
+    S.cfg = await readConfig(S.cfgId); cacheCfg();
+    if (!curProfile()) return showGate('profile');
+    await migrateLegacyLocal(); render();
+  } catch {}
+  syncFolder(true).then(ensureCatalog).then(() => scheduleHistFlush(500));
+}
 async function enterOffline(reason){
   S.folderId = store.get('fp_folder');
   let cached = null; try { cached = S.folderId && await idbGet('meta', 'cfg_' + S.folderId); } catch {}
@@ -1144,7 +1261,7 @@ async function enterOffline(reason){
   S.offline = true; S.cfg = normalizeCfg(cached); S.cfgId = null;
   S.profileId = store.get('fp_profile_' + S.folderId);
   if (!curProfile()) return showGate('profile');
-  showApp(); recoverLiveSession();
+  await migrateLegacyLocal(); showApp(); recoverLiveSession();
   if (reason) toast(reason, 5000);
 }
 const fmtBytes = b => b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
@@ -1152,7 +1269,7 @@ async function updateStorageInfo(){
   const el = $('#storageinfo'); if (!el || !navigator.storage?.estimate) return;
   try {
     const [{ usage = 0, quota = 0 }, persisted] = await Promise.all([navigator.storage.estimate(), navigator.storage.persisted?.() ?? false]);
-    const mine = S.cfg.items.filter(isHere);
+    const mine = S.dev.filter(isHere);
     el.innerHTML = `${mine.length} file${mine.length === 1 ? '' : 's'} saved on this device · using ${fmtBytes(usage)} of about ${fmtBytes(quota)} this browser allows. `
       + (persisted ? '<span class="ok">Protected from automatic cleanup.</span>'
                    : '<span class="warn">The browser may clear these copies if the player isn\'t opened for a while — on iPhone, add it to your Home Screen (Share → Add to Home Screen) to keep them.</span>');
@@ -1161,7 +1278,6 @@ async function updateStorageInfo(){
 async function addLocalFiles(fileList, replaceId){
   const files = [...fileList].filter(f => /^(video|audio)\//.test(f.type) || VIDEO_EXT.test(f.name) || AUDIO_EXT.test(f.name));
   if (!files.length) return toast('Pick video or audio files');
-  if (S.offline && !replaceId) return toast('Connect to the internet to add files — each one needs a library number', 5000);
   try { await navigator.storage?.persist?.(); } catch {}
   if (replaceId){   // put a cleared copy back, same number
     toast('Saving on this device…', 60000);
@@ -1171,7 +1287,7 @@ async function addLocalFiles(fileList, replaceId){
   }
   const added = [], dupes = [];
   for (const [i, f] of files.entries()){
-    if (S.cfg.items.some(it => isHere(it) && it.file === f.name && it.size === f.size)){ dupes.push(f.name); continue; }
+    if (S.dev.some(it => it.file === f.name && it.size === f.size && S.localIds.has(it.id))){ dupes.push(f.name); continue; }
     toast(`Saving ${i + 1} of ${files.length} on this device…`, 120000);
     const id = 'l' + uid() + uid();
     try { await idbPut('files', id, f); S.localIds.add(id); }
@@ -1180,18 +1296,17 @@ async function addLocalFiles(fileList, replaceId){
     added.push({ id, name: f.name, size: f.size, media: audio ? 'audio' : 'video' });
   }
   if (!added.length){ if (dupes.length) toast(`Already on this device: ${dupes.join(', ')}`, 5000); return; }
-  const dev = deviceName();
-  const ok = await saveCfg(cfg => { for (const a of added) cfg.items.push({ num: cfg.nextNumber++, type: 'local', id: a.id, title: a.name.replace(/\.[^.]+$/, ''),
-    file: a.name, size: a.size, media: a.media, deviceId: DEVICE_ID, deviceName: dev }); });
-  if (!ok){ for (const a of added){ await idbDel('files', a.id).catch(() => {}); S.localIds.delete(a.id); } return; }
-  toast(`Added ${added.length} file${added.length === 1 ? '' : 's'} on this device${dupes.length ? ` (${dupes.length} already here)` : ''}`, 4000);
+  const nums = [];
+  for (const a of added){ const d = devItem({ id: a.id, n: nextDevNum(), title: a.name.replace(/\.[^.]+$/, ''), file: a.name, size: a.size, media: a.media }); S.dev.push(d); nums.push(d.num); }
+  await saveDev();
+  toast(`Added ${nums.join(', ')} on this device${dupes.length ? ` (${dupes.length} already here)` : ''}`, 4000);
 }
 function setLocalURL(url){ if (S.localURL) URL.revokeObjectURL(S.localURL); S.localURL = url; }
 
 function readHashFolder(){
   const h = decodeURIComponent(location.hash);
   const m = h.match(/folder=([\w-]+)/);
-  const p = h.match(/play=([\d,\s-]+)/);
+  const p = h.match(/play=([\dDd,\s-]+)/);
   if (m) store.set('fp_folder', m[1]);
   if (p) S.pendingPlay = p[1];
   if (m || p) history.replaceState(null, '', location.pathname + location.search);
@@ -1216,10 +1331,17 @@ async function boot(opts = {}){
   try { await setupSW(); }
   catch (e){ return showGate('swfail', e.message); }
   try {
-    const t = JSON.parse(sessionStorage.getItem('fp_tok') || 'null');
+    let t = JSON.parse(store.get('fp_tok') || 'null');
+    if (!t){   // older versions kept it per tab: move it
+      t = JSON.parse(sessionStorage.getItem('fp_tok') || 'null'); sessionStorage.removeItem('fp_tok');
+      if (t) store.set('fp_tok', JSON.stringify(t));
+    }
     if (t && t.exp > Date.now()){ S.token = t.token; S.tokenExp = t.exp; sendTokenToSW(); scheduleRefresh(); }
   } catch {}
-  if (!tokenValid()) return showGate('signin');
+  if (!tokenValid()){
+    if (!store.get('fp_signedout') && await enterSignedOut()) return;   // not after you pressed Sign out
+    return showGate('signin');
+  }
   afterSignIn();
 }
 async function afterSignIn(){
@@ -1232,7 +1354,7 @@ async function afterSignIn(){
     S.cfg = await readConfig(S.cfgId);
     cacheCfg();
   } catch (e){
-    if (e instanceof AuthErr) return showGate('signin');
+    if (e instanceof AuthErr){ if (await enterSignedOut()) return; return showGate('signin'); }
     if (!navigator.onLine || e instanceof TypeError) return enterOffline("Couldn't reach Google Drive — showing files saved on this device.");
     return showGate('error', e.message);
   }
@@ -1242,6 +1364,7 @@ async function afterSignIn(){
   showApp();
   runPendingPlay();
   recoverLiveSession();
+  migrateLegacyLocal().then(() => render());
   syncFolder(true).then(ensureCatalog).then(() => scheduleHistFlush(500));
 }
 function pickProfile(id){ S.profileId = id; store.set('fp_profile_' + S.folderId, id); S.editing = null; showApp(); runPendingPlay(); recoverLiveSession(); (S.lastScan ? Promise.resolve() : syncFolder(true)).then(ensureCatalog).then(() => scheduleHistFlush(500)); }
@@ -1284,13 +1407,15 @@ const ICONS = {
   edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>'),
   up: svg('<path d="m6 15 6-6 6 6"/>'),
   down: svg('<path d="m6 9 6 6 6-6"/>'),
+  filter: svg('<path d="M3.5 5h17l-6.5 8v5.5l-4 2V13z"/>'),
+  introi: svg('<circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.6v6.8l5.6-3.4z"/>'),
   check: svg('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12.2 2.8 2.8L16.5 9"/>'),
   play: svg('<path d="M7.5 5.2v13.6L19 12z"/>', 'fill'),
   ext: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
 };
 
 const refOf = it => `${it.type}:${it.id}`;
-const itemByRef = (ref, cfg = S.cfg) => ref ? cfg.items.find(i => refOf(i) === ref) : null;
+const itemByRef = (ref, cfg = S.cfg) => !ref ? null : (S.dev.find(i => refOf(i) === ref) || cfg.items.find(i => refOf(i) === ref));
 function resolveLink(link, cfg = S.cfg){
   if (!link) return null;
   if (link.url){
@@ -1301,6 +1426,7 @@ function resolveLink(link, cfg = S.cfg){
   }
   const it = itemByRef(link.ref, cfg);
   if (it?.type === 'local') return isHere(it) ? { kind: 'item', item: it } : { kind: 'missing', item: it, elsewhere: it.deviceId !== DEVICE_ID };
+  if (!it && String(link.ref).startsWith('local:')) return { kind: 'missing', item: null, elsewhere: true, local: true };
   return it && !it.missing ? { kind: 'item', item: it } : { kind: 'missing', item: it };
 }
 /* A pasted YouTube or Google Drive file link that isn't in the library still plays in the player. */
@@ -1321,22 +1447,22 @@ const hostLabel = h => /(^|\.)google\.com$/.test(h) ? 'Drive' : /youtu\.?be/.tes
 function parseLinkInput(text, cfg = S.cfg){
   const s = String(text ?? '').trim();
   if (!s) return { link: null };
-  const n = s.match(/^#?\s*(\d+)$/);
+  const n = s.match(/^#?\s*(d?\d+)$/i);
   if (n){
-    const it = cfg.items.find(i => i.num === +n[1]);
-    return it ? { link: { ref: refOf(it) }, item: it } : { error: `No file #${n[1]} in the library` };
+    const key = isDevNum(n[1]) ? n[1].toUpperCase() : +n[1], it = itemByNum(key);
+    return it ? { link: { ref: refOf(it) }, item: it } : { error: isDevNum(n[1]) ? `No file ${key} on this device` : `No file #${key} in the library` };
   }
   if (/^https?:\/\//i.test(s)){
     const yt = parseYouTubeId(s), dr = !yt && parseDriveFileId(s);
     const lib = (yt && cfg.items.find(i => i.type === 'youtube' && i.id === yt)) || (dr && cfg.items.find(i => i.type === 'drive' && i.id === dr));
     return lib ? { link: { ref: refOf(lib) }, item: lib } : { link: { url: s } };
   }
-  return { error: 'Use a library number (like 12) or a link starting with https://' };
+  return { error: 'Use a library number (like 12 or D3) or a link starting with https://' };
 }
 const linkStatus = r => !r ? '' : r.kind === 'url' ? `${hostLabel(r.host)} link · opens in a new tab`
-  : r.kind === 'missing' ? (r.item?.type === 'local' ? `<span class="warn">${r.elsewhere ? `on ${esc(r.item.deviceName || 'another device')} only` : 'copy cleared from this device'}</span>` : '<span class="warn">file removed from Drive</span>')
+  : r.kind === 'missing' ? (r.item?.type === 'local' || r.local ? `<span class="warn">${r.elsewhere ? `saved on ${esc(r.item?.deviceName || 'another device')} only` : 'copy cleared from this device'}</span>` : '<span class="warn">file removed from Drive</span>')
   : r.item.virtual ? `${r.item.type === 'youtube' ? 'YouTube' : 'Drive'} link · plays here`
-  : `#${r.item.num}${r.item.media === 'audio' ? ' · audio' : r.item.type === 'youtube' ? ' · YouTube' : ''}${r.item.type === 'local' ? ' · on this device' : S.offline ? ' · needs internet' : ''}`;
+  : `${numLabel(r.item.num)}${r.item.media === 'audio' ? ' · audio' : r.item.type === 'youtube' ? ' · YouTube' : ''}${r.item.type === 'local' ? ' · on this device' : S.offline ? ' · needs internet' : ''}`;
 function linkInputValue(link){
   const r = resolveLink(link);
   if (!r) return '';
@@ -1357,7 +1483,7 @@ function containsKey(hay, key){
 }
 function autoLinkCatalog(cfg){
   let linked = 0;
-  const lib = cfg.items.filter(i => !i.missing).map(i => ({ i, n: normKey(i.title) }));
+  const lib = cfg.items.filter(i => !i.missing && i.type !== 'local').map(i => ({ i, n: normKey(i.title) }));
   for (const sec of cfg.catalog.sections){
     const secWord = normKey(sec.title.split(/\s+/)[0] || '');
     for (const ci of sec.items){
@@ -1373,7 +1499,7 @@ function autoLinkCatalog(cfg){
   }
   return linked;
 }
-function newCI(part, title){ return { id: uid(), part, title, link: null, intro: null, when: [], where: [], pose: [], note: '' }; }
+function newCI(part, title){ return { id: uid(), part, title, link: null, intro: null, alt: null, altLabel: '', when: [], where: [], pose: [], note: '' }; }
 function seedCatalog(cfg, oldLinks){
   cfg.catalog = { sections: CATALOG_SEED.map(s => ({ id: uid(), title: s.title, tag: s.tag, items: s.items.map(([key, part, title]) => {
     const ci = newCI(part, title);
@@ -1404,7 +1530,7 @@ function normalizeCatalog(c){
     sec.id ||= uid(); sec.title ||= 'Untitled'; sec.items = Array.isArray(sec.items) ? sec.items : [];
     if (/^renew 2 months$/i.test(sec.tag || '')) sec.tag = '';   // label removed at Ajay's request
     sec.items.forEach(ci => {
-      ci.id ||= uid(); ci.part ??= ''; ci.title ??= ''; ci.link ??= null; ci.intro ??= null; ci.note ??= '';
+      ci.id ||= uid(); ci.part ??= ''; ci.title ??= ''; ci.link ??= null; ci.intro ??= null; ci.alt ??= null; ci.altLabel ??= ''; ci.note ??= '';
       ci.when = Array.isArray(ci.when) ? ci.when : []; ci.where = Array.isArray(ci.where) ? ci.where : []; ci.pose = Array.isArray(ci.pose) ? ci.pose : [];
     });
   });
@@ -1415,24 +1541,35 @@ S.catF = new Set(); S.catQ = ''; S.catEdit = false; S.openNotes = new Set();
 S.collapsed = new Set((() => { try { return JSON.parse(store.get('fp_collapsed') || '[]'); } catch { return []; } })());
 S.catSel = false; S.sel = []; S.selIntros = false;   // select mode: S.sel holds {sec, ci} ids in tap order
 S.showNotes = store.get('fp_shownotes') === '1';
+S.showIntros = store.get('fp_hideintros') !== '1';   // introductions shown unless switched off (remembered per device)
+S.filterOpen = false; S.menuOpen = false;
 function matchCI(sec, ci){
   for (const k of S.catF) if (!ci.when.includes(k) && !ci.where.includes(k) && !ci.pose.includes(k)) return false;
   const words = S.catQ.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return true;
-  const hay = `${ci.part} ${ci.title} ${ci.note} ${sec.title}`.toLowerCase();
+  const hay = `${ci.part} ${ci.title} ${ci.note} ${ci.altLabel} ${sec.title}`.toLowerCase();
   return words.every(w => hay.includes(w));
 }
 function viewCatalog(){
-  const chips = [...WHEN, ...WHERE, ...POSE].map(([k, l]) =>
-    `<button class="fchip ${S.catF.has(k) ? 'on' : ''}" data-act="catf" data-k="${k}" aria-pressed="${S.catF.has(k)}">${ICONS[k]}<span>${l}</span></button>`).join('');
+  const nF = S.catF.size;
+  const chip = ([k, l]) => `<button class="fchip ${S.catF.has(k) ? 'on' : ''}" data-act="catf" data-k="${k}" aria-pressed="${S.catF.has(k)}">${ICONS[k]}<span>${l}</span></button>`;
+  const panel = [['When', WHEN], ['Where', WHERE], ['Position', POSE]].map(([g, opts]) =>
+    `<div class="fgroup"><span class="flabel">${g}</span>${opts.map(chip).join('')}</div>`).join('');
+  const active = [...S.catF].map(k => `<button class="fchip on" data-act="catf" data-k="${k}" title="Remove this filter">${ICONS[k]}<span>${TAG_LABEL[k]}</span><span aria-hidden="true">✕</span></button>`).join('');
+  const mi = (act, icon, label, on) => `<button class="mitem" role="menuitemcheckbox" aria-checked="${!!on}" data-act="${act}">${icon}<span>${label}</span>${on ? '<span class="mcheck">✓</span>' : ''}</button>`;
   return `
   <div class="cattools">
-    <input id="catq" type="search" placeholder="Search meditations and notes…" value="${esc(S.catQ)}" aria-label="Search the catalog">
-    <div class="fchips">${chips}<span class="sep"></span>
-      <button class="fchip ${S.showNotes ? 'on' : ''}" data-act="catnotes" aria-pressed="${S.showNotes}">${ICONS.note}<span>${S.showNotes ? 'Hide notes' : 'Show notes'}</span></button>
-      <button class="fchip ${S.catSel ? 'on' : ''}" data-act="catsel" aria-pressed="${S.catSel}">${ICONS.check}<span>${S.catSel ? 'Done selecting' : 'Select'}</span></button>
-      <button class="fchip ${S.catEdit ? 'on' : ''}" data-act="catedit" aria-pressed="${S.catEdit}">${ICONS.edit}<span>${S.catEdit ? 'Done editing' : 'Edit catalog'}</span></button>
+    <div class="catbar">
+      <input id="catq" type="search" placeholder="Search meditations…" value="${esc(S.catQ)}" aria-label="Search the catalog">
+      <button class="tbtn ${S.filterOpen || nF ? 'on' : ''}" data-act="catfilter" aria-expanded="${S.filterOpen}">${ICONS.filter}<span>Filter${nF ? ` · ${nF}` : ''}</span></button>
+      <div class="menuwrap"><button class="tbtn icon" data-act="catmenu" aria-haspopup="menu" aria-expanded="${S.menuOpen}" aria-label="More options">⋯</button>
+        ${S.menuOpen ? `<div class="menu" role="menu">
+          ${mi('catnotes', ICONS.note, 'Show notes', S.showNotes)}${mi('catintros', ICONS.introi, 'Show intros', S.showIntros)}<hr>
+          ${mi('catsel', ICONS.check, 'Select to play…', S.catSel)}${mi('catedit', ICONS.edit, 'Edit catalog', S.catEdit)}</div>` : ''}</div>
     </div>
+    ${S.filterOpen ? `<div class="fpanel">${panel}${nF ? '<button class="linkbtn" data-act="catfclear">Clear filters</button>' : ''}</div>` : nF ? `<div class="fchips">${active}</div>` : ''}
+    ${S.catSel ? `<div class="modestrip">${ICONS.check}<span><b>Select mode</b> · tap meditations in the order you want</span><button class="btn sm pri" data-act="catsel">Done</button></div>` : ''}
+    ${S.catEdit ? `<div class="modestrip">${ICONS.edit}<span><b>Editing the catalog</b></span><button class="btn sm pri" data-act="catedit">Done</button></div>` : ''}
   </div>
   <div id="catbody">${catBody()}</div>
   <div id="selbarhost">${selBar()}</div>`;
@@ -1486,12 +1623,17 @@ function ciRow(sec, ci, idx, curRef){
       ? `<button class="playbtn" data-act="ciplay" aria-label="${r.kind === 'url' ? 'Open' : 'Play'} ${esc(ci.title)}" title="${r.kind === 'url' ? 'Opens in a new tab' : 'Play'}">${r.kind === 'url' ? ICONS.ext : ICONS.play}</button>`
       : `<span class="playbtn off" aria-hidden="true">${ICONS.play}</span>`;
   let intro = '';
-  if (ci.intro){
+  if (ci.intro && S.showIntros){
     const both = r?.kind === 'item' && ri?.kind === 'item';
     const ist = linkStatus(ri);
     intro = `<div class="ci-intro">↳ <b>Introduction</b> <span>${ist}</span>
       ${ri && ri.kind !== 'missing' && !S.catEdit && !S.catSel ? `<button class="btn sm" data-act="ciintro">${ri.kind === 'url' ? 'Open intro ↗' : '▶ Intro'}</button>` : ''}
       ${both && !S.catEdit && !S.catSel ? `<button class="btn sm" data-act="ciboth">▶ Intro, then meditation</button>` : ''}</div>`;
+  }
+  if (ci.alt){
+    const ra = resolveLink(ci.alt);
+    intro += `<div class="ci-intro ci-alt">⇄ <b>${esc(ci.altLabel || 'Alternate')}</b> <span>${linkStatus(ra)}</span>
+      ${ra && ra.kind !== 'missing' && !S.catEdit && !S.catSel ? `<button class="btn sm" data-act="cialt">${ra.kind === 'url' ? 'Open ↗' : '▶ Play'}</button>` : ''}</div>`;
   }
   const isNow = r?.kind === 'item' && refOf(r.item) === curRef;
   return `<li class="ci ${!r ? 'unlinked' : ''} ${isNow ? 'now' : ''} ${selIdx >= 0 ? 'sel' : ''}" data-sec="${sec.id}" data-ci="${ci.id}" data-ref="${r?.kind === 'item' ? esc(refOf(r.item)) : ''}">
@@ -1551,7 +1693,7 @@ function linkHint(inputId){
   const v = $('#' + inputId).value, h = $('#' + inputId + '-h'), r = parseLinkInput(v);
   h.className = 'hint' + (r.error ? ' bad' : r.link ? ' ok' : '');
   const vi = r.link?.url && virtualItem(r.link.url);
-  h.textContent = r.error || (r.item ? `#${r.item.num} · ${r.item.title}` : vi ? `${vi.type === 'youtube' ? 'YouTube' : 'Drive'} link · plays in the player` : r.link?.url ? 'Website · opens in a new tab' : '');
+  h.textContent = r.error || (r.item ? `${numLabel(r.item.num)} · ${r.item.title}` : vi ? `${vi.type === 'youtube' ? 'YouTube' : 'Drive'} link · plays in the player` : r.link?.url ? 'Website · opens in a new tab' : '');
 }
 function openEditor(secId, ciId){
   const { ci } = ciId ? findCI(secId, ciId) : { ci: newCI('', '') };
@@ -1559,11 +1701,12 @@ function openEditor(secId, ciId){
   $('#cidlg-h').textContent = ciId ? 'Edit meditation' : 'Add meditation';
   $('#ci-part').value = ci.part; $('#ci-title').value = ci.title;
   $('#ci-link').value = linkInputValue(ci.link); $('#ci-intro').value = linkInputValue(ci.intro);
+  $('#ci-alt').value = linkInputValue(ci.alt); $('#ci-altlabel').value = ci.altLabel || '';
   $('#ci-note').value = ci.note;
   fillChecks($('#ci-when'), WHEN, ci.when); fillChecks($('#ci-where'), WHERE, ci.where); fillChecks($('#ci-pose'), POSE, ci.pose || []);
   $('#ci-del').hidden = !ciId;
   editorError('');
-  linkHint('ci-link'); linkHint('ci-intro');
+  linkHint('ci-link'); linkHint('ci-intro'); linkHint('ci-alt');
   $('#cidlg').showModal();
   if (!ciId) $('#ci-title').focus();
 }
@@ -1574,10 +1717,12 @@ async function saveEditor(){
   const L = parseLinkInput($('#ci-link').value), I = parseLinkInput($('#ci-intro').value);
   if (L.error) return editorError('Meditation: ' + L.error);
   if (I.error) return editorError('Introduction: ' + I.error);
+  const Al = parseLinkInput($('#ci-alt').value);
+  if (Al.error) return editorError('Alternate: ' + Al.error);
   const title = $('#ci-title').value.trim();
   if (!title) return editorError('Give the meditation a title');
   const checked = id => [...document.querySelectorAll(`#${id} input:checked`)].map(x => x.value);
-  const data = { part: $('#ci-part').value.trim(), title, link: L.link, intro: I.link,
+  const data = { part: $('#ci-part').value.trim(), title, link: L.link, intro: I.link, alt: Al.link, altLabel: $('#ci-altlabel').value.trim(),
     when: checked('ci-when'), where: checked('ci-where'), pose: checked('ci-pose'), note: $('#ci-note').value.replace(/\s+$/, '') };
   const { secId, ciId } = S.dlg;
   const btn = $('#ci-save'); S.savingEditor = true; btn.disabled = true; btn.textContent = 'Saving…';
@@ -1693,7 +1838,7 @@ function histStatus(e){
 }
 function histRow(e, withTime = true){
   return `<li class="hrow">${withTime ? `<span class="htime">${new Date(e.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>` : ''}
-    <span class="t"><b>${esc(e.title)}</b>${e.num ? ` <span class="mute">#${e.num}</span>` : ''}<span class="hs">${histStatus(e)}</span></span>
+    <span class="t"><b>${esc(e.title)}</b>${e.num ? ` <span class="mute">${numLabel(e.num)}</span>` : ''}<span class="hs">${histStatus(e)}</span></span>
     <button class="btn sm" data-act="histplay" data-ref="${esc(e.ref)}" data-title="${esc(e.title)}" title="Play again">▶</button></li>`;
 }
 function viewHistory(p){
@@ -1760,9 +1905,12 @@ function dayPanel(p, key){
 }
 
 /* ---------- events ---------- */
+document.addEventListener('click', e => {
+  if (S.menuOpen && !e.target.closest('.menuwrap')){ S.menuOpen = false; document.querySelector('.menu')?.remove(); document.querySelector('[data-act=catmenu]')?.setAttribute('aria-expanded', 'false'); }
+}, true);
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
-  const a = b.dataset.act, n = Number(b.dataset.n), i = Number(b.dataset.i), p = curProfile();
+  const a = b.dataset.act, n = isDevNum(b.dataset.n || '') ? b.dataset.n.toUpperCase() : Number(b.dataset.n), i = Number(b.dataset.i), p = curProfile();
   switch (a){
     case 'signin':
       requestToken('').then(afterSignIn).catch(err => toast(err.message, 4500)); break;
@@ -1812,15 +1960,19 @@ document.addEventListener('click', async e => {
     case 'tab': S.tab = b.dataset.tab; S.editing = null; render(); break;
     /* catalog */
     case 'catf': { const k = b.dataset.k; S.catF.has(k) ? S.catF.delete(k) : S.catF.add(k); render(); break; }
-    case 'catnotes': S.showNotes = !S.showNotes; store.set('fp_shownotes', S.showNotes ? '1' : null); S.openNotes.clear(); render(); break;
-    case 'catedit': S.catEdit = !S.catEdit; if (S.catEdit){ S.catSel = false; S.sel = []; } render(); break;
+    case 'catnotes': S.menuOpen = false; S.showNotes = !S.showNotes; store.set('fp_shownotes', S.showNotes ? '1' : null); S.openNotes.clear(); render(); break;
+    case 'catintros': S.menuOpen = false; S.showIntros = !S.showIntros; store.set('fp_hideintros', S.showIntros ? null : '1'); render(); break;
+    case 'catmenu': S.menuOpen = !S.menuOpen; S.filterOpen = false; render(); break;
+    case 'catfilter': S.filterOpen = !S.filterOpen; S.menuOpen = false; render(); break;
+    case 'catfclear': S.catF.clear(); render(); break;
+    case 'catedit': S.menuOpen = false; S.catEdit = !S.catEdit; if (S.catEdit){ S.catSel = false; S.sel = []; } render(); break;
     case 'sectoggle': {
       const id = b.dataset.sec;
       S.collapsed.has(id) ? S.collapsed.delete(id) : S.collapsed.add(id);
       store.set('fp_collapsed', JSON.stringify([...S.collapsed]));
       rerenderCatalog(); break;
     }
-    case 'catsel': S.catSel = !S.catSel; S.sel = []; if (S.catSel) S.catEdit = false; render(); break;
+    case 'catsel': S.menuOpen = false; S.catSel = !S.catSel; S.sel = []; if (S.catSel) S.catEdit = false; render(); break;
     case 'cisel': {
       const li = b.closest('li.ci'), key = { sec: li.dataset.sec, ci: li.dataset.ci };
       const i0 = S.sel.findIndex(x => x.ci === key.ci);
@@ -1897,7 +2049,7 @@ document.addEventListener('click', async e => {
       if (ok) toast(`Saved "${name.trim()}" to ${p.name}'s playlists${skipped ? ` — ${skipped} pasted link${skipped === 1 ? '' : 's'} left out (not in the Library)` : ''}`, 5000);
       break;
     }
-    case 'cinote': case 'ciplay': case 'ciintro': case 'ciboth': case 'ciedit': case 'cimove': {
+    case 'cinote': case 'ciplay': case 'ciintro': case 'ciboth': case 'cialt': case 'ciedit': case 'cimove': {
       const li = b.closest('li.ci'), { sec, ci } = findCI(li.dataset.sec, li.dataset.ci);
       if (!ci) return;
       if (a === 'cinote'){
@@ -1906,6 +2058,7 @@ document.addEventListener('click', async e => {
         render();
       } else if (a === 'ciplay') openLink(ci.link, ci.title);
       else if (a === 'ciintro') openLink(ci.intro, `${ci.title} — introduction`);
+      else if (a === 'cialt') openLink(ci.alt, `${ci.title} — ${ci.altLabel || 'alternate'}`);
       else if (a === 'ciboth'){
         const r = resolveLink(ci.link), ri = resolveLink(ci.intro);
         if (r?.kind === 'item' && ri?.kind === 'item') startQueue([asQueued(ri.item, `${ci.title} — introduction`), asQueued(r.item, ci.title)], ci.title);
@@ -1997,11 +2150,19 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'rename': {
-      const it = itemByNum(n); const t = prompt(`Rename #${n}`, it.title); if (!t?.trim()) return;
+      const it = itemByNum(n); const t = prompt(`Rename ${numLabel(n)}`, it.title); if (!t?.trim()) return;
+      if (it.type === 'local'){ it.title = t.trim(); await saveDev(); render(); break; }
       saveCfg(cfg => { const x = cfg.items.find(q => q.num === n); if (x) x.title = t.trim(); }); break;
     }
     case 'remove': {
       const it = itemByNum(n);
+      if (it?.type === 'local'){
+        if (!confirm(`Remove ${n} "${it.title}" from this device? Its saved copy is deleted. Its number won't be reused.`)) return;
+        await idbDel('files', it.id).catch(() => {}); S.localIds.delete(it.id);
+        S.dev = S.dev.filter(d => d.id !== it.id); await saveDev();
+        saveCfg(cfg => cfg.profiles.forEach(pr => pr.playlists.forEach(pl => { pl.items = pl.items.filter(x => x !== n); })), { quiet: true });
+        render(); break;
+      }
       if (!confirm(`Remove #${n} from the library? It will also be taken out of every playlist. The number won't be reused.${it?.type === 'local' && it.deviceId === DEVICE_ID ? ' The copy saved on this device is deleted too.' : ''}`)) return;
       const ok = await saveCfg(cfg => {
         cfg.items = cfg.items.filter(q => q.num !== n);
@@ -2078,7 +2239,8 @@ document.addEventListener('click', async e => {
       if (!confirm('Sign out of Google on this device?')) return;
       stopPlayer();
       try { google.accounts.oauth2.revoke(S.token, () => {}); } catch {}
-      S.token = null; S.tokenExp = 0; S.cfg = null;
+      S.token = null; S.tokenExp = 0; S.cfg = null; S.signedOut = false;
+      store.set('fp_tok', null); store.set('fp_signedout', '1');
       try { sessionStorage.removeItem('fp_tok'); } catch {}
       navigator.serviceWorker?.controller?.postMessage({ type: 'signout' });
       showGate('signin'); break;
@@ -2096,14 +2258,15 @@ document.addEventListener('change', e => {
     .then(ok => ok && toast('Schedule saved'));
 });
 document.addEventListener('input', e => {
-  if (e.target.id === 'filter'){ S.filter = e.target.value; $('#librows').innerHTML = libRows(); }
+  if (e.target.id === 'filter'){ S.filter = e.target.value; $('#librows').innerHTML = libRows(); $('#devrows').innerHTML = libRows(true); }
   else if (e.target.id === 'catq'){ S.catQ = e.target.value; rerenderCatalog(); }
-  else if (e.target.id === 'ci-link' || e.target.id === 'ci-intro') linkHint(e.target.id);
+  else if (['ci-link', 'ci-intro', 'ci-alt'].includes(e.target.id)) linkHint(e.target.id);
   else if (e.target.id === 'quick') S.quick = e.target.value;
 });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.menuOpen){ S.menuOpen = false; render(); return; }
   if (e.key !== 'Enter') return;
-  if (['ci-part', 'ci-title', 'ci-link', 'ci-intro'].includes(e.target.id)){ e.preventDefault(); return saveEditor(); }
+  if (['ci-part', 'ci-title', 'ci-link', 'ci-intro', 'ci-alt', 'ci-altlabel'].includes(e.target.id)){ e.preventDefault(); return saveEditor(); }
   const map = { quick: 'quickplay', yturl: 'addyt', folderin: 'setfolder', newprof: 'createprofile', 'ed-add': 'ed-add' };
   const act = map[e.target.id]; if (act) document.querySelector(`[data-act="${act}"]`)?.click();
 });
