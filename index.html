@@ -113,7 +113,10 @@ code{background:var(--chip);padding:.05rem .35rem;border-radius:6px}
 .quickbar label{font-size:.74rem;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.14em;white-space:nowrap}
 .quickbar input{flex:1;min-width:10rem;width:auto}
 /* catalog */
-.cattools{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;margin:1.2rem 0 .2rem}
+/* Search · Filter · ⋯ float under the header while the catalog scrolls */
+.cattools{position:sticky;top:var(--hdrh,3.9rem);z-index:4;display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;margin:1rem -.6rem .2rem;padding:.6rem;border-radius:16px;border:1px solid transparent;transition:background-color .2s,box-shadow .2s,border-color .2s}
+.cattools.stuck{background:var(--hdr);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line);box-shadow:var(--shadow);border-top-left-radius:0;border-top-right-radius:0}
+.cattools .fpanel{max-height:45vh;overflow:auto}
 .catbar{display:flex;gap:.5rem;align-items:center}
 .catbar input{flex:1;min-width:0;width:auto}
 .tbtn{display:inline-flex;align-items:center;gap:.4rem;height:2.6rem;padding:0 .9rem;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;white-space:nowrap;transition:border-color .2s,color .2s}
@@ -1029,6 +1032,16 @@ function itemRow(it, actions){
   return `<li><span class="num">${it.num}</span><span class="src ${it.type === 'youtube' ? 'yt' : ''}">${srcLabel(it)}</span>
     <span class="t" title="${esc(it.title)}">${esc(it.title)}${localNote}${it.missing ? ' <span class="warn">(missing from Drive)</span>' : ''}${it.noDownload ? ' <span class="src" title="Downloads are turned off for this file; it plays in Google Drive\'s own viewer">view-only</span>' : ''}</span><span class="acts">${actions}</span></li>`;
 }
+/* Keep the floating catalog bar just under the header (its height changes with font size and wrapping). */
+function setHeaderVar(){ const h = document.querySelector('header.top'); if (h?.offsetHeight) document.documentElement.style.setProperty('--hdrh', h.offsetHeight + 'px'); }
+function markStuck(){
+  const t = document.querySelector('.cattools'); if (!t) return;
+  const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdrh')) || 0;
+  t.classList.toggle('stuck', t.getBoundingClientRect().top <= top + 1 && window.scrollY > 0);
+}
+{ let raf = 0; window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; markStuck(); }); }, { passive: true }); }
+window.addEventListener('resize', () => { setHeaderVar(); markStuck(); });
+if (window.ResizeObserver) new ResizeObserver(setHeaderVar).observe(document.querySelector('header.top'));
 function render(){
   if (!S.cfg || $('#app').hidden) return;
   const p = curProfile();
@@ -1043,6 +1056,7 @@ function render(){
   else if (S.tab === 'history') v.innerHTML = viewHistory(p);
   else v.innerHTML = viewSettings(p);
   renderPlayer();
+  setHeaderVar(); markStuck();
 }
 function viewPlay(p){
   const dn = DAYS[new Date().getDay()][1], plans = plansFor(p, localKey(new Date()));
