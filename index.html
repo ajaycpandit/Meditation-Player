@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Family Player</title>
+<title>Meditation Player</title>
 <meta name="theme-color" content="#0b0f2a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Meditation">
+<meta name="application-name" content="Meditation Player">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -53,6 +62,9 @@ svg.i.fill{fill:currentColor;stroke:none}
 header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:.6rem;padding:.65rem max(1rem,env(safe-area-inset-left));background:var(--hdr);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 header.top h1{margin:0;flex:1;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:1.55rem;letter-spacing:.01em;color:var(--ink)}
 header.top h1 .star{color:var(--gold);margin-right:.25rem}
+header.top h1 .logo{width:1.55em;height:1.55em;border-radius:.42em;vertical-align:-.35em;margin-right:.45rem;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.gatelogo{width:72px;height:72px;border-radius:17px;display:block;margin:0 0 .6rem;box-shadow:var(--shadow)}
+header.top{padding-top:max(.65rem,env(safe-area-inset-top))}
 .chip{background:var(--chip);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:.4rem .9rem;font:inherit;font-size:.9rem;cursor:pointer}
 nav.tabs{display:flex;gap:.25rem;margin:1rem 0;padding:.3rem;background:var(--chip);border:1px solid var(--line);border-radius:999px;overflow-x:auto}
 nav.tabs button{flex:1;min-width:5.2rem;padding:.6rem .8rem;border:0;background:transparent;color:var(--mute);border-radius:999px;font:inherit;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
@@ -193,9 +205,9 @@ code{background:var(--chip);padding:.05rem .35rem;border-radius:6px}
 .libnote{margin:-.3rem 0 .4rem;font-size:.85rem}
 .acts{display:flex;gap:.4rem;flex:0 0 auto;align-items:center}
 @media (max-width:560px){
-  .list li{flex-wrap:wrap}
-  .list li .t{flex:1 1 calc(100% - 7rem);white-space:normal}
-  .list li .acts{flex:1 1 100%;justify-content:flex-end}
+  #librows li,#devrows li{flex-wrap:wrap}
+  #librows li .t,#devrows li .t{flex:1 1 calc(100% - 7rem);white-space:normal}
+  #librows li .acts,#devrows li .acts{flex:1 1 100%;justify-content:flex-end}
 }
 #localpick,#localre{display:none}
 /* history */
@@ -232,6 +244,49 @@ code{background:var(--chip);padding:.05rem .35rem;border-radius:6px}
   .pmore{display:none}
   .played{font-size:.6rem}
 }
+/* right now + programs + reflection */
+.rightnow{background:linear-gradient(135deg,rgba(233,196,106,.14),rgba(98,210,216,.07)),var(--card)}
+.rnhead h2{margin-bottom:.5rem}
+.rnctx{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.75rem}
+.rnctx .sep{width:1px;background:var(--line);margin:0 .15rem}
+.rnctx .fchip{padding:.3rem .7rem;font-size:.82rem}
+.rnpick{display:flex;align-items:center;gap:.8rem;margin:.2rem 0 .8rem}
+.rntitle{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.65rem;font-weight:600;line-height:1.15}
+.rnwhy{font-size:.85rem;color:var(--mute);margin-top:.2rem}
+.rnnone{margin:.2rem 0 .6rem}
+.rnfoot{align-items:center}
+.prog+.prog{margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--line)}
+.proghead{display:flex;align-items:center;gap:.75rem}
+.proghead .ptext{flex:1;min-width:0;display:grid}
+.proghead .ptext .mute{font-size:.84rem}
+.streak{font-weight:800;color:var(--gold);white-space:nowrap}
+.pdots{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0 .5rem}
+.pdot{width:.78rem;height:.78rem;border-radius:50%;border:1.5px solid var(--line);background:transparent}
+.pdot.done{background:var(--pri-bg);border-color:transparent}
+.pdot.today{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-soft)}
+.pdot.missed{border-color:var(--bad);opacity:.6}
+.pdot.future{opacity:.5}
+.progfoot{gap:.45rem}
+.soft{color:var(--mute);font-size:.86rem;font-style:italic}
+.moodtag{white-space:nowrap}
+.hreflect{display:block;font-style:italic;color:var(--ink);opacity:.85;margin-top:.15rem}
+.feelface{font-size:1.5rem;width:2.4rem;text-align:center}
+.list .hs{display:block;font-size:.8rem;color:var(--mute)}
+.list li .t b{font-weight:700}
+#progdlg{width:min(520px,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card-solid);color:var(--ink);padding:1.3rem;box-shadow:var(--shadow),var(--glow)}
+#progdlg::backdrop{background:rgba(5,8,25,.62);backdrop-filter:blur(3px)}
+#progdlg h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.7rem;font-weight:600;margin:0 0 .6rem}
+#progdlg label.f{display:grid;gap:.3rem;margin:.6rem 0;font-size:.85rem;color:var(--mute);font-weight:600}
+#reflect{position:fixed;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;width:min(560px,calc(100vw - 1.5rem));padding:.9rem 1rem 1rem;background:var(--card-solid);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow),var(--glow)}
+.rfhead{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem}
+.rfhead #rf-about{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem;margin-bottom:.7rem}
+.mood{display:grid;justify-items:center;gap:.15rem;padding:.45rem .2rem;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;cursor:pointer}
+.mood span{font-size:1.6rem;line-height:1}
+.mood small{font-size:.68rem;color:var(--mute)}
+.mood[aria-pressed=true]{border-color:var(--gold);background:var(--gold-soft);box-shadow:var(--glow)}
+.mood[aria-pressed=true] small{color:var(--ink)}
+body:has(#reflect:not([hidden])) #toast{bottom:auto;top:calc(var(--hdrh,3.9rem) + .6rem)}
 /* select mode */
 .selbtn{flex:0 0 auto;width:2.8rem;height:2.8rem;border-radius:50%;display:grid;place-items:center;border:2px solid var(--gold);background:transparent;color:var(--acc-ink);font:inherit;font-weight:800;font-size:1rem;cursor:pointer;transition:all .15s}
 .selbtn.on{background:var(--pri-bg);border-color:transparent;box-shadow:var(--glow)}
@@ -266,7 +321,7 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
 <div id="gate"></div>
 
 <div id="app" hidden>
-  <header class="top"><h1><span class="star">✦</span>Family Player</h1><button class="chip offchip" id="offchip" data-act="reconnect" hidden title="Only files saved on this device can play. Tap to reconnect.">● Offline</button><button class="chip" id="profchip" data-act="switchprofile"></button></header>
+  <header class="top"><h1><img class="logo" src="icons/icon.svg" alt="">Meditation Player</h1><button class="chip offchip" id="offchip" data-act="reconnect" hidden title="Only files saved on this device can play. Tap to reconnect.">● Offline</button><button class="chip" id="profchip" data-act="switchprofile"></button></header>
   <main>
     <section id="player" hidden>
       <div id="stage">
@@ -318,6 +373,31 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
   <p class="hint bad" id="ci-err" role="alert" hidden></p>
   <div class="row" style="margin-top:.9rem"><button type="button" class="btn pri" data-act="cisave" id="ci-save">Save</button><button type="button" class="btn" data-act="ciclose">Cancel</button><span class="sp"></span><button type="button" class="btn danger" data-act="cidelete" id="ci-del">Delete</button></div>
 </dialog>
+
+<dialog id="progdlg" aria-labelledby="pg-h">
+  <h2 id="pg-h">New practice program</h2>
+  <label class="f">Meditation<select id="pg-ci"></select></label>
+  <fieldset><legend>Length</legend>
+    <label class="cb"><input type="radio" name="pglen" value="7">7 days</label>
+    <label class="cb"><input type="radio" name="pglen" value="21" checked>21 days</label>
+    <label class="cb"><input type="radio" name="pglen" value="40">40 days</label>
+    <label class="cb"><input type="radio" name="pglen" value="custom">Other <input id="pg-custom" type="number" min="1" max="365" placeholder="days" style="width:4.6rem;min-height:0;padding:.15rem .4rem"></label></fieldset>
+  <fieldset><legend>When</legend>
+    <label class="cb"><input type="radio" name="pgwhen" value="morning">☀ Morning</label>
+    <label class="cb"><input type="radio" name="pgwhen" value="evening">☾ Evening</label>
+    <label class="cb"><input type="radio" name="pgwhen" value="any" checked>Any time</label></fieldset>
+  <fieldset><legend>Start</legend>
+    <label class="cb"><input type="radio" name="pgstart" value="today" checked>Today</label>
+    <label class="cb"><input type="radio" name="pgstart" value="tomorrow">Tomorrow</label></fieldset>
+  <p class="mute" style="font-size:.85rem;margin:.2rem 0">A day counts when you finish the meditation, or hear most of it. Missing a day doesn't end the program.</p>
+  <p class="hint bad" id="pg-err" role="alert" hidden></p>
+  <div class="row" style="margin-top:.8rem"><button type="button" class="btn pri" data-act="progsave">Start program</button><button type="button" class="btn" data-act="progclose">Cancel</button></div>
+</dialog>
+<div id="reflect" hidden role="dialog" aria-labelledby="rf-h">
+  <div class="rfhead"><b id="rf-h">How do you feel?</b> <span class="mute" id="rf-about"></span><span class="sp"></span><button class="iconbtn" data-act="rfskip" aria-label="Skip">✕</button></div>
+  <div class="moods" id="rf-moods"></div>
+  <div class="row"><input id="rf-note" placeholder="A note, if you like (optional)" maxlength="500"><button class="btn pri" data-act="rfsave" id="rf-save" disabled>Save</button></div>
+</div>
 
 <script>
 /* ===== Configure this one line (see README) ===== */
@@ -553,6 +633,7 @@ function normalizeCfg(c){
     p.dated = p.dated && typeof p.dated === 'object' ? p.dated : {};                                          // 'YYYY-MM-DD' → [playlist ids]
     for (const k of Object.keys(p.dated)) p.dated[k] = [].concat(p.dated[k] || []).filter(Boolean);
     p.history = Array.isArray(p.history) ? p.history : [];
+    p.programs = Array.isArray(p.programs) ? p.programs : [];
   });
   normalizeCatalog(c);
   return c;
@@ -726,6 +807,7 @@ function playQueue(nums, label){
   startQueue(items, label);
 }
 function startQueue(items, label){
+  endSession(); maybeReflect();   // ask about what was playing before, then start fresh
   const ok = items.filter(it => it.virtual ? !S.offline : playable(it));
   if (ok.length < items.length){
     const off = items.filter(it => !ok.includes(it));
@@ -886,7 +968,7 @@ function next(){
   if (!S.queue.length) return;
   if (S.qi + 1 >= S.queue.length){
     if (S.loop) S.qi = 0;
-    else { endSession(); toast('Finished'); renderPlayer(); return; }
+    else { endSession(); maybeReflect(); toast('Finished'); renderPlayer(); return; }
   } else S.qi++;
   playCurrent();
 }
@@ -923,8 +1005,8 @@ function showAudioArt(it){
   a.hidden = !it;
   a.innerHTML = it ? `<div class="note">♪</div><div class="ttl">${esc(it.title)}</div><div class="mute">#${it.num}</div>` : '';
 }
-function stopPlayer(){
-  endSession();
+function stopPlayer(leaving = false){   // leaving: switching profile/folder or signing out — don't ask how it felt
+  endSession(); if (leaving){ S.run = []; $('#reflect').hidden = true; } else maybeReflect();
   showDiag(''); hideDriveViewer();
   showAudioArt(null); showTapToPlay(false);
   const vid = $('#vid');
@@ -1007,7 +1089,7 @@ function showGate(kind, msg){
   const H = {
     setup: `<h2>One setup step left</h2><p>Open <code>index.html</code> and paste your Google OAuth Client ID into <code>CLIENT_ID</code>. The README walks through it.</p>`,
     nosw: `<h2>Browser not supported</h2><p>This browser can't stream Drive videos (no service worker support). Try Chrome, Edge, Firefox or Safari, and make sure the page is opened over https.</p>`,
-    signin: `<h2>Family Player</h2><p class="mute">Sign in with the Google account that has access to the family video folder.</p><p><button class="btn pri" data-act="signin">Sign in with Google</button>
+    signin: `<img class="gatelogo" src="icons/icon.svg" alt=""><h2>Meditation Player</h2><p class="mute">Sign in with the Google account that has access to the family video folder.</p><p><button class="btn pri" data-act="signin">Sign in with Google</button>
       ${store.get('fp_hascache') ? ' <button class="btn" data-act="gooffline">Use offline</button>' : ''}</p>`,
     offlinenone: `<h2>You're offline</h2><p class="mute">The player needs to be opened once while online on this device before it can work offline.</p><p><button class="btn pri" onclick="location.reload()">Try again</button></p>`,
     folder: `<h2>Choose the video folder</h2><p class="mute">Paste the link to the Google Drive folder that holds your .mp4 files.</p><div class="row"><input id="folderin" placeholder="https://drive.google.com/drive/folders/…"><button class="btn pri" data-act="setfolder">Use folder</button></div>`,
@@ -1061,6 +1143,8 @@ function render(){
 function viewPlay(p){
   const dn = DAYS[new Date().getDay()][1], plans = plansFor(p, localKey(new Date()));
   return `
+  ${rightNowCard(p)}
+  ${programCard(p)}
   ${plans.length ? `<div class="card today"><h2>Today · ${dn}</h2>
     ${plans.map(({ pl }) => `<div class="row todayrow"><span class="big serif" style="flex:1;font-size:1.45rem">${esc(pl.name)} <span class="mute" style="font-family:inherit;font-size:.9rem">· ${pl.items.length} item${pl.items.length === 1 ? '' : 's'}</span></span>
       <button class="btn pri" data-act="playpl" data-id="${pl.id}">▶ Play</button></div>`).join('')}</div>` : ''}
@@ -1594,6 +1678,7 @@ function catBody(){
   const filtering = S.catF.size > 0 || S.catQ.trim() !== '';
   const curRef = curItem() ? refOf(curItem()) : '';
   S.lastMap = {}; const pr = curProfile(); if (pr) for (const e of allHistory(pr)) S.lastMap[e.ref] ||= e.at;
+  S.moodMap = pr ? moodStats(pr) : {};
   const secs = cat.sections.map((sec, si) => {
     const items = sec.items.filter(ci => matchCI(sec, ci));
     if (filtering && !items.length && !S.catEdit) return '';
@@ -1652,7 +1737,7 @@ function ciRow(sec, ci, idx, curRef){
   const isNow = r?.kind === 'item' && refOf(r.item) === curRef;
   return `<li class="ci ${!r ? 'unlinked' : ''} ${isNow ? 'now' : ''} ${selIdx >= 0 ? 'sel' : ''}" data-sec="${sec.id}" data-ci="${ci.id}" data-ref="${r?.kind === 'item' ? esc(refOf(r.item)) : ''}">
     <div class="ci-main" ${S.catSel && selectable ? 'data-act="cisel"' : ''}><span class="part">${esc(ci.part || '•')}</span>
-      <div class="ci-text"><div class="ci-title">${esc(ci.title)}</div><div class="ci-meta">${tags}<span>${status}</span>${r?.kind === 'item' && S.lastMap?.[refOf(r.item)] ? `<span class="lastp">· ${relDay(S.lastMap[refOf(r.item)])}</span>` : ''}</div></div>
+      <div class="ci-text"><div class="ci-title">${esc(ci.title)}</div><div class="ci-meta">${tags}<span>${status}</span>${r?.kind === 'item' && S.lastMap?.[refOf(r.item)] ? `<span class="lastp">· ${relDay(S.lastMap[refOf(r.item)])}</span>` : ''}${r?.kind === 'item' && S.moodMap?.[refOf(r.item)] ? `<span class="lastp" title="Average of ${S.moodMap[refOf(r.item)].n} rating(s)">· ${moodFace(Math.round(S.moodMap[refOf(r.item)].avg))} ${S.moodMap[refOf(r.item)].avg}</span>` : ''}</div></div>
       ${noteBtn}${action}</div>${intro}
     ${ci.note && noteOpen ? `<div class="ci-note">${esc(ci.note)}</div>` : ''}</li>`;
 }
@@ -1807,10 +1892,11 @@ function endSession(){
   S.sess = null;
   store.set(liveKey(x.folder, x.prof), null);
   if (!e) return;
+  noteRunEntry(e);
   const key = pendKey(x.folder, x.prof);
   store.set(key, JSON.stringify([...readPending(key).filter(y => y.id !== e.id), e].slice(-500)));
   scheduleHistFlush();
-  if (S.tab === 'history' || (S.tab === 'playlists' && !S.editing)) render();
+  if (S.tab === 'history' || S.tab === 'play' || (S.tab === 'playlists' && !S.editing)) render();   // programs, Right now, calendar ✓ update
 }
 function scheduleHistFlush(delay = 4000){ clearTimeout(S.histT); S.histT = setTimeout(flushHistory, delay); }
 async function flushHistory(){
@@ -1848,7 +1934,8 @@ function dayLabel(key){
 function histStatus(e){
   const how = e.live ? `<span class="ok">▶ playing now</span>${e.heard != null ? ` · ${fmtMin(e.heard)} so far` : ''}`
     : e.done ? '<span class="ok">✓ finished</span>' : e.via === 'viewer' ? 'opened in Drive\'s viewer' : `${fmtMin(e.heard)}${e.dur ? ` of ${fmtMin(e.dur)}` : ''}`;
-  return how + (e.from ? ` · from ${esc(e.from)}` : '');
+  return how + (e.from ? ` · from ${esc(e.from)}` : '') + (e.mood ? ` · <span class="moodtag" title="${moodWord(e.mood)}">${moodFace(e.mood)} ${moodWord(e.mood)}</span>` : '')
+    + (e.reflect ? `<span class="hreflect">“${esc(e.reflect)}”</span>` : '');
 }
 function histRow(e, withTime = true){
   return `<li class="hrow">${withTime ? `<span class="htime">${new Date(e.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>` : ''}
@@ -1863,11 +1950,219 @@ function viewHistory(p){
   const daysActive = new Set(week.map(e => localKey(new Date(e.at)))).size;
   const groups = []; for (const e of H){ const k = localKey(new Date(e.at)); if (groups.at(-1)?.key !== k) groups.push({ key: k, list: [] }); groups.at(-1).list.push(e); }
   const show = S.histDays || 14;
+  const ms = moodStats(p), titles = {}; for (const e of H) titles[e.ref] ||= e.title;
+  const feel = Object.entries(ms).sort((a, b) => b[1].avg - a[1].avg || b[1].n - a[1].n).slice(0, 6);
   return `<div class="card"><h2>History · ${esc(p.name)} · last 7 days</h2>
     <div class="hstats"><div><b>${week.length}</b>sessions</div><div><b>${mins}</b>minutes listened</div><div><b>${daysActive}</b>day${daysActive === 1 ? '' : 's'} active</div></div></div>
+  ${feel.length ? `<div class="card"><h2>How they feel</h2><ul class="list">${feel.map(([ref, m]) => `<li><span class="feelface">${moodFace(Math.round(m.avg))}</span>
+      <span class="t"><b>${esc(titles[ref] || 'Meditation')}</b><span class="hs">average ${m.avg} of 5 · ${m.n} rating${m.n === 1 ? '' : 's'}</span></span></li>`).join('')}</ul></div>` : ''}
   ${groups.slice(0, show).map(g => `<div class="card"><h2>${dayLabel(g.key)}</h2><ul class="list">${g.list.map(e => histRow(e)).join('')}</ul></div>`).join('')}
   <div class="row" style="margin:1rem 0">${groups.length > show ? `<button class="btn" data-act="histmore">Show older days</button>` : ''}<span class="sp"></span>
     <button class="btn danger" data-act="histclear">Clear ${esc(p.name)}'s history</button></div>`;
+}
+
+/* ======================================================================
+   PRACTICE — "Right now" suggestion, practice programs with streaks,
+   and a short reflection after each session. Programs and reflections
+   are saved per profile in player-config.json (programs) and on the
+   history entries (reflections), so they follow you across devices.
+   ====================================================================== */
+const MOODS = [[1, '😣', 'Unsettled'], [2, '😕', 'Low'], [3, '😐', 'Okay'], [4, '🙂', 'Good'], [5, '😊', 'Wonderful']];
+const moodFace = m => MOODS.find(x => x[0] === m)?.[1] || '';
+const moodWord = m => MOODS.find(x => x[0] === m)?.[2] || '';
+const addDays = (key, n) => { const d = keyToDate(key); d.setDate(d.getDate() + n); return localKey(d); };
+const daysBetween = (a, b) => Math.round((keyToDate(b) - keyToDate(a)) / 864e5);
+/* A session "counts" for a program day if it finished, was opened in Drive's player, or most of it was heard. */
+const sessionCounts = e => e.done || e.via === 'viewer' || (e.dur ? e.heard >= 0.8 * e.dur : e.heard >= 300);
+function moodStats(p){
+  const m = {};
+  for (const e of allHistory(p)) if (e.mood){ const x = (m[e.ref] ||= { sum: 0, n: 0 }); x.sum += e.mood; x.n++; }
+  for (const k in m) m[k].avg = Math.round(m[k].sum / m[k].n * 10) / 10;
+  return m;
+}
+function lastPlayedMap(p){ const m = {}; for (const e of allHistory(p)) m[e.ref] ||= e.at; return m; }
+
+/* ---------- programs ---------- */
+function progTarget(pg){
+  const { ci } = findCI(pg.sec, pg.ci);
+  const r = ci ? resolveLink(ci.link) : null;
+  return { ci, r, ref: r?.kind === 'item' ? refOf(r.item) : null, title: ci?.title || pg.title, part: ci?.part || '' };
+}
+function progProgress(pg, p, H = allHistory(p)){
+  const { ref } = progTarget(pg);
+  const today = localKey(new Date()), end = addDays(pg.start, pg.days - 1);
+  const doneDays = new Set(ref ? H.filter(e => e.ref === ref && !e.live && sessionCounts(e)).map(e => localKey(new Date(e.at))).filter(k => k >= pg.start && k <= end) : []);
+  const dayNo = daysBetween(pg.start, today) + 1;           // 1 = first day; ≤0 = not started yet
+  const days = []; let missed = 0;
+  for (let i = 0; i < pg.days; i++){
+    const k = addDays(pg.start, i), st = doneDays.has(k) ? 'done' : k === today ? 'today' : k < today ? 'missed' : 'future';
+    if (st === 'missed') missed++;
+    days.push({ k, st });
+  }
+  let streak = 0; for (let k = doneDays.has(today) ? today : addDays(today, -1); doneDays.has(k); k = addDays(k, -1)) streak++;
+  const done = doneDays.size, complete = done >= pg.days, over = today > end;
+  const missedYesterday = dayNo >= 2 && dayNo <= pg.days + 1 && !doneDays.has(addDays(today, -1)) && addDays(today, -1) >= pg.start;
+  return { days, done, missed, streak, dayNo, complete, over, active: !complete && !over && dayNo >= 1, doneToday: doneDays.has(today),
+    dueToday: !complete && !over && dayNo >= 1 && !doneDays.has(today), missedYesterday, startsIn: dayNo < 1 ? 1 - dayNo : 0 };
+}
+const WHEN_TXT = { morning: 'every morning', evening: 'every evening', any: 'every day' };
+function programCard(p){
+  if (!p.programs?.length) return '';
+  const H = allHistory(p);
+  return `<div class="card practice"><h2>Practice programs</h2>
+    ${p.programs.map(pg => {
+      const t = progTarget(pg), g = progProgress(pg, p, H);
+      const dots = g.days.map((d, i) => `<span class="pdot ${d.st}" title="Day ${i + 1} · ${keyToDate(d.k).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · ${{ done: 'done', today: 'today', missed: 'missed', future: 'coming up' }[d.st]}"></span>`).join('');
+      const status = g.complete ? `<span class="ok">Completed — ${g.done} of ${pg.days} days 🎉</span>`
+        : g.over ? `Finished · ${g.done} of ${pg.days} days`
+        : g.startsIn ? `Starts ${g.startsIn === 1 ? 'tomorrow' : `in ${g.startsIn} days`}`
+        : `Day ${g.dayNo} of ${pg.days} · ${g.done} done${g.missed ? ` · ${g.missed} missed` : ''}`;
+      const nudge = !g.active ? '' : g.doneToday ? `<span class="ok">✓ Done today</span>`
+        : g.missedYesterday ? `<span class="soft">Missed yesterday — today's a fresh start.</span>` : '';
+      const canPlay = t.r?.kind === 'item';
+      return `<div class="prog" data-pg="${pg.id}">
+        <div class="proghead"><span class="part">${esc(t.part || '•')}</span><div class="ptext"><b>${esc(t.title)}</b>
+          <span class="mute">${WHEN_TXT[pg.when] || 'every day'} · ${status}</span></div>
+          ${g.streak >= 2 ? `<span class="streak" title="Days in a row">🔥 ${g.streak}</span>` : ''}</div>
+        <div class="pdots" aria-label="${g.done} of ${pg.days} days done">${dots}</div>
+        <div class="row progfoot">${nudge}<span class="sp"></span>
+          ${g.complete || g.over ? `<button class="btn sm" data-act="progagain">Start again</button>` : ''}
+          ${g.active && !g.doneToday && canPlay ? `<button class="btn sm pri" data-act="progplay">▶ Today's session</button>` : ''}
+          ${!canPlay && !g.complete && !g.over ? `<span class="warn" style="font-size:.85rem">No playable link — check it in Edit catalog</span>` : ''}
+          <button class="btn sm danger" data-act="progstop" title="Stop and remove this program">${g.complete || g.over ? 'Remove' : 'Stop'}</button></div>
+      </div>`;
+    }).join('')}
+    <div class="row" style="margin-top:.6rem"><button class="btn sm" data-act="prognew">＋ New program</button></div></div>`;
+}
+function openProgramDialog(preset){
+  const p = curProfile();
+  const opts = S.cfg.catalog?.sections.map(sec => {
+    const items = sec.items.filter(ci => resolveLink(ci.link)?.kind === 'item');
+    return items.length ? `<optgroup label="${esc(sec.title)}">${items.map(ci => `<option value="${sec.id}|${ci.id}" ${preset === ci.id ? 'selected' : ''}>${esc((ci.part ? ci.part + ' · ' : '') + ci.title)}</option>`).join('')}</optgroup>` : '';
+  }).join('') || '';
+  $('#pg-ci').innerHTML = opts || '<option value="">No meditations with a link yet</option>';
+  $('#pg-err').hidden = true;
+  $('#progdlg').showModal();
+}
+async function saveProgram(){
+  const err = m => { const e = $('#pg-err'); e.textContent = m; e.hidden = false; };
+  const sel = $('#pg-ci').value; if (!sel) return err('Choose a meditation (it needs a link in the catalog first)');
+  const [sec, ci] = sel.split('|');
+  const custom = Number($('#pg-custom').value);
+  const radio = document.querySelector('input[name=pglen]:checked')?.value;
+  const days = radio === 'custom' ? custom : Number(radio);
+  if (!Number.isInteger(days) || days < 1 || days > 365) return err('Length: choose 7, 21 or 40 days, or type 1–365');
+  const when = document.querySelector('input[name=pgwhen]:checked')?.value || 'any';
+  const start = document.querySelector('input[name=pgstart]:checked')?.value === 'tomorrow' ? addDays(localKey(new Date()), 1) : localKey(new Date());
+  const { ci: item } = findCI(sec, ci);
+  const ok = await saveCfg(cfg => { const pr = curProfile(cfg); if (pr) (pr.programs ||= []).push({ id: uid(), sec, ci, title: item?.title || '', days, when, start }); });
+  if (ok){ $('#progdlg').close(); toast(`Program started — ${days} days`); }
+  else err(`Couldn't save: ${S.lastSaveError || 'unknown error'}`);
+}
+
+/* ---------- Right now ---------- */
+S.ctxPlace = store.get('fp_place') || ''; S.ctxPose = store.get('fp_pose') || ''; S.rnIdx = 0;
+function dayPeriod(d = new Date()){ const h = d.getHours(); return h >= 4 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'afternoon' : h >= 17 && h < 22 ? 'evening' : 'night'; }
+const hashStr = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+/* Ranks every playable catalog meditation (and today's planned playlists) for this moment. */
+function rightNowList(p){
+  const now = new Date(), today = localKey(now), per = dayPeriod(now), slot = per === 'night' ? 'evening' : per;   // night counts as evening
+  const H = allHistory(p), last = lastPlayedMap(p), moods = moodStats(p), out = [];
+  const progs = (p.programs || []).map(pg => ({ pg, g: progProgress(pg, p, H) })).filter(x => x.g.dueToday);
+  // planned playlists not yet played today
+  for (const { pl } of plansFor(p, today)){
+    if (H.some(e => e.from === pl.name && localKey(new Date(e.at)) === today)) continue;
+    if (!pl.items.some(n => { const it = itemByNum(n); return it && playable(it); })) continue;
+    out.push({ kind: 'playlist', pl, score: 90, why: ['Planned for today', `${pl.items.length} item${pl.items.length === 1 ? '' : 's'}`] });
+  }
+  for (const sec of S.cfg.catalog?.sections || []) for (const ci of sec.items){
+    const r = resolveLink(ci.link);
+    if (r?.kind !== 'item' || (r.item.virtual ? S.offline : !playable(r.item))) continue;
+    const ref = refOf(r.item), why = []; let score = hashStr(ci.id + today) % 100 / 1000;
+    const prog = progs.find(x => x.pg.ci === ci.id);
+    if (prog){ score += 100; why.push(`Program · day ${prog.g.dayNo} of ${prog.pg.days}`); }
+    if (!prog){
+      if (ci.when.length && (slot === 'morning' || slot === 'evening') && !ci.when.includes(slot)) continue;
+      if (S.ctxPlace && ci.where.length && !ci.where.includes(S.ctxPlace)) continue;
+      if (S.ctxPose && ci.pose.length && !ci.pose.includes(S.ctxPose)) continue;
+    }
+    if (ci.when.includes(slot)){ score += 3; why.push(slot === 'morning' ? 'Morning practice' : 'Evening practice'); }
+    if (S.ctxPlace && ci.where.includes(S.ctxPlace)){ score += 2; why.push(S.ctxPlace === 'home' ? 'Suits home' : 'Works away'); }
+    if (S.ctxPose && ci.pose.includes(S.ctxPose)){ score += 2; why.push(S.ctxPose === 'sit' ? 'Sitting' : 'Lying down'); }
+    const l = last[ref];
+    if (!l){ score += 4; why.push('Not played yet'); }
+    else {
+      const d = daysBetween(localKey(new Date(l)), today);
+      if (d === 0 && !prog){ score -= 50; why.push('Already played today'); }
+      else if (d > 0){ score += Math.min(d, 14) * 0.4; why.push(`Last played ${d === 1 ? 'yesterday' : d + ' days ago'}`); }
+    }
+    const m = moods[ref];
+    if (m?.avg >= 4){ score += 1.5; why.push(`Usually feels ${moodWord(Math.round(m.avg)).toLowerCase()} ${moodFace(Math.round(m.avg))}`); }
+    out.push({ kind: 'ci', sec, ci, r, ref, score, why, firstTime: !l });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+function rightNowCard(p){
+  const now = new Date(), per = dayPeriod(now);
+  const list = rightNowList(p), n = list.length;
+  if (S.rnIdx >= n) S.rnIdx = 0;
+  const pick = list[S.rnIdx];
+  const ctx = (k, v, label, icon) => `<button class="fchip ${S['ctx' + k] === v ? 'on' : ''}" data-act="rnctx" data-k="${k}" data-v="${v}" aria-pressed="${S['ctx' + k] === v}">${icon}<span>${label}</span></button>`;
+  const body = !pick ? `<p class="mute rnnone">Nothing fits right now. Try changing home/away or sitting/lying, or give more meditations a link in Edit catalog.</p>`
+    : pick.kind === 'playlist'
+      ? `<div class="rnpick"><span class="part">List</span><div><div class="rntitle">${esc(pick.pl.name)}</div><div class="rnwhy">${pick.why.join(' · ')}</div></div></div>`
+      : `<div class="rnpick"><span class="part">${esc(pick.ci.part || '•')}</span><div><div class="rntitle">${esc(pick.ci.title)}</div>
+          <div class="rnwhy">${pick.why.slice(0, 3).join(' · ')}${pick.firstTime && pick.ci.intro && S.showIntros && resolveLink(pick.ci.intro)?.kind === 'item' ? ' · first time: starts with its introduction' : ''}</div></div></div>`;
+  return `<div class="card rightnow">
+    <div class="rnhead"><h2>Right now · ${DAYS[now.getDay()][1]} ${per}</h2></div>
+    <div class="rnctx">${ctx('Place', 'home', 'Home', ICONS.home)}${ctx('Place', 'away', 'Away', ICONS.away)}<span class="sep"></span>${ctx('Pose', 'sit', 'Sitting', ICONS.sit)}${ctx('Pose', 'lie', 'Lying', ICONS.lie)}</div>
+    ${body}
+    <div class="row rnfoot">${pick ? `<button class="btn pri" data-act="rnplay">${ICONS.play} Play</button>` : ''}
+      ${n > 1 ? `<button class="btn" data-act="rnnext">↻ Another</button><span class="mute" style="font-size:.85rem">${S.rnIdx + 1} of ${n}</span>` : ''}
+      <span class="sp"></span>${p.programs?.length ? '' : `<button class="linkbtn" data-act="prognew">＋ Start a practice program</button>`}</div>
+  </div>`;
+}
+function playPlaylist(pl){ if (!pl?.items.length) return toast('That playlist is empty'); playQueue(pl.items, pl.name); }
+function playRightNow(){
+  const p = curProfile(), pick = rightNowList(p)[S.rnIdx]; if (!pick) return;
+  if (pick.kind === 'playlist') return playPlaylist(pick.pl);
+  const ri = resolveLink(pick.ci.intro);
+  const items = [];
+  if (pick.firstTime && S.showIntros && ri?.kind === 'item') items.push(asQueued(ri.item, `${pick.ci.title} — introduction`));
+  items.push(asQueued(pick.r.item, pick.ci.title));
+  startQueue(items, pick.ci.title);
+}
+
+/* ---------- reflection after a session ---------- */
+S.run = [];   // history entry ids of meditations played in the current queue (intros excluded)
+function noteRunEntry(e){
+  if (!e || / — introduction$/.test(e.title)) return;
+  if (e.done || e.heard >= 60) S.run.push({ id: e.id, title: e.title, ref: e.ref });
+}
+function maybeReflect(){
+  const run = S.run; S.run = [];
+  if (!run.length || !curProfile()) return;
+  S.reflect = { ids: run.map(x => x.id), mood: 0 };
+  const names = [...new Set(run.map(x => x.title))];
+  $('#rf-about').textContent = names.length === 1 ? `after ${names[0]}` : `after ${names.length} meditations`;
+  $('#rf-moods').innerHTML = MOODS.map(([v, f, w]) => `<button class="mood" data-act="rfmood" data-v="${v}" aria-pressed="false" title="${w}"><span>${f}</span><small>${w}</small></button>`).join('');
+  $('#rf-note').value = ''; $('#rf-save').disabled = true;
+  $('#reflect').hidden = false;
+}
+async function saveReflection(){
+  const r = S.reflect; if (!r?.mood) return;
+  const note = $('#rf-note').value.trim().slice(0, 500);
+  const apply = e => { if (r.ids.includes(e.id)){ e.mood = r.mood; if (note) e.reflect = note; else delete e.reflect; } return e; };
+  const key = pendKey(), pend = readPending(key), inPend = new Set(pend.map(e => e.id));
+  store.set(key, JSON.stringify(pend.map(apply)));                       // not yet in Drive: update the waiting copy
+  const rest = r.ids.filter(id => !inPend.has(id));
+  if (rest.length){                                                         // already in Drive: update there
+    const ok = await saveCfg(cfg => { const pr = curProfile(cfg); pr?.history.forEach(apply); });
+    if (!ok) return toast(`Couldn't save how you feel: ${S.lastSaveError || 'unknown error'}`, 4500);
+  } else scheduleHistFlush(800);
+  $('#reflect').hidden = true; S.reflect = null;
+  toast(`Saved — ${moodWord(r.mood).toLowerCase()} ${moodFace(r.mood)}`);
+  if (S.tab === 'history' || S.tab === 'play') render();
 }
 
 /* ======================================================================
@@ -1954,7 +2249,7 @@ document.addEventListener('click', async e => {
     case 'retry': afterSignIn(); break;
     case 'changefolder':
       if (S.cfg && !confirm('Switch to a different Drive folder?')) return;
-      stopPlayer(); store.set('fp_folder', null); S.cfg = null; showGate('folder'); break;
+      stopPlayer(true); store.set('fp_folder', null); S.cfg = null; showGate('folder'); break;
     case 'pickprofile': pickProfile(b.dataset.id); break;
     case 'createprofile': {
       const name = $('#newprof').value.trim(); if (!name) return toast('Type a name first');
@@ -1962,7 +2257,7 @@ document.addEventListener('click', async e => {
       if (await saveCfg(cfg => { cfg.profiles.push({ id, name, playlists: [], schedule: {}, dated: {}, history: [] }); })) pickProfile(id);
       break;
     }
-    case 'switchprofile': stopPlayer(); showGate('profile'); break;
+    case 'switchprofile': stopPlayer(true); showGate('profile'); break;
     case 'renameprofile': {
       const name = prompt('Rename profile', p.name); if (!name?.trim()) return;
       saveCfg(cfg => { const x = curProfile(cfg); if (x) x.name = name.trim(); }); break;
@@ -1994,6 +2289,33 @@ document.addEventListener('click', async e => {
       rerenderCatalog(); break;
     }
     case 'selintros': S.selIntros = b.checked; break;
+    /* right now */
+    case 'rnplay': playRightNow(); break;
+    case 'rnnext': S.rnIdx++; render(); break;
+    case 'rnctx': { const k = 'ctx' + b.dataset.k, v = b.dataset.v; S[k] = S[k] === v ? '' : v; store.set(k === 'ctxPlace' ? 'fp_place' : 'fp_pose', S[k] || null); S.rnIdx = 0; render(); break; }
+    /* programs */
+    case 'prognew': openProgramDialog(); break;
+    case 'progclose': $('#progdlg').close(); break;
+    case 'progsave': saveProgram(); break;
+    case 'progplay': case 'progstop': case 'progagain': {
+      const id = b.closest('.prog')?.dataset.pg, pg = p.programs.find(x => x.id === id); if (!pg) return;
+      if (a === 'progplay'){ const t = progTarget(pg); if (t.r?.kind === 'item') startQueue([asQueued(t.r.item, t.title)], t.title); }
+      else if (a === 'progagain'){ saveCfg(cfg => { const x = curProfile(cfg)?.programs.find(q => q.id === id); if (x) x.start = localKey(new Date()); }).then(ok => ok && toast('Started again from today')); }
+      else {
+        const g = progProgress(pg, p);
+        if (!confirm(g.complete || g.over ? `Remove "${progTarget(pg).title}" from your programs? Your history is kept.` : `Stop the "${progTarget(pg).title}" program? Your history is kept.`)) return;
+        saveCfg(cfg => { const pr = curProfile(cfg); if (pr) pr.programs = pr.programs.filter(q => q.id !== id); });
+      }
+      break;
+    }
+    /* reflection */
+    case 'rfmood': {
+      S.reflect.mood = Number(b.dataset.v);
+      document.querySelectorAll('#rf-moods .mood').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      $('#rf-save').disabled = false; break;
+    }
+    case 'rfsave': saveReflection(); break;
+    case 'rfskip': $('#reflect').hidden = true; S.reflect = null; break;
     /* history */
     case 'histplay': {
       const ref = b.dataset.ref, [type, ...rest] = ref.split(':'), id = rest.join(':');
@@ -2251,7 +2573,7 @@ document.addEventListener('click', async e => {
     }
     case 'signout':
       if (!confirm('Sign out of Google on this device?')) return;
-      stopPlayer();
+      stopPlayer(true);
       try { google.accounts.oauth2.revoke(S.token, () => {}); } catch {}
       S.token = null; S.tokenExp = 0; S.cfg = null; S.signedOut = false;
       store.set('fp_tok', null); store.set('fp_signedout', '1');
@@ -2281,6 +2603,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.menuOpen){ S.menuOpen = false; render(); return; }
   if (e.key !== 'Enter') return;
   if (['ci-part', 'ci-title', 'ci-link', 'ci-intro', 'ci-alt', 'ci-altlabel'].includes(e.target.id)){ e.preventDefault(); return saveEditor(); }
+  if (e.target.id === 'rf-note' && S.reflect?.mood){ e.preventDefault(); return saveReflection(); }
   const map = { quick: 'quickplay', yturl: 'addyt', folderin: 'setfolder', newprof: 'createprofile', 'ed-add': 'ed-add' };
   const act = map[e.target.id]; if (act) document.querySelector(`[data-act="${act}"]`)?.click();
 });

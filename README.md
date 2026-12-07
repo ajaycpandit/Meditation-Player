@@ -1,1 +1,79 @@
-# Meditation-Player
+# Meditation Player — setup
+
+A single web page that plays your Google Drive .mp4 files and YouTube videos. It has numbered videos, per-person profiles, playlists, a weekly schedule, and "play by number" (e.g. `3, 7, 12` or `4-9`).
+
+There is no server and no database. Everything is stored in **`player-config.json`**, which the app creates inside your Drive video folder.
+
+**Files to host**, all together in one folder, served over **https**:
+- `index.html` and `sw.js`
+- `manifest.webmanifest`
+- the `icons/` folder (`icon.svg`, `icon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`)
+
+**Home Screen:** on iPhone, open the player in Safari → Share → **Add to Home Screen**. It shows the logo and the name "Meditation". If you added it before this version, delete the old icon and add it again; iPhones keep the icon from when it was added. To use your own logo, replace the files in `icons/` with your design at the same sizes and names.
+
+---
+
+## 1. Google Cloud setup (one time, about 15 minutes)
+
+Google renames these screens from time to time. The steps stay the same.
+
+1. Go to <https://console.cloud.google.com> and create a project (e.g. "Meditation Player").
+2. **APIs & Services → Library →** search **Google Drive API** → **Enable**.
+3. **Google Auth Platform / OAuth consent screen:**
+   - User type: **External**. App name: Meditation Player. Add your email.
+   - **Data access / Scopes:** add `https://www.googleapis.com/auth/drive`.
+   - **Audience / Test users:** add every family member's Gmail address. Leave the app in **Testing**; there's no need to publish it.
+4. **Clients / Credentials → Create OAuth client ID → Web application.**
+   - **Authorized JavaScript origins:** your hosting address, e.g. `https://yourname.github.io`.
+   - Add `http://localhost:8000` as well if you want to test locally.
+   - No redirect URI is needed.
+5. Copy the **Client ID** and paste it into `index.html`:
+   ```js
+   const CLIENT_ID = '1234567890-abc...apps.googleusercontent.com';
+   ```
+
+## 2. Drive folder
+
+- Put the .mp4 files in one folder. Subfolders are not scanned.
+- Share the folder with each family member as an **Editor**. Editor access is needed because everyone saves playlists to `player-config.json`.
+
+## 3. Host it
+
+**GitHub Pages:** create a repo, upload `index.html` and `sw.js`, then go to Settings → Pages → deploy from the main branch. Use the resulting `https://…github.io/<repo>/` origin in step 1.4. The origin is just `https://yourname.github.io`, without the repo path.
+
+**Local test:** run `python -m http.server 8000` in the folder, then open <http://localhost:8000>.
+
+## 4. First run
+
+1. Open the page and sign in with Google. Expect a one-time **"Google hasn't verified this app"** warning: click **Continue**. This is normal for a private family app in Testing mode. **Tick the Drive checkbox** on the permission screen.
+2. Paste the Drive folder link.
+3. Create your profile. The app numbers every video in the folder, in name order.
+4. In **Settings → Copy family link**, send the link to family. It opens straight to the same folder, and they sign in with their own Google account.
+
+---
+
+## How it works
+
+- **Numbers** are permanent. A new file added to Drive gets the next number on sync; the app also syncs quietly on every open. Removed files are flagged "missing", and their numbers are never reused.
+- **YouTube:** paste a link in Library. It gets the next number like any other video.
+- **Playlists and the calendar** belong to each profile. In Playlists → Calendar, tap a day to add playlists to that date only, or tick "Every <weekday>" to repeat weekly. The Play tab shows everything planned for today.
+- **Right now** (top of the Play tab) suggests one meditation for this moment. It uses the time of day, the Home/Away and Sitting/Lying toggles (remembered on the device), today's calendar plan, programs due today, how recently each meditation was played and how it usually feels. **Another** shows the next best. The first time you play a meditation that has an introduction, the intro plays first.
+- **Practice programs** (Play tab): pick a meditation, a length (7, 21, 40 or any number of days) and a time of day. A day counts when you finish the meditation, hear most of it, or open it in Drive's player. Each program shows day dots, a streak (🔥), missed days and "Done today", and stays until you remove it. Programs due today come first in Right now.
+- **How do you feel?** After a meditation finishes, or you stop it after at least a minute, a small card asks for a 1–5 rating and an optional note (Skip is fine). Ratings show in History, in a "How they feel" summary, and as an average on catalog rows.
+- **History** (its own tab) records what each profile played, when, for how long, and whether it finished. Days you played something get a ✓ in the calendar, and catalog items show when they were last played.
+- **Play by number** works from any profile without saving anything.
+- **Library** has two sections. **Online** holds the shared Google Drive and YouTube files, numbered 1, 2, 3… **Offline · On this device** holds files you add from the phone or computer you're using; on iPhone, adding opens the Files app, including iCloud Drive. Device files are copied into the browser on that device only and get their own numbers, **D1, D2…**, so they never use up the shared numbers. Use D-numbers anywhere you'd use a number: play by number (`2, D1`), playlists, and catalog links. Other devices show catalog links to them as "saved on another device only".
+- **Offline:** once the player has been opened online on a device, it also opens with no internet. It shows an **Offline** badge and plays only files saved on that device. Plays are recorded and saved to Drive when you're back online. Other changes need a connection.
+- **iPhone tip:** add the player to your Home Screen (Share → Add to Home Screen). Otherwise Safari may clear saved files and the offline copy if the player isn't opened for a while.
+- **Catalog** (Play tab) lists the meditation series. It's shared by the whole family and saved in `player-config.json`. The bar above it has search, **Filter** (when, where, position) and a **⋯** menu with Show notes, Show intros, Select to play and Edit catalog. In **Edit catalog** you set each item's file (library number, D-number or link), an optional introduction video, an optional **alternate video** with its own label (e.g. "Short version"), the time, place and position icons, and a shared note. **Show intros** hides or shows the introduction lines; each device remembers the setting. Links follow files when you renumber them. **Auto-link from library** matches catalog titles to file names; files with "intro" in the name become introductions.
+
+## Honest caveats
+
+- **Not tested against real Google sign-in or Drive.** The page logic and parsers were checked here, but the Drive streaming path (service worker → Drive API) needs your Client ID to test. Try one Drive video and one YouTube video first, and tell me what you see.
+- **Sign-in lasts about 1 hour.** That's Google's limit, and renewing it needs a tap because there's no server. Within the hour, leaving and coming back (even if the phone reloads the page) needs no sign-in. After the hour, the player still opens normally: the catalog, history, YouTube and files saved on the device all work, and a yellow bar offers a one-tap **Sign in**. Playing a Drive video or saving a change also signs in on that tap, and a Drive video resumes where it stopped.
+- **The Drive scope is broad.** `drive` (full access) is used so every family member can save playlists to the shared config file. Narrower scopes don't allow that for files another person created. The token is only used by this page, in the browser.
+- **Some YouTube videos won't play:** those with embedding disabled, age-restricted, or private. The app skips them with a message. Ads play unless the browser is signed in to YouTube Premium.
+- **iPhone/iPad:** the first YouTube video in a queue may need a tap to start, because Safari limits autoplay. Drive streaming on Safari is the most likely place for surprises.
+- **Two people saving at the exact same second:** each save re-reads the latest file first, so normal use is safe, but a true simultaneous save could lose one change.
+- **Profiles are not passwords.** Anyone signed in can pick any profile.
+- **Very large files:** Drive applies daily download limits per file. That's not an issue for family viewing, but heavy repeat play of one huge file could hit it.

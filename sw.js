@@ -1,4 +1,4 @@
-/* Family Player service worker.
+/* Meditation Player service worker.
    Streams Google Drive videos to the <video> player by adding your sign-in
    token to each request (a plain <video src> can't send it). Supports seeking
    by passing the browser's Range requests straight through to Drive.
@@ -10,10 +10,13 @@ const TOKEN_KEY = new URL('__fp_token', self.registration.scope).href;
 let token = null;
 const SHELL_CACHE = 'fp-shell-v1';
 const SHELL_URL = new URL('index.html', self.registration.scope).href;
+// Logo + home-screen file, kept so the player looks right when opened offline
+const ASSETS = ['manifest.webmanifest', 'icons/icon.svg', 'icons/icon-32.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png']
+  .map(p => new URL(p, self.registration.scope).href);
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(SHELL_CACHE).then(c => c.add(SHELL_URL)).catch(() => {}));
+  e.waitUntil(caches.open(SHELL_CACHE).then(c => Promise.all([SHELL_URL, ...ASSETS].map(u => c.add(u).catch(() => {})))));
 });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
@@ -45,6 +48,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
   // Only the player page itself (scope/ or scope/index.html) is kept for offline use.
+  if (ASSETS.includes(url.href.split(/[?#]/)[0])) { e.respondWith(asset(e.request)); return; }
   if (e.request.mode === 'navigate' && (url.href.split(/[?#]/)[0] === self.registration.scope || url.href.split(/[?#]/)[0] === SHELL_URL)) { e.respondWith(page(e.request)); return; }
   const m = url.pathname.match(/\/drive-stream\/([\w-]+)$/);
   if (!m) return;
@@ -62,6 +66,13 @@ async function page(req) {
   } catch (err) {
     return (await c.match(SHELL_URL)) || new Response('<h1>Offline</h1><p>Open the player once while online first.</p>', { status: 503, headers: { 'Content-Type': 'text/html' } });
   }
+}
+
+// Logo files: network first (so a new logo shows up), saved copy when offline.
+async function asset(req) {
+  const c = await caches.open(SHELL_CACHE);
+  try { const r = await fetch(req); if (r.ok) c.put(req.url, r.clone()).catch(() => {}); return r; }
+  catch (err) { return (await c.match(req.url)) || new Response('', { status: 504 }); }
 }
 
 async function stream(id, size, req) {
