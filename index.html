@@ -384,6 +384,8 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
     <label class="f">Alternate video <small>optional</small><input id="ci-alt" placeholder="e.g. 14 or a link"><span class="hint" id="ci-alt-h"></span></label>
     <label class="f">Alternate label <small>shown on the button</small><input id="ci-altlabel" placeholder="e.g. Short version"></label>
   </div>
+  <label class="f" id="ci-offwrap">Offline file on this device <small>optional · plays instead of the link, with or without internet</small><select id="ci-off"></select><span class="hint" id="ci-off-h"></span></label>
+  <input type="file" id="cioffpick" accept="video/*,audio/*,.mp4,.m4v,.mov,.m4a,.mp3,.aac,.wav,.ogg,.opus,.flac" style="display:none">
   <fieldset id="ci-when"><legend>When</legend></fieldset>
   <fieldset id="ci-where"><legend>Where</legend></fieldset>
   <fieldset id="ci-pose"><legend>Position</legend></fieldset>
@@ -1308,6 +1310,90 @@ function viewEditor(){
   </div>`;
 }
 function refreshEditor(){ $('#edlist').innerHTML = edListHtml(); $('#picklist').innerHTML = pickListHtml(); $('#edcount').textContent = S.editing.items.length; }
+/* ---------- backup / restore ----------
+   One self-contained .html file: readable in any browser without this website (links open
+   Google Drive / YouTube directly), with the full player-config.json embedded for Restore. */
+const driveFileUrl = id => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+const ytUrl = id => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+function itemUrl(it){ return !it ? '' : it.type === 'drive' ? driveFileUrl(it.id) : it.type === 'youtube' ? ytUrl(it.id) : ''; }
+/* A catalog link (number ref or pasted URL) → { label, url } that works outside the player. */
+function linkOut(link, cfg){
+  if (!link) return null;
+  if (link.url) return { label: link.url, url: link.url };
+  const it = cfg.items.find(i => refOf(i) === link.ref) || S.dev.find(i => refOf(i) === link.ref);
+  if (!it) return { label: String(link.ref).startsWith('local:') ? 'file saved on a device (not in Drive)' : 'file no longer in the library', url: '' };
+  if (it.type === 'local') return { label: `${it.num} · on a device only: ${it.file || it.title}`, url: '' };
+  return { label: `#${it.num} · ${it.title}${it.type === 'youtube' ? ' (YouTube)' : ''}`, url: itemUrl(it) };
+}
+const dateStamp = () => localKey(new Date());
+function saveBlob(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function backupHtml(cfg){
+  const e = esc, A = (l) => l ? (l.url ? `<a href="${e(l.url)}" target="_blank" rel="noopener">${e(l.label)}</a>` : `<span class="m">${e(l.label)}</span>`) : '';
+  const tagTxt = ci => [...(ci.when || []), ...(ci.where || []), ...(ci.pose || [])].map(k => TAG_LABEL[k] || k).join(', ');
+  const byNum = n => cfg.items.find(i => i.num === n) || S.dev.find(d => d.num === n);
+  const cat = (cfg.catalog?.sections || []).map(sec => `<h3>${e(sec.title)}</h3><table><tr><th>Part</th><th>Meditation</th><th>Link</th><th>Introduction</th><th>Alternate</th><th>When / where / position</th></tr>${sec.items.map(ci => `
+    <tr><td>${e(ci.part || '')}</td><td><b>${e(ci.title)}</b>${ci.note ? `<div class="note">${e(ci.note)}</div>` : ''}</td><td>${A(linkOut(ci.link, cfg))}</td><td>${A(linkOut(ci.intro, cfg))}</td><td>${ci.alt ? `${e(ci.altLabel || 'Alternate')}: ${A(linkOut(ci.alt, cfg))}` : ''}</td><td>${e(tagTxt(ci))}</td></tr>`).join('')}</table>`).join('');
+  const lib = cfg.items.slice().sort((a, b) => a.num - b.num).map(it => `<tr><td>#${it.num}</td><td>${e(it.title)}</td><td>${it.type === 'youtube' ? 'YouTube' : it.media === 'audio' ? 'Audio · Drive' : 'Drive'}${it.missing ? ' <span class="m">(removed from Drive)</span>' : ''}</td><td>${itemUrl(it) ? `<a href="${e(itemUrl(it))}" target="_blank" rel="noopener">open</a>` : ''}</td><td class="m">${e(it.file || it.name || '')}</td></tr>`).join('');
+  const dev = S.dev.filter(isHere).sort((a, b) => a.dn - b.dn);
+  const profs = cfg.profiles.map(p => `<h3>${e(p.name)}</h3>
+    ${p.playlists.length ? `<p><b>Playlists</b></p><ul>${p.playlists.map(pl => `<li><b>${e(pl.name)}</b>: ${pl.items.map(n => { const it = byNum(n); const u = itemUrl(it); return u ? `<a href="${e(u)}" target="_blank" rel="noopener">${e(numLabel(n))} ${e(it.title)}</a>` : `${e(numLabel(n))}${it ? ' ' + e(it.title) : ''}`; }).join(' → ')}</li>`).join('')}</ul>` : '<p class="m">No playlists.</p>'}
+    ${(p.programs || []).length ? `<p><b>Programs</b></p><ul>${p.programs.map(pg => `<li>${e(pg.title)} — ${pg.days} days from ${e(pg.start)} (${e(pg.when)})</li>`).join('')}</ul>` : ''}
+    <p class="m">History: ${p.history.length} session${p.history.length === 1 ? '' : 's'} (kept in the data below for Restore).</p>`).join('');
+  const json = JSON.stringify({ app: 'Meditation Player', kind: 'backup', v: 1, at: new Date().toISOString(), folderId: S.folderId, config: cfg }).replace(/</g, '\\u003c');
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meditation Player backup ${dateStamp()}</title>
+<style>body{font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;max-width:1100px;margin:0 auto;padding:1rem;color:#1b1f33;background:#fbfaf6}
+h1{font-size:1.5rem;margin:.2rem 0}h2{margin:1.8rem 0 .4rem;border-bottom:2px solid #e3d6ad;padding-bottom:.2rem}h3{margin:1.2rem 0 .3rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #ddd8c8;padding:.35rem .45rem;text-align:left;vertical-align:top}th{background:#f1ecdc}
+.note{white-space:pre-wrap;color:#555;font-size:.85rem;margin-top:.25rem}.m{color:#777}a{color:#1d4ed8;word-break:break-word}.box{background:#fff;border:1px solid #e3d6ad;border-radius:8px;padding:.6rem .8rem}
+@media(max-width:700px){table,tbody,tr,td,th{display:block}tr{border-bottom:2px solid #ddd8c8;margin-bottom:.4rem}th{display:none}td{border:0;padding:.15rem 0}}</style></head><body>
+<h1>Meditation Player — backup</h1>
+<p class="m">Saved ${e(new Date().toLocaleString())} · Drive folder: <a href="https://drive.google.com/drive/folders/${e(encodeURIComponent(S.folderId || ''))}" target="_blank" rel="noopener">open in Google Drive</a> · ${cfg.items.length} library files · ${cfg.profiles.length} profile${cfg.profiles.length === 1 ? '' : 's'}</p>
+<div class="box">Links open the file in Google Drive or YouTube; you need access to them (sign in with the account they're shared with). To put everything back into the player: Settings → Backup → <b>Restore from a backup…</b> and choose this file.</div>
+<h2>Catalog</h2>${cat || '<p class="m">No catalog.</p>'}
+<h2>Library (numbers)</h2><table><tr><th>#</th><th>Title</th><th>Type</th><th>Link</th><th>File name</th></tr>${lib}</table>
+${dev.length ? `<h2>Files on the device this backup was made from</h2><p class="m">These are saved in that browser only and are not part of the Drive folder — keep your own copies of them.</p><ul>${dev.map(d => `<li>${e(d.num)} · ${e(d.title)} <span class="m">(${e(d.file || '')})</span></li>`).join('')}</ul>` : ''}
+<h2>Profiles</h2>${profs}
+<script type="application/json" id="meditation-player-backup">${json}<\/script>
+</body></html>`;
+}
+function backupCsv(cfg){
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lo = l => { const x = linkOut(l, cfg); return x ? [x.label, x.url] : ['', '']; };
+  const rows = [['Section', 'Part', 'Title', 'When', 'Where', 'Position', 'Meditation', 'Meditation link', 'Introduction', 'Introduction link', 'Alternate label', 'Alternate', 'Alternate link', 'Notes']];
+  for (const sec of cfg.catalog?.sections || []) for (const ci of sec.items)
+    rows.push([sec.title, ci.part, ci.title, (ci.when || []).map(k => TAG_LABEL[k]).join(', '), (ci.where || []).map(k => TAG_LABEL[k]).join(', '), (ci.pose || []).map(k => TAG_LABEL[k]).join(', '),
+      ...lo(ci.link), ...lo(ci.intro), ci.alt ? ci.altLabel || 'Alternate' : '', ...lo(ci.alt), ci.note]);
+  return '﻿' + rows.map(r => r.map(q).join(',')).join('\r\n');
+}
+/* Read a backup .html (or a raw player-config.json) → config object, or throw. */
+async function readBackup(file){
+  const text = await file.text();
+  let data;
+  if (/^\s*[{[]/.test(text)) data = JSON.parse(text);
+  else {
+    const el = new DOMParser().parseFromString(text, 'text/html').getElementById('meditation-player-backup');
+    if (!el) throw new Error('this file isn\'t a Meditation Player backup');
+    data = JSON.parse(el.textContent);
+  }
+  const cfg = data?.kind === 'backup' ? data.config : data;
+  if (!cfg || !Array.isArray(cfg.items) || !Array.isArray(cfg.profiles)) throw new Error('no player data found in this file');
+  return { cfg: normalizeCfg(JSON.parse(JSON.stringify(cfg))), at: data.at || cfg.updatedAt || '', folderId: data.folderId || '' };
+}
+async function restoreFrom(file){
+  let b; try { b = await readBackup(file); } catch (e){ return toast('Couldn\'t read that file: ' + e.message, 6000); }
+  const when = b.at ? new Date(b.at).toLocaleString() : 'unknown date';
+  const other = b.folderId && b.folderId !== S.folderId ? '\n\nNote: this backup was made from a DIFFERENT Drive folder. Numbers point to that folder\'s files; files not in this folder will show as removed until you sync.' : '';
+  if (!confirm(`Restore the backup from ${when}?\n\nIt has ${b.cfg.items.length} library files, ${b.cfg.catalog?.sections?.length || 0} catalog sections and ${b.cfg.profiles.length} profile(s). It REPLACES the catalog, library numbers, playlists, programs and history for everyone using this folder.\n\nGoogle Drive also keeps older versions of player-config.json if you need to undo.${other}`)) return;
+  const ok = await saveCfg(cfg => { for (const k of Object.keys(cfg)) delete cfg[k]; Object.assign(cfg, b.cfg); });
+  if (ok){
+    if (!S.cfg.profiles.some(p => p.id === S.profileId)) S.profileId = S.cfg.profiles[0]?.id || null;
+    toast('Backup restored', 4000); render();
+  }
+}
 function viewSettings(p){
   return `
   <div class="card"><h2>Profile</h2>
@@ -1317,6 +1403,11 @@ function viewSettings(p){
   <div class="card"><h2>Family link</h2>
     <p class="mute">Send this to family so the app opens straight to this folder. They still sign in with their own Google account.</p>
     <div class="row"><button class="btn pri" data-act="copylink">Copy family link</button><button class="btn" data-act="changefolder">Change folder</button></div>
+  </div>
+  <div class="card"><h2>Backup</h2>
+    <p class="mute">Download everything — catalog with links, notes and icons, the numbered library, every profile's playlists, programs and history — as one file you keep anywhere (email it to yourself, save it in iCloud or Drive). It opens in any web browser, even without this website, with clickable links to every meditation.</p>
+    <div class="row"><button class="btn pri" data-act="backup">⬇ Download backup</button><button class="btn" data-act="backupcsv">Catalog as spreadsheet (.csv)</button><button class="btn" data-act="restore">Restore from a backup…</button></div>
+    <input type="file" id="restorepick" accept=".html,.htm,.json,text/html,application/json" style="display:none">
   </div>
   <div class="card"><h2>Account</h2>
     <p class="mute">Library: ${S.cfg.items.length} videos · ${S.cfg.profiles.length} profiles${S.cfg.updatedAt ? ' · last saved ' + new Date(S.cfg.updatedAt).toLocaleString() : ''}</p>
@@ -1371,6 +1462,7 @@ const devItem = d => ({ type: 'local', id: d.id, num: 'D' + d.n, dn: d.n, title:
 async function loadLocalIndex(){
   try { S.localIds = new Set(await idbKeys('files')); } catch { S.localIds = new Set(); }
   try { S.copies = new Map(Object.entries((await idbGet('meta', 'copies')) || {})); } catch { S.copies = new Map(); }
+  try { S.ciOff = new Map(Object.entries((await idbGet('meta', 'ciofl')) || {})); } catch { S.ciOff = new Map(); }
   try { S.dev = ((await idbGet('meta', 'devitems')) || []).map(devItem); } catch { S.dev = []; }
 }
 function saveDev(){
@@ -1721,6 +1813,29 @@ const ICONS = {
 
 const refOf = it => `${it.type}:${it.id}`;
 const itemByRef = (ref, cfg = S.cfg) => !ref ? null : (S.dev.find(i => refOf(i) === ref) || cfg.items.find(i => refOf(i) === ref));
+/* ---------- catalog: offline file per device ----------
+   A catalog meditation can have a file saved on THIS device (a D-number) as well as its link.
+   The device file plays first (no internet needed); other devices, or this one if the file is
+   cleared, use the link. Kept on the device only (IndexedDB 'meta' → 'ciofl'), never in Drive. */
+S.ciOff = new Map();   // catalog entry id -> device file id
+const playRef = it => it?.asRef || (it ? refOf(it) : '');
+const ciOffItem = ci => { const id = ci && S.ciOff.get(ci.id); return id ? S.dev.find(d => d.id === id && isHere(d)) || null : null; };
+const saveCiOff = () => idbPut('meta', 'ciofl', Object.fromEntries(S.ciOff)).catch(e => toast('Couldn\'t save on this device: ' + e.message, 5000));
+/* What a catalog entry's ▶ plays: the device file when there is one here, otherwise the link.
+   A library Drive file kept offline with ⬇ already plays from the device under its own number. */
+function ciMain(ci, cfg = S.cfg){
+  const r = resolveLink(ci.link, cfg), off = ciOffItem(ci);
+  if (!off) return r;
+  const online = r?.kind === 'item' ? r.item : null;
+  if (online && online.type === 'drive' && !online.virtual && hasCopy(online)) return r;
+  return { kind: 'item', item: { ...off, asRef: online ? refOf(online) : null }, offline: true, online: r };
+}
+function onlineLabel(r){
+  if (!r || r.kind === 'missing') return '';
+  if (r.kind === 'url') return hostLabel(r.host) + ' link';
+  if (r.item.virtual) return r.item.type === 'youtube' ? 'YouTube' : 'Drive link';
+  return numLabel(r.item.num) + (r.item.type === 'youtube' ? ' · YouTube' : '');
+}
 function resolveLink(link, cfg = S.cfg){
   if (!link) return null;
   if (link.url){
@@ -1912,9 +2027,9 @@ function catBody(){
   return secs + none + foot;
 }
 function ciRow(sec, ci, idx, curRef){
-  const r = resolveLink(ci.link), ri = resolveLink(ci.intro);
+  const r = ciMain(ci), ri = resolveLink(ci.intro);
   const tags = [...ci.when, ...ci.where, ...ci.pose].filter(k => ICONS[k]).map(k => `<span class="tagi" role="img" title="${TAG_LABEL[k]}" aria-label="${TAG_LABEL[k]}">${ICONS[k]}</span>`).join('');
-  const status = r ? linkStatus(r) : 'No link yet';
+  const status = r?.offline ? `${numLabel(r.item.num)} · <span class="ok">offline ✓</span>${onlineLabel(r.online) ? ` · online: ${esc(onlineLabel(r.online))}` : ''}` : r ? linkStatus(r) : 'No link yet';
   const noteOpen = S.showNotes || S.openNotes.has(ci.id);
   const noteBtn = ci.note ? `<button class="iconbtn ${noteOpen ? 'on' : ''}" data-act="cinote" title="${noteOpen ? 'Hide' : 'Show'} note" aria-expanded="${noteOpen}">${ICONS.note}</button>` : '';
   const selIdx = S.sel.findIndex(x => x.ci === ci.id);
@@ -1941,10 +2056,11 @@ function ciRow(sec, ci, idx, curRef){
     intro += `<div class="ci-intro ci-alt">⇄ <b>${esc(ci.altLabel || 'Alternate')}</b> <span>${linkStatus(ra)}</span>
       ${ra && ra.kind !== 'missing' && !S.catEdit && !S.catSel ? `<button class="btn sm" data-act="cialt">${ra.kind === 'url' ? 'Open ↗' : '▶ Play'}</button>` : ''}</div>`;
   }
-  const isNow = r?.kind === 'item' && refOf(r.item) === curRef;
-  return `<li class="ci ${!r ? 'unlinked' : ''} ${isNow ? 'now' : ''} ${selIdx >= 0 ? 'sel' : ''}" data-sec="${sec.id}" data-ci="${ci.id}" data-ref="${r?.kind === 'item' ? esc(refOf(r.item)) : ''}">
+  const pref = r?.kind === 'item' ? playRef(r.item) : '';
+  const isNow = !!pref && pref === curRef;
+  return `<li class="ci ${!r ? 'unlinked' : ''} ${isNow ? 'now' : ''} ${selIdx >= 0 ? 'sel' : ''}" data-sec="${sec.id}" data-ci="${ci.id}" data-ref="${esc(pref)}">
     <div class="ci-main" ${S.catSel && selectable ? 'data-act="cisel"' : ''}><span class="part">${esc(ci.part || '•')}</span>
-      <div class="ci-text"><div class="ci-title">${esc(ci.title)}</div><div class="ci-meta">${tags}<span>${status}</span>${r?.kind === 'item' && S.lastMap?.[refOf(r.item)] ? `<span class="lastp">· ${relDay(S.lastMap[refOf(r.item)])}</span>` : ''}${r?.kind === 'item' && S.moodMap?.[refOf(r.item)] ? `<span class="lastp" title="Average of ${S.moodMap[refOf(r.item)].n} rating(s)">· ${moodFace(Math.round(S.moodMap[refOf(r.item)].avg))} ${S.moodMap[refOf(r.item)].avg}</span>` : ''}</div></div>
+      <div class="ci-text"><div class="ci-title">${esc(ci.title)}</div><div class="ci-meta">${tags}<span>${status}</span>${pref && S.lastMap?.[pref] ? `<span class="lastp">· ${relDay(S.lastMap[pref])}</span>` : ''}${pref && S.moodMap?.[pref] ? `<span class="lastp" title="Average of ${S.moodMap[pref].n} rating(s)">· ${moodFace(Math.round(S.moodMap[pref].avg))} ${S.moodMap[pref].avg}</span>` : ''}</div></div>
       ${noteBtn}${action}</div>${intro}
     ${ci.note && noteOpen ? `<div class="ci-note">${esc(ci.note)}</div>` : ''}</li>`;
 }
@@ -1967,14 +2083,14 @@ function selectionItems(){
   const out = [];
   for (const { sec, ci: id } of S.sel){
     const { ci } = findCI(sec, id); if (!ci) continue;
-    const r = resolveLink(ci.link); if (r?.kind !== 'item') continue;
+    const r = ciMain(ci); if (r?.kind !== 'item') continue;
     if (S.selIntros){ const ri = resolveLink(ci.intro); if (ri?.kind === 'item') out.push(asQueued(ri.item, `${ci.title} — introduction`)); }
     out.push(asQueued(r.item, ci.title));
   }
   return out;
 }
 function markNowPlaying(){
-  const ref = curItem() ? refOf(curItem()) : '';
+  const ref = playRef(curItem());
   document.querySelectorAll('li.ci').forEach(li => li.classList.toggle('now', !!ref && li.dataset.ref === ref));
 }
 
@@ -2013,8 +2129,27 @@ function openEditor(secId, ciId){
   $('#ci-del').hidden = !ciId;
   editorError('');
   linkHint('ci-link'); linkHint('ci-intro'); linkHint('ci-alt');
+  fillOffSelect(ciId ? S.ciOff.get(ciId) || '' : ''); S.offPrev = $('#ci-off').value;
   $('#cidlg').showModal();
   if (!ciId) $('#ci-title').focus();
+}
+function fillOffSelect(val){
+  const devs = S.dev.filter(isHere).sort((a, b) => a.dn - b.dn);
+  if (val && !devs.some(d => d.id === val)) val = '';
+  $('#ci-off').innerHTML = `<option value="">None — use the link</option>${devs.map(d => `<option value="${d.id}" ${d.id === val ? 'selected' : ''}>${d.num} · ${esc(d.title)}</option>`).join('')}<option value="__add">＋ Add a file from this device…</option>`;
+  $('#ci-off').value = val;
+  offHint();
+}
+/* A library Drive file is kept offline with ⬇ under its own number, so the field isn't needed there. */
+function offHint(){
+  const r = parseLinkInput($('#ci-link').value), it = r.item, v = $('#ci-off').value, h = $('#ci-off-h');
+  const driveLib = it?.type === 'drive' && !it.virtual;
+  $('#ci-offwrap').hidden = driveLib && !v;
+  h.className = 'hint';
+  h.textContent = '';
+  if (driveLib && !v){ h.className = 'hint ok'; return; }
+  if (v) h.textContent = 'Saved on this device only. Other devices play the link above.';
+  else if (it?.type === 'youtube' || r.link?.url) h.textContent = 'YouTube videos can\'t be saved by the player. If you have the file, add it here to play it without internet.';
 }
 function editorError(msg){ const e = $('#ci-err'); e.textContent = msg || ''; e.hidden = !msg; if (msg) e.scrollIntoView({ block: 'nearest' }); }
 async function saveEditor(){
@@ -2031,15 +2166,23 @@ async function saveEditor(){
   const data = { part: $('#ci-part').value.trim(), title, link: L.link, intro: I.link, alt: Al.link, altLabel: $('#ci-altlabel').value.trim(),
     when: checked('ci-when'), where: checked('ci-where'), pose: checked('ci-pose'), note: $('#ci-note').value.replace(/\s+$/, '') };
   const { secId, ciId } = S.dlg;
+  const offVal = $('#ci-off').value === '__add' ? '' : $('#ci-off').value;
+  const cur = ciId ? findCI(secId, ciId).ci : null;
+  const same = cur && Object.keys(data).every(k => JSON.stringify(cur[k] ?? null) === JSON.stringify(data[k] ?? null));
+  const newId = ciId || uid();
   const btn = $('#ci-save'); S.savingEditor = true; btn.disabled = true; btn.textContent = 'Saving…';
-  const ok = await saveCfg(cfg => {
+  const ok = same ? true : await saveCfg(cfg => {
     const { sec, ci } = findCI(secId, ciId, cfg);
     if (!sec) throw new Error('that section was removed by someone else');
     if (ciId){ if (!ci) throw new Error('that meditation was removed by someone else'); Object.assign(ci, data); }
-    else sec.items.push({ id: uid(), ...data });
+    else sec.items.push({ id: newId, ...data });
   });
+  if (ok && (S.ciOff.get(newId) || '') !== offVal){
+    if (offVal) S.ciOff.set(newId, offVal); else S.ciOff.delete(newId);
+    await saveCiOff(); render();
+  }
   S.savingEditor = false; btn.disabled = false; btn.textContent = 'Save';
-  if (ok){ $('#cidlg').close(); toast('Saved'); }
+  if (ok){ $('#cidlg').close(); toast(same ? 'Saved on this device' : 'Saved'); }
   else editorError(`Couldn't save: ${S.lastSaveError || 'unknown error'}. Your changes are still here — check your connection or sign-in and press Save again.`);
 }
 
@@ -2056,7 +2199,7 @@ const liveKey = (folder = S.folderId, prof = S.profileId) => `fp_histlive_${fold
 function beginSession(it){
   endSession();
   if (!it || !S.profileId) return;
-  S.sess = { id: uid(), ref: refOf(it), type: it.type, itemId: it.id, title: it.title, num: it.virtual ? null : it.num, from: S.qLabel || '',
+  S.sess = { id: uid(), ref: playRef(it), type: it.type, itemId: it.id, title: it.title, num: it.virtual ? null : it.num, from: S.qLabel || '',
     start: Date.now(), heard: 0, lastT: null, done: false, viewer: false, dur: it.dur ? Math.round(it.dur / 1000) : null, prof: S.profileId, folder: S.folderId };
 }
 /* Seconds actually played. For Drive files the browser's own record of played ranges is used too,
@@ -2192,8 +2335,8 @@ function lastPlayedMap(p){ const m = {}; for (const e of allHistory(p)) m[e.ref]
 /* ---------- programs ---------- */
 function progTarget(pg){
   const { ci } = findCI(pg.sec, pg.ci);
-  const r = ci ? resolveLink(ci.link) : null;
-  return { ci, r, ref: r?.kind === 'item' ? refOf(r.item) : null, title: ci?.title || pg.title, part: ci?.part || '' };
+  const r = ci ? ciMain(ci) : null;
+  return { ci, r, ref: r?.kind === 'item' ? playRef(r.item) : null, title: ci?.title || pg.title, part: ci?.part || '' };
 }
 function progProgress(pg, p, H = allHistory(p)){
   const { ref } = progTarget(pg);
@@ -2244,7 +2387,7 @@ function programCard(p){
 function openProgramDialog(preset){
   const p = curProfile();
   const opts = S.cfg.catalog?.sections.map(sec => {
-    const items = sec.items.filter(ci => resolveLink(ci.link)?.kind === 'item');
+    const items = sec.items.filter(ci => ciMain(ci)?.kind === 'item');
     return items.length ? `<optgroup label="${esc(sec.title)}">${items.map(ci => `<option value="${sec.id}|${ci.id}" ${preset === ci.id ? 'selected' : ''}>${esc((ci.part ? ci.part + ' · ' : '') + ci.title)}</option>`).join('')}</optgroup>` : '';
   }).join('') || '';
   $('#pg-ci').innerHTML = opts || '<option value="">No meditations with a link yet</option>';
@@ -2283,9 +2426,9 @@ function rightNowList(p){
     out.push({ kind: 'playlist', pl, score: 90, why: ['Planned for today', `${pl.items.length} item${pl.items.length === 1 ? '' : 's'}`] });
   }
   for (const sec of S.cfg.catalog?.sections || []) for (const ci of sec.items){
-    const r = resolveLink(ci.link);
+    const r = ciMain(ci);
     if (r?.kind !== 'item' || (r.item.virtual ? S.offline : !playable(r.item))) continue;
-    const ref = refOf(r.item), why = []; let score = hashStr(ci.id + today) % 100 / 1000;
+    const ref = playRef(r.item), why = []; let score = hashStr(ci.id + today) % 100 / 1000;
     const prog = progs.find(x => x.pg.ci === ci.id);
     if (prog){ score += 100; why.push(`Program · day ${prog.g.dayNo} of ${prog.pg.days}`); }
     if (!prog){
@@ -2599,11 +2742,11 @@ document.addEventListener('click', async e => {
         if (S.showNotes){ S.showNotes = false; store.set('fp_shownotes', null); sec.items.forEach(x => x.note && x.id !== ci.id && S.openNotes.add(x.id)); }
         else S.openNotes.has(ci.id) ? S.openNotes.delete(ci.id) : S.openNotes.add(ci.id);
         render();
-      } else if (a === 'ciplay') openLink(ci.link, ci.title);
+      } else if (a === 'ciplay'){ const r = ciMain(ci); if (r?.offline) startQueue([r.item], ci.title); else openLink(ci.link, ci.title); }
       else if (a === 'ciintro') openLink(ci.intro, `${ci.title} — introduction`);
       else if (a === 'cialt') openLink(ci.alt, `${ci.title} — ${ci.altLabel || 'alternate'}`);
       else if (a === 'ciboth'){
-        const r = resolveLink(ci.link), ri = resolveLink(ci.intro);
+        const r = ciMain(ci), ri = resolveLink(ci.intro);
         if (r?.kind === 'item' && ri?.kind === 'item') startQueue([asQueued(ri.item, `${ci.title} — introduction`), asQueued(r.item, ci.title)], ci.title);
       } else if (a === 'ciedit') openEditor(sec.id, ci.id);
       else if (a === 'cimove'){
@@ -2623,7 +2766,7 @@ document.addEventListener('click', async e => {
     }
     case 'secplay': {
       const sec = S.cfg.catalog.sections.find(s => s.id === b.dataset.sec);
-      startQueue(sec.items.map(ci => [ci, resolveLink(ci.link)]).filter(([, r]) => r?.kind === 'item').map(([ci, r]) => asQueued(r.item, ci.title)), sec.title); break;
+      startQueue(sec.items.map(ci => [ci, ciMain(ci)]).filter(([, r]) => r?.kind === 'item').map(([ci, r]) => asQueued(r.item, ci.title)), sec.title); break;
     }
     case 'secadd': openEditor(b.dataset.sec, null); break;
     case 'secnew': {
@@ -2735,6 +2878,9 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'localpick': $('#localpick').click(); break;
+    case 'backup': saveBlob(new Blob([backupHtml(S.cfg)], { type: 'text/html' }), `meditation-player-backup-${dateStamp()}.html`); toast('Backup downloaded — keep it somewhere safe', 4000); break;
+    case 'backupcsv': saveBlob(new Blob([backupCsv(S.cfg)], { type: 'text/csv' }), `meditation-catalog-${dateStamp()}.csv`); break;
+    case 'restore': $('#restorepick').click(); break;
     case 'offl': { const it = itemByNum(n); if (it?.type === 'drive') openOffDlg(it); break; }
     case 'offdl': { const it = offItem(); if (it){ S.offErr = null; downloadCopy(it); } break; }
     case 'offcancel': S.dl?.ctrl.abort(); break;
@@ -2825,6 +2971,23 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'restorepick'){ const f = e.target.files?.[0]; e.target.value = ''; if (f) restoreFrom(f); return; }
+  if (e.target.id === 'ci-off'){
+    if (e.target.value === '__add'){ e.target.value = S.offPrev || ''; $('#cioffpick').click(); }
+    else S.offPrev = e.target.value;
+    offHint(); return;
+  }
+  if (e.target.id === 'cioffpick'){
+    const files = e.target.files; if (!files?.length) return;
+    const before = new Set(S.dev.map(d => d.id));
+    addLocalFiles([files[0]]).then(() => {
+      e.target.value = '';
+      const added = S.dev.find(d => !before.has(d.id))
+        || S.dev.find(d => d.file === files[0].name && d.size === files[0].size && isHere(d));   // already on this device
+      fillOffSelect(added?.id || S.offPrev || ''); S.offPrev = $('#ci-off').value;
+    });
+    return;
+  }
   if (e.target.id === 'copypick'){
     const f = e.target.files?.[0], it = offItem(); e.target.value = '';
     if (!f || !it) return;
@@ -2852,7 +3015,7 @@ document.addEventListener('input', e => {
   else if (e.target.id === 'catq'){ S.catQ = e.target.value; rerenderCatalog(); }
   else if (e.target.id === 'ed-name' && S.editing){ S.editing.name = e.target.value; }
   else if (e.target.id === 'pickq'){ S.pickQ = e.target.value; $('#picklist').innerHTML = pickListHtml(); }
-  else if (['ci-link', 'ci-intro', 'ci-alt'].includes(e.target.id)) linkHint(e.target.id);
+  else if (['ci-link', 'ci-intro', 'ci-alt'].includes(e.target.id)){ linkHint(e.target.id); if (e.target.id === 'ci-link') offHint(); }
   else if (e.target.id === 'quick') S.quick = e.target.value;
 });
 document.addEventListener('keydown', e => {
