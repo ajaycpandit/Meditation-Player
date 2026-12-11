@@ -203,6 +203,13 @@ code{background:var(--chip);padding:.05rem .35rem;border-radius:6px}
 .drvnote a.btn{text-decoration:none;display:inline-flex;align-items:center;font-size:.85rem;padding:.3rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
 .offchip{color:var(--warn);border-color:var(--warn)}
 .libnote{margin:-.3rem 0 .4rem;font-size:.85rem}
+.picktabs{display:flex;gap:.4rem;margin:.6rem 0 .3rem}
+.picklist{max-height:min(60vh,34rem);overflow:auto;margin-top:.2rem}
+.picklist li .t{white-space:normal}
+.pickgrp{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);padding-top:.8rem!important;border-top:0!important}
+.picked{font-size:.85rem;white-space:nowrap}
+.bynum{margin-top:.8rem;font-size:.9rem}
+.bynum summary{cursor:pointer;color:var(--mute)}
 .acts{display:flex;gap:.4rem;flex:0 0 auto;align-items:center}
 @media (max-width:560px){
   #librows li,#devrows li{flex-wrap:wrap}
@@ -274,6 +281,17 @@ code{background:var(--chip);padding:.05rem .35rem;border-radius:6px}
 .list .hs{display:block;font-size:.8rem;color:var(--mute)}
 .list li .t b{font-weight:700}
 #progdlg{width:min(520px,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card-solid);color:var(--ink);padding:1.3rem;box-shadow:var(--shadow),var(--glow)}
+#offdlg{width:min(520px,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card-solid);color:var(--ink);padding:1.3rem;box-shadow:var(--shadow),var(--glow)}
+#offdlg::backdrop{background:rgba(5,8,25,.62);backdrop-filter:blur(3px)}
+#offdlg h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.6rem;font-weight:600;margin:0 0 .5rem}
+#offdlg .opts{display:grid;gap:.55rem;margin:.8rem 0}
+#offdlg .opts .btn{justify-content:flex-start;text-align:left}
+#offdlg .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:.5rem 0}
+#offdlg .bar i{display:block;height:100%;background:var(--gold,#e8c36a)}
+.src.offl{color:#9be3b0;border-color:rgba(155,227,176,.45)}
+.src.offl.old{color:#f3c97a;border-color:rgba(243,201,122,.5)}
+.btn.sm.offon{border-color:rgba(155,227,176,.6);color:#9be3b0}
+#copypick{display:none}
 #progdlg::backdrop{background:rgba(5,8,25,.62);backdrop-filter:blur(3px)}
 #progdlg h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.7rem;font-weight:600;margin:0 0 .6rem}
 #progdlg label.f{display:grid;gap:.3rem;margin:.6rem 0;font-size:.85rem;color:var(--mute);font-weight:600}
@@ -374,6 +392,8 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
   <div class="row" style="margin-top:.9rem"><button type="button" class="btn pri" data-act="cisave" id="ci-save">Save</button><button type="button" class="btn" data-act="ciclose">Cancel</button><span class="sp"></span><button type="button" class="btn danger" data-act="cidelete" id="ci-del">Delete</button></div>
 </dialog>
 
+<dialog id="offdlg" aria-labelledby="off-h"><div id="offbody"></div></dialog>
+<input type="file" id="copypick" accept="video/*,audio/*,.mp4,.m4v,.mov,.m4a,.mp3,.aac,.wav,.ogg,.opus,.flac">
 <dialog id="progdlg" aria-labelledby="pg-h">
   <h2 id="pg-h">New practice program</h2>
   <label class="f">Meditation<select id="pg-ci"></select></label>
@@ -520,7 +540,7 @@ async function setupSW(){
   navigator.serviceWorker.addEventListener('message', e => {
     if (e.data?.type === 'auth-expired'){
       S.tokenExp = 0;
-      if (curItem()?.type === 'drive' && !$('#vid').hidden && !S.resumeAt) S.resumeAt = $('#vid').currentTime || 0;
+      if (curItem()?.type === 'drive' && !S.fromCopy && !$('#vid').hidden && !S.resumeAt) S.resumeAt = $('#vid').currentTime || 0;
       showAuthBanner();
     }
   });
@@ -881,28 +901,48 @@ function playCurrent(){
   // so a long meditation doesn't stop halfway.
   if (it.type === 'drive' && navigator.userActivation?.isActive && tokenClient && S.token && !pendingTok && S.tokenExp - Date.now() < 30 * 60e3)
     requestToken('').catch(() => {});
+  S.fromCopy = false;
   if (it.type === 'local'){
-    try { ytPlayer?.stopVideo?.(); } catch {}
-    ytw.hidden = true; vid.hidden = false; showTapToPlay(false);
-    showAudioArt(it.media === 'audio' ? it : null);
-    idbGet('files', it.id).then(blob => {
-      if (curItem() !== it) return;
-      if (!blob){
-        S.localIds.delete(it.id);
-        showDiag(`#${it.num} isn't saved on this device any more (the browser cleared it). Add it again from Library → Files on this device.`);
-        if (S.qi + 1 < S.queue.length) setTimeout(next, 3000);
-        return;
-      }
-      setLocalURL(URL.createObjectURL(blob));
-      vid.src = S.localURL;
-      vid.play().then(() => showTapToPlay(false)).catch(e => { if (e.name === 'NotAllowedError') showTapToPlay(true); });
-    }).catch(e => showDiag(`Couldn't read #${it.num} from this device: ${e.message}`));
+    playBlob(it, it.id, () => {
+      S.localIds.delete(it.id);
+      showDiag(`#${it.num} isn't saved on this device any more (the browser cleared it). Add it again from Library → Files on this device.`);
+      if (S.qi + 1 < S.queue.length) setTimeout(next, 3000);
+    });
     renderPlayer(); return;
   }
+  // A Drive file kept on this device plays from here: no internet needed, and it doesn't count
+  // toward Drive's download limit for the file.
+  if (hasCopy(it)){
+    S.fromCopy = true;
+    playBlob(it, copyKey(it.id), () => {
+      S.localIds.delete(copyKey(it.id)); S.fromCopy = false; renderPlayer();
+      if (!S.offline){ toast(`The copy of #${it.num} on this device was cleared — streaming from Drive`, 4000); playDriveNow(it); }
+      else { showDiag(`#${it.num}'s copy on this device was cleared by the browser, and there's no internet to stream it.`); if (S.qi + 1 < S.queue.length) setTimeout(next, 3000); }
+    });
+    renderPlayer(); return;
+  }
+  playDriveNow(it);
+  renderPlayer();
+}
+function playBlob(it, key, onMissing){
+  const vid = $('#vid');
+  try { ytPlayer?.stopVideo?.(); } catch {}
+  $('#ytwrap').hidden = true; vid.hidden = false; showTapToPlay(false);
+  showAudioArt(it.media === 'audio' ? it : null);
+  idbGet('files', key).then(blob => {
+    if (curItem() !== it) return;
+    if (!blob) return onMissing();
+    setLocalURL(URL.createObjectURL(blob));
+    vid.src = S.localURL;
+    vid.play().then(() => showTapToPlay(false)).catch(e => { if (e.name === 'NotAllowedError') showTapToPlay(true); });
+  }).catch(e => showDiag(`Couldn't read #${it.num} from this device: ${e.message}`));
+}
+function playDriveNow(it){
+  const vid = $('#vid'), ytw = $('#ytwrap');
   if (it.type === 'drive' && (it.noDownload || it.preferViewer || S.viewOnly.has(it.id))){
     try { ytPlayer?.stopVideo?.(); } catch {}
     ytw.hidden = true;
-    playDriveViewer(it); renderPlayer(); return;
+    playDriveViewer(it); return;
   }
   if (it.type === 'drive'){
     try { ytPlayer?.stopVideo?.(); } catch {}
@@ -929,7 +969,6 @@ function playCurrent(){
     showAudioArt(null); showTapToPlay(false);
     ensureYT().then(p => { p.loadVideoById(it.id); repaintEmbed(p.getIframe?.()); }).catch(() => { toast('YouTube player failed to load — skipping'); setTimeout(next, 1500); });
   }
-  renderPlayer();
 }
 /* ---------- keep Drive streams moving ----------
    This player streams the original file; Drive's own player streams a lighter version. If the
@@ -1036,6 +1075,13 @@ function setupVideoEvents(){
   vid.addEventListener('seeking', () => { if (S.sess) S.sess.lastT = null; });
   vid.addEventListener('error', async () => {
     const it = curItem();
+    if (S.fromCopy && it?.type === 'drive' && vid.getAttribute('src')){
+      S.fromCopy = false; renderPlayer();
+      if (!S.offline){ toast(`The copy of #${it.num} on this device couldn't play — streaming from Drive`, 4000); playDriveNow(it); return; }
+      showDiag(`#${it.num} "${it.title}": the copy on this device couldn't play — this browser may not support the file's format.`);
+      if (S.qi + 1 < S.queue.length || S.loop) setTimeout(next, 2500);
+      return;
+    }
     if (it?.type === 'local' && vid.getAttribute('src')){
       const more = S.qi + 1 < S.queue.length || S.loop;
       showDiag(`#${it.num} "${it.title}" couldn't play on this device — this browser may not support the file's format.`);
@@ -1059,7 +1105,7 @@ function setupVideoEvents(){
   vid.addEventListener('playing', () => showDiag(''));
   setInterval(() => {   // watchdog: playing but the position hasn't moved for 12 s → stuck
     const it = curItem();
-    if (!it || it.type !== 'drive' || vid.hidden || !vid.getAttribute('src') || vid.paused || vid.ended){ S.stallT0 = 0; return; }
+    if (!it || it.type !== 'drive' || S.fromCopy || vid.hidden || !vid.getAttribute('src') || vid.paused || vid.ended){ S.stallT0 = 0; return; }
     if (vid.currentTime !== S.lastPos){ S.lastPos = vid.currentTime; S.stallT0 = 0; return; }
     S.stallT0 ||= Date.now();
     if (Date.now() - S.stallT0 > 12000){ S.stallT0 = 0; onStall(it, 'while loading'); }
@@ -1112,7 +1158,7 @@ function srcLabel(it){
 function itemRow(it, actions){
   const localNote = it.type !== 'local' ? '' : !S.localIds.has(it.id) ? ` <span class="warn">(copy cleared by the browser)</span> <button class="btn sm" data-act="localre" data-id="${esc(it.id)}">Add it again</button>` : '';
   return `<li><span class="num">${it.num}</span><span class="src ${it.type === 'youtube' ? 'yt' : ''}">${srcLabel(it)}</span>
-    <span class="t" title="${esc(it.title)}">${esc(it.title)}${localNote}${it.missing ? ' <span class="warn">(missing from Drive)</span>' : ''}${it.noDownload ? ' <span class="src" title="Downloads are turned off for this file; it plays in Google Drive\'s own viewer">view-only</span>' : ''}</span><span class="acts">${actions}</span></li>`;
+    <span class="t" title="${esc(it.title)}">${esc(it.title)}${localNote}${it.missing ? ' <span class="warn">(missing from Drive)</span>' : ''}${hasCopy(it) ? (copyOld(it) ? ' <span class="src offl old" title="The file in Drive has changed since this copy was saved">offline · older copy</span>' : ' <span class="src offl" title="Kept on this device — plays without internet">offline ✓</span>') : ''}${it.noDownload ? ' <span class="src" title="Downloads are turned off for this file; it plays in Google Drive\'s own viewer">view-only</span>' : ''}</span><span class="acts">${actions}</span></li>`;
 }
 /* Keep the floating catalog bar just under the header (its height changes with font size and wrapping). */
 function setHeaderVar(){ const h = document.querySelector('header.top'); if (h?.offsetHeight) document.documentElement.style.setProperty('--hdrh', h.offsetHeight + 'px'); }
@@ -1163,7 +1209,8 @@ function libRows(device = false){
   return items.map(it => itemRow(it, `
     <button class="btn sm" data-act="playone" data-n="${it.num}" ${playable(it) ? '' : 'disabled'} title="Play now">▶</button>
     <button class="btn sm" data-act="enqueue" data-n="${it.num}" ${playable(it) ? '' : 'disabled'} title="Add to queue">＋</button>
-    ${device ? '' : `<button class="btn sm" data-act="renumber" data-n="${it.num}" title="Change number">#</button>`}
+    ${it.type === 'drive' && !it.missing ? `<button class="btn sm${hasCopy(it) ? ' offon' : ''}" data-act="offl" data-n="${it.num}" title="${hasCopy(it) ? 'Saved on this device' : 'Keep offline on this device'}">${S.dl?.id === it.id ? Math.round(100 * S.dl.got / (S.dl.total || 1)) + '%' : hasCopy(it) ? '✓' : '⬇'}</button>` : ''}
+    <button class="btn sm" data-act="renumber" data-n="${it.num}" title="Change number">#</button>
     <button class="btn sm" data-act="rename" data-n="${it.num}" title="Rename">✎</button>
     ${it.type === 'youtube' || it.type === 'local' || it.missing ? `<button class="btn sm danger" data-act="remove" data-n="${it.num}" title="Remove">✕</button>` : ''}`)).join('')
     || `<li class="mute">${f ? 'No files match.' : device ? 'No files saved on this device yet.' : 'No files yet.'}</li>`;
@@ -1174,7 +1221,7 @@ function viewLibrary(){
   return `
   <div class="row" style="margin:1rem 0 .2rem"><input id="filter" placeholder="Search by name or number (12, D3)" value="${esc(S.filter)}"></div>
   <div class="card"><h2>Online · Google Drive & YouTube · ${online}</h2>
-    <p class="mute libnote">Shared with the family. Numbers 1, 2, 3…</p>
+    <p class="mute libnote">Shared with the family. Numbers 1, 2, 3… Tap ⬇ to keep a Drive file on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} under the same number: it then plays without internet and even when Drive has paused downloads of it.</p>
     <ul class="list" id="librows">${libRows()}</ul>
     <div class="row" style="margin-top:.8rem"><button class="btn" data-act="sync" ${S.syncing || S.offline ? 'disabled' : ''}>${S.syncing ? 'Syncing…' : '↻ Sync Drive folder'}</button>
       <input id="yturl" placeholder="Add a YouTube link" style="flex:1;min-width:12rem"><button class="btn" data-act="addyt">Add</button></div>
@@ -1182,7 +1229,7 @@ function viewLibrary(){
     <p class="mute" style="font-size:.85rem">New video and audio files (.mp4, .m4a, .mp3 …) added to the Drive folder get the next number when you sync. Numbers only change when you change them with the # button; playlists follow automatically.</p>
   </div>
   <div class="card"><h2>Offline · On this device · ${S.dev.length}</h2>
-    <p class="mute libnote">Saved in the player on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} only, so they play without internet. Their own numbers, D1, D2…, so the shared numbers above never change.${/iPhone|iPad/.test(navigator.userAgent) ? ' Adding opens the Files app, including iCloud Drive.' : ''}</p>
+    <p class="mute libnote">Saved in the player on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} only, so they play without internet. Their own numbers, D1, D2…, so the shared numbers above never change. Change a number with #. For a file that's also in the Drive folder, use ⬇ next to it above instead: it keeps its shared number.${/iPhone|iPad/.test(navigator.userAgent) ? ' Adding opens the Files app, including iCloud Drive.' : ''}</p>
     <ul class="list" id="devrows">${libRows(true)}</ul>
     <div class="row" style="margin-top:.8rem"><button class="btn pri" data-act="localpick">＋ Add files from this device</button></div>
     <input type="file" id="localpick" multiple accept="video/*,audio/*,.mp4,.m4v,.mov,.m4a,.mp3,.aac,.wav,.ogg,.opus,.flac">
@@ -1211,19 +1258,56 @@ function viewPlaylists(p){
   </div>
   ${viewCalendar(p)}`;
 }
+function edListHtml(){
+  const e = S.editing;
+  const ctl = i => `<button class="btn sm" data-act="ed-up" data-i="${i}" aria-label="Move up">↑</button><button class="btn sm" data-act="ed-down" data-i="${i}" aria-label="Move down">↓</button><button class="btn sm danger" data-act="ed-del" data-i="${i}" aria-label="Remove">✕</button>`;
+  return e.items.map((n, i) => { const it = itemByNum(n);
+    return it ? itemRow(it, ctl(i)) : `<li><span class="num">${n}</span><span class="t warn">Not in library${isDevNum(String(n)) ? ' (or on another device)' : ''}</span><span class="acts">${ctl(i)}</span></li>`; }).join('')
+    || '<li class="mute">Empty — pick meditations or files below.</li>';
+}
+/* What can be added: catalog meditations (by name) whose link is a library file, or any library / device file. */
+function pickListHtml(){
+  const q = (S.pickQ || '').trim().toLowerCase(), counts = {};
+  S.editing.items.forEach(n => { counts[String(n)] = (counts[String(n)] || 0) + 1; });
+  const hit = (...t) => !q || t.join(' ').toLowerCase().includes(q);
+  const row = (it, label, sub) => { const c = counts[String(it.num)];
+    return `<li><span class="num">${it.num}</span><span class="t"><b>${esc(label)}</b>${sub ? `<span class="hs">${esc(sub)}</span>` : ''}</span>
+      ${c ? `<span class="ok picked" title="Already in this playlist">✓${c > 1 ? ' ×' + c : ''}</span>` : ''}
+      <button class="btn sm pri" data-act="ed-pick" data-n="${it.num}" aria-label="Add ${esc(label)}">＋</button></li>`; };
+  if (S.pickTab === 'files'){
+    const files = [...S.cfg.items.filter(i => i.type !== 'local' && !i.missing).sort((a, b) => a.num - b.num), ...S.dev.slice().sort((a, b) => a.dn - b.dn)]
+      .filter(it => hit(it.title, it.num));
+    return files.map(it => row(it, it.title, it.type === 'local' ? 'On this device' : it.type === 'youtube' ? 'YouTube' : it.media === 'audio' ? 'Audio · Drive' : 'Drive')).join('')
+      || `<li class="mute">${q ? 'No files match.' : 'No files yet.'}</li>`;
+  }
+  const html = (S.cfg.catalog?.sections || []).map(sec => {
+    const rows = sec.items.map(ci => { const r = resolveLink(ci.link); return r?.kind === 'item' && !r.item.virtual ? { ci, it: r.item } : null; })
+      .filter(x => x && hit(x.ci.part, x.ci.title, sec.title, x.it.num, x.it.title));
+    return rows.length ? `<li class="pickgrp">${esc(sec.title)}</li>${rows.map(({ ci, it }) => row(it, ci.title, `${ci.part ? ci.part + ' · ' : ''}${it.title}`)).join('')}` : '';
+  }).join('');
+  return html || `<li class="mute">${q ? 'No meditations match.' : 'No catalog meditations are linked to a file yet — use “All files”.'}</li>`;
+}
 function viewEditor(){
   const e = S.editing;
+  S.pickTab ||= 'catalog';
   return `
   <div class="card"><h2>${e.id ? 'Edit playlist' : 'New playlist'}</h2>
     <input id="ed-name" placeholder="Playlist name" value="${esc(e.name)}">
-    <div class="row" style="margin:.75rem 0"><input id="ed-add" inputmode="numeric" placeholder="Add numbers: 3, 5-8, 12"><button class="btn" data-act="ed-add">Add</button></div>
-    <ol class="list">${e.items.map((n, i) => { const it = itemByNum(n);
-      return it ? itemRow(it, ctl(i)) : `<li><span class="num">${n}</span><span class="t warn">Not in library</span>${ctl(i)}</li>`; }).join('') || '<li class="mute">Empty — add numbers above.</li>'}</ol>
+    <ol class="list" id="edlist" style="margin-top:.6rem">${edListHtml()}</ol>
     <div class="row" style="margin-top:1rem"><button class="btn pri" data-act="ed-save">Save</button><button class="btn" data-act="ed-cancel">Cancel</button>
       ${e.id ? '<button class="btn danger" data-act="ed-delete">Delete playlist</button>' : ''}</div>
+  </div>
+  <div class="card pickcard"><h2>Add to this playlist · <span id="edcount">${e.items.length}</span> in it</h2>
+    <input id="pickq" type="search" placeholder="Search meditations and files…" value="${esc(S.pickQ || '')}" aria-label="Search">
+    <div class="picktabs" role="tablist">
+      <button class="fchip ${S.pickTab === 'catalog' ? 'on' : ''}" role="tab" aria-selected="${S.pickTab === 'catalog'}" data-act="ed-tab" data-tab2="catalog">Catalog</button>
+      <button class="fchip ${S.pickTab === 'files' ? 'on' : ''}" role="tab" aria-selected="${S.pickTab === 'files'}" data-act="ed-tab" data-tab2="files">All files</button></div>
+    <ul class="list picklist" id="picklist">${pickListHtml()}</ul>
+    <details class="bynum"${S.byNum ? ' open' : ''}><summary>Or add by number</summary>
+      <div class="row" style="margin-top:.5rem"><input id="ed-add" placeholder="e.g. 3, 5-8, D2"><button class="btn" data-act="ed-add">Add</button></div></details>
   </div>`;
-  function ctl(i){ return `<button class="btn sm" data-act="ed-up" data-i="${i}">↑</button><button class="btn sm" data-act="ed-down" data-i="${i}">↓</button><button class="btn sm danger" data-act="ed-del" data-i="${i}">✕</button>`; }
 }
+function refreshEditor(){ $('#edlist').innerHTML = edListHtml(); $('#picklist').innerHTML = pickListHtml(); $('#edcount').textContent = S.editing.items.length; }
 function viewSettings(p){
   return `
   <div class="card"><h2>Profile</h2>
@@ -1243,7 +1327,7 @@ function renderPlayer(){
   const it = curItem();
   markNowPlaying();
   if (!it){ $('#player').hidden = true; return; }
-  $('#now').innerHTML = `<span class="num">${it.num}</span> <b>${esc(it.title)}</b> <span class="mute">· ${S.qi + 1} of ${S.queue.length}${S.qLabel && S.qLabel !== it.title ? ' · ' + esc(S.qLabel) : ''}</span>`;
+  $('#now').innerHTML = `<span class="num">${it.num}</span> <b>${esc(it.title)}</b>${S.fromCopy ? ' <span class="src offl" title="Playing the copy kept on this device">on this device</span>' : ''} <span class="mute">· ${S.qi + 1} of ${S.queue.length}${S.qLabel && S.qLabel !== it.title ? ' · ' + esc(S.qLabel) : ''}</span>`;
   $('#loopbtn').textContent = 'Loop: ' + (S.loop ? 'on' : 'off');
   $('#queue').innerHTML = S.queue.map((q, i) => `<li class="${i === S.qi ? 'cur' : ''}"><span class="num">${q.num}</span><span class="t">${esc(q.title)}</span><button class="btn sm" data-act="jump" data-i="${i}">▶</button></li>`).join('');
 }
@@ -1286,6 +1370,7 @@ S.localIds = new Set(); S.dev = [];
 const devItem = d => ({ type: 'local', id: d.id, num: 'D' + d.n, dn: d.n, title: d.title, file: d.file, size: d.size, media: d.media, deviceId: DEVICE_ID });
 async function loadLocalIndex(){
   try { S.localIds = new Set(await idbKeys('files')); } catch { S.localIds = new Set(); }
+  try { S.copies = new Map(Object.entries((await idbGet('meta', 'copies')) || {})); } catch { S.copies = new Map(); }
   try { S.dev = ((await idbGet('meta', 'devitems')) || []).map(devItem); } catch { S.dev = []; }
 }
 function saveDev(){
@@ -1319,6 +1404,7 @@ async function migrateLegacyLocal(){
 function playable(it){
   if (!it || it.missing) return false;
   if (it.type === 'local') return isHere(it);
+  if (hasCopy(it)) return true;
   return !S.offline;
 }
 function cacheCfg(){
@@ -1367,8 +1453,8 @@ async function updateStorageInfo(){
   const el = $('#storageinfo'); if (!el || !navigator.storage?.estimate) return;
   try {
     const [{ usage = 0, quota = 0 }, persisted] = await Promise.all([navigator.storage.estimate(), navigator.storage.persisted?.() ?? false]);
-    const mine = S.dev.filter(isHere);
-    el.innerHTML = `${mine.length} file${mine.length === 1 ? '' : 's'} saved on this device · using ${fmtBytes(usage)} of about ${fmtBytes(quota)} this browser allows. `
+    const mine = S.dev.filter(isHere), cps = S.cfg.items.filter(hasCopy).length;
+    el.innerHTML = `${[mine.length || !cps ? `${mine.length} device file${mine.length === 1 ? '' : 's'}` : '', cps ? `${cps} Drive file${cps === 1 ? '' : 's'} kept offline` : ''].filter(Boolean).join(' + ')} on this device · using ${fmtBytes(usage)} of about ${fmtBytes(quota)} this browser allows. `
       + (persisted ? '<span class="ok">Protected from automatic cleanup.</span>'
                    : '<span class="warn">The browser may clear these copies if the player isn\'t opened for a while — on iPhone, add it to your Home Screen (Share → Add to Home Screen) to keep them.</span>');
   } catch {}
@@ -1398,6 +1484,127 @@ async function addLocalFiles(fileList, replaceId){
   for (const a of added){ const d = devItem({ id: a.id, n: nextDevNum(), title: a.name.replace(/\.[^.]+$/, ''), file: a.name, size: a.size, media: a.media }); S.dev.push(d); nums.push(d.num); }
   await saveDev();
   toast(`Added ${nums.join(', ')} on this device${dupes.length ? ` (${dupes.length} already here)` : ''}`, 4000);
+}
+/* ---------- Drive files kept offline ----------
+   A copy of a shared Drive file saved on this device, under the SAME number (#3 stays #3).
+   Playback uses the copy first, so it works with no internet and when Drive has paused
+   downloads of the file ("download limit"). Copies are per device; nothing is shared. */
+S.copies = new Map();   // Drive file id -> { size, dsize (Drive size when saved), at, how }
+const copyKey = id => 'c:' + id;
+const hasCopy = it => it?.type === 'drive' && S.copies.has(it.id) && S.localIds.has(copyKey(it.id));
+const copyOld = it => { const c = S.copies.get(it.id); return !!(c && it.size && c.dsize && Number(it.size) !== Number(c.dsize)); };
+const saveCopies = () => idbPut('meta', 'copies', Object.fromEntries(S.copies)).catch(e => toast('Couldn\'t save the offline list: ' + e.message, 5000));
+async function putCopy(it, blob, how){
+  try { await navigator.storage?.persist?.(); } catch {}
+  await idbPut('files', copyKey(it.id), blob);
+  S.localIds.add(copyKey(it.id));
+  S.copies.set(it.id, { size: blob.size, dsize: it.size ? Number(it.size) : null, at: Date.now(), how });
+  await saveCopies();
+}
+async function removeCopy(it){
+  await idbDel('files', copyKey(it.id)).catch(() => {});
+  S.localIds.delete(copyKey(it.id)); S.copies.delete(it.id); await saveCopies();
+}
+function driveErrText(msg){
+  if (/quota|limit|too many/i.test(msg)) return 'Google Drive has paused downloads of this file for now (too many plays or downloads recently). Try again later, or choose the same file from this device below.';
+  if (/cannot be downloaded|cannotDownload/i.test(msg)) return 'The owner turned off downloads for this file, so it can\'t be saved from Drive. Choose the same file from this device below.';
+  return 'Drive said: ' + msg;
+}
+async function downloadCopy(it){
+  if (S.offline) return toast('You\'re offline — connect to the internet to save a copy from Drive', 4500);
+  if (!tokenValid()) return withToken(() => downloadCopy(it));
+  if (S.dl) return toast('Another file is still being saved — wait for it to finish', 3500);
+  const ctrl = new AbortController();
+  S.dl = { id: it.id, got: 0, total: Number(it.size) || 0, ctrl };
+  renderOffDlg(it); refreshDlRow(it);
+  try {
+    const r = await api(`${API}/files/${encodeURIComponent(it.id)}?alt=media&supportsAllDrives=true`, { signal: ctrl.signal });
+    S.dl.total = Number(r.headers.get('Content-Length')) || S.dl.total;
+    const parts = [], rd = r.body.getReader(); let last = 0;
+    for (;;){
+      const { done, value } = await rd.read(); if (done) break;
+      parts.push(value); S.dl.got += value.length;
+      if (Date.now() - last > 400){ last = Date.now(); renderOffDlg(it, true); refreshDlRow(it); }
+    }
+    const type = r.headers.get('Content-Type') || (it.media === 'audio' ? 'audio/mp4' : 'video/mp4');
+    const blob = new Blob(parts, { type });
+    if (it.size && blob.size !== Number(it.size)) throw new Error(`the download stopped early (${fmtBytes(blob.size)} of ${fmtBytes(Number(it.size))})`);
+    await putCopy(it, blob, 'drive');
+    S.dl = null;
+    toast(`#${it.num} is kept on this device — it plays without internet`, 4000);
+  } catch (e){
+    const cancelled = e.name === 'AbortError';
+    S.dl = null;
+    if (!cancelled){ S.offErr = { id: it.id, text: e instanceof AuthErr ? 'Your Google sign-in expired — sign in again, then retry.' : /storage|quota.*exceeded|QuotaExceeded/i.test(e.name + e.message) && !/download/i.test(e.message) ? 'There isn\'t enough storage on this device for this file.' : driveErrText(e.message) }; }
+    toast(cancelled ? 'Stopped — nothing was saved' : `Couldn't save #${it.num} for offline`, 3500);
+  }
+  if ($('#offdlg').open && S.offId === it.id) renderOffDlg(it);
+  render();
+}
+function refreshDlRow(it){
+  const b = document.querySelector(`#librows [data-act="offl"][data-n="${it.num}"]`);
+  if (b && S.dl?.id === it.id) b.textContent = Math.round(100 * S.dl.got / (S.dl.total || 1)) + '%';
+}
+/* Device files (D-numbers) that may be the same file: same size first. */
+function devMatches(it){
+  const sz = Number(it.size) || -1, norm = t => String(t || '').toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/g, '');
+  return S.dev.filter(isHere).map(d => ({ d, same: d.size === sz, name: norm(d.file || d.title) === norm(it.file || it.title) }))
+    .sort((a, b) => (b.same - a.same) || (b.name - a.name) || a.d.dn - b.d.dn);
+}
+function renderOffDlg(it, progressOnly){
+  if (!$('#offdlg').open || S.offId !== it.id) return;
+  const dl = S.dl?.id === it.id ? S.dl : null, pct = dl ? Math.round(100 * dl.got / (dl.total || 1)) : 0;
+  if (progressOnly && dl && $('#offprog')){ $('#offprog').innerHTML = `<div class="bar"><i style="width:${pct}%"></i></div>Saving… ${fmtBytes(dl.got)}${dl.total ? ' of ' + fmtBytes(dl.total) : ''}`; return; }
+  const c = S.copies.get(it.id), have = hasCopy(it), err = S.offErr?.id === it.id ? S.offErr.text : '';
+  const where = /iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer';
+  const matches = devMatches(it);
+  $('#offbody').innerHTML = `<h2 id="off-h">#${it.num} · ${esc(it.title)}</h2>
+    ${have ? `<p class="ok" style="margin:.2rem 0">✓ Kept on this ${where}${c?.size ? ` · ${fmtBytes(c.size)}` : ''}${c?.at ? ` · saved ${new Date(c.at).toLocaleDateString()}` : ''}${c?.how === 'device' ? ' · chosen from this device' : ''}.</p>
+      <p class="mute" style="font-size:.88rem;margin:.2rem 0">#${it.num} plays from this copy — with or without internet — and doesn't use Drive's download limit.</p>
+      ${copyOld(it) ? '<p class="warn" style="font-size:.88rem">The file in Drive has changed since this copy was saved. Save it again to get the new version.</p>' : ''}`
+    : `<p class="mute" style="font-size:.9rem;margin:.2rem 0">Keep a copy on this ${where} under the same number, #${it.num}. Playlists and the catalog stay as they are; #${it.num} then plays from this copy, with or without internet, and even when Drive has paused downloads of the file.${it.size ? ` Size: ${fmtBytes(Number(it.size))}.` : ''}</p>`}
+    ${dl ? `<div id="offprog"><div class="bar"><i style="width:${pct}%"></i></div>Saving… ${fmtBytes(dl.got)}${dl.total ? ' of ' + fmtBytes(dl.total) : ''}</div>
+      <p class="mute" style="font-size:.85rem">Keep this page open until it finishes.</p>` : ''}
+    ${err ? `<p class="warn" role="alert" style="font-size:.9rem">${esc(err)}</p>` : ''}
+    <div class="opts">
+      ${dl ? '<button class="btn" data-act="offcancel">Stop saving</button>' : `
+      ${it.noDownload ? '' : `<button class="btn ${have && !copyOld(it) ? '' : 'pri'}" data-act="offdl" ${S.offline ? 'disabled' : ''}>⬇ ${have ? 'Save again from Drive' : 'Save from Drive'}${S.offline ? ' (needs internet)' : ''}</button>`}
+      <button class="btn" data-act="offpick">📁 Choose the same file from this ${where}…</button>
+      ${matches.length ? `<p class="mute" style="font-size:.85rem;margin:.4rem 0 0">Or use a file already saved here as a D-number. It moves to #${it.num}, and playlists using it switch to #${it.num}:</p>
+        ${matches.map(({ d, same, name }) => `<button class="btn" data-act="offuse" data-d="${d.num}">↪ Use ${d.num} · ${esc(d.title)}${same ? ' <span class="ok">· same size</span>' : name ? ' <span class="mute">· same name</span>' : ''}</button>`).join('')}` : ''}
+      ${have ? '<button class="btn danger" data-act="offrm">Remove the copy from this device</button>' : ''}`}
+    </div>
+    <p class="mute" style="font-size:.82rem;margin:.3rem 0 .8rem">Copies are kept per device and use its storage. If the player isn't opened for a few weeks, an iPhone may clear them — adding it to the Home Screen helps.</p>
+    <div class="row"><span class="sp"></span><button class="btn" data-act="offclose">Close</button></div>`;
+}
+function openOffDlg(it){
+  S.offId = it.id; if (S.offErr?.id !== it.id) S.offErr = null;
+  const d = $('#offdlg'); if (!d.open) d.showModal();
+  renderOffDlg(it);
+}
+const offItem = () => S.cfg.items.find(i => i.type === 'drive' && i.id === S.offId);
+/* Turn a device file (D-number) into the offline copy of a Drive file: the blob moves, the D-number
+   goes away, and playlists / catalog links that used it now use the shared number. */
+async function useDevAsCopy(it, d){
+  const blob = await idbGet('files', d.id).catch(() => null);
+  if (!blob) return toast(`${d.num} isn't on this device any more`, 4000);
+  if (Number(it.size) && blob.size !== Number(it.size) && !confirm(`${d.num} "${d.title}" is ${fmtBytes(blob.size)} but #${it.num} in Drive is ${fmtBytes(Number(it.size))}, so they may not be the same file.\n\nUse it for #${it.num} anyway?`)) return;
+  const oldRef = refOf(d), newRef = refOf(it);
+  const usedIn = cfg => cfg.profiles.some(pr => pr.playlists.some(pl => pl.items.includes(d.num)))
+    || (cfg.catalog?.sections || []).some(sec => sec.items.some(ci => ['link', 'intro', 'alt'].some(f => ci[f]?.ref === oldRef)));
+  if (usedIn(S.cfg)){
+    const ok = await saveCfg(cfg => {
+      cfg.profiles.forEach(pr => pr.playlists.forEach(pl => { pl.items = pl.items.map(x => x === d.num ? it.num : x); }));
+      (cfg.catalog?.sections || []).forEach(sec => sec.items.forEach(ci => ['link', 'intro', 'alt'].forEach(f => { if (ci[f]?.ref === oldRef) ci[f] = { ref: newRef }; })));
+    });
+    if (!ok) return;   // offline or save failed: nothing changed
+  }
+  try { await putCopy(it, blob, 'device'); } catch (e){ return toast(`Couldn't save: ${e.message}`, 5000); }
+  S.dev = S.dev.filter(x => x.id !== d.id); await saveDev();
+  await idbDel('files', d.id).catch(() => {}); S.localIds.delete(d.id);
+  S.queue = S.queue.map(q => q === d ? it : q);
+  toast(`${d.num} is now #${it.num}, kept on this device`, 4000);
+  renderOffDlg(it); render(); renderPlayer();
 }
 function setLocalURL(url){ if (S.localURL) URL.revokeObjectURL(S.localURL); S.localURL = url; }
 
@@ -1560,7 +1767,7 @@ function parseLinkInput(text, cfg = S.cfg){
 const linkStatus = r => !r ? '' : r.kind === 'url' ? `${hostLabel(r.host)} link · opens in a new tab`
   : r.kind === 'missing' ? (r.item?.type === 'local' || r.local ? `<span class="warn">${r.elsewhere ? `saved on ${esc(r.item?.deviceName || 'another device')} only` : 'copy cleared from this device'}</span>` : '<span class="warn">file removed from Drive</span>')
   : r.item.virtual ? `${r.item.type === 'youtube' ? 'YouTube' : 'Drive'} link · plays here`
-  : `${numLabel(r.item.num)}${r.item.media === 'audio' ? ' · audio' : r.item.type === 'youtube' ? ' · YouTube' : ''}${r.item.type === 'local' ? ' · on this device' : S.offline ? ' · needs internet' : ''}`;
+  : `${numLabel(r.item.num)}${r.item.media === 'audio' ? ' · audio' : r.item.type === 'youtube' ? ' · YouTube' : ''}${r.item.type === 'local' ? ' · on this device' : hasCopy(r.item) ? ' · offline ✓' : S.offline ? ' · needs internet' : ''}`;
 function linkInputValue(link){
   const r = resolveLink(link);
   if (!r) return '';
@@ -1857,7 +2064,7 @@ function beginSession(it){
 function heardSeconds(x){
   let ms = x.heard;
   const v = $('#vid');
-  if ((x.type === 'drive' && (v.getAttribute('src') || '').includes(encodeURIComponent(x.itemId))) || (x.type === 'local' && S.localURL && v.getAttribute('src') === S.localURL)){
+  if ((x.type === 'drive' && (v.getAttribute('src') || '').includes(encodeURIComponent(x.itemId))) || ((x.type === 'local' || x.type === 'drive') && S.localURL && v.getAttribute('src') === S.localURL)){
     let t = 0; for (let i = 0; i < v.played.length; i++) t += v.played.end(i) - v.played.start(i);
     ms = Math.max(ms, t * 1000);
   }
@@ -2226,7 +2433,7 @@ document.addEventListener('click', async e => {
     case 'reauth':
       requestToken('').then(() => {
         const it = curItem();
-        if (it?.type === 'drive' && !$('#vid').hidden && (S.resumeAt || $('#vid').error)){ showDiag(''); resumeStream(it, S.resumeAt || $('#vid').currentTime); }
+        if (it?.type === 'drive' && !S.fromCopy && !$('#vid').hidden && (S.resumeAt || $('#vid').error)){ showDiag(''); resumeStream(it, S.resumeAt || $('#vid').currentTime); }
       }).catch(err => toast(err.message, 4500)); break;
     case 'usedrive': case 'alwaysdrive': {
       const it = curItem(); if (it?.type !== 'drive') return;
@@ -2464,6 +2671,26 @@ document.addEventListener('click', async e => {
     }
     case 'renumber': {
       const it = itemByNum(n);
+      if (it?.type === 'local'){   // device file: D-numbers, kept on this device
+        const ans = prompt(`New number for "${it.title}" (now ${it.num}). Type a number — e.g. 1 makes it D1:`, String(it.dn));
+        if (ans == null || !ans.trim()) return;
+        const to = Number(ans.trim().replace(/^d/i, ''));
+        if (!Number.isInteger(to) || to < 1 || to > 9999) return toast('Use a whole number from 1 to 9999');
+        if (to === it.dn) return;
+        const from = it.num, toL = 'D' + to, other = S.dev.find(d => d.dn === to);
+        if (other && !confirm(`${toL} is already "${other.title}".\n\nSwap them? "${it.title}" becomes ${toL} and "${other.title}" becomes ${from}. Playlists are updated to match.`)) return;
+        const map = x => x === from ? toL : (other && x === toL) ? from : x;
+        if (S.cfg.profiles.some(pr => pr.playlists.some(pl => pl.items.some(x => map(x) !== x)))){
+          const ok = await saveCfg(cfg => cfg.profiles.forEach(pr => pr.playlists.forEach(pl => { pl.items = pl.items.map(map); })));
+          if (!ok) return;   // couldn't update playlists (offline?) — nothing changed
+        }
+        const old = it.dn; it.dn = to; it.num = toL;
+        if (other){ other.dn = old; other.num = from; }
+        store.set('fp_devmax', String(Math.max(Number(store.get('fp_devmax') || 0), to)));
+        await saveDev(); render(); renderPlayer();
+        toast(other ? `Swapped: "${it.title}" is ${toL}, "${other.title}" is ${from}` : `"${it.title}" is now ${toL}`, 3500);
+        break;
+      }
       const ans = prompt(`New number for "${it.title}" (currently #${n})`, n);
       if (ans == null || !ans.trim()) return;
       const to = Number(ans.trim());
@@ -2508,6 +2735,15 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'localpick': $('#localpick').click(); break;
+    case 'offl': { const it = itemByNum(n); if (it?.type === 'drive') openOffDlg(it); break; }
+    case 'offdl': { const it = offItem(); if (it){ S.offErr = null; downloadCopy(it); } break; }
+    case 'offcancel': S.dl?.ctrl.abort(); break;
+    case 'offpick': $('#copypick').click(); break;
+    case 'offuse': { const it = offItem(), d = S.dev.find(x => x.num === b.dataset.d); if (it && d) await useDevAsCopy(it, d); break; }
+    case 'offrm': { const it = offItem(); if (!it || !confirm(`Remove the copy of #${it.num} from this device? #${it.num} will stream from Drive again (needs internet).`)) return;
+      if (S.fromCopy && curItem() === it) return toast('It\'s playing right now — stop it first', 3500);
+      await removeCopy(it); toast('Copy removed'); renderOffDlg(it); render(); break; }
+    case 'offclose': $('#offdlg').close(); break;
     case 'localre': S.reId = b.dataset.id; $('#localre').click(); break;
     case 'gooffline': enterOffline(''); break;
     case 'reconnect':
@@ -2515,13 +2751,13 @@ document.addEventListener('click', async e => {
       location.reload(); break;
     case 'addyt': await addYouTube($('#yturl').value); break;
     case 'sync': syncFolder(false); break;
-    case 'newpl': S.editing = { id: null, name: '', items: [] }; render(); break;
+    case 'newpl': S.editing = { id: null, name: '', items: [] }; S.pickQ = ''; S.byNum = false; render(); break;
     case 'editpl': {
       const pl = p.playlists.find(x => x.id === b.dataset.id);
-      S.editing = { id: pl.id, name: pl.name, items: pl.items.slice() }; render(); break;
+      S.editing = { id: pl.id, name: pl.name, items: pl.items.slice() }; S.pickQ = ''; S.byNum = false; render(); break;
     }
     case 'ed-add': {
-      S.editing.name = $('#ed-name').value;
+      S.editing.name = $('#ed-name').value; S.byNum = true;
       const { nums, bad } = parseNumbers($('#ed-add').value);
       if (bad.length) toast(`Ignored: ${bad.join(' ')}`);
       const unknown = nums.filter(x => !itemByNum(x));
@@ -2535,6 +2771,12 @@ document.addEventListener('click', async e => {
       [arr[i], arr[j]] = [arr[j], arr[i]]; render(); break;
     }
     case 'ed-del': S.editing.name = $('#ed-name').value; S.editing.items.splice(i, 1); render(); break;
+    case 'ed-pick': {
+      const it = itemByNum(n); if (!it) return;
+      S.editing.items.push(n); refreshEditor();
+      toast(`Added ${numLabel(n)} · ${S.editing.items.length} in the playlist`, 1600); break;
+    }
+    case 'ed-tab': S.pickTab = b.dataset.tab2; render(); break;
     case 'ed-cancel': S.editing = null; render(); break;
     case 'ed-save': {
       const ed = S.editing, name = $('#ed-name').value.trim();
@@ -2583,6 +2825,18 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'copypick'){
+    const f = e.target.files?.[0], it = offItem(); e.target.value = '';
+    if (!f || !it) return;
+    (async () => {
+      if (Number(it.size) && f.size !== Number(it.size) && !confirm(`"${f.name}" is ${fmtBytes(f.size)} but #${it.num} in Drive is ${fmtBytes(Number(it.size))}, so it may be a different file or version.\n\nUse it for #${it.num} anyway?`)) return;
+      toast('Saving on this device…', 60000);
+      try { await putCopy(it, f, 'device'); S.offErr = null; toast(`#${it.num} is kept on this device`); }
+      catch (err){ toast(`Couldn't save on this device: ${err.message}. Storage may be full.`, 6000); }
+      renderOffDlg(it); render();
+    })();
+    return;
+  }
   if (e.target.id === 'localpick' || e.target.id === 'localre'){
     const files = e.target.files, re = e.target.id === 'localre' ? S.reId : null;
     if (files?.length) addLocalFiles(files, re).finally(() => { e.target.value = ''; if (S.tab === 'library') render(); });
@@ -2596,6 +2850,8 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   if (e.target.id === 'filter'){ S.filter = e.target.value; $('#librows').innerHTML = libRows(); $('#devrows').innerHTML = libRows(true); }
   else if (e.target.id === 'catq'){ S.catQ = e.target.value; rerenderCatalog(); }
+  else if (e.target.id === 'ed-name' && S.editing){ S.editing.name = e.target.value; }
+  else if (e.target.id === 'pickq'){ S.pickQ = e.target.value; $('#picklist').innerHTML = pickListHtml(); }
   else if (['ci-link', 'ci-intro', 'ci-alt'].includes(e.target.id)) linkHint(e.target.id);
   else if (e.target.id === 'quick') S.quick = e.target.value;
 });
