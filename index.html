@@ -2144,11 +2144,11 @@ function fillOffSelect(val){
 function offHint(){
   const r = parseLinkInput($('#ci-link').value), it = r.item, v = $('#ci-off').value, h = $('#ci-off-h');
   const driveLib = it?.type === 'drive' && !it.virtual;
-  $('#ci-offwrap').hidden = driveLib && !v;
   h.className = 'hint';
   h.textContent = '';
-  if (driveLib && !v){ h.className = 'hint ok'; return; }
   if (v) h.textContent = 'Saved on this device only. Other devices play the link above.';
+  else if (driveLib && hasCopy(it)){ h.className = 'hint ok'; h.textContent = `#${it.num} is already kept offline on this device (⬇ in Library) — nothing else needed.`; }
+  else if (driveLib) h.textContent = `Or tap ⬇ next to #${it.num} in Library to keep the Drive file itself offline, under #${it.num}.`;
   else if (it?.type === 'youtube' || r.link?.url) h.textContent = 'YouTube videos can\'t be saved by the player. If you have the file, add it here to play it without internet.';
 }
 function editorError(msg){ const e = $('#ci-err'); e.textContent = msg || ''; e.hidden = !msg; if (msg) e.scrollIntoView({ block: 'nearest' }); }
