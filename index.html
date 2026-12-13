@@ -203,7 +203,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ratebtn:hover,.ratebtn:focus-within{border-color:var(--gold)}
 .ratebtn select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:0 .1rem;cursor:pointer}
 .ratebtn select:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
-.ratebtn.on{border-color:var(--gold);color:var(--gold)}
+.ratebtn.on,#ratepin.on{border-color:var(--gold);color:var(--gold)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .contcard .conttitle{font-size:1.35rem;line-height:1.15;margin:.15rem 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .contbar{height:4px;border-radius:2px;background:var(--line);margin-top:.5rem;overflow:hidden}
@@ -249,18 +249,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 body.imm #toast,body.imm #reflect{z-index:50}
 details.jdone summary{cursor:pointer;color:var(--mute);font-size:.9rem;padding:.3rem 0}
 /* --- Calm (immersive) player --- */
-#immbar,#immctl{display:none}
+#immbar{display:none}
+#immctl{display:flex;justify-content:center;align-items:center;gap:.9rem;padding:.2rem 1rem .8rem}
+#immctl button{width:3rem;height:3rem}
+#immctl #immpp{width:4rem;height:4rem}
+#immctl .sm2{border-color:transparent;background:transparent}
 body.imm{overflow:hidden}
 body.imm #player{position:fixed;inset:0;z-index:40;margin:0;border:0;border-radius:0;overflow-y:auto;background:var(--bg-grad),var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 body.imm #immbar{display:flex;align-items:center;justify-content:space-between;padding:.4rem .6rem;color:var(--mute);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase}
 body.imm #stage{border-radius:0;max-height:46vh;background:#000}
 body.imm #now{text-align:center;justify-content:center;font-size:1.05rem}
 body.imm #now b{display:block;width:100%;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.9rem;font-weight:600;line-height:1.1;margin:.2rem 0}
-body.imm #immctl{display:flex;justify-content:center;align-items:center;gap:1.6rem;padding:.6rem 1rem 1rem}
+body.imm #immctl{gap:1.1rem;padding:.6rem 1rem 1rem}
+body.imm #immctl button{width:3.6rem;height:3.6rem}
+body.imm #immctl #immpp{width:5.2rem;height:5.2rem}
 #immctl button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:50%;width:3.6rem;height:3.6rem;display:flex;align-items:center;justify-content:center;cursor:pointer}
-#immctl #immpp{width:5.2rem;height:5.2rem;background:var(--pri-bg);color:var(--acc-ink);border:0;box-shadow:var(--glow)}
-#immctl svg{width:1.7rem;height:1.7rem}
-#immctl #immpp svg{width:2.1rem;height:2.1rem}
+#immctl #immpp{background:var(--pri-bg);color:var(--acc-ink);border:0;box-shadow:var(--glow)}
+#immctl svg{width:1.45rem;height:1.45rem}
+#immctl #immpp svg{width:1.8rem;height:1.8rem}
+body.imm #immctl svg{width:1.7rem;height:1.7rem}
+body.imm #immctl #immpp svg{width:2.1rem;height:2.1rem}
+#immctl button{position:relative}
+#immctl .lbl{left:0;right:0;bottom:.35rem;text-align:center}
 #immctl .lbl{position:absolute;font-size:.6rem;font-weight:700;margin-top:.1rem}
 body.imm .controls{justify-content:center}
 body.imm .controls [data-act=calm],body.imm .controls [data-act=full]{display:none}
@@ -281,6 +291,53 @@ body.imm #queuebox{margin:0 1rem 1rem}
 .seg button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer;min-height:2.6rem}
 .seg button[aria-pressed=true]{background:var(--pri-bg);color:var(--acc-ink);border-color:transparent}
 .seglbl{font-weight:700;font-size:.92rem;margin-top:.4rem}
+#mini{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;width:min(34rem,calc(100% - 1.2rem));z-index:14;display:flex;align-items:center;gap:.2rem;padding:.35rem .4rem .35rem .45rem;border-radius:18px;background:var(--card-solid);border:1px solid var(--line);box-shadow:var(--shadow),var(--glow);overflow:hidden}
+#mini[hidden]{display:none}
+#mini .mini-main{flex:1;min-width:0;display:flex;align-items:center;gap:.6rem;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;padding:.15rem .2rem;min-height:2.75rem}
+#mini .mini-num{flex:none;min-width:2.3rem;height:2.3rem;padding:0 .3rem;border-radius:10px;background:var(--gold-soft);color:var(--gold);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+#mini .mini-t{min-width:0;display:grid}
+#mini .mini-t b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mini .mini-t small{color:var(--mute);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mini .iconbtn svg{fill:currentColor;stroke:none;width:1.4rem;height:1.4rem}
+#mini .mini-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}
+#mini .mini-bar i{display:block;height:100%;width:0;background:var(--gold)}
+body.has-mini{padding-bottom:5rem}
+body.has-mini #toast{bottom:5.2rem}
+@media (max-width:700px){
+  #mini{bottom:calc(var(--tabh) + .45rem)}
+  body.has-mini{padding-bottom:calc(var(--tabh) + 4.6rem)}
+  body.has-mini #toast,body.has-mini #selbar{bottom:calc(var(--tabh) + 4.4rem)}
+}
+/* row ⋯ menus (Library) */
+.rowmenu{position:relative}
+.rowmenu .menu{min-width:14.5rem}
+.dlp{font-size:.78rem;color:var(--gold);font-weight:700}
+/* section jump chips */
+.secjump{display:flex;gap:.4rem;overflow-x:auto;padding:.5rem .1rem .1rem;scrollbar-width:none}
+.secjump::-webkit-scrollbar{display:none}
+.secjump button{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:.4rem .85rem;font:inherit;font-size:.85rem;cursor:pointer;white-space:nowrap;min-height:2.3rem}
+/* playlists offline status */
+.offstat{font-size:.8rem}
+/* Today home */
+.hello{margin:1.1rem .2rem .2rem}
+.hello .d{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.hello h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:2.1rem;margin:.1rem 0 0;line-height:1.1}
+.statrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:1rem 0 0}
+.statrow .card{margin:0;padding:.9rem 1rem}
+.statrow b{font-size:1.4rem;display:block}
+.statrow span{font-size:.82rem;color:var(--mute)}
+/* Shelves home */
+.shelfhead{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin:1.3rem .2rem .5rem}
+.shelfhead h2{margin:0;font-size:1.05rem;letter-spacing:0;text-transform:none;color:var(--ink)}
+ul.shelf{list-style:none;margin:0 -1rem;padding:0 1rem .4rem;display:flex;gap:.75rem;overflow-x:auto;scroll-snap-type:x proximity}
+ul.shelf li.ci.shelfcard{flex:none;width:9.2rem;padding:0;border:0;scroll-snap-align:start;background:none;box-shadow:none}
+ul.shelf li.ci.shelfcard+li.ci{border-top:0}
+.shelfcard button.tile{display:flex;flex-direction:column;gap:.35rem;width:100%;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.shelfcard .art{height:6.4rem;border-radius:16px;border:1px solid var(--line);display:flex;align-items:flex-end;justify-content:space-between;padding:.55rem .6rem;font-weight:700;color:var(--gold);font-size:1.15rem}
+.shelfcard .art small{font-size:.7rem;color:var(--mute);font-weight:600}
+.shelfcard b{font-size:.92rem;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shelfcard span.m{font-size:.76rem;color:var(--mute)}
+li.ci.shelfcard.now .art{box-shadow:var(--glow);border-color:var(--gold)}
 #toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--card-solid);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow),var(--glow);padding:.65rem 1.1rem;border-radius:999px;z-index:30;max-width:90vw;text-align:center}
 #authbar{position:sticky;top:0;z-index:10;background:#f3c26b;color:#1b1630;padding:.6rem 1rem;display:flex;gap:.75rem;align-items:center;justify-content:center;flex-wrap:wrap}
 #gate{max-width:34rem;margin:3.5rem auto;padding:1.6rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(10px)}
@@ -381,9 +438,9 @@ code{background:var(--chip);padding:.05rem .35rem;border-radius:6px}
 .bynum summary{cursor:pointer;color:var(--mute)}
 .acts{display:flex;gap:.4rem;flex:0 0 auto;align-items:center}
 @media (max-width:560px){
-  #librows li,#devrows li{flex-wrap:wrap}
-  #librows li .t,#devrows li .t{flex:1 1 calc(100% - 7rem);white-space:normal}
-  #librows li .acts,#devrows li .acts{flex:1 1 100%;justify-content:flex-end}
+  #librows li,#devrows li{flex-wrap:nowrap;align-items:center}
+  #librows li .t,#devrows li .t{flex:1 1 auto;min-width:0;white-space:normal}
+  #librows li .acts,#devrows li .acts{flex:none}
 }
 #localpick,#localre{display:none}
 /* history */
@@ -524,21 +581,28 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
       <div class="now warn" id="diag" hidden></div>
       <div class="now drvnote" id="drvnote" hidden></div>
       <div id="immctl">
+        <button data-act="prev" class="sm2" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 5v14L9 12z"/><rect x="5" y="5" width="3" height="14" rx="1"/></svg></button>
         <button data-act="back15" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span class="lbl">15</span></button>
         <button id="immpp" data-act="pp" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
         <button data-act="fwd15" aria-label="Forward 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/></svg><span class="lbl">15</span></button>
+        <button data-act="next" class="sm2" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5v14l10-7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg></button>
       </div>
       <div class="controls">
         <button class="btn" data-act="calm" title="A quieter, full-screen player">◐ Calm view</button>
-        <button class="btn" data-act="prev">⏮ Prev</button>
-        <button class="btn" data-act="next">Next ⏭</button>
         <button class="btn" data-act="loop" id="loopbtn">Loop: off</button>
         <label class="btn ratebtn" title="Playback speed"><span class="vh">Speed</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg><select id="ratesel" aria-label="Playback speed"></select></label>
+        <button class="btn" id="ratepin" data-act="ratepin" aria-pressed="false" aria-label="Keep this speed for this file only">📌 This file</button>
         <button class="btn" data-act="full">Fullscreen</button>
         <button class="btn danger" data-act="close">Stop</button>
       </div>
       <details class="now" id="queuebox"><summary>Queue</summary><ol class="list" id="queue"></ol></details>
     </section>
+    <div id="mini" hidden role="region" aria-label="Now playing">
+      <button class="mini-main" data-act="minigo" aria-label="Show the player"><span class="mini-num"></span><span class="mini-t"><b></b><small></small></span></button>
+      <button class="iconbtn" data-act="pp" id="minipp" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <button class="iconbtn" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5v14l10-7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg></button>
+      <span class="mini-bar" aria-hidden="true"><i></i></span>
+    </div>
     <nav class="tabs" aria-label="Sections">
       <button data-act="tab" data-tab="play"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>Play</span></button>
       <button data-act="tab" data-tab="library"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="4" cy="5" r=".6"/></svg><span>Library</span></button>
@@ -1392,7 +1456,7 @@ function render(){
 /* ---------- layouts (per profile on this device) ----------
    Home screen: classic | simple (number pad) | journey.  Player: standard | calm (immersive). */
 const prefKey = k => `fp_${k}_${S.folderId}_${S.profileId}`;
-const homeLayout = () => { const v = store.get(prefKey('layout')); return ['simple', 'journey'].includes(v) ? v : 'classic'; };
+const homeLayout = () => { const v = store.get(prefKey('layout')); return ['simple', 'journey', 'today', 'shelves'].includes(v) ? v : 'classic'; };
 const calmPref = () => store.get(prefKey('pstyle')) === 'calm';
 function setCalm(on){
   S.calm = !!on && !!curItem();
@@ -1401,6 +1465,7 @@ function setCalm(on){
   syncImm();
 }
 function syncImm(){
+  updateMini();
   const pp = $('#immpp'); if (!pp) return;
   const paused = isPaused();
   pp.innerHTML = paused ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -1481,10 +1546,153 @@ function viewJourney(p){
     <input id="quick" inputmode="numeric" placeholder="e.g. 3, 7, 12 · 4-9 · D2" value="${esc(S.quick)}">
     <button class="btn pri" data-act="quickplay">▶ Play</button></div>`;
 }
+/* ---------- mini player: stays in view on every tab while the full player is scrolled away ---------- */
+S.playerSeen = true;
+if (window.IntersectionObserver) new IntersectionObserver(es => { S.playerSeen = es[0].isIntersecting; updateMini(); }, { threshold: 0.15 }).observe(document.getElementById('player'));
+function updateMini(){
+  const m = $('#mini'); if (!m) return;
+  const it = curItem(), show = !!it && !S.calm && !$('#player').hidden && !S.playerSeen;
+  m.hidden = !show; document.body.classList.toggle('has-mini', show);
+  if (!show) return;
+  m.querySelector('.mini-num').textContent = it.virtual ? '▶' : String(it.num);
+  m.querySelector('.mini-t b').textContent = it.title;
+  m.querySelector('.mini-t small').textContent = `${S.queue.length > 1 ? `${S.qi + 1} of ${S.queue.length} · ` : ''}${S.qLabel && S.qLabel !== it.title ? S.qLabel : 'Tap to open the player'}`;
+  const paused = isPaused(), pp = $('#minipp');
+  pp.innerHTML = paused ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  pp.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+  miniProgress();
+}
+function miniProgress(){
+  const it = curItem(), bar = document.querySelector('#mini .mini-bar i'); if (!it || !bar || $('#mini').hidden) return;
+  let t = 0, d = 0;
+  if (it.type === 'youtube'){ try { t = ytPlayer.getCurrentTime(); d = ytPlayer.getDuration(); } catch {} } else { const v = $('#vid'); t = v.currentTime; d = v.duration; }
+  bar.style.width = d > 0 && isFinite(d) ? Math.min(100, 100 * t / d) + '%' : '0%';
+}
+setInterval(miniProgress, 1000);
+/* ---------- playlists: how much is ready offline, and save it all in one go ---------- */
+function plOffline(pl){
+  let ready = 0, canSave = [], net = 0, total = 0;
+  for (const n of pl.items){ const it = itemByNum(n); if (!it) continue; total++;
+    if (it.type === 'local' ? isHere(it) : hasCopy(it)) ready++;
+    else if (it.type === 'drive' && !it.missing && !it.noDownload) canSave.push(it);
+    else net++; }
+  return { ready, total, canSave: [...new Map(canSave.map(i => [i.id, i])).values()], net };
+}
+function offStat(pl){
+  const o = plOffline(pl); if (!o.total) return '';
+  if (o.ready === o.total) return ` · <span class="ok offstat">all offline ✓</span>`;
+  return ` · <span class="mute offstat">${o.ready} of ${o.total} offline</span>`;
+}
+async function saveAllOffline(pl){
+  const { canSave, net } = plOffline(pl);
+  if (!canSave.length) return toast(net ? 'The rest are YouTube or view-only files — they need internet' : 'Already all offline ✓', 4500);
+  if (S.offline) return toast('You\'re offline — connect to save copies from Drive', 4000);
+  const mb = canSave.reduce((a, it) => a + (Number(it.size) || 0), 0);
+  if (!confirm(`Save ${canSave.length} file${canSave.length === 1 ? '' : 's'} from "${pl.name}" on this device${mb ? ` (${fmtBytes(mb)})` : ''}?\n\nKeep the app open until it finishes.${net ? `\n\n${net} other file${net === 1 ? ' is' : 's are'} YouTube or view-only and will still need internet.` : ''}`)) return;
+  let ok = 0;
+  S.batch = { n: canSave.length, i: 0, name: pl.name };
+  for (const it of canSave){
+    S.batch.i++;
+    if (hasCopy(it)){ ok++; continue; }
+    if (S.batch.stop) break;
+    if (await downloadCopy(it)) ok++;
+  }
+  const stopped = S.batch.stop; S.batch = null;
+  toast(stopped ? `Stopped — ${ok} saved` : ok === canSave.length ? `"${pl.name}" is ready offline ✓` : `${ok} of ${canSave.length} saved — see Library ⋯ → Keep offline for the others`, 6000);
+  render();
+}
+/* ---------- section jump chips (Classic catalog) ---------- */
+function jumpToSection(id){
+  if (S.collapsed.has(id)){ S.collapsed.delete(id); store.set('fp_collapsed', JSON.stringify([...S.collapsed])); rerenderCatalog(); }
+  const el = document.getElementById('sec-' + id); if (!el) return;
+  const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdrh')) || 0, tools = document.querySelector('.cattools')?.offsetHeight || 0;
+  scrollTo({ top: el.getBoundingClientRect().top + scrollY - hdr - tools - 8, behavior: 'smooth' });
+}
+/* ---------- Today home ---------- */
+function streakDays(p){
+  const days = new Set(profileHistory(p).filter(sessionCounts).map(e => localKey(new Date(e.at))));
+  let n = 0; const d = new Date(); if (!days.has(localKey(d))) d.setDate(d.getDate() - 1);
+  while (days.has(localKey(d))){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function viewToday(p){
+  const now = new Date(), h = now.getHours(), dn = DAYS[now.getDay()][1];
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const plans = plansFor(p, localKey(now)), st = streakDays(p);
+  const week = profileHistory(p).filter(e => sessionCounts(e) && Date.now() - new Date(e.at) < 7 * 864e5);
+  const mins = Math.round(week.reduce((a, e) => a + (e.heard || 0), 0) / 60);
+  return `<div class="hello"><div class="d">${dn} · ${now.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}</div><h1>${greet}, ${esc(p.name)}</h1></div>
+  ${continueCard()}
+  ${rightNowCard(p)}
+  <div class="statrow"><div class="card"><b>${st} day${st === 1 ? '' : 's'}</b><span>streak</span></div><div class="card"><b>${week.length} · ${mins} min</b><span>sessions this week</span></div></div>
+  ${programCard(p)}
+  ${plans.length ? `<div class="card today"><h2>Planned for today</h2>
+    ${plans.map(({ pl }) => `<div class="row todayrow"><span class="big serif" style="flex:1;font-size:1.35rem">${esc(pl.name)} <span class="mute" style="font-family:inherit;font-size:.86rem">· ${pl.items.length}${offStat(pl)}</span></span>
+      <button class="btn pri" data-act="playpl" data-id="${pl.id}">▶ Play</button></div>`).join('')}</div>` : ''}
+  ${p.playlists.length ? `<div class="card"><h2>${esc(p.name)}'s playlists</h2><ul class="list">${p.playlists.map(pl => `<li><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length}</span>${offStat(pl)}</span><button class="btn sm" data-act="playpl" data-id="${pl.id}">▶ Play</button></li>`).join('')}</ul></div>` : ''}
+  <div class="card quickbar"><label for="quick">Play by number</label>
+    <input id="quick" inputmode="numeric" placeholder="e.g. 3, 7, 12 · 4-9 · D2" value="${esc(S.quick)}">
+    <button class="btn pri" data-act="quickplay">▶ Play</button></div>
+  ${S.todayCat ? viewCatalog() : `<p style="text-align:center;margin:1.2rem 0"><button class="btn" data-act="todaycat">Browse all meditations</button></p>`}`;
+}
+/* ---------- Shelves home: rows to browse ---------- */
+const TILE = ['#2b3a7a', '#1f4b5c', '#43356e', '#2e2a63', '#263f6b', '#3a2f5c', '#1d4a4a', '#4a3346'];
+function viewShelves(p){
+  const cat = S.cfg.catalog; if (!cat) return '';
+  const curRef = curItem() ? playRef(curItem()) : '';
+  const hist = profileHistory(p), played = new Set(hist.map(e => e.ref));
+  const all = [];
+  cat.sections.forEach(sec => sec.items.forEach(ci => { const r = ciMain(ci); if (r?.kind === 'item') all.push({ sec, ci, r, ref: playRef(r.item), ok: r.item.virtual ? !S.offline : playable(r.item) }); }));
+  if (!all.length) return `${continueCard()}<div class="card"><h2>Browse</h2><p class="mute">Give catalog meditations a link (Classic home screen → ⋯ → Edit catalog) and they'll appear here in rows.</p></div>`;
+  const q = (S.shelfQ || '').trim().toLowerCase();
+  const hit = x => !q || `${x.ci.part} ${x.ci.title} ${x.sec.title} ${x.r.item.num}`.toLowerCase().includes(q);
+  const card = (x, i) => { const off = x.r.item.type === 'local' || hasCopy(x.r.item);
+    return `<li class="ci shelfcard ${x.ref === curRef ? 'now' : ''}" data-sec="${x.sec.id}" data-ci="${x.ci.id}" data-ref="${esc(x.ref)}"><button class="tile" data-act="ciplay" ${x.ok ? '' : 'disabled'} aria-label="Play ${esc(x.ci.title)}">
+      <span class="art" style="background:${TILE[i % TILE.length]}"><span>${esc(String(x.r.item.virtual ? '↗' : x.r.item.num))}</span><small>${off ? 'offline ✓' : !x.ok ? (S.offline ? 'needs internet' : '') : ''}</small></span>
+      <b>${esc(x.ci.title)}</b><span class="m">${esc(x.ci.part || x.sec.title)}</span></button></li>`; };
+  const shelf = (key, title, list) => { list = list.filter(hit); if (!list.length) return '';
+    return `<div class="shelfhead"><h2>${esc(title)}</h2>${list.filter(x => x.ok).length > 1 ? `<button class="btn sm" data-act="shelfplay" data-k="${esc(key)}">▶ Play all</button>` : ''}</div><ul class="shelf">${list.slice(0, 24).map(card).join('')}</ul>`; };
+  const h = new Date().getHours(), period = h < 12 ? 'morning' : h >= 17 ? 'evening' : null;
+  S.shelves = {};
+  const defs = [];
+  if (period) defs.push(['now', period === 'morning' ? 'For this morning' : 'For this evening', all.filter(x => x.ci.when.includes(period))]);
+  defs.push(['lie', 'Lying down · bedtime', all.filter(x => x.ci.pose.includes('lie'))]);
+  defs.push(['off', 'Ready offline ✓', all.filter(x => x.r.item.type === 'local' || hasCopy(x.r.item))]);
+  defs.push(['new', 'Not tried yet', all.filter(x => !played.has(x.ref))]);
+  cat.sections.forEach(sec => defs.push(['sec:' + sec.id, sec.title, all.filter(x => x.sec === sec)]));
+  defs.forEach(([k, , list]) => { S.shelves[k] = list.filter(hit).filter(x => x.ok).map(x => asQueued(x.r.item, x.ci.title)); });
+  return `${continueCard()}
+  <div class="row" style="margin:1rem 0 0"><input id="shelfq" type="search" placeholder="Search meditations…" value="${esc(S.shelfQ || '')}" aria-label="Search meditations"></div>
+  ${defs.map(([k, t, list]) => shelf(k, t, list)).join('') || '<div class="card"><p class="mute">Nothing matches.</p></div>'}
+  ${p.playlists.length ? `<div class="shelfhead"><h2>${esc(p.name)}'s playlists</h2></div><div class="card" style="margin-top:0"><ul class="list">${p.playlists.map(pl => `<li><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length}</span>${offStat(pl)}</span><button class="btn sm" data-act="playpl" data-id="${pl.id}">▶ Play</button></li>`).join('')}</ul></div>` : ''}`;
+}
+/* ---------- speed per meditation ---------- */
+const fileRateKey = () => `fp_rates_${S.folderId}_${S.profileId}`;
+function fileRates(){ try { return JSON.parse(store.get(fileRateKey()) || '{}') || {}; } catch { return {}; } }
+function fileRate(it){ const r = it && fileRates()[refOf(it)]; return RATES.includes(r) ? r : null; }
+/* ---------- dated backup into the Drive folder ---------- */
+async function backupToDrive(){
+  if (S.offline) return toast('You\'re offline — connect to save a backup to Drive', 4000);
+  if (!tokenValid()) return withToken(backupToDrive);
+  const name = `meditation-player-backup-${dateStamp()}.html`, b = 'fp' + uid();
+  const meta = { name, parents: [S.folderId], mimeType: 'text/html', description: 'Meditation Player backup — open in a browser, or use Settings → Backup → Restore.' };
+  const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n${backupHtml(S.cfg)}\r\n--${b}--`;
+  toast('Saving a backup to Drive…', 20000);
+  try {
+    const r = await api(`${UPLOAD}/files?uploadType=multipart&supportsAllDrives=true&fields=id,name,webViewLink`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${b}` }, body });
+    const f = await r.json();
+    S.lastDriveBackup = { name: f.name, link: f.webViewLink, at: Date.now() };
+    toast(`Saved "${f.name}" in the Drive folder ✓`, 5000); render();
+  } catch (e){
+    toast(/insufficient|permission|403/i.test(e.message) ? 'You don\'t have permission to add files to this Drive folder — download the backup instead' : 'Couldn\'t save to Drive: ' + e.message, 6000);
+  }
+}
 function viewPlay(p){
   const lay = homeLayout();
   if (lay === 'simple') return viewSimple(p);
   if (lay === 'journey') return viewJourney(p);
+  if (lay === 'today') return viewToday(p);
+  if (lay === 'shelves') return viewShelves(p);
   const dn = DAYS[new Date().getDay()][1], plans = plansFor(p, localKey(new Date()));
   return `
   ${continueCard()}
@@ -1505,13 +1713,18 @@ function libRows(device = false){
   const f = S.filter.trim().toLowerCase();
   const list = device ? S.dev.slice().sort((a, b) => a.dn - b.dn) : S.cfg.items.filter(i => i.type !== 'local').sort((a, b) => a.num - b.num);
   const items = list.filter(i => !f || String(i.num).toLowerCase() === f || i.title.toLowerCase().includes(f));
-  return items.map(it => itemRow(it, `
-    <button class="btn sm" data-act="playone" data-n="${it.num}" ${playable(it) ? '' : 'disabled'} title="Play now">▶</button>
-    <button class="btn sm" data-act="enqueue" data-n="${it.num}" ${playable(it) ? '' : 'disabled'} title="Add to queue">＋</button>
-    ${it.type === 'drive' && !it.missing ? `<button class="btn sm${hasCopy(it) ? ' offon' : ''}" data-act="offl" data-n="${it.num}" title="${hasCopy(it) ? 'Saved on this device' : 'Keep offline on this device'}">${S.dl?.id === it.id ? Math.round(100 * S.dl.got / (S.dl.total || 1)) + '%' : hasCopy(it) ? '✓' : '⬇'}</button>` : ''}
-    <button class="btn sm" data-act="renumber" data-n="${it.num}" title="Change number">#</button>
-    <button class="btn sm" data-act="rename" data-n="${it.num}" title="Rename">✎</button>
-    ${it.type === 'youtube' || it.type === 'local' || it.missing ? `<button class="btn sm danger" data-act="remove" data-n="${it.num}" title="Remove">✕</button>` : ''}`)).join('')
+  const mi = (act, label, extra = '') => `<button class="mitem" role="menuitem" data-act="${act}" data-n="${it_.num}" ${extra}>${label}</button>`;
+  let it_;
+  return items.map(it => { it_ = it; const open = S.rowMenu === String(it.num);
+    return itemRow(it, `${S.dl?.id === it.id ? `<span class="dlp" data-n="${it.num}">${Math.round(100 * S.dl.got / (S.dl.total || 1))}%</span>` : ''}
+    <button class="btn sm" data-act="playone" data-n="${it.num}" ${playable(it) ? '' : 'disabled'} title="Play now" aria-label="Play ${esc(it.title)}">▶</button>
+    <span class="menuwrap rowmenu"><button class="btn sm" data-act="rowmenu" data-n="${it.num}" aria-haspopup="menu" aria-expanded="${open}" aria-label="More for ${esc(it.title)}">⋯</button>
+    ${open ? `<div class="menu" role="menu">
+      ${mi('enqueue', '＋ Add to queue', playable(it) ? '' : 'disabled')}
+      ${it.type === 'drive' && !it.missing ? mi('offl', hasCopy(it) ? '✓ Kept offline · manage' : '⬇ Keep offline on this device') : ''}
+      ${mi('renumber', '# Change number')}
+      ${mi('rename', '✎ Rename')}
+      ${it.type === 'youtube' || it.type === 'local' || it.missing ? `<hr>${mi('remove', '✕ Remove', 'style="color:var(--bad)"')}` : ''}</div>` : ''}</span>`); }).join('')
     || `<li class="mute">${f ? 'No files match.' : device ? 'No files saved on this device yet.' : 'No files yet.'}</li>`;
 }
 function viewLibrary(){
@@ -1520,7 +1733,7 @@ function viewLibrary(){
   return `
   <div class="row" style="margin:1rem 0 .2rem"><input id="filter" placeholder="Search by name or number (12, D3)" value="${esc(S.filter)}"></div>
   <div class="card"><h2>Online · Google Drive & YouTube · ${online}</h2>
-    <p class="mute libnote">Shared with the family. Numbers 1, 2, 3… Tap ⬇ to keep a Drive file on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} under the same number: it then plays without internet and even when Drive has paused downloads of it.</p>
+    <p class="mute libnote">Shared with the family. Numbers 1, 2, 3… Tap ⋯ → Keep offline to save a Drive file on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} under the same number: it then plays without internet and even when Drive has paused downloads of it.</p>
     <ul class="list" id="librows">${libRows()}</ul>
     <div class="row" style="margin-top:.8rem"><button class="btn" data-act="sync" ${S.syncing || S.offline ? 'disabled' : ''}>${S.syncing ? 'Syncing…' : '↻ Sync Drive folder'}</button>
       <input id="yturl" placeholder="Add a YouTube link" style="flex:1;min-width:12rem"><button class="btn" data-act="addyt">Add</button></div>
@@ -1528,7 +1741,7 @@ function viewLibrary(){
     <p class="mute" style="font-size:.85rem">New video and audio files (.mp4, .m4a, .mp3 …) added to the Drive folder get the next number when you sync. Numbers only change when you change them with the # button; playlists follow automatically.</p>
   </div>
   <div class="card"><h2>Offline · On this device · ${S.dev.length}</h2>
-    <p class="mute libnote">Saved in the player on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} only, so they play without internet. Their own numbers, D1, D2…, so the shared numbers above never change. Change a number with #. For a file that's also in the Drive folder, use ⬇ next to it above instead: it keeps its shared number.${/iPhone|iPad/.test(navigator.userAgent) ? ' Adding opens the Files app, including iCloud Drive.' : ''}</p>
+    <p class="mute libnote">Saved in the player on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} only, so they play without internet. Their own numbers, D1, D2…, so the shared numbers above never change. Change a number with #. For a file that's also in the Drive folder, use ⋯ → Keep offline next to it above instead: it keeps its shared number.${/iPhone|iPad/.test(navigator.userAgent) ? ' Adding opens the Files app, including iCloud Drive.' : ''}</p>
     <ul class="list" id="devrows">${libRows(true)}</ul>
     <div class="row" style="margin-top:.8rem"><button class="btn pri" data-act="localpick">＋ Add files from this device</button></div>
     <input type="file" id="localpick" multiple accept="video/*,audio/*,.mp4,.m4v,.mov,.m4a,.mp3,.aac,.wav,.ogg,.opus,.flac">
@@ -1550,9 +1763,10 @@ function scanInfo(){
 function viewPlaylists(p){
   return `
   <div class="card"><h2>${esc(p.name)}'s playlists</h2>
-    <ul class="list">${p.playlists.map(pl => `<li><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length} · ${pl.items.slice(0, 8).map(numLabel).join(' ')}${pl.items.length > 8 ? ' …' : ''}</span></span>
-      <button class="btn sm" data-act="playpl" data-id="${pl.id}">▶</button>
-      <button class="btn sm" data-act="editpl" data-id="${pl.id}">Edit</button></li>`).join('') || '<li class="mute">No playlists yet.</li>'}</ul>
+    <ul class="list">${p.playlists.map(pl => { const o = plOffline(pl); return `<li><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length} · ${pl.items.slice(0, 8).map(numLabel).join(' ')}${pl.items.length > 8 ? ' …' : ''}</span>${offStat(pl)}</span>
+      <button class="btn sm" data-act="playpl" data-id="${pl.id}" aria-label="Play ${esc(pl.name)}">▶</button>
+      ${o.canSave.length ? `<button class="btn sm" data-act="saveoffpl" data-id="${pl.id}" ${S.offline || S.batch ? 'disabled' : ''} title="Save its Drive files on this device">⬇ Save offline</button>` : ''}
+      <button class="btn sm" data-act="editpl" data-id="${pl.id}">Edit</button></li>`; }).join('') || '<li class="mute">No playlists yet.</li>'}</ul>
     <p><button class="btn pri" data-act="newpl">＋ New playlist</button></p>
   </div>
   ${viewCalendar(p)}`;
@@ -1730,7 +1944,7 @@ function viewSettings(p){
   <div class="card"><h2>Appearance</h2>
     <p class="mute">How the app looks for ${esc(p.name)} on this device. Colours: Auto follows the device's light or dark setting.</p>
     <div class="seglbl">Home screen</div>
-    <div class="seg" role="group" aria-label="Home screen">${[['classic', 'Classic'], ['simple', 'Simple · number pad'], ['journey', 'Journey']].map(([k, l]) => `<button data-act="setlayout" data-k="${k}" aria-pressed="${homeLayout() === k}">${l}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="Home screen">${[['classic', 'Classic'], ['today', 'Today'], ['shelves', 'Shelves'], ['journey', 'Journey'], ['simple', 'Simple · number pad']].map(([k, l]) => `<button data-act="setlayout" data-k="${k}" aria-pressed="${homeLayout() === k}">${l}</button>`).join('')}</div>
     <div class="seglbl">Player</div>
     <div class="seg" role="group" aria-label="Player">${[['standard', 'Standard'], ['calm', 'Calm view (full screen)']].map(([k, l]) => `<button data-act="setpstyle" data-k="${k}" aria-pressed="${(calmPref() ? 'calm' : 'standard') === k}">${l}</button>`).join('')}</div>
     <div class="seglbl">Colours</div>
@@ -1738,7 +1952,8 @@ function viewSettings(p){
   </div>
   <div class="card"><h2>Backup</h2>
     <p class="mute">Download everything — catalog with links, notes and icons, the numbered library, every profile's playlists, programs and history — as one file you keep anywhere (email it to yourself, save it in iCloud or Drive). It opens in any web browser, even without this website, with clickable links to every meditation.</p>
-    <div class="row"><button class="btn pri" data-act="backup">⬇ Download backup</button><button class="btn" data-act="backupcsv">Catalog as spreadsheet (.csv)</button><button class="btn" data-act="restore">Restore from a backup…</button></div>
+    <div class="row"><button class="btn pri" data-act="backup">⬇ Download backup</button><button class="btn" data-act="backupdrive" ${S.offline ? 'disabled' : ''}>Save a dated copy in the Drive folder</button><button class="btn" data-act="backupcsv">Catalog as spreadsheet (.csv)</button><button class="btn" data-act="restore">Restore from a backup…</button></div>
+    ${S.lastDriveBackup ? `<p class="ok" style="font-size:.88rem">Saved “${esc(S.lastDriveBackup.name)}” in the Drive folder${S.lastDriveBackup.link ? ` · <a href="${esc(S.lastDriveBackup.link)}" target="_blank" rel="noopener">open</a>` : ''}.</p>` : ''}
     <input type="file" id="restorepick" accept=".html,.htm,.json,text/html,application/json" style="display:none">
   </div>
   <div class="card"><h2>Account</h2>
@@ -1752,7 +1967,7 @@ function viewSettings(p){
    Restricted Drive files in Drive's own embedded player can't be controlled from here. */
 const RATES = [0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
 const rateKey = () => `fp_rate_${S.folderId}_${S.profileId}`;
-const curRate = () => { const r = Number(store.get(rateKey())); return RATES.includes(r) ? r : 1; };
+const curRate = () => { const f = fileRate(curItem()); if (f) return f; const r = Number(store.get(rateKey())); return RATES.includes(r) ? r : 1; };
 const rateLabel = r => (r === 1 ? '1' : String(r).replace(/^0\./, '.')) + '×';
 function applyRate(){
   const r = curRate(), v = $('#vid');
@@ -1761,7 +1976,9 @@ function applyRate(){
   try { if (curItem()?.type === 'youtube') ytPlayer?.setPlaybackRate?.(r); } catch {}
 }
 function setRate(r){
-  store.set(rateKey(), r === 1 ? null : String(r));
+  const it0 = curItem();
+  if (fileRate(it0)){ const m = fileRates(); m[refOf(it0)] = r; store.set(fileRateKey(), JSON.stringify(m)); }
+  else store.set(rateKey(), r === 1 ? null : String(r));
   applyRate(); renderRate();
   const it = curItem(), inViewer = it && !$('#drvframe').hidden;
   if (inViewer) toast("This file plays in Google Drive's own player — use the ⚙ speed setting inside it", 5000);
@@ -1775,6 +1992,7 @@ function renderRate(){
   if (!sel.options.length) sel.innerHTML = RATES.map(x => `<option value="${x}">${rateLabel(x)}</option>`).join('');
   sel.value = String(r);
   sel.closest('.ratebtn').classList.toggle('on', r !== 1);
+  const pin = $('#ratepin'); if (pin){ const on = !!fileRate(curItem()); pin.setAttribute('aria-pressed', on); pin.classList.toggle('on', on); pin.title = on ? 'This file keeps its own speed — tap to use the usual speed' : 'Keep this speed for this file only'; }
 }
 function meSwitch(){
   return `<div class="mesw" role="group" aria-label="Me">${[['history', 'History'], ['settings', 'Settings']].map(([k, l]) => `<button data-act="tab" data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -2089,19 +2307,26 @@ async function downloadCopy(it){
     if (it.size && blob.size !== Number(it.size)) throw new Error(`the download stopped early (${fmtBytes(blob.size)} of ${fmtBytes(Number(it.size))})`);
     await putCopy(it, blob, 'drive');
     S.dl = null;
-    toast(`#${it.num} is kept on this device — it plays without internet`, 4000);
+    if (!S.batch) toast(`#${it.num} is kept on this device — it plays without internet`, 4000);
+    if ($('#offdlg').open && S.offId === it.id) renderOffDlg(it);
+    render();
+    return true;
   } catch (e){
     const cancelled = e.name === 'AbortError';
     S.dl = null;
     if (!cancelled){ S.offErr = { id: it.id, text: e instanceof AuthErr ? 'Your Google sign-in expired — sign in again, then retry.' : /storage|quota.*exceeded|QuotaExceeded/i.test(e.name + e.message) && !/download/i.test(e.message) ? 'There isn\'t enough storage on this device for this file.' : driveErrText(e.message) }; }
     toast(cancelled ? 'Stopped — nothing was saved' : `Couldn't save #${it.num} for offline`, 3500);
+    if (cancelled && S.batch) S.batch.stop = true;
   }
   if ($('#offdlg').open && S.offId === it.id) renderOffDlg(it);
   render();
+  return false;
 }
 function refreshDlRow(it){
-  const b = document.querySelector(`#librows [data-act="offl"][data-n="${it.num}"]`);
-  if (b && S.dl?.id === it.id) b.textContent = Math.round(100 * S.dl.got / (S.dl.total || 1)) + '%';
+  const pct = S.dl?.id === it.id ? Math.round(100 * S.dl.got / (S.dl.total || 1)) : null;
+  const b = document.querySelector(`#librows .dlp[data-n="${it.num}"]`);
+  if (b && pct != null) b.textContent = pct + '%';
+  if (S.batch && pct != null) toast(`Saving "${S.batch.name}" offline · ${S.batch.i} of ${S.batch.n} · ${pct}%`, 60000);
 }
 /* Device files (D-numbers) that may be the same file: same size first. */
 function devMatches(it){
@@ -2453,6 +2678,7 @@ function viewCatalog(){
           ${mi('catnotes', ICONS.note, 'Show notes', S.showNotes)}${mi('catintros', ICONS.introi, 'Show intros', S.showIntros)}<hr>
           ${mi('catsel', ICONS.check, 'Select to play…', S.catSel)}${mi('catedit', ICONS.edit, 'Edit catalog', S.catEdit)}</div>` : ''}</div>
     </div>
+    ${!S.catEdit && !S.catSel && (S.cfg.catalog?.sections || []).length > 1 ? `<div class="secjump" role="navigation" aria-label="Jump to a section">${S.cfg.catalog.sections.map(sec => `<button data-act="secjump" data-sec="${sec.id}">${esc(sec.title)}</button>`).join('')}</div>` : ''}
     ${S.filterOpen ? `<div class="fpanel">${panel}${nF ? '<button class="linkbtn" data-act="catfclear">Clear filters</button>' : ''}</div>` : nF ? `<div class="fchips">${active}</div>` : ''}
     ${S.catSel ? `<div class="modestrip">${ICONS.check}<span><b>Select mode</b> · tap meditations in the order you want</span><button class="btn sm pri" data-act="catsel">Done</button></div>` : ''}
     ${S.catEdit ? `<div class="modestrip">${ICONS.edit}<span><b>Editing the catalog</b></span><button class="btn sm pri" data-act="catedit">Done</button></div>` : ''}
@@ -2479,7 +2705,7 @@ function catBody(){
          <button class="btn sm danger" data-act="secdel" data-sec="${sec.id}">Delete</button>`
       : nums.length > 1 ? `<button class="btn pri sm" data-act="secplay" data-sec="${sec.id}">${ICONS.play} Play all ${nums.length}</button>` : '';
     const closed = S.collapsed.has(sec.id) && !filtering;   // a search or filter always shows its matches
-    return `<section class="card catsec ${closed ? 'closed' : ''}">
+    return `<section class="card catsec ${closed ? 'closed' : ''}" id="sec-${sec.id}">
       <header class="sechead"><button class="secbtn" data-act="sectoggle" data-sec="${sec.id}" aria-expanded="${!closed}">
           <span class="chev">${ICONS.down}</span><span><h2 class="sectitle">${esc(sec.title)}</h2>
           <span class="seccount">${sec.items.length} meditation${sec.items.length === 1 ? '' : 's'}${closed && nums.length ? ` · ${nums.length} linked` : ''}</span>${sec.tag ? `<span class="sectag">${esc(sec.tag)}</span>` : ''}</span></button>
@@ -2614,7 +2840,7 @@ function offHint(){
   h.textContent = '';
   if (v) h.textContent = 'Saved on this device only. Other devices play the link above.';
   else if (driveLib && hasCopy(it)){ h.className = 'hint ok'; h.textContent = `#${it.num} is already kept offline on this device (⬇ in Library) — nothing else needed.`; }
-  else if (driveLib) h.textContent = `Or tap ⬇ next to #${it.num} in Library to keep the Drive file itself offline, under #${it.num}.`;
+  else if (driveLib) h.textContent = `Or use ⋯ → Keep offline next to #${it.num} in Library to keep the Drive file itself offline, under #${it.num}.`;
   else if (it?.type === 'youtube' || r.link?.url) h.textContent = 'YouTube videos can\'t be saved by the player. If you have the file, add it here to play it without internet.';
 }
 function editorError(msg){ const e = $('#ci-err'); e.textContent = msg || ''; e.hidden = !msg; if (msg) e.scrollIntoView({ block: 'nearest' }); }
@@ -3031,6 +3257,8 @@ function dayPanel(p, key){
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
+  if (S.rowMenu != null && !e.target.closest('.rowmenu .menu') && e.target.closest('[data-act=rowmenu]')?.dataset.n !== S.rowMenu){ S.rowMenu = null; document.querySelector('.rowmenu .menu')?.remove(); }
+  else if (S.rowMenu != null && e.target.closest('.rowmenu .menu [data-act]')){ S.rowMenu = null; setTimeout(() => document.querySelector('.rowmenu .menu')?.remove()); }
   if (S.menuOpen && !e.target.closest('.menuwrap')){ S.menuOpen = false; document.querySelector('.menu')?.remove(); document.querySelector('[data-act=catmenu]')?.setAttribute('aria-expanded', 'false'); }
 }, true);
 document.addEventListener('click', async e => {
@@ -3431,6 +3659,16 @@ document.addEventListener('click', async e => {
     case 'padplay': { const { nums } = parseNumbers((S.pad || '').replace(/,$/, '')); if (nums.length) playQueue(nums, nums.length === 1 ? '' : 'Number pad'); break; }
     case 'padrecent': S.pad = b.dataset.n; render(); break;
     case 'calm': setCalm(true); break;
+    case 'rowmenu': S.rowMenu = S.rowMenu === b.dataset.n ? null : b.dataset.n; render(); break;
+    case 'saveoffpl': { const pl = p.playlists.find(x => x.id === b.dataset.id); if (pl) saveAllOffline(pl); break; }
+    case 'secjump': jumpToSection(b.dataset.sec); break;
+    case 'todaycat': S.todayCat = true; render(); break;
+    case 'shelfplay': { const list = S.shelves?.[b.dataset.k]; if (list?.length) startQueue(list, b.closest('div')?.querySelector('h2')?.textContent || 'Shelf'); break; }
+    case 'ratepin': { const it = curItem(); if (!it) break; const m = fileRates(), ref = refOf(it);
+      if (m[ref] != null){ delete m[ref]; toast('Speed is for every file again'); } else { m[ref] = curRate(); toast(`${rateLabel(curRate())} will be used for "${it.title}" every time`, 4000); }
+      store.set(fileRateKey(), Object.keys(m).length ? JSON.stringify(m) : null); applyRate(); renderRate(); break; }
+    case 'backupdrive': backupToDrive(); break;
+    case 'minigo': if (calmPref()) setCalm(true); else { const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdrh')) || 0; scrollTo({ top: $('#player').getBoundingClientRect().top + scrollY - hdr - 6, behavior: 'smooth' }); } break;
     case 'calmexit': setCalm(false); break;
     case 'breath': S.breath = !S.breath; syncImm(); toast(S.breath ? 'Breathing guide on — the video keeps playing underneath' : 'Breathing guide off'); break;
     case 'pp': isPaused() ? mediaPlay() : mediaPause(); setTimeout(syncImm, 150); break;
@@ -3505,12 +3743,14 @@ document.addEventListener('input', e => {
   if (e.target.id === 'filter'){ S.filter = e.target.value; $('#librows').innerHTML = libRows(); $('#devrows').innerHTML = libRows(true); }
   else if (e.target.id === 'catq'){ S.catQ = e.target.value; rerenderCatalog(); }
   else if (e.target.id === 'ed-name' && S.editing){ S.editing.name = e.target.value; }
+  else if (e.target.id === 'shelfq'){ S.shelfQ = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#shelfq'); if (el){ el.focus(); try { el.setSelectionRange(pos, pos); } catch {} } }
   else if (e.target.id === 'pickq'){ S.pickQ = e.target.value; $('#picklist').innerHTML = pickListHtml(); }
   else if (['ci-link', 'ci-intro', 'ci-alt'].includes(e.target.id)){ linkHint(e.target.id); if (e.target.id === 'ci-link') offHint(); }
   else if (e.target.id === 'quick') S.quick = e.target.value;
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.menuOpen){ S.menuOpen = false; render(); return; }
+  if (e.key === 'Escape' && S.rowMenu != null){ S.rowMenu = null; render(); return; }
   if (e.key === 'Escape' && S.calm && !document.querySelector('dialog[open]')){ setCalm(false); return; }
   if (e.key !== 'Enter') return;
   if (['ci-part', 'ci-title', 'ci-link', 'ci-intro', 'ci-alt', 'ci-altlabel'].includes(e.target.id)){ e.preventDefault(); return saveEditor(); }
