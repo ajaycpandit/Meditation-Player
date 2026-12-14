@@ -50,6 +50,8 @@ self.addEventListener('fetch', e => {
   // Only the player page itself (scope/ or scope/index.html) is kept for offline use.
   if (ASSETS.includes(url.href.split(/[?#]/)[0])) { e.respondWith(asset(e.request)); return; }
   if (e.request.mode === 'navigate' && (url.href.split(/[?#]/)[0] === self.registration.scope || url.href.split(/[?#]/)[0] === SHELL_URL)) { e.respondWith(page(e.request)); return; }
+  // Lock-screen artwork the page made (a frame of the video, or a title card), kept in Cache Storage.
+  if (/\/art\/[\w.-]+$/.test(url.pathname)) { e.respondWith(caches.open('fp-art').then(c => c.match(url.href.split(/[?#]/)[0])).then(r => r || new Response('', { status: 404 }))); return; }
   const m = url.pathname.match(/\/drive-stream\/([\w-]+)$/);
   if (!m) return;
   e.respondWith(stream(m[1], Number(url.searchParams.get('size')) || 0, e.request));

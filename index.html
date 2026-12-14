@@ -394,8 +394,58 @@ li.ci.shelfcard.now .art{box-shadow:var(--glow);border-color:var(--gold)}
 .volrow select{width:auto}
 .steps{margin:.3rem 0 .6rem;padding-left:1.2rem}
 .steps li{margin:.25rem 0}
+/* collapsible library sections */
+.libsec h2{margin:0}
+.libhead{all:unset;box-sizing:border-box;cursor:pointer;display:flex;width:100%;justify-content:space-between;align-items:center;gap:.5rem;min-height:2.4rem}
+.libhead:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.libhead .chev{font-size:1.1rem;transition:transform .2s}
+.libsec.closed .libhead .chev{transform:rotate(-90deg)}
+.libsec.closed > :not(h2){display:none}
+.libsec:not(.closed) h2{margin-bottom:.4rem}
+/* per-row intro chip */
+.introchip{font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:.15rem .5rem;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--teal);cursor:pointer;margin-left:.2rem}
+.introchip[aria-expanded=true]{border-color:var(--teal)}
+.qadd{width:2.3rem;height:2.3rem;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:1.15rem;cursor:pointer;flex:none}
+/* long-press menu */
+li.ci,#librows li,#devrows li,#queue li,li.plrow{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.lp-hold{background:var(--gold-soft)!important;transition:background .3s}
+#ctx{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,25,.55);backdrop-filter:blur(2px)}
+#ctx[hidden]{display:none}
+#ctx .sheet{width:min(30rem,100%);max-height:80vh;overflow-y:auto;background:var(--card-solid);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:.5rem .6rem calc(.8rem + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
+@media (min-width:701px){#ctx{align-items:center}#ctx .sheet{border-radius:22px}}
+#ctx .grab{width:2.6rem;height:4px;border-radius:2px;background:var(--line);margin:.2rem auto .5rem}
+#ctx .ctitle{padding:.2rem .6rem .5rem;font-weight:700}
+#ctx .ctitle small{display:block;color:var(--mute);font-weight:500;font-size:.82rem}
+#ctx ul,#ctx li.ci{list-style:none;margin:0;padding:0;border:0;background:none;box-shadow:none;display:block}
+#ctx .mitem{display:flex;width:100%;align-items:center;gap:.7rem;min-height:3rem;padding:.55rem .7rem;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:1rem;text-align:left;cursor:pointer}
+#ctx .mitem:hover,#ctx .mitem:focus-visible{background:var(--chip)}
+#ctx .mitem[disabled]{opacity:.45}
+#ctx hr{border:0;border-top:1px solid var(--line);margin:.3rem .5rem}
+#ctx .plpick{padding:0 .4rem .2rem 2.2rem}
+#ctx .plpick .mitem{min-height:2.6rem;font-size:.95rem}
+/* calm view: queue always visible */
+body.imm #queuebox > summary{pointer-events:none;list-style:none}
+body.imm #queuebox > summary::-webkit-details-marker{display:none}
+body.imm #queuebox{display:block}
+/* journal */
+.jnav{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.jnav .day{flex:1;min-width:10rem;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.5rem;font-weight:600}
+#jtext{width:100%;min-height:9rem;resize:vertical;font:inherit;line-height:1.5;padding:.8rem;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);box-sizing:border-box}
+.jphotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:.5rem;margin:.6rem 0}
+.jphotos figure{margin:0;position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--chip)}
+.jphotos img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.jphotos .del{position:absolute;top:.25rem;right:.25rem;width:2rem;height:2rem;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.jsaved{font-size:.8rem;color:var(--mute);min-height:1.1rem}
+.jlistp li{cursor:pointer}
+.jlistp .snip{display:block;color:var(--mute);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jday-acts{font-size:.86rem;color:var(--mute);margin:.2rem 0 .6rem}
+#jview{border:0;padding:0;background:transparent;max-width:96vw;max-height:92vh}
+#jview::backdrop{background:rgba(0,0,0,.85)}
+#jview img{max-width:96vw;max-height:84vh;display:block;border-radius:10px}
 #toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--card-solid);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow),var(--glow);padding:.65rem 1.1rem;border-radius:999px;z-index:30;max-width:90vw;text-align:center}
-#authbar{position:sticky;top:0;z-index:10;background:#f3c26b;color:#1b1630;padding:.6rem 1rem;display:flex;gap:.75rem;align-items:center;justify-content:center;flex-wrap:wrap}
+#authbar{position:sticky;top:0;z-index:30;background:#ffd23f;color:#1a1200;padding:.75rem 1rem calc(.75rem) ;padding-top:max(.75rem,env(safe-area-inset-top));display:flex;gap:.75rem;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:700;border-bottom:3px solid #8a6a00;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#authbar::before{content:'⚠';font-size:1.2rem}
+#authbar .btn{background:#1a1630;color:#fff;border-color:#1a1630;font-weight:700}
 #gate{max-width:34rem;margin:3.5rem auto;padding:1.6rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(10px)}
 #gate h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:2rem;font-weight:600;margin:.2rem 0 .6rem}
 #gate p{margin:.5rem 0}
@@ -645,6 +695,7 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
       </div>
       <div class="controls">
         <button class="btn focusbtn" data-act="focuson" hidden>🌙 Focus</button>
+        <button class="btn focusbtn" data-act="focusoff" hidden>☀ Focus off</button>
         <button class="btn" data-act="calm" title="A quieter, full-screen player">◐ Calm view</button>
         <button class="btn" data-act="loop" id="loopbtn">Loop: off</button>
         <label class="btn ratebtn" title="Playback speed"><span class="vh">Speed</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg><select id="ratesel" aria-label="Playback speed"></select></label>
@@ -658,14 +709,18 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
     <div id="brs" hidden role="dialog" aria-modal="true" aria-labelledby="brs-title">
       <div class="brs-top"><button class="iconbtn" data-act="brstop" aria-label="End session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <span id="brs-title">Breathing</span>
-        <span class="brs-tr"><button class="iconbtn focusbtn" data-act="focuson" aria-label="Turn on Focus" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button></span></div>
+        <span class="brs-tr"><button class="iconbtn focusbtn" data-act="focusoff" aria-label="Turn Focus off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></button><button class="iconbtn focusbtn" data-act="focuson" aria-label="Turn on Focus" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button></span></div>
       <div class="brs-stage"><div class="brs-ring" id="brs-ring"></div><div class="brs-side" id="brs-side" aria-hidden="true"></div>
         <div class="brs-mid"><div id="brs-phase" aria-live="polite">Get ready</div><div id="brs-count"></div></div></div>
       <p id="brs-hint"></p>
       <div class="brs-prog"><div class="bar"><i id="brs-bar"></i></div><span id="brs-info"></span></div>
       <div class="brs-ctl"><button class="btn" data-act="brpause" id="brs-pp">❚❚ Pause</button><button class="btn" data-act="brstop">End</button></div>
-      <div id="brs-done" hidden><h2 class="serif">Well done</h2><p id="brs-sum"></p><button class="btn pri" data-act="brfinish">Finish</button></div>
+      <div id="brs-done" hidden><h2 class="serif">Well done</h2><p id="brs-sum"></p><div class="row" style="justify-content:center"><button class="btn focusbtn" data-act="focusoff" hidden>☀ Focus off</button><button class="btn pri" data-act="brfinish">Finish</button></div></div>
     </div>
+    <div id="ctx" hidden><div class="sheet" role="menu" aria-labelledby="ctx-t" id="ctxsheet"></div></div>
+    <dialog id="jview" aria-label="Photo"><img alt=""><div class="row" style="justify-content:center;margin-top:.5rem"><button class="btn" data-act="jviewclose">Close</button></div></dialog>
+    <input type="file" id="jpick" accept="image/*" multiple style="display:none">
+    <input type="file" id="jimport" accept=".html,text/html" style="display:none">
     <div id="mini" hidden role="region" aria-label="Now playing">
       <button class="mini-main" data-act="minigo" aria-label="Show the player"><span class="mini-num"></span><span class="mini-t"><b></b><small></small></span></button>
       <button class="iconbtn" data-act="pp" id="minipp" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
@@ -678,6 +733,7 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
       <button data-act="tab" data-tab="playlists"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Playlists</span></button>
       <button data-act="tab" data-tab="breathe"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 14h15a3 3 0 1 1-3 3"/><path d="M3 19h7"/></svg><span>Breathe</span></button>
       <button data-act="tab" data-tab="history" class="wide"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>History</span></button>
+      <button data-act="tab" data-tab="journal" class="wide"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/><path d="M9 8h7M9 12h7"/></svg><span>Journal</span></button>
       <button data-act="tab" data-tab="settings" class="wide"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Settings</span></button>
       <button data-act="tab" data-tab="me" class="narrow"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Me</span></button>
     </nav>
@@ -1395,6 +1451,7 @@ function setupVideoEvents(){
   ['play', 'pause', 'playing'].forEach(ev => vid.addEventListener(ev, syncMediaState));
   vid.addEventListener('pause', () => { if (!vid.ended) notePos(); });
   vid.addEventListener('durationchange', syncMediaState);
+  vid.addEventListener('playing', () => { clearTimeout(S.artT); S.artT = setTimeout(refreshArtwork, 2500); });
   vid.addEventListener('ratechange', syncMediaState);
   setInterval(() => { if (!isPaused()) notePos(); }, 5000);
   setupMediaSession();
@@ -1497,7 +1554,7 @@ function srcLabel(it){
 }
 function itemRow(it, actions){
   const localNote = it.type !== 'local' ? '' : !S.localIds.has(it.id) ? ` <span class="warn">(copy cleared by the browser)</span> <button class="btn sm" data-act="localre" data-id="${esc(it.id)}">Add it again</button>` : '';
-  return `<li><span class="num">${it.num}</span><span class="src ${it.type === 'youtube' ? 'yt' : ''}">${srcLabel(it)}</span>
+  return `<li data-n="${esc(String(it.num))}"><span class="num">${it.num}</span><span class="src ${it.type === 'youtube' ? 'yt' : ''}">${srcLabel(it)}</span>
     <span class="t" title="${esc(it.title)}">${esc(it.title)}${localNote}${it.missing ? ' <span class="warn">(missing from Drive)</span>' : ''}${hasCopy(it) ? (copyOld(it) ? ' <span class="src offl old" title="The file in Drive has changed since this copy was saved">offline · older copy</span>' : ' <span class="src offl" title="Kept on this device — plays without internet">offline ✓</span>') : ''}${it.noDownload ? ' <span class="src" title="Downloads are turned off for this file; it plays in Google Drive\'s own viewer">view-only</span>' : ''}</span><span class="acts">${actions}</span></li>`;
 }
 /* Keep the floating catalog bar just under the header (its height changes with font size and wrapping). */
@@ -1516,13 +1573,14 @@ function render(){
   const p = curProfile();
   $('#profchip').textContent = p ? '👤 ' + p.name : 'Profile';
   $('#offchip').hidden = !S.offline;
-  document.querySelectorAll('nav.tabs button').forEach(b => { const on = b.dataset.tab === S.tab || (b.dataset.tab === 'me' && ['history', 'settings'].includes(S.tab)); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  document.querySelectorAll('nav.tabs button').forEach(b => { const on = b.dataset.tab === S.tab || (b.dataset.tab === 'me' && ['history', 'journal', 'settings'].includes(S.tab)); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   const v = $('#view');
   if (S.tab !== 'play') document.body.classList.remove('has-sel');
   if (S.tab === 'play') v.innerHTML = viewPlay(p);
   else if (S.tab === 'library') v.innerHTML = viewLibrary();
   else if (S.tab === 'playlists') v.innerHTML = S.editing ? viewEditor() : viewPlaylists(p);
   else if (S.tab === 'breathe') v.innerHTML = viewBreathe(p);
+  else if (S.tab === 'journal') v.innerHTML = meSwitch() + viewJournal(p);
   else if (S.tab === 'history') v.innerHTML = meSwitch() + viewHistory(p);
   else v.innerHTML = meSwitch() + viewSettings(p);
   renderPlayer();
@@ -1534,7 +1592,10 @@ const prefKey = k => `fp_${k}_${S.folderId}_${S.profileId}`;
 const homeLayout = () => { const v = store.get(prefKey('layout')); return ['simple', 'journey', 'today', 'shelves'].includes(v) ? v : 'classic'; };
 const calmPref = () => store.get(prefKey('pstyle')) === 'calm';
 function setCalm(on){
+  const qb = $('#queuebox');
+  if (on && !S.calm) S.qWasOpen = qb.open;
   S.calm = !!on && !!curItem();
+  qb.open = S.calm ? true : !!S.qWasOpen;
   document.body.classList.toggle('imm', S.calm);
   if (!S.calm){ S.breath = false; $('#breath').hidden = true; }
   syncImm();
@@ -1879,7 +1940,7 @@ function startBreath(key){
   $('#brs-title').textContent = BREATHS[key].name;
   $('#brs-done').hidden = true; $('.brs-ctl').hidden = false; $('#brs-pp').textContent = '❚❚ Pause';
   $('#brs').hidden = false; document.body.style.overflow = 'hidden';
-  $('#brs .focusbtn').hidden = !focusReady();
+  document.querySelectorAll('#brs .focusbtn').forEach(x => { x.hidden = !focusReady(); });
   wakeOn();
   const bg = BREATHS[key].sound ? (store.get(brKey('brsilentbg')) ?? 'white') : store.get(brKey('brbg'));
   if (bg && !S.music) startMusic(bg, true);
@@ -2237,7 +2298,8 @@ function viewMusic(p){
    A website can't switch Focus or Do Not Disturb. On iPhone, a Shortcut can: the 🌙 button runs it. */
 const focusName = () => store.get('fp_focusname') || 'Meditation Focus';
 const focusReady = () => IS_IOS && store.get('fp_focusbtn') === '1';
-function runFocus(){ location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(focusName()); }
+function runFocus(off){ location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(off ? focusOffName() : focusName()); }
+const focusOffName = () => store.get('fp_focusoffname') || 'Meditation Focus Off';
 function viewFocus(){
   return `<div class="card"><h2>Do Not Disturb</h2>
     <p class="mute">Websites aren't allowed to turn on Do Not Disturb by themselves. ${IS_IOS ? 'On iPhone, a one-time Shortcut lets the 🌙 button do it in one tap:' : 'On Android, use Do Not Disturb or a Mode before you start:'}</p>
@@ -2245,11 +2307,221 @@ function viewFocus(){
       <li><b>Settings → Focus → ＋</b> → Custom → name it <b>Meditation</b>. Choose who (if anyone) may still reach you.</li>
       <li>Open the <b>Shortcuts</b> app → <b>＋</b> → Add Action → <b>Set Focus</b> → choose <b>Meditation</b>, <b>Turn On</b>, and “Until” <b>1 hour</b> (or “Turned Off”).</li>
       <li>Name the shortcut <b>${esc(focusName())}</b> (or type its name below) and tap Done.</li>
-      <li>Turn on the switch below. A <b>🌙 Focus</b> button then appears in the player and in breathing sessions. After it runs, tap <b>◀</b> at the top-left of the screen to come back.</li></ol>
-    <div class="row"><input id="focusname" value="${esc(focusName())}" aria-label="Shortcut name" style="flex:1;min-width:10rem"><label class="cb"><input type="checkbox" id="focusbtn" ${store.get('fp_focusbtn') === '1' ? 'checked' : ''}> Show 🌙 Focus button</label></div>` : ''}
+      <li>To switch it off from the app too: make a second shortcut the same way, with <b>Set Focus → Meditation → Turn Off</b>, named <b>${esc(focusOffName())}</b>.</li>
+      <li>Turn on the switch below. <b>🌙 Focus</b> and <b>☀ Focus off</b> buttons then appear in the player and in breathing sessions. After one runs, tap <b>◀</b> at the top-left of the screen to come back.</li></ol>
+    <div class="row"><label class="mute" style="font-size:.85rem;flex:1;min-width:10rem">“On” shortcut<input id="focusname" value="${esc(focusName())}"></label><label class="mute" style="font-size:.85rem;flex:1;min-width:10rem">“Off” shortcut<input id="focusoffname" value="${esc(focusOffName())}"></label></div>
+    <div class="row"><label class="cb"><input type="checkbox" id="focusbtn" ${store.get('fp_focusbtn') === '1' ? 'checked' : ''}> Show 🌙 Focus button</label></div>` : ''}
     ${!IS_IOS || S.showBothFocus ? `<ol class="steps"><li>Swipe down twice → tap <b>Do Not Disturb</b> (add the tile with ✎ if it's missing).</li><li>Or Settings → <b>Modes</b> (Samsung) / <b>Digital Wellbeing → Bedtime or Focus</b> to make a “Meditation” mode you can start from the same panel.</li></ol>` : ''}
     <label class="cb" style="margin:.6rem 0 .2rem"><input type="checkbox" id="wakemed" ${store.get('fp_wakemed') === '1' ? 'checked' : ''}> Keep the screen awake while a meditation plays</label>
     <p class="mute" style="font-size:.82rem">Breathing sessions always keep the screen awake.${IS_IOS ? '' : ' <button class="btn sm" data-act="focusboth">Show iPhone steps</button>'}</p></div>`;
+}
+/* =================== LOCK-SCREEN ARTWORK ===================
+   A frame from the video (or, for audio, a card with the number and title), stored in Cache
+   Storage and served by the service worker at art/<key>.jpg so the lock screen can load it. */
+const artKey = it => 'a' + (refOf(it) + '|' + it.title).split('').reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+function artCanvas(){ const c = document.createElement('canvas'); c.width = c.height = 512; return c; }
+function drawTitleCard(ctx, it){
+  const g = ctx.createLinearGradient(0, 0, 512, 512); g.addColorStop(0, '#1b2560'); g.addColorStop(1, '#0b3a44'); ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+  ctx.strokeStyle = 'rgba(233,196,106,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(256, 190, 110, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#f3d68f'; ctx.textAlign = 'center'; ctx.font = '700 96px Georgia, serif'; ctx.fillText(it.virtual ? '♪' : String(it.num), 256, 222);
+  ctx.fillStyle = '#eef0fb'; ctx.font = '600 38px Georgia, serif';
+  const words = String(it.title).split(/\s+/), lines = []; let line = '';
+  for (const w of words){ const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > 440 && line){ lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line);
+  lines.slice(0, 3).forEach((l, i) => ctx.fillText(i === 2 && lines.length > 3 ? l + '…' : l, 256, 360 + i * 46));
+}
+async function makeArtwork(it){
+  if (!('caches' in window) || !navigator.serviceWorker?.controller) return null;
+  const key = artKey(it), url = new URL('art/' + key + '.jpg', location.href).href;
+  const cache = await caches.open('fp-art');
+  const v = $('#vid'), isVid = it.type !== 'youtube' && $('#drvframe').hidden && it.media !== 'audio' && v.videoWidth > 0;
+  if (await cache.match(url) && !isVid) return url;
+  const c = artCanvas(), ctx = c.getContext('2d');
+  let ok = false;
+  if (isVid){ try { const s = Math.min(v.videoWidth, v.videoHeight); ctx.drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, 512, 512);
+      const grd = ctx.createLinearGradient(0, 330, 0, 512); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(0,0,0,.75)'); ctx.fillStyle = grd; ctx.fillRect(0, 330, 512, 182);
+      ctx.fillStyle = '#f3d68f'; ctx.font = '700 44px Georgia, serif'; ctx.textAlign = 'left'; ctx.fillText(it.virtual ? '' : '#' + it.num, 24, 488);
+      ctx.getImageData(0, 0, 1, 1); ok = true; } catch { ok = false; } }
+  if (!ok) drawTitleCard(ctx, it);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86)); if (!blob) return null;
+  await cache.put(url, new Response(blob, { headers: { 'Content-Type': 'image/jpeg' } }));
+  return url;
+}
+async function refreshArtwork(){
+  const it = curItem(); if (!it || !MS) return;
+  if (it.type === 'youtube'){ setArt('https://i.ytimg.com/vi/' + encodeURIComponent(it.id) + '/hqdefault.jpg'); return; }
+  try { const url = await makeArtwork(it); if (url && curItem() === it) setArt(url + '?v=' + Date.now()); } catch {}
+}
+function setArt(src){
+  try { const m = MS.metadata; if (!m) return; MS.metadata = new MediaMetadata({ title: m.title, artist: m.artist, album: m.album, artwork: [{ src, sizes: '512x512', type: 'image/jpeg' }] }); } catch {}
+}
+/* =================== LONG-PRESS MENU ===================
+   Press and hold (or right-click) a catalog meditation, a Library file, a queue entry or a playlist. */
+const LP_SEL = 'li.ci[data-ci], #librows li[data-n], #devrows li[data-n], #queue li[data-i], li.plrow[data-plid]';
+let lpT = null, lpStart = null, lpEl = null;
+function lpCancel(){ clearTimeout(lpT); lpT = null; lpEl?.classList.remove('lp-hold'); lpEl = null; }
+document.addEventListener('pointerdown', e => {
+  S.lpFired = 0;   // a new touch: only the click that ends a long-press is swallowed
+  if (e.pointerType === 'mouse') return;
+  const el = e.target.closest(LP_SEL); if (!el || e.target.closest('input,textarea,select,#ctx') || S.catEdit || S.catSel) return;
+  lpCancel(); lpEl = el; lpStart = [e.clientX, e.clientY];
+  setTimeout(() => lpEl === el && el.classList.add('lp-hold'), 180);
+  lpT = setTimeout(() => { S.lpFired = Date.now(); openCtx(el); lpCancel(); }, 520);
+}, { passive: true });
+document.addEventListener('pointermove', e => { if (lpT && lpStart && Math.hypot(e.clientX - lpStart[0], e.clientY - lpStart[1]) > 10) lpCancel(); }, { passive: true });
+['pointerup', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, lpCancel, { passive: true, capture: true }));
+document.addEventListener('contextmenu', e => { const el = e.target.closest(LP_SEL); if (!el || S.catEdit || S.catSel || e.target.closest('input,textarea')) return; e.preventDefault(); if (Date.now() - (S.lpFired || 0) > 800) openCtx(el); });
+document.addEventListener('click', e => { if (S.lpFired && Date.now() - S.lpFired < 700 && !e.target.closest('#ctx')){ e.preventDefault(); e.stopPropagation(); S.lpFired = 0; } }, true);
+function ctxItemBtns(it, extra = ''){
+  const p = curProfile(), n = esc(String(it.num)), pl = !it.virtual && p.playlists.length;
+  const mi = (act, label, attrs = '') => `<button class="mitem" role="menuitem" data-act="${act}" ${attrs}>${label}</button>`;
+  return `${mi('playone', '▶ Play now', `data-n="${n}" ${playable(it) ? '' : 'disabled'}`)}
+    ${mi('playnext', '⏭ Play next', `data-n="${n}" ${playable(it) ? '' : 'disabled'}`)}
+    ${mi('enqueue', '＋ Add to queue', `data-n="${n}" ${playable(it) ? '' : 'disabled'}`)}
+    ${extra}
+    ${pl ? `${mi('ctxpl', '☰ Add to a playlist…', `aria-expanded="${S.ctxPl ? 'true' : 'false'}"`)}${S.ctxPl ? `<div class="plpick">${p.playlists.map(x => mi('addtopl', esc(x.name) + (x.items.includes(it.num) ? ' <span class="mute">· already in</span>' : ''), `data-n="${n}" data-id="${x.id}"`)).join('')}</div>` : ''}` : ''}
+    <hr>
+    ${it.type === 'drive' && !it.missing ? mi('offl', hasCopy(it) ? '✓ Kept offline · manage' : '⬇ Keep offline on this device', `data-n="${n}"`) : ''}
+    ${it.type === 'drive' || it.type === 'local' ? mi('musictoggle', it.music ? '♪ Not background music' : '♪ Use as background music', `data-n="${n}"`) : ''}
+    ${!it.virtual ? mi('renumber', '# Change number', `data-n="${n}"`) + mi('rename', '✎ Rename', `data-n="${n}"`) : ''}`;
+}
+function openCtx(el){
+  S.ctxEl = el; S.ctxPl = S.ctxPl && S.ctxElKey === ctxKey(el); S.ctxElKey = ctxKey(el);
+  const sh = $('#ctxsheet'); let title = '', sub = '', body = '';
+  if (el.matches('li.ci')){
+    const { sec, ci } = findCI(el.dataset.sec, el.dataset.ci); if (!ci) return;
+    const r = ciMain(ci), it = r?.kind === 'item' ? r.item : null, ri = resolveLink(ci.intro), ra = resolveLink(ci.alt);
+    title = ci.title; sub = [ci.part, sec.title].filter(Boolean).join(' · ');
+    const mi = (act, label, attrs = '') => `<button class="mitem" role="menuitem" data-act="${act}" ${attrs}>${label}</button>`;
+    body = `<ul><li class="ci" data-sec="${sec.id}" data-ci="${ci.id}">
+      ${r && r.kind !== 'missing' ? mi('ciplay', r.kind === 'url' ? '↗ Open' : '▶ Play') : ''}
+      ${ri?.kind === 'item' && it ? mi('ciboth', '▶ Introduction, then meditation') : ''}
+      ${ri && ri.kind !== 'missing' ? mi('ciintro', ri.kind === 'url' ? '↗ Open the introduction' : '▶ Introduction only') : ''}
+      ${ra && ra.kind !== 'missing' ? mi('cialt', '⇄ ' + esc(ci.altLabel || 'Alternate')) : ''}
+      ${it ? mi('ciqueue', '＋ Add to queue') + mi('cinext', '⏭ Play next') : ''}
+      ${ci.note ? mi('cinote', S.openNotes.has(ci.id) ? '✎ Hide note' : '✎ Show note') : ''}
+      ${it && !it.virtual && curProfile().playlists.length ? `${mi('ctxpl', '☰ Add to a playlist…')}${S.ctxPl ? `<div class="plpick">${curProfile().playlists.map(x => mi('addtopl', esc(x.name) + (x.items.includes(it.num) ? ' <span class="mute">· already in</span>' : ''), `data-n="${esc(String(it.num))}" data-id="${x.id}"`)).join('')}</div>` : ''}` : ''}
+      <hr>
+      ${it?.type === 'drive' && !it.virtual && !it.missing ? mi('offl', hasCopy(it) ? '✓ Kept offline · manage' : '⬇ Keep offline on this device', `data-n="${esc(String(it.num))}"`) : ''}
+      ${mi('ciedit', '✎ Edit this meditation')}</li></ul>`;
+  } else if (el.matches('li[data-n]')){
+    const it = itemByNum(el.dataset.n); if (!it) return;
+    title = it.title; sub = (it.type === 'local' ? 'On this device · ' : it.type === 'youtube' ? 'YouTube · ' : 'Google Drive · ') + numLabel(it.num);
+    body = ctxItemBtns(it, it.type === 'youtube' || it.type === 'local' || it.missing ? '' : '') + (it.type === 'youtube' || it.type === 'local' || it.missing ? `<button class="mitem" data-act="remove" data-n="${esc(String(it.num))}" style="color:var(--bad)">✕ Remove</button>` : '');
+  } else if (el.matches('#queue li')){
+    const i = Number(el.dataset.i), q = S.queue[i]; if (!q) return;
+    title = q.title; sub = `In the queue · ${i + 1} of ${S.queue.length}`;
+    body = `<button class="mitem" data-act="jump" data-i="${i}">▶ Play now</button>
+      ${i > S.qi + 1 ? `<button class="mitem" data-act="qnext" data-i="${i}">⏭ Play next</button>` : ''}
+      ${i !== S.qi ? `<button class="mitem" data-act="qremove" data-i="${i}" style="color:var(--bad)">✕ Remove from the queue</button>` : ''}`;
+  } else if (el.matches('li.plrow')){
+    const pl = curProfile().playlists.find(x => x.id === el.dataset.plid); if (!pl) return;
+    const o = plOffline(pl);
+    title = pl.name; sub = `${pl.items.length} item${pl.items.length === 1 ? '' : 's'}`;
+    body = `<button class="mitem" data-act="playpl" data-id="${pl.id}">▶ Play</button>
+      <button class="mitem" data-act="plshuffle" data-id="${pl.id}">🔀 Play shuffled</button>
+      <button class="mitem" data-act="plqueue" data-id="${pl.id}">＋ Add all to the queue</button>
+      ${o.canSave.length ? `<button class="mitem" data-act="saveoffpl" data-id="${pl.id}" ${S.offline ? 'disabled' : ''}>⬇ Save offline</button>` : ''}
+      <button class="mitem" data-act="editpl" data-id="${pl.id}">✎ Edit</button>`;
+  } else return;
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="ctitle" id="ctx-t">${esc(title)}<small>${esc(sub)}</small></div>${body}<button class="mitem" data-act="ctxclose" style="justify-content:center;color:var(--mute)">Cancel</button>`;
+  $('#ctx').hidden = false; try { navigator.vibrate?.(12); } catch {}
+  setTimeout(() => sh.querySelector('.mitem:not([disabled])')?.focus({ preventScroll: true }), 30);
+}
+const ctxKey = el => el ? [el.dataset.ci, el.dataset.n, el.dataset.i, el.dataset.plid].join('|') : '';
+function closeCtx(){ $('#ctx').hidden = true; S.ctxPl = false; }
+document.addEventListener('click', e => { if (e.target.id === 'ctx') closeCtx(); else { const b = e.target.closest('#ctx [data-act]'); if (b && !['ctxpl', 'ctxclose'].includes(b.dataset.act)) setTimeout(closeCtx); } });
+/* queue helpers */
+function playNext(it, label){
+  if (!it) return;
+  if (!S.queue.length){ startQueue([it], label || it.title); return; }
+  S.queue.splice(S.qi + 1, 0, it); renderPlayer(); toast(`“${it.title}” plays next`);
+}
+function enqueueItem(it, label){
+  if (!it) return;
+  if (!S.queue.length){ startQueue([it], label || it.title); return; }
+  S.queue.push(it); renderPlayer(); toast(`“${it.title}” added to the queue · ${S.queue.length - S.qi - 1} up next`);
+}
+/* =================== JOURNAL ===================
+   Text and photos per day, per profile, saved privately on this device (IndexedDB) — not in Drive. */
+const jKey = () => 'journal_' + S.profileId;
+async function jLoad(){ if (S.jProf === S.profileId && S.jData) return S.jData; S.jData = (await idbGet('meta', jKey()).catch(() => null)) || { days: {} }; S.jProf = S.profileId; return S.jData; }
+async function jSave(){ try { await navigator.storage?.persist?.(); } catch {} await idbPut('meta', jKey(), S.jData); }
+function jDay(d){ return S.jData?.days?.[d] || { text: '', photos: [] }; }
+async function jSetText(d, text){
+  await jLoad(); const e = { ...jDay(d), text, at: Date.now() };
+  if (!e.text.trim() && !e.photos.length) delete S.jData.days[d]; else S.jData.days[d] = e;
+  await jSave();
+}
+async function shrinkImage(file){
+  try { const bmp = await createImageBitmap(file); const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)); return b || file; } catch { return file; }
+}
+async function jAddPhotos(d, files){
+  await jLoad(); const e = { ...jDay(d) }; e.photos = [...(e.photos || [])];
+  for (const f of files){ const id = 'jp_' + uid(); await idbPut('meta', id, await shrinkImage(f)); e.photos.push(id); }
+  e.at = Date.now(); S.jData.days[d] = e; await jSave();
+}
+async function jDelPhoto(d, id){ await jLoad(); const e = jDay(d); e.photos = e.photos.filter(x => x !== id); if (!e.text.trim() && !e.photos.length) delete S.jData.days[d]; else S.jData.days[d] = e; await jSave(); await idbDel('meta', id).catch(() => {}); }
+S.jURLs = new Map();
+async function jThumb(id){ if (S.jURLs.has(id)) return S.jURLs.get(id); const b = await idbGet('meta', id).catch(() => null); if (!b) return ''; const u = URL.createObjectURL(b); S.jURLs.set(id, u); return u; }
+function viewJournal(p){
+  const d = S.jDate || localKey(new Date());
+  setTimeout(fillJournal);
+  const dt = new Date(d + 'T12:00:00');
+  const day = new Date(d + 'T00:00:00').getTime();
+  const sess = profileHistory(p).filter(e => { const t = new Date(e.at).getTime(); return t >= day && t < day + 864e5; });
+  return `<div class="card"><h2>Journal · ${esc(p.name)}</h2>
+    <div class="jnav"><button class="btn sm" data-act="jday" data-k="-1" aria-label="Previous day">‹</button><span class="day">${dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: dt.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined })}</span><button class="btn sm" data-act="jday" data-k="1" aria-label="Next day" ${d >= localKey(new Date()) ? 'disabled' : ''}>›</button>
+      <input type="date" id="jdate" value="${d}" max="${localKey(new Date())}" style="width:auto" aria-label="Pick a day">${d !== localKey(new Date()) ? '<button class="btn sm" data-act="jtoday">Today</button>' : ''}</div>
+    ${sess.length ? `<p class="jday-acts">That day: ${esc(sess.map(e => e.title + (e.mood ? ' ' + moodFace(e.mood) : '')).join(' · '))}</p>` : ''}
+    <label for="jtext" class="vh">What would you like to remember?</label>
+    <textarea id="jtext" placeholder="What would you like to remember about today?"></textarea>
+    <div class="jsaved" id="jsaved" aria-live="polite"></div>
+    <div class="jphotos" id="jphotos"></div>
+    <div class="row"><button class="btn" data-act="jaddphoto">📷 Add a photo</button></div>
+    <p class="mute" style="font-size:.82rem;margin:.8rem 0 0">🔒 Saved privately in this browser on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} only — not in Google Drive and not visible to anyone else. Clearing the browser's website data would delete it, so use <b>Export journal</b> now and then to keep a copy.</p></div>
+  <div class="card"><h2>Earlier entries</h2><input id="jq" type="search" placeholder="Search your journal…" value="${esc(S.jq || '')}" aria-label="Search your journal" style="margin-bottom:.5rem"><ul class="list jlistp" id="jlist"><li class="mute">Loading…</li></ul>
+    <div class="row" style="margin-top:.7rem"><button class="btn" data-act="jexport">⬇ Export journal</button><button class="btn" data-act="jimport">Restore from an export…</button></div></div>`;
+}
+async function fillJournal(){
+  if (S.tab !== 'journal') return;
+  const data = await jLoad(), d = S.jDate || localKey(new Date()), e = jDay(d);
+  const ta = $('#jtext'); if (ta && document.activeElement !== ta) ta.value = e.text || '';
+  const ph = $('#jphotos'); if (ph){ const urls = await Promise.all((e.photos || []).map(jThumb)); ph.innerHTML = (e.photos || []).map((id, i) => urls[i] ? `<figure><img src="${urls[i]}" alt="Photo ${i + 1} from this day" data-act="jopen" data-id="${id}"><button class="del" data-act="jdelphoto" data-id="${id}" aria-label="Delete photo">✕</button></figure>` : '').join(''); }
+  const q = (S.jq || '').toLowerCase().trim();
+  const days = Object.entries(data.days).filter(([k, v]) => k !== d && (!q || (v.text || '').toLowerCase().includes(q) || k.includes(q))).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 60);
+  const ul = $('#jlist'); if (ul) ul.innerHTML = days.map(([k, v]) => `<li data-act="jgo" data-d="${k}" tabindex="0" role="button"><span class="t"><b>${new Date(k + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</b>${v.photos?.length ? ` <span class="mute">· 📷 ${v.photos.length}</span>` : ''}<span class="snip">${esc((v.text || '').slice(0, 140) || '(photos)')}</span></span></li>`).join('') || `<li class="mute">${q ? 'Nothing matches.' : 'Your past entries will show here.'}</li>`;
+}
+async function jExport(){
+  const data = await jLoad(), p = curProfile();
+  const days = Object.entries(data.days).sort((a, b) => b[0].localeCompare(a[0]));
+  const toData = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+  const imgs = {};
+  for (const [, v] of days) for (const id of v.photos || []){ const b = await idbGet('meta', id).catch(() => null); if (b) imgs[id] = await toData(b); }
+  const json = JSON.stringify({ app: 'Meditation Player', kind: 'journal', v: 1, profile: p.name, at: new Date().toISOString(), days: data.days, imgs }).replace(/</g, '\\u003c');
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Journal · ${esc(p.name)}</title>
+<style>body{font:16px/1.55 Georgia,serif;max-width:760px;margin:0 auto;padding:1rem;color:#1b1f33;background:#fbfaf6}h1{font-size:1.6rem}h2{font-size:1.15rem;margin:2rem 0 .3rem;border-bottom:1px solid #e3d6ad}p{white-space:pre-wrap}img{max-width:100%;border-radius:8px;margin:.3rem 0}</style></head><body>
+<h1>Journal · ${esc(p.name)}</h1><p style="color:#777">Exported ${esc(new Date().toLocaleString())} from Meditation Player · ${days.length} days</p>
+${days.map(([k, v]) => `<h2>${esc(new Date(k + 'T12:00:00').toDateString())}</h2>${v.text ? `<p>${esc(v.text)}</p>` : ''}${(v.photos || []).filter(id => imgs[id]).map(id => `<img src="${imgs[id]}" alt="">`).join('')}`).join('')}
+<script type="application/json" id="meditation-player-journal">${json}<\/script></body></html>`;
+  saveBlob(new Blob([html], { type: 'text/html' }), `journal-${p.name.replace(/[^\w-]+/g, '_')}-${dateStamp()}.html`);
+  toast('Journal exported — keep the file somewhere safe', 4500);
+}
+async function jImport(file){
+  try {
+    const el = new DOMParser().parseFromString(await file.text(), 'text/html').getElementById('meditation-player-journal');
+    if (!el) throw new Error('this isn\'t a journal export');
+    const x = JSON.parse(el.textContent), data = await jLoad();
+    if (!confirm(`Add ${Object.keys(x.days).length} day(s) from this export to ${curProfile().name}'s journal on this device?\n\nDays already here are kept; text from the export is added below.`)) return;
+    for (const [d, v] of Object.entries(x.days)){
+      const cur = jDay(d), photos = [...(cur.photos || [])];
+      for (const id of v.photos || []){ if (photos.includes(id) || !x.imgs[id]) continue; const b = await (await fetch(x.imgs[id])).blob(); await idbPut('meta', id, b); photos.push(id); }
+      const text = cur.text && v.text && cur.text !== v.text && !cur.text.includes(v.text) ? cur.text + '\n\n' + v.text : cur.text || v.text || '';
+      data.days[d] = { text, photos, at: Date.now() };
+    }
+    await jSave(); toast('Journal restored'); render();
+  } catch (e){ toast('Couldn\'t read that file: ' + e.message, 5000); }
 }
 function viewPlay(p){
   const lay = homeLayout();
@@ -2297,7 +2569,7 @@ function viewLibrary(){
   const online = S.cfg.items.filter(i => i.type !== 'local').length;
   return `
   <div class="row" style="margin:1rem 0 .2rem"><input id="filter" placeholder="Search by name or number (12, D3)" value="${esc(S.filter)}"></div>
-  <div class="card"><h2>Online · Google Drive & YouTube · ${online}</h2>
+  <div class="card libsec ${S.libClosed.has('on') ? 'closed' : ''}"><h2><button class="libhead" data-act="libsec" data-k="on" aria-expanded="${!S.libClosed.has('on')}">Online · Google Drive & YouTube · ${online}<span class="chev" aria-hidden="true">⌄</span></button></h2>
     <p class="mute libnote">Shared with the family. Numbers 1, 2, 3… Tap ⋯ → Keep offline to save a Drive file on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} under the same number: it then plays without internet and even when Drive has paused downloads of it.</p>
     <ul class="list" id="librows">${libRows()}</ul>
     <div class="row" style="margin-top:.8rem"><button class="btn" data-act="sync" ${S.syncing || S.offline ? 'disabled' : ''}>${S.syncing ? 'Syncing…' : '↻ Sync Drive folder'}</button>
@@ -2305,7 +2577,7 @@ function viewLibrary(){
     ${scanInfo()}
     <p class="mute" style="font-size:.85rem">New video and audio files (.mp4, .m4a, .mp3 …) added to the Drive folder get the next number when you sync. Numbers only change when you change them with the # button; playlists follow automatically.</p>
   </div>
-  <div class="card"><h2>Offline · On this device · ${S.dev.length}</h2>
+  <div class="card libsec ${S.libClosed.has('off') ? 'closed' : ''}"><h2><button class="libhead" data-act="libsec" data-k="off" aria-expanded="${!S.libClosed.has('off')}">Offline · On this device · ${S.dev.length}<span class="chev" aria-hidden="true">⌄</span></button></h2>
     <p class="mute libnote">Saved in the player on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} only, so they play without internet. Their own numbers, D1, D2…, so the shared numbers above never change. Change a number with #. For a file that's also in the Drive folder, use ⋯ → Keep offline next to it above instead: it keeps its shared number.${/iPhone|iPad/.test(navigator.userAgent) ? ' Adding opens the Files app, including iCloud Drive.' : ''}</p>
     <ul class="list" id="devrows">${libRows(true)}</ul>
     <div class="row" style="margin-top:.8rem"><button class="btn pri" data-act="localpick">＋ Add files from this device</button></div>
@@ -2328,7 +2600,7 @@ function scanInfo(){
 function viewPlaylists(p){
   return `
   <div class="card"><h2>${esc(p.name)}'s playlists</h2>
-    <ul class="list">${p.playlists.map(pl => { const o = plOffline(pl); return `<li><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length} · ${pl.items.slice(0, 8).map(numLabel).join(' ')}${pl.items.length > 8 ? ' …' : ''}</span>${offStat(pl)}</span>
+    <ul class="list">${p.playlists.map(pl => { const o = plOffline(pl); return `<li class="plrow" data-plid="${pl.id}"><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length} · ${pl.items.slice(0, 8).map(numLabel).join(' ')}${pl.items.length > 8 ? ' …' : ''}</span>${offStat(pl)}</span>
       <button class="btn sm" data-act="playpl" data-id="${pl.id}" aria-label="Play ${esc(pl.name)}">▶</button>
       ${o.canSave.length ? `<button class="btn sm" data-act="saveoffpl" data-id="${pl.id}" ${S.offline || S.batch ? 'disabled' : ''} title="Save its Drive files on this device">⬇ Save offline</button>` : ''}
       <button class="btn sm" data-act="editpl" data-id="${pl.id}">Edit</button></li>`; }).join('') || '<li class="mute">No playlists yet.</li>'}</ul>
@@ -2561,7 +2833,7 @@ function renderRate(){
   const pin = $('#ratepin'); if (pin){ const on = !!fileRate(curItem()); pin.setAttribute('aria-pressed', on); pin.classList.toggle('on', on); pin.title = on ? 'This file keeps its own speed — tap to use the usual speed' : 'Keep this speed for this file only'; }
 }
 function meSwitch(){
-  return `<div class="mesw" role="group" aria-label="Me">${[['history', 'History'], ['settings', 'Settings']].map(([k, l]) => `<button data-act="tab" data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  return `<div class="mesw" role="group" aria-label="Me">${[['history', 'History'], ['journal', 'Journal'], ['settings', 'Settings']].map(([k, l]) => `<button data-act="tab" data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 }
 /* ---------- lock screen, Control Center, headphones and car buttons (Media Session) ----------
    Works for files this app plays itself (Drive streams, offline copies, device files).
@@ -2600,6 +2872,7 @@ function updateMediaSession(){
       artwork: [{ src: base + 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: base + 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
   } catch {}
   syncMediaState();
+  refreshArtwork();
 }
 function syncMediaState(){
   syncImm();
@@ -2671,7 +2944,7 @@ function renderPlayer(){
   $('#loopbtn').textContent = 'Loop: ' + (S.loop ? 'on' : 'off');
   renderRate();
   updateMediaSession();
-  $('#queue').innerHTML = S.queue.map((q, i) => `<li class="${i === S.qi ? 'cur' : ''}"><span class="num">${q.num}</span><span class="t">${esc(q.title)}</span><button class="btn sm" data-act="jump" data-i="${i}">▶</button></li>`).join('');
+  $('#queue').innerHTML = S.queue.map((q, i) => `<li class="${i === S.qi ? 'cur' : ''}" data-i="${i}"><span class="num">${q.num}</span><span class="t">${esc(q.title)}</span><button class="btn sm" data-act="jump" data-i="${i}">▶</button></li>`).join('');
 }
 
 /* ---------- boot ---------- */
@@ -3220,7 +3493,9 @@ S.catF = new Set(); S.catQ = ''; S.catEdit = false; S.openNotes = new Set();
 S.collapsed = new Set((() => { try { return JSON.parse(store.get('fp_collapsed') || '[]'); } catch { return []; } })());
 S.catSel = false; S.sel = []; S.selIntros = false;   // select mode: S.sel holds {sec, ci} ids in tap order
 S.showNotes = store.get('fp_shownotes') === '1';
-S.showIntros = store.get('fp_hideintros') !== '1';   // introductions shown unless switched off (remembered per device)
+S.showIntros = store.get('fp_showintros') === '1';   // introductions hidden unless switched on; each row has an Intro button
+S.openIntros = new Set();
+S.libClosed = new Set(JSON.parse(store.get('fp_libclosed') || '[]'));
 S.filterOpen = false; S.menuOpen = false;
 function matchCI(sec, ci){
   for (const k of S.catF) if (!ci.when.includes(k) && !ci.where.includes(k) && !ci.pose.includes(k)) return false;
@@ -3301,10 +3576,12 @@ function ciRow(sec, ci, idx, curRef){
        <button class="iconbtn" data-act="cimove" data-dir="-1" title="Move up" ${idx === 0 ? 'disabled' : ''}>${ICONS.up}</button>
        <button class="iconbtn" data-act="cimove" data-dir="1" title="Move down" ${idx === sec.items.length - 1 ? 'disabled' : ''}>${ICONS.down}</button>`
     : r && r.kind !== 'missing'
-      ? `<button class="playbtn" data-act="ciplay" aria-label="${r.kind === 'url' ? 'Open' : 'Play'} ${esc(ci.title)}" title="${r.kind === 'url' ? 'Opens in a new tab' : 'Play'}">${r.kind === 'url' ? ICONS.ext : ICONS.play}</button>`
+      ? `${r.kind === 'item' ? `<button class="qadd" data-act="ciqueue" aria-label="Add ${esc(ci.title)} to the queue" title="Add to queue">＋</button>` : ''}<button class="playbtn" data-act="ciplay" aria-label="${r.kind === 'url' ? 'Open' : 'Play'} ${esc(ci.title)}" title="${r.kind === 'url' ? 'Opens in a new tab' : 'Play'}">${r.kind === 'url' ? ICONS.ext : ICONS.play}</button>`
       : `<span class="playbtn off" aria-hidden="true">${ICONS.play}</span>`;
   let intro = '';
-  if (ci.intro && S.showIntros){
+  const introOpen = S.showIntros || S.openIntros.has(ci.id);
+  const introChip = ci.intro && !S.showIntros && !S.catEdit ? `<button class="introchip" data-act="ciintrotog" aria-expanded="${introOpen}" title="${introOpen ? 'Hide' : 'Show'} the introduction">Intro</button>` : '';
+  if (ci.intro && introOpen){
     const both = r?.kind === 'item' && ri?.kind === 'item';
     const ist = linkStatus(ri);
     intro = `<div class="ci-intro">↳ <b>Introduction</b> <span>${ist}</span>
@@ -3320,7 +3597,7 @@ function ciRow(sec, ci, idx, curRef){
   const isNow = !!pref && pref === curRef;
   return `<li class="ci ${!r ? 'unlinked' : ''} ${isNow ? 'now' : ''} ${selIdx >= 0 ? 'sel' : ''}" data-sec="${sec.id}" data-ci="${ci.id}" data-ref="${esc(pref)}">
     <div class="ci-main" ${S.catSel && selectable ? 'data-act="cisel"' : ''}><span class="part">${esc(ci.part || '•')}</span>
-      <div class="ci-text"><div class="ci-title">${esc(ci.title)}</div><div class="ci-meta">${tags}<span>${status}</span>${pref && S.lastMap?.[pref] ? `<span class="lastp">· ${relDay(S.lastMap[pref])}</span>` : ''}${pref && S.moodMap?.[pref] ? `<span class="lastp" title="Average of ${S.moodMap[pref].n} rating(s)">· ${moodFace(Math.round(S.moodMap[pref].avg))} ${S.moodMap[pref].avg}</span>` : ''}</div></div>
+      <div class="ci-text"><div class="ci-title">${esc(ci.title)}</div><div class="ci-meta">${tags}<span>${status}</span>${introChip}${pref && S.lastMap?.[pref] ? `<span class="lastp">· ${relDay(S.lastMap[pref])}</span>` : ''}${pref && S.moodMap?.[pref] ? `<span class="lastp" title="Average of ${S.moodMap[pref].n} rating(s)">· ${moodFace(Math.round(S.moodMap[pref].avg))} ${S.moodMap[pref].avg}</span>` : ''}</div></div>
       ${noteBtn}${action}</div>${intro}
     ${ci.note && noteOpen ? `<div class="ci-note">${esc(ci.note)}</div>` : ''}</li>`;
 }
@@ -3878,11 +4155,11 @@ document.addEventListener('click', async e => {
       if (!confirm(`Delete profile "${p.name}" and all its playlists?`)) return;
       if (await saveCfg(cfg => { cfg.profiles = cfg.profiles.filter(x => x.id !== S.profileId); })){ S.profileId = null; showGate('profile'); }
       break;
-    case 'tab': S.tab = b.dataset.tab === 'me' ? (store.get('fp_metab') || 'history') : b.dataset.tab; S.editing = null; if (['history', 'settings'].includes(S.tab)) store.set('fp_metab', S.tab); render(); scrollTo(0, 0); break;
+    case 'tab': S.tab = b.dataset.tab === 'me' ? (store.get('fp_metab') || 'history') : b.dataset.tab; S.editing = null; if (['history', 'journal', 'settings'].includes(S.tab)) store.set('fp_metab', S.tab); render(); scrollTo(0, 0); break;
     /* catalog */
     case 'catf': { const k = b.dataset.k; S.catF.has(k) ? S.catF.delete(k) : S.catF.add(k); render(); break; }
     case 'catnotes': S.menuOpen = false; S.showNotes = !S.showNotes; store.set('fp_shownotes', S.showNotes ? '1' : null); S.openNotes.clear(); render(); break;
-    case 'catintros': S.menuOpen = false; S.showIntros = !S.showIntros; store.set('fp_hideintros', S.showIntros ? null : '1'); render(); break;
+    case 'catintros': S.menuOpen = false; S.showIntros = !S.showIntros; store.set('fp_showintros', S.showIntros ? '1' : null); S.openIntros.clear(); render(); break;
     case 'catmenu': S.menuOpen = !S.menuOpen; S.filterOpen = false; render(); break;
     case 'catfilter': S.filterOpen = !S.filterOpen; S.menuOpen = false; render(); break;
     case 'catfclear': S.catF.clear(); render(); break;
@@ -3997,13 +4274,15 @@ document.addEventListener('click', async e => {
       if (ok) toast(`Saved "${name.trim()}" to ${p.name}'s playlists${skipped ? ` — ${skipped} pasted link${skipped === 1 ? '' : 's'} left out (not in the Library)` : ''}`, 5000);
       break;
     }
-    case 'cinote': case 'ciplay': case 'ciintro': case 'ciboth': case 'cialt': case 'ciedit': case 'cimove': {
+    case 'cinote': case 'ciplay': case 'ciintro': case 'ciboth': case 'cialt': case 'ciedit': case 'cimove': case 'ciqueue': case 'cinext': case 'ciintrotog': {
       const li = b.closest('li.ci'), { sec, ci } = findCI(li.dataset.sec, li.dataset.ci);
       if (!ci) return;
       if (a === 'cinote'){
         if (S.showNotes){ S.showNotes = false; store.set('fp_shownotes', null); sec.items.forEach(x => x.note && x.id !== ci.id && S.openNotes.add(x.id)); }
         else S.openNotes.has(ci.id) ? S.openNotes.delete(ci.id) : S.openNotes.add(ci.id);
         render();
+      } else if (a === 'ciqueue' || a === 'cinext'){ closeCtx(); const r = ciMain(ci); if (r?.kind === 'item'){ const it = asQueued(r.item, ci.title); a === 'cinext' ? playNext(it, ci.title) : enqueueItem(it, ci.title); } else toast('Nothing to queue — this meditation has no playable link');
+      } else if (a === 'ciintrotog'){ S.openIntros.has(ci.id) ? S.openIntros.delete(ci.id) : S.openIntros.add(ci.id); rerenderCatalog?.() ; if (!document.getElementById('catbody')) render();
       } else if (a === 'ciplay'){ const r = ciMain(ci); if (r?.offline) startQueue([r.item], ci.title); else openLink(ci.link, ci.title); }
       else if (a === 'ciintro') openLink(ci.intro, `${ci.title} — introduction`);
       else if (a === 'cialt') openLink(ci.alt, `${ci.title} — ${ci.altLabel || 'alternate'}`);
@@ -4227,6 +4506,27 @@ document.addEventListener('click', async e => {
     case 'padplay': { const { nums } = parseNumbers((S.pad || '').replace(/,$/, '')); if (nums.length) playQueue(nums, nums.length === 1 ? '' : 'Number pad'); break; }
     case 'padrecent': S.pad = b.dataset.n; render(); break;
     case 'calm': setCalm(true); break;
+    case 'focusoff': runFocus(true); break;
+    case 'libsec': { const k = b.dataset.k; S.libClosed.has(k) ? S.libClosed.delete(k) : S.libClosed.add(k); store.set('fp_libclosed', JSON.stringify([...S.libClosed])); render(); break; }
+    case 'ctxclose': closeCtx(); break;
+    case 'ctxpl': S.ctxPl = !S.ctxPl; openCtx(S.ctxEl); return;
+    case 'addtopl': { const id = b.dataset.id, nn = /^\d+$/.test(n) ? Number(n) : n; closeCtx(); const plN = curProfile().playlists.find(x => x.id === id)?.name;
+      const ok = await saveCfg(cfg => { const pl = cfg.profiles.find(x => x.id === S.profileId)?.playlists.find(x => x.id === id); if (pl) pl.items.push(nn); });
+      if (ok) toast(`Added to “${plN}”`); break; }
+    case 'playnext': closeCtx(); playNext(itemByNum(n)); break;
+    case 'qnext': { closeCtx(); const i = Number(b.dataset.i), [q] = S.queue.splice(i, 1); S.queue.splice(S.qi + 1, 0, q); renderPlayer(); toast(`“${q.title}” plays next`); break; }
+    case 'qremove': { closeCtx(); const i = Number(b.dataset.i); if (i === S.qi) break; S.queue.splice(i, 1); if (i < S.qi) S.qi--; renderPlayer(); break; }
+    case 'plshuffle': { closeCtx(); const pl = p.playlists.find(x => x.id === b.dataset.id); if (pl){ const its = pl.items.map(itemByNum).filter(x => x && playable(x)).sort(() => Math.random() - 0.5); if (its.length) startQueue(its, pl.name + ' · shuffled'); } break; }
+    case 'plqueue': { closeCtx(); const pl = p.playlists.find(x => x.id === b.dataset.id); if (pl){ const its = pl.items.map(itemByNum).filter(x => x && playable(x)); if (!S.queue.length) startQueue(its, pl.name); else { S.queue.push(...its); renderPlayer(); toast(`${its.length} added to the queue`); } } break; }
+    case 'jday': { const dd = new Date((S.jDate || localKey(new Date())) + 'T12:00:00'); dd.setDate(dd.getDate() + Number(b.dataset.k)); S.jDate = localKey(dd); render(); break; }
+    case 'jtoday': S.jDate = null; render(); break;
+    case 'jgo': S.jDate = b.dataset.d; render(); scrollTo(0, 0); break;
+    case 'jaddphoto': $('#jpick').click(); break;
+    case 'jdelphoto': if (confirm('Delete this photo from your journal?')){ await jDelPhoto(S.jDate || localKey(new Date()), b.dataset.id); fillJournal(); } break;
+    case 'jopen': { const u = await jThumb(b.dataset.id); $('#jview img').src = u; $('#jview').showModal(); break; }
+    case 'jviewclose': $('#jview').close(); break;
+    case 'jexport': jExport(); break;
+    case 'jimport': $('#jimport').click(); break;
     case 'brstart': startBreath(b.dataset.k); break;
     case 'bradjust': S.brOpen = S.brOpen === b.dataset.k ? null : b.dataset.k; render(); break;
     case 'brpause': brPause(); break;
@@ -4296,6 +4596,10 @@ document.addEventListener('change', e => {
   if (e.target.id === 'focusbtn'){ store.set('fp_focusbtn', e.target.checked ? '1' : null); renderPlayer(); return; }
   if (e.target.id === 'focusname'){ store.set('fp_focusname', e.target.value.trim() || null); return; }
   if (e.target.id === 'wakemed'){ store.set('fp_wakemed', e.target.checked ? '1' : null); if (!e.target.checked && !S.br) wakeOff(); return; }
+  if (e.target.id === 'jdate'){ if (e.target.value) { S.jDate = e.target.value === localKey(new Date()) ? null : e.target.value; render(); } return; }
+  if (e.target.id === 'jpick'){ const fs = [...(e.target.files || [])]; e.target.value = ''; if (fs.length){ toast('Adding photo…'); jAddPhotos(S.jDate || localKey(new Date()), fs).then(() => { toast(fs.length === 1 ? 'Photo added' : `${fs.length} photos added`); fillJournal(); }).catch(err => toast('Couldn\'t save the photo: ' + err.message, 5000)); } return; }
+  if (e.target.id === 'jimport'){ const f = e.target.files?.[0]; e.target.value = ''; if (f) jImport(f); return; }
+  if (e.target.id === 'focusoffname'){ store.set('fp_focusoffname', e.target.value.trim() || null); return; }
   if (e.target.id === 'restorepick'){ const f = e.target.files?.[0]; e.target.value = ''; if (f) restoreFrom(f); return; }
   if (e.target.id === 'ci-off'){
     if (e.target.value === '__add'){ e.target.value = S.offPrev || ''; $('#cioffpick').click(); }
@@ -4339,6 +4643,8 @@ document.addEventListener('input', e => {
   if (e.target.id === 'filter'){ S.filter = e.target.value; $('#librows').innerHTML = libRows(); $('#devrows').innerHTML = libRows(true); }
   else if (e.target.id === 'catq'){ S.catQ = e.target.value; rerenderCatalog(); }
   else if (e.target.id === 'ed-name' && S.editing){ S.editing.name = e.target.value; }
+  else if (e.target.id === 'jtext'){ const d = S.jDate || localKey(new Date()), v = e.target.value; $('#jsaved').textContent = 'Saving…'; clearTimeout(S.jT); S.jT = setTimeout(async () => { await jSetText(d, v); const el = $('#jsaved'); if (el) el.textContent = 'Saved ✓ ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }, 600); }
+  else if (e.target.id === 'jq'){ S.jq = e.target.value; fillJournal(); }
   else if (e.target.id === 'musicvol'){ const v = Number(e.target.value); store.set('fp_musicvol', String(v)); if (S.musicGain) S.musicGain.gain.setTargetAtTime(v, S.ac.currentTime, 0.05); }
   else if (e.target.id === 'shelfq'){ S.shelfQ = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#shelfq'); if (el){ el.focus(); try { el.setSelectionRange(pos, pos); } catch {} } }
   else if (e.target.id === 'pickq'){ S.pickQ = e.target.value; $('#picklist').innerHTML = pickListHtml(); }
@@ -4348,6 +4654,7 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.menuOpen){ S.menuOpen = false; render(); return; }
   if (e.key === 'Escape' && S.br && !S.br.running){ closeBreath(); return; }
+  if (e.key === 'Escape' && !$('#ctx').hidden){ closeCtx(); return; }
   if (e.key === 'Escape' && S.rowMenu != null){ S.rowMenu = null; render(); return; }
   if (e.key === 'Escape' && S.calm && !document.querySelector('dialog[open]')){ setCalm(false); return; }
   if (e.key !== 'Enter') return;
