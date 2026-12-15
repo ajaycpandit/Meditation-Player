@@ -556,6 +556,41 @@ body.jfs{overflow:hidden}
 .afs-burst.go i{animation:afburst 1.6s ease-out var(--d) both}
 @keyframes afburst{0%{opacity:1;transform:rotate(var(--r)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--r)) translateY(-34vmin) scale(.3)}}
 @media (prefers-reduced-motion:reduce){.afs-sky i,.afs-text span,.afs-card.in,.afs-intro.in,.afs-burst.go i{animation:none!important}.afs-intro.in{opacity:1}}
+.japchips{display:flex;gap:.35rem;overflow-x:auto;margin:.8rem 0 .2rem;padding-bottom:.25rem;scrollbar-width:none}
+.japchips button{flex:none;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.84rem;padding:.4rem .8rem;cursor:pointer}
+.japchips button.on{background:var(--pri-bg);color:var(--acc-ink);border-color:transparent}
+.japhero{text-align:center;padding:1rem .5rem .6rem}
+.japdeva{font-family:"Tiro Devanagari Sanskrit","Kohinoor Devanagari","Noto Serif Devanagari","Cormorant Garamond",serif;font-size:1.7rem;line-height:1.45;font-weight:600;color:var(--gold)}
+.japtr{font-size:.85rem;margin-top:.25rem;font-style:italic}
+.japbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:.6rem 0 .45rem}.japbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#e6a34a);border-radius:4px;transition:width .5s}
+.weekdots i.part{border-color:var(--gold);border-style:dashed}
+.japset{margin-top:.8rem}
+#jms{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:#f6ead4;background:radial-gradient(120% 70% at 50% 100%,#3a1f10 0%,#1a0e08 55%,#0c0705 100%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;user-select:none;-webkit-user-select:none}
+#jms[hidden]{display:none}
+#jms.dim{filter:brightness(.42)}
+.jms-top{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem}
+.jms-top .iconbtn{color:#f6ead4;border-color:rgba(246,234,212,.25)}.jms-top .iconbtn[aria-pressed=true]{background:rgba(246,234,212,.18)}.jms-top .iconbtn:disabled{opacity:.35}
+.jms-stat{flex:1;display:flex;flex-direction:column;align-items:center;line-height:1.15}.jms-stat b{font-size:1.35rem;font-variant-numeric:tabular-nums}.jms-stat span{font-size:.78rem;opacity:.7;letter-spacing:.06em;text-transform:uppercase}
+.jms-main{flex:1;display:flex;flex-direction:column;min-height:0}.jms-main[hidden]{display:none}
+.jms-mantra{text-align:center;padding:.4rem 1.2rem 0}
+.jms-deva{font-family:"Tiro Devanagari Sanskrit","Kohinoor Devanagari","Noto Serif Devanagari","Cormorant Garamond",serif;font-size:clamp(1.7rem,7vw,2.6rem);line-height:1.4;font-weight:600;color:#f3c87a;text-shadow:0 0 22px rgba(243,170,80,.35)}
+.jms-deva.long{font-size:clamp(1.15rem,4.6vw,1.7rem)}
+.jms-tr{font-size:.85rem;opacity:.65;font-style:italic;margin-top:.2rem}
+.jms-stage{position:relative;flex:1;min-height:0;touch-action:none;cursor:grab;outline:0;transition:opacity .6s,transform .6s}
+.jms-stage.turn{opacity:0;transform:rotateX(70deg) scale(.9)}
+.jms-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#jms-ring{position:absolute;inset:0;margin:auto;width:min(86vw,52vh);height:min(86vw,52vh)}
+#jms-ring circle{fill:rgba(246,234,212,.14);transition:fill .25s,r .25s}#jms-ring circle.on{fill:#f3c87a}#jms-ring circle.sum{fill:#b3242b}
+#jms-ringn{font-size:64px;font-weight:700;fill:#f6ead4;font-variant-numeric:tabular-nums}#jms-ringm{font-size:15px;fill:rgba(246,234,212,.6)}
+.jms-stage.pulse #jms-ring{animation:jmspulse .35s ease}
+@keyframes jmspulse{50%{transform:scale(1.015)}}
+.jms-banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(20,10,5,.82);border:1px solid rgba(243,200,122,.5);border-radius:18px;padding:1rem 1.4rem;text-align:center;font-size:1.2rem;font-weight:600;white-space:nowrap;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.jms-banner small{font-weight:400;font-size:.82rem;opacity:.75}.jms-banner.in{animation:afin .5s ease both}
+.jms-foot{display:flex;justify-content:space-between;gap:.6rem;padding:.6rem 1rem 1rem;font-size:.82rem;opacity:.7}
+#jms-done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem;animation:afin .8s ease both}#jms-done[hidden]{display:none}
+#jms-done h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:2.5rem;margin:.3rem 0;color:#f6ead4}#jms-sum{font-size:1.08rem;line-height:1.6}
+#jms-done .btn{color:#f6ead4;border-color:rgba(246,234,212,.3)}#jms-done .btn.pri{color:var(--acc-ink)}
+@media (prefers-reduced-motion:reduce){.jms-stage,.jms-banner.in{transition:none;animation:none}}
 #toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--card-solid);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow),var(--glow);padding:.65rem 1.1rem;border-radius:999px;z-index:30;max-width:90vw;text-align:center}
 #authbar{position:sticky;top:0;z-index:30;background:#ffd23f;color:#1a1200;padding:.75rem 1rem calc(.75rem) ;padding-top:max(.75rem,env(safe-area-inset-top));display:flex;gap:.75rem;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:700;border-bottom:3px solid #8a6a00;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #authbar::before{content:'⚠';font-size:1.2rem}
@@ -830,6 +865,19 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
       <div class="brs-prog"><div class="bar"><i id="brs-bar"></i></div><span id="brs-info"></span></div>
       <div class="brs-ctl"><button class="btn" data-act="brpause" id="brs-pp">❚❚ Pause</button><button class="btn" data-act="brstop">End</button></div>
       <div id="brs-done" hidden><h2 class="serif">Well done</h2><p id="brs-sum"></p><div class="row" style="justify-content:center"><button class="btn focusbtn" data-act="focusoff" hidden>☀ Focus off</button><button class="btn pri" data-act="brfinish">Finish</button></div></div>
+    </div>
+    <div id="jms" hidden role="dialog" aria-modal="true" aria-label="Jap mala">
+      <div class="jms-top"><button class="iconbtn" data-act="jmsend" aria-label="End"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="jms-stat"><b id="jms-count"></b><span id="jms-mala"></span></div>
+        <span class="row" style="gap:.15rem"><button class="iconbtn" id="jms-pause" data-act="jmspause" aria-label="Pause">⏸</button><button class="iconbtn" id="jms-undo" data-act="jmsundo" aria-label="Undo one">↶</button><button class="iconbtn" data-act="jmsdim" aria-label="Dim the screen" aria-pressed="false">◐</button></span></div>
+      <div class="jms-main">
+        <div class="jms-mantra"><div id="jms-deva" class="jms-deva"></div><div id="jms-tr" class="jms-tr"></div></div>
+        <div class="jms-stage" id="jms-stage" aria-label="Mala. Pull down or tap to count one bead." role="button" tabindex="0"><canvas id="jms-cv" aria-hidden="true"></canvas><svg id="jms-ring" viewBox="0 0 300 300" aria-hidden="true" hidden></svg>
+          <div id="jms-banner" class="jms-banner" hidden aria-live="assertive"></div></div>
+        <div class="jms-foot"><span id="jms-today"></span><span id="jms-hint"></span></div>
+      </div>
+      <div id="jms-done" hidden><div class="afs-introic">🙏</div><h2>Jap complete</h2><p id="jms-sum"></p>
+        <div class="row" style="justify-content:center;margin-top:1.4rem"><button class="btn" data-act="afsjournal">Write in journal</button><button class="btn pri" data-act="jmsclose">Finish</button></div></div>
     </div>
     <div id="afs" hidden role="dialog" aria-modal="true" aria-label="Affirmations">
       <div class="afs-sky" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -2168,7 +2216,7 @@ function viewBreathe(p){
       ${open === key ? `<div class="bropts">${B.defs.map(([k, l, mn, mx]) => `<label>${l}<input type="number" inputmode="decimal" data-br="${key}" data-k="${k}" min="${mn}" max="${mx}" step="${k === 'pace' ? 0.25 : 1}" value="${o[k]}"></label>`).join('')}</div>` : ''}
       <div class="row"><button class="btn pri" data-act="brstart" data-k="${key}">▶ Start · ${mins} min</button><button class="btn sm" data-act="bradjust" data-k="${key}" aria-expanded="${open === key}">${open === key ? 'Done' : 'Adjust'}</button></div></div>`; };
   setTimeout(fillAff);
-  return `<div id="affcard"></div><div class="card"><h2>Daily breathing practice · ${esc(p.name)}</h2>
+  return `<div id="affcard"></div>${viewJap(p)}<div class="card"><h2>Daily breathing practice · ${esc(p.name)}</h2>
     <div class="weekdots" aria-label="Last 7 days">${wk.map(d => `<span><i class="${days.has(localKey(d)) ? 'on' : ''} ${localKey(d) === today ? 'today' : ''}">${days.has(localKey(d)) ? '✓' : ''}</i>${DAYS[d.getDay()][1].slice(0, 2)}</span>`).join('')}</div>
     <p class="mute" style="margin:.2rem 0 .6rem">${st ? `${st}-day streak` : 'Practise a little every day — even 5 minutes.'}${days.has(today) ? ' · today ✓' : ''}</p>
     <div class="togrow"><label><input type="checkbox" data-brflag="brvoice" ${brFlag('brvoice', true) ? 'checked' : ''}> Spoken guidance</label><label><input type="checkbox" data-brflag="brchime" ${brFlag('brchime', true) ? 'checked' : ''}> Chimes</label>
@@ -2357,6 +2405,213 @@ function affClose(){ $('#afs').hidden = true; document.body.style.overflow = '';
 document.addEventListener('keydown', e => { if (!S.af || $('#afs').hidden || !$('#afs-done').hidden) return;
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter'){ if (e.target.closest?.('button') && e.key !== 'ArrowRight') return; e.preventDefault(); affSaid(); }
   else if (e.key === 'ArrowLeft'){ e.preventDefault(); affNext(-1); } else if (e.key === 'Escape') affEnd(false); });
+/* =================== JAP MALA ===================
+   108 beads + the sumeru. Three ways to count: slide the beads with your thumb (like a real mala),
+   tap anywhere, or let it count by itself. Lifetime totals live in player-config (synced); custom
+   mantras too. Settings are per profile on this device. A session in progress survives closing the app. */
+const JAP_MANTRAS = [
+  { id: 'shiva', name: 'Om Namah Shivaya', deva: 'ॐ नमः शिवाय', tr: 'Om Namah Shivāya' },
+  { id: 'om', name: 'Om', deva: 'ॐ', tr: 'Om' },
+  { id: 'ganesh', name: 'Om Gam Ganapataye Namah', deva: 'ॐ गं गणपतये नमः', tr: 'Om Gam Gaṇapataye Namaḥ' },
+  { id: 'ram', name: 'Shri Ram Jai Ram', deva: 'श्री राम जय राम जय जय राम', tr: 'Shrī Rām Jay Rām Jay Jay Rām' },
+  { id: 'krishna', name: 'Hare Krishna mahamantra', deva: 'हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे\nहरे राम हरे राम राम राम हरे हरे', tr: 'Hare Kṛṣṇa Hare Kṛṣṇa Kṛṣṇa Kṛṣṇa Hare Hare · Hare Rāma Hare Rāma Rāma Rāma Hare Hare' },
+  { id: 'gayatri', name: 'Gayatri mantra', deva: 'ॐ भूर्भुवः स्वः\nतत्सवितुर्वरेण्यं\nभर्गो देवस्य धीमहि\nधियो यो नः प्रचोदयात्', tr: 'Om Bhūr Bhuvaḥ Svaḥ · Tat Savitur Vareṇyaṃ · Bhargo Devasya Dhīmahi · Dhiyo Yo Naḥ Prachodayāt' },
+  { id: 'vasudev', name: 'Om Namo Bhagavate Vasudevaya', deva: 'ॐ नमो भगवते वासुदेवाय', tr: 'Om Namo Bhagavate Vāsudevāya' },
+  { id: 'swami', name: 'Shri Swami Samarth', deva: 'श्री स्वामी समर्थ', tr: 'Shrī Swāmī Samartha' },
+  { id: 'hoopo', name: 'Ho\'oponopono', deva: 'I\'m sorry · Please forgive me\nThank you · I love you', tr: 'Ho\'oponopono' }
+];
+const JAP_BEADS = { rudraksha: 'Rudraksha', sandal: 'Sandalwood', tulsi: 'Tulsi', crystal: 'Crystal (sphatik)' };
+const japOpt = (k, def) => store.get(`fp_jap${k}_${S.profileId}`) ?? def;
+const japSetOpt = (k, v) => store.set(`fp_jap${k}_${S.profileId}`, String(v));
+const japData = p => p?.jap || {};
+const japMantras = p => [...JAP_MANTRAS, ...(japData(p).custom || [])];
+const japMantra = p => { const id = japOpt('m', 'shiva'); return japMantras(p).find(m => m.id === id) || JAP_MANTRAS[0]; };
+const japTarget = () => Number(japOpt('target', '1')) || 1;
+function japPendingTotals(){ try { return JSON.parse(store.get('fp_jappend_' + S.profileId) || '{}'); } catch { return {}; } }
+function japLifetime(p, id){ return (japData(p).totals?.[id] || 0) + (japPendingTotals()[id] || 0) + (S.jm && S.jm.m.id === id ? S.jm.total : 0); }
+function japCur(){ try { const c = JSON.parse(store.get('fp_japcur_' + S.profileId) || 'null'); return c && c.total > 0 ? c : null; } catch { return null; } }
+const japEntries = p => profileHistory(p).filter(e => String(e.ref).startsWith('jap:'));
+function japToday(p){ const t = localKey(new Date()); return japEntries(p).filter(e => localKey(new Date(e.at)) === t).reduce((a, e) => a + (e.count || 0), 0) + (S.jm ? S.jm.total : japCur()?.total || 0); }
+const japDays = p => { const m = {}; japEntries(p).forEach(e => { const k = localKey(new Date(e.at)); m[k] = (m[k] || 0) + (e.count || 0); }); return m; };
+function japStreak(p){ const d = japDays(p), x = new Date(); if (!d[localKey(x)]) x.setDate(x.getDate() - 1); let n = 0; while (d[localKey(x)] >= 108){ n++; x.setDate(x.getDate() - 1); } return n; }
+async function japFlushTotals(){
+  const pend = japPendingTotals(); if (!Object.keys(pend).length || S.offline || S.japFlushing) return;
+  S.japFlushing = true; store.set('fp_jappend_' + S.profileId, null);
+  const ok = await saveCfg(cfg => { const pr = curProfile(cfg); if (!pr) return; pr.jap ||= {}; pr.jap.totals ||= {}; for (const [k, v] of Object.entries(pend)) pr.jap.totals[k] = (pr.jap.totals[k] || 0) + v; }, { quiet: true }).catch(() => null);
+  S.japFlushing = false;
+  if (ok === null){ const now = japPendingTotals(); for (const [k, v] of Object.entries(pend)) now[k] = (now[k] || 0) + v; store.set('fp_jappend_' + S.profileId, JSON.stringify(now)); }
+}
+function viewJap(p){
+  setTimeout(japFlushTotals, 1500);
+  const m = japMantra(p), tgt = japTarget() * 108, today = japToday(p), cur = japCur(), mode = japOpt('mode', 'slide'), st = japStreak(p), days = japDays(p);
+  const wk = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; }), tk = localKey(new Date());
+  const lt = japLifetime(p, m.id);
+  return `<div class="card japcard">
+    <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">📿 Jap Mala</h2><span class="mute" style="font-size:.85rem">${st ? `🔥 ${st}-day streak` : ''}</span></div>
+    <div class="japchips" role="radiogroup" aria-label="Mantra">${japMantras(p).map(x => `<button role="radio" aria-checked="${x.id === m.id}" class="${x.id === m.id ? 'on' : ''}" data-act="japm" data-k="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="japhero"><div class="japdeva" lang="${/[ऀ-ॿ]/.test(m.deva) ? 'sa' : 'en'}">${esc(m.deva).replace(/\n/g, '<br>')}</div>${m.tr !== m.deva && m.tr !== m.name ? `<div class="mute japtr">${esc(m.tr)}</div>` : ''}</div>
+    <div class="japtoday"><div class="japbar" role="progressbar" aria-label="Today" aria-valuemin="0" aria-valuemax="${tgt}" aria-valuenow="${Math.min(today, tgt)}"><i style="width:${Math.min(100, today / tgt * 100)}%"></i></div>
+      <div class="row" style="justify-content:space-between;font-size:.88rem"><span>Today <b>${today.toLocaleString()}</b> of ${tgt.toLocaleString()}${today >= tgt ? ' ✓' : ''}</span><span class="mute">Lifetime ${lt.toLocaleString()}</span></div></div>
+    <div class="weekdots" aria-label="Last 7 days">${wk.map(d => { const n = days[localKey(d)] || 0; return `<span><i class="${n >= 108 ? 'on' : n ? 'part' : ''} ${localKey(d) === tk ? 'today' : ''}" title="${n} jap">${n >= 108 ? Math.floor(n / 108) : ''}</i>${DAYS[d.getDay()][1].slice(0, 2)}</span>`; }).join('')}</div>
+    <div class="mesw" role="group" aria-label="How to count" style="display:flex;margin:.8rem 0 .2rem">${[['slide', '📿 Slide'], ['tap', '👆 Tap'], ['auto', '⏵ Auto']].map(([k, l]) => `<button data-act="japmode" data-k="${k}" class="${mode === k ? 'on' : ''}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
+    <p class="mute" style="font-size:.82rem;margin:.3rem 0 .6rem">${mode === 'slide' ? 'Pull the beads down with your thumb, one at a time, like a real mala.' : mode === 'tap' ? 'Tap anywhere on the screen for each repetition.' : `Counts by itself, one bead every ${japOpt('pace', '4')} seconds.`}</p>
+    <div class="row" style="gap:.45rem">${cur ? `<button class="btn pri" data-act="japstart" data-k="resume">▶ Continue · ${esc(japMantras(p).find(x => x.id === cur.mid)?.name || '')} ${cur.total % 108}/108</button><button class="btn" data-act="japstart">Start fresh</button>` : `<button class="btn pri" data-act="japstart">▶ Begin jap</button>`}</div>
+    <details class="japset" ${S.japSet ? 'open' : ''}><summary data-act="japsettog">Settings & your own mantra</summary>
+      <div class="afffields" style="margin-top:.6rem">
+        <label>Daily target<select id="japtarget">${[1, 2, 3, 5, 11, 16, 21].map(n => `<option value="${n}" ${n === japTarget() ? 'selected' : ''}>${n} ${n === 1 ? 'mala' : 'malas'} · ${(n * 108).toLocaleString()}</option>`).join('')}</select></label>
+        <label>Beads<select id="japbeads">${Object.entries(JAP_BEADS).map(([k, l]) => `<option value="${k}" ${japOpt('beads', 'rudraksha') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label>Auto pace<select id="jappace">${[1.5, 2, 3, 4, 5, 6, 8, 10, 15].map(n => `<option value="${n}" ${String(n) === japOpt('pace', '4') ? 'selected' : ''}>${n} seconds per bead</option>`).join('')}</select></label>
+        <label>Music<select id="japbg"><option value="">None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN].map(x => `<option value="${x.k}" ${japOpt('bg', '') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label></div>
+      <label class="cb"><input type="checkbox" id="japclick" ${japOpt('click', '1') === '1' ? 'checked' : ''}> Bead click sound</label>
+      <label class="cb"><input type="checkbox" id="japspeak" ${japOpt('speak', '0') === '1' ? 'checked' : ''}> In Auto, chant the mantra aloud (uses your phone's Hindi voice if it has one)</label>
+      <form id="japaddform" style="margin-top:.7rem"><p class="mute" style="font-size:.85rem;margin:.2rem 0 .4rem">Add your own mantra</p>
+        <input id="japaddname" placeholder="Name, e.g. Om Shanti" aria-label="Mantra name" style="margin-bottom:.4rem"><textarea id="japadddeva" rows="2" placeholder="The words, in Devanagari or English" aria-label="Mantra words" style="width:100%;box-sizing:border-box"></textarea>
+        <button class="btn sm" style="margin-top:.4rem">Add mantra</button></form>
+      ${(japData(p).custom || []).length ? `<ul class="list" style="margin-top:.5rem">${japData(p).custom.map(x => `<li><span class="t">${esc(x.name)}</span><button class="iconbtn" data-act="japdel" data-k="${x.id}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join('')}</ul>` : ''}
+    </details></div>`;
+}
+/* ---------- the session ---------- */
+function japStart(resume){
+  const p = curProfile(); let cur = resume ? japCur() : null;
+  if (!resume && japCur() && !confirm('Start fresh? The jap you were in the middle of will be saved first.')) return;
+  if (!resume && japCur()) japSaveCur(japCur());
+  const m = cur ? japMantras(p).find(x => x.id === cur.mid) || japMantra(p) : japMantra(p);
+  ac();
+  S.jm = { m, total: cur?.total || 0, local: (cur?.total || 0) % 108, pos: (cur?.total || 0) % 108, elapsed: cur?.elapsed || 0, t0: Date.now(), mode: japOpt('mode', 'slide'), beads: japOpt('beads', 'rudraksha'), click: japOpt('click', '1') === '1', target: japTarget() * 108, hist: [] };
+  const o = $('#jms'); o.hidden = false; o.dataset.beads = S.jm.beads; document.body.style.overflow = 'hidden'; $('#jms-done').hidden = true; $('.jms-main').hidden = false;
+  $('#jms-deva').innerHTML = esc(m.deva).replace(/\n/g, '<br>'); $('#jms-deva').classList.toggle('long', m.deva.length > 30);
+  $('#jms-tr').textContent = m.tr !== m.deva && m.tr !== m.name ? m.tr : '';
+  $('#jms-ring').toggleAttribute('hidden', S.jm.mode !== 'tap'); $('#jms-cv').hidden = S.jm.mode === 'tap';
+  $('#jms-hint').textContent = S.jm.mode === 'slide' ? 'Pull the beads down with your thumb' : S.jm.mode === 'tap' ? 'Tap anywhere to count' : 'Counting by itself · tap ⏸ to pause';
+  $('#jms-pause').hidden = S.jm.mode !== 'auto'; $('#jms-pause').textContent = '⏸';
+  wakeOn(); const bg = japOpt('bg', ''); if (bg && !S.music) startMusic(bg, true);
+  japRing(); japSize(); japUpdate(); chime(256, 3.5, 0.14);
+  if (S.jm.mode === 'auto') japAuto();
+}
+function japSize(){ const cv = $('#jms-cv'); if (!cv || cv.hidden) return; const r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; japDraw(); }
+addEventListener('resize', () => { if (S.jm) japSize(); });
+function japRing(){
+  const svg = $('#jms-ring'); if (!svg) return; const N = 108, R = 128, c = 150; let h = '';
+  for (let i = 0; i < N; i++){ const a = -Math.PI / 2 + (i + 0.5) / N * Math.PI * 2 * 0.965 + Math.PI * 0.0175; h += `<circle cx="${(c + R * Math.cos(a)).toFixed(1)}" cy="${(c + R * Math.sin(a)).toFixed(1)}" r="4.1" data-i="${i}"/>`; }
+  svg.innerHTML = `<circle cx="${c}" cy="${c - R}" r="8.5" class="sum"/>${h}<text x="${c}" y="${c + 6}" id="jms-ringn" text-anchor="middle"></text><text x="${c}" y="${c + 34}" id="jms-ringm" text-anchor="middle"></text>`;
+}
+function japUpdate(){
+  const j = S.jm; if (!j) return;
+  $('#jms-count').textContent = `${j.local} / 108`;
+  $('#jms-mala').textContent = `Mala ${Math.floor((j.total - (j.local === 108 ? 1 : 0)) / 108) + 1}${j.target > 108 ? ` of ${j.target / 108}` : ''}`;
+  $('#jms-today').textContent = `Today ${japToday(curProfile()).toLocaleString()} of ${j.target.toLocaleString()}`;
+  if (j.mode === 'tap'){ document.querySelectorAll('#jms-ring circle[data-i]').forEach(c => c.classList.toggle('on', Number(c.dataset.i) < j.local)); $('#jms-ringn').textContent = j.local; $('#jms-ringm').textContent = 'of 108'; }
+  $('#jms-undo').disabled = !j.hist.length;
+}
+function beadClick(style){
+  const a = ac(); if (!a) return; const t = a.currentTime, crystal = style === 'crystal';
+  const n = Math.floor(a.sampleRate * 0.045), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 7);
+  const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(); src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = crystal ? 4800 : style === 'rudraksha' ? 1300 : style === 'tulsi' ? 2600 : 1900; bp.Q.value = 3.5; g.gain.value = 0.55;
+  src.connect(bp); bp.connect(g); g.connect(a.destination); src.start(t);
+  const o = a.createOscillator(), og = a.createGain(), f = crystal ? 3100 : style === 'rudraksha' ? 520 : 760;
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.7, t + 0.06); og.gain.setValueAtTime(crystal ? 0.05 : 0.11, t); og.gain.exponentialRampToValueAtTime(0.0008, t + (crystal ? 0.35 : 0.07));
+  o.connect(og); og.connect(a.destination); o.start(t); o.stop(t + 0.4);
+}
+function japCount(){
+  const j = S.jm; if (!j || j.turning) return;
+  j.total++; j.local++; j.hist.push(1);
+  if (j.click) beadClick(j.beads); try { navigator.vibrate?.(12); } catch {}
+  store.set('fp_japcur_' + S.profileId, JSON.stringify({ mid: j.m.id, total: j.total, elapsed: j.elapsed + (Date.now() - j.t0), day: localKey(new Date()) }));
+  if (j.mode === 'tap'){ const st = $('#jms-stage'); st.classList.remove('pulse'); void st.offsetWidth; st.classList.add('pulse'); }
+  if (j.local >= 108) japMalaDone(); else japUpdate();
+}
+function japMalaDone(){
+  const j = S.jm; j.turning = true; japUpdate();
+  chime(196, 5, 0.2); setTimeout(() => chime(294, 5, 0.12), 250); try { navigator.vibrate?.([40, 60, 40]); } catch {}
+  const malas = j.total / 108, hit = j.total === j.target;
+  const b = $('#jms-banner'); b.innerHTML = hit ? `🙏 Today's ${j.target / 108 > 1 ? j.target / 108 + ' malas are' : 'mala is'} complete<br><small>Continue if you like, or end with ✕</small>` : `🙏 Mala ${malas} complete<br><small>Turning the mala…</small>`;
+  b.hidden = false; b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
+  setTimeout(() => { if (S.jm !== j) return; const cv = $('#jms-stage'); cv.classList.add('turn');
+    setTimeout(() => { if (S.jm !== j) return; j.local = 0; j.pos = 0; j.hist = []; j.turning = false; cv.classList.remove('turn'); japDraw(); japUpdate(); }, 600); }, 1700);
+  setTimeout(() => { b.hidden = true; }, 3400);
+}
+function japUndo(){ const j = S.jm; if (!j || j.turning || !j.hist.length || !j.local) return; j.hist.pop(); j.total--; j.local--; japAnimTo(j.local); japUpdate(); tick();
+  store.set('fp_japcur_' + S.profileId, JSON.stringify({ mid: j.m.id, total: j.total, elapsed: j.elapsed + (Date.now() - j.t0), day: localKey(new Date()) })); }
+function japAnimTo(target, dur = 260){
+  const j = S.jm; if (!j) return; const from = j.pos, t0 = performance.now(); cancelAnimationFrame(j.raf);
+  const step = now => { if (S.jm !== j) return; const k = Math.min(1, (now - t0) / dur); j.pos = from + (target - from) * (1 - Math.pow(1 - k, 3)); japDraw(); if (k < 1) j.raf = requestAnimationFrame(step); };
+  j.raf = requestAnimationFrame(step);
+}
+function japAuto(){
+  const j = S.jm; clearTimeout(j.autoT); if (j.paused) return;
+  j.autoT = setTimeout(() => { if (S.jm !== j || j.paused) return; if (!j.turning){ japCount(); japAnimTo(j.local >= 108 ? 108 : j.local, 520); if (japOpt('speak', '0') === '1') japChant(j.m); } japAuto(); }, Number(japOpt('pace', '4')) * 1000);
+}
+function japChant(m){ if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(m.deva.replace(/\n/g, ' ')); const v = speechSynthesis.getVoices().find(v => /^(hi|mr|sa)/.test(v.lang)); if (v){ u.voice = v; u.lang = v.lang; } else u.text = m.tr; u.rate = 0.85; u.pitch = 0.9; speechSynthesis.speak(u); } catch {} }
+/* drawing the strand: beads hang on a gentle curve; the bead at the thumb (centre) is the one being counted */
+const JAP_COL = { rudraksha: ['#c27a45', '#6e3818', '#2b1206'], sandal: ['#f1c993', '#c08a52', '#6b4320'], tulsi: ['#e2cf98', '#a8875a', '#54401f'], crystal: ['rgba(255,255,255,.95)', 'rgba(200,220,255,.45)', 'rgba(120,150,210,.55)'] };
+function japDraw(){
+  const j = S.jm, cv = $('#jms-cv'); if (!j || !cv || cv.hidden || !cv.width) return;
+  const x = cv.getContext('2d'), W = cv.width, H = cv.height, cx = W * 0.5, cy = H * 0.56, sp = Math.min(W * 0.17, H * 0.085), col = JAP_COL[j.beads] || JAP_COL.rudraksha;
+  x.clearRect(0, 0, W, H);
+  const glow = x.createRadialGradient(cx, cy, 0, cx, cy, sp * 1.6); glow.addColorStop(0, 'rgba(255,200,120,.28)'); glow.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = glow; x.fillRect(cx - sp * 2, cy - sp * 2, sp * 4, sp * 4);
+  const at = u => { const a = Math.abs(u); return { x: cx + sp * 0.09 * u * u * (u > 0 ? 1 : -0.6) * 2.2, y: cy - u * sp * (1 - Math.min(0.35, a * 0.018)), s: Math.max(0.5, 1 - a * 0.045), a: Math.max(0, Math.min(1, 1.25 - a * 0.085)) }; };
+  const lo = Math.floor(j.pos) - 9, hi = Math.min(108, Math.ceil(j.pos) + 13), pts = [];
+  for (let i = lo; i <= hi; i++) pts.push([i, at(i - j.pos)]);
+  x.lineWidth = Math.max(1.5, sp * 0.05); x.strokeStyle = 'rgba(170,30,30,.85)'; x.beginPath(); pts.forEach(([, q], k) => k ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y)); x.stroke();
+  // tassel above the sumeru
+  const sq = at(108 - j.pos);
+  if (sq.y > -sp * 3){ x.save(); x.globalAlpha = sq.a; x.strokeStyle = '#b3242b'; x.lineWidth = Math.max(1, sp * 0.035); for (let k = -5; k <= 5; k++){ x.beginPath(); x.moveTo(sq.x, sq.y - sp * 0.75); x.quadraticCurveTo(sq.x + k * sp * 0.03, sq.y - sp * 1.4, sq.x + k * sp * 0.07, sq.y - sp * 2.3); x.stroke(); } x.fillStyle = '#d4a017'; x.beginPath(); x.ellipse(sq.x, sq.y - sp * 0.72, sp * 0.16, sp * 0.12, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
+  for (const [i, q] of pts.sort((a, b) => a[1].s - b[1].s)){
+    if (q.a <= 0) continue; const sumeru = i === 108, r = sp * 0.43 * q.s * (sumeru ? 1.35 : 1) * (j.beads === 'tulsi' ? 0.8 : 1), counted = i < j.pos - 0.5;
+    x.save(); x.globalAlpha = q.a * (counted ? 0.7 : 1);
+    const g = x.createRadialGradient(q.x - r * 0.35, q.y - r * 0.4, r * 0.1, q.x, q.y, r); g.addColorStop(0, col[0]); g.addColorStop(0.55, col[1]); g.addColorStop(1, col[2]);
+    x.fillStyle = g; x.beginPath(); x.arc(q.x, q.y, r, 0, Math.PI * 2); x.fill();
+    if (j.beads === 'rudraksha'){ x.strokeStyle = 'rgba(30,10,2,.55)'; x.lineWidth = Math.max(1, r * 0.07); for (let k = -2; k <= 2; k++){ x.beginPath(); x.moveTo(q.x + k * r * 0.33, q.y - r * 0.92 + Math.abs(k) * r * 0.08); x.quadraticCurveTo(q.x + k * r * 0.48, q.y, q.x + k * r * 0.33, q.y + r * 0.92 - Math.abs(k) * r * 0.08); x.stroke(); } }
+    if (j.beads === 'crystal'){ x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 1; x.stroke(); }
+    x.fillStyle = 'rgba(255,255,255,' + (j.beads === 'crystal' ? 0.85 : 0.22) + ')'; x.beginPath(); x.ellipse(q.x - r * 0.32, q.y - r * 0.4, r * 0.24, r * 0.15, -0.6, 0, Math.PI * 2); x.fill();
+    x.restore();
+  }
+}
+/* thumb: drag down to pull the next bead; a short tap also moves one bead */
+(function japPointer(){
+  let down = null;
+  document.addEventListener('pointerdown', e => {
+    const st = e.target.closest?.('#jms-stage'); if (!st || !S.jm || S.jm.turning || S.jm.mode === 'auto') return;
+    e.preventDefault(); st.setPointerCapture?.(e.pointerId); down = { y: e.clientY, x: e.clientX, last: e.clientY, moved: 0, id: e.pointerId };
+    if (S.jm.mode === 'tap'){ japCount(); down = null; }
+  });
+  document.addEventListener('pointermove', e => {
+    if (!down || e.pointerId !== down.id || !S.jm) return; const j = S.jm, cv = $('#jms-cv'), sp = Math.min(cv.clientWidth * 0.17, cv.clientHeight * 0.085);
+    const dy = e.clientY - down.last; down.last = e.clientY; down.moved += Math.abs(dy) + Math.abs(e.clientX - down.x) * 0;
+    cancelAnimationFrame(j.raf); j.pos = Math.max(j.local - 0.35, Math.min(j.local + (down.counted ? 0.12 : 0.98), j.pos + dy / sp));
+    if (!down.counted && j.pos >= j.local + 0.5 && !j.turning){ down.counted = true; japCount(); }   // one bead per pull, like a thumb on a real mala
+    japDraw();
+  });
+  const up = e => { if (!down || e.pointerId !== down.id || !S.jm) return; const j = S.jm, tap = down.moved < 6 && !down.counted; down = null;
+    if (tap && !j.turning){ japCount(); } japAnimTo(Math.min(108, j.turning ? 108 : j.local), 220); };
+  document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+})();
+function japSaveCur(c){
+  if (!c || !c.total) return; const p = curProfile(), secs = Math.round((c.elapsed || 0) / 1000), m = japMantras(p).find(x => x.id === c.mid) || { id: c.mid, name: c.mid };
+  const e = { id: uid(), at: new Date(Date.now() - (c.elapsed || 0)).toISOString(), ref: 'jap:' + m.id, title: 'Jap · ' + m.name, num: null, heard: secs, dur: secs, done: c.total >= 108, count: c.total };
+  const key = pendKey(); store.set(key, JSON.stringify([...readPending(key), e].slice(-500))); scheduleHistFlush(); noteRunEntry(e);
+  const pend = japPendingTotals(); pend[m.id] = (pend[m.id] || 0) + c.total; store.set('fp_jappend_' + S.profileId, JSON.stringify(pend));
+  store.set('fp_japcur_' + S.profileId, null); japFlushTotals();
+}
+function japEnd(){
+  const j = S.jm; if (!j) return; clearTimeout(j.autoT); cancelAnimationFrame(j.raf); try { speechSynthesis.cancel(); } catch {}
+  const elapsed = j.elapsed + (Date.now() - j.t0), total = j.total;
+  if (!total){ japClose(); return; }
+  if (!confirm(`End this jap? ${total} counted.`)) return;
+  japSaveCur({ mid: j.m.id, total, elapsed });
+  if (S.music?.withBreath) stopMusic(); wakeOff();
+  const p = curProfile(); S.jm.done = true;
+  chime(256, 4, 0.15); setTimeout(() => chime(384, 4, 0.1), 300);
+  $('.jms-main').hidden = true; $('#jms-done').hidden = false;
+  $('#jms-sum').innerHTML = `<b>${total.toLocaleString()}</b> jap${total >= 108 ? ` · ${Math.floor(total / 108)} ${Math.floor(total / 108) === 1 ? 'mala' : 'malas'}${total % 108 ? ` + ${total % 108}` : ''}` : ''} · <b>${Math.max(1, Math.round(elapsed / 60000))}</b> min<br><span style="opacity:.75">${esc(j.m.name)} · lifetime ${japLifetime(p, j.m.id).toLocaleString()}${japStreak(p) > 1 ? ` · ${japStreak(p)}-day streak 🔥` : ''}</span>`;
+}
+function japClose(){ const j = S.jm; if (j){ clearTimeout(j.autoT); cancelAnimationFrame(j.raf); } $('#jms').hidden = true; document.body.style.overflow = ''; S.jm = null; wakeOff(); try { speechSynthesis.cancel(); } catch {} if (S.music?.withBreath) stopMusic(); render(); }
+document.addEventListener('keydown', e => { const j = S.jm; if (!j || j.done || $('#jms').hidden) return;
+  if ((e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.target.closest?.('button')){ e.preventDefault(); if (j.mode !== 'auto'){ japCount(); japAnimTo(j.local >= 108 ? 108 : j.local); } }
+  else if (e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))){ e.preventDefault(); japUndo(); }
+  else if (e.key === 'Escape') japEnd(); });
+document.addEventListener('visibilitychange', () => { const j = S.jm; if (!j || j.done) return; if (document.hidden){ j.elapsed += Date.now() - j.t0; j.t0 = Date.now(); } else { j.t0 = Date.now(); if (j.mode === 'slide' || j.mode === 'auto') japSize(); } });
 /* =================== MUSIC & SOUNDS ===================
    Built-in: generated in the app (no files, no internet). Your music: Drive or device files marked
    "background music" in Library. Both go through one volume control and can play under a session. */
@@ -3234,6 +3489,9 @@ function jMsg(t){ const m = $('#jmsg') || $('#jsetmsg'); if (m) m.textContent = 
 /* form submits */
 document.addEventListener('submit', async e => {
   const f = e.target;
+  if (f.id === 'japaddform'){ e.preventDefault(); const name = $('#japaddname').value.trim(), deva = $('#japadddeva').value.trim(); if (!name && !deva) return;
+    const id = 'c' + uid(); S.japSet = true; japSetOpt('m', id);
+    await saveCfg(cfg => { const pr = curProfile(cfg); pr.jap ||= {}; pr.jap.custom = [...(pr.jap.custom || []), { id, name: name || deva.slice(0, 30), deva: deva || name, tr: name || deva }]; }); return; }
   if (f.id === 'affaddform'){ e.preventDefault(); const t = $('#affaddtext').value.trim(), a = S.aff; if (!t || !a) return;
     a.items.push({ id: 'u' + uid(), area: S.affArea || 'health', kind: $('#affaddkind').value, text: t, on: true, fav: false }); try { await affSave(a); } catch (err){ toast('Not saved: ' + err.message); } fillAff(); return; }
   if (f.id === 'jextraform'){ e.preventDefault(); const t = $('#jxt').value.trim(), m = Number($('#jxm').value) || null; if (!t) return; const d = S.jDate || localKey(new Date());
@@ -5306,6 +5564,16 @@ document.addEventListener('click', async e => {
     case 'brstop': if (S.br?.running){ if (S.br.elapsed < 30 || confirm('End this session?')) brEnd(false); } else closeBreath(); break;
     case 'brfinish': closeBreath(); break;
     case 'jaff': S.tab = 'breathe'; render(); setTimeout(async () => { S.aff ||= await affLoad().catch(() => null); if (S.aff) affStart('quick'); }, 50); break;
+    case 'japm': japSetOpt('m', b.dataset.k); render(); break;
+    case 'japmode': japSetOpt('mode', b.dataset.k); render(); break;
+    case 'japstart': japStart(b.dataset.k === 'resume'); break;
+    case 'japsettog': S.japSet = !S.japSet; break;
+    case 'japdel': if (confirm('Remove this mantra? Its lifetime count is kept.')) await saveCfg(cfg => { const pr = curProfile(cfg); pr.jap ||= {}; pr.jap.custom = (pr.jap.custom || []).filter(x => x.id !== b.dataset.k); }); break;
+    case 'jmsend': if (S.jm?.done) japClose(); else japEnd(); break;
+    case 'jmsclose': japClose(); break;
+    case 'jmsundo': japUndo(); break;
+    case 'jmsdim': { const on = !$('#jms').classList.contains('dim'); $('#jms').classList.toggle('dim', on); b.setAttribute('aria-pressed', on); break; }
+    case 'jmspause': { const j = S.jm; if (!j) break; j.paused = !j.paused; b.textContent = j.paused ? '▶' : '⏸'; b.setAttribute('aria-label', j.paused ? 'Resume' : 'Pause'); if (!j.paused) japAuto(); else clearTimeout(j.autoT); break; }
     case 'affunlock': S.tab = 'journal'; render(); break;
     case 'affedit': S.affEdit = !S.affEdit; fillAff(); break;
     case 'affarea': S.affArea = b.dataset.k; fillAff(); break;
@@ -5318,7 +5586,7 @@ document.addEventListener('click', async e => {
     case 'afsprev': affNext(-1); break;
     case 'afsstop': if (S.af && $('#afs-done').hidden) affEnd(false); else affClose(); break;
     case 'afsclose': affClose(); break;
-    case 'afsjournal': affClose(); S.tab = 'journal'; S.jDate = null; render(); break;
+    case 'afsjournal': if (S.jm) japClose(); else affClose(); S.tab = 'journal'; S.jDate = null; render(); break;
     case 'afsvoice': S.af.voice = !S.af.voice; affSetOpt('voice', S.af.voice ? '1' : '0'); affSyncToggles(); if (!S.af.voice) try { speechSynthesis.cancel(); } catch {} break;
     case 'afsauto': S.af.auto = !S.af.auto; affSetOpt('auto', S.af.auto ? '1' : '0'); affSyncToggles(); clearTimeout(S.afT); if (S.af.auto && $('#afs-intro').hidden) affAuto($('#afs-text').getAttribute('aria-label') || ''); break;
     case 'afsfav': { const it = S.af?.list[S.af.i]; if (!it) break; const real = S.aff.items.find(x => x.id === it.id); if (real){ real.fav = !real.fav; it.fav = real.fav; b.textContent = real.fav ? '♥' : '♡'; b.setAttribute('aria-pressed', real.fav); if (real.fav) chime(660, 1.4, 0.1); try { await affSave(S.aff); } catch {} } break; }
@@ -5388,6 +5656,8 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'wakemed'){ store.set('fp_wakemed', e.target.checked ? '1' : null); if (!e.target.checked && !S.br) wakeOff(); return; }
   if (e.target.dataset?.affon || e.target.dataset?.affkind){ const a = S.aff, t = e.target, it = a?.items.find(x => x.id === (t.dataset.affon || t.dataset.affkind)); if (!it) return;
     if (t.dataset.affon) it.on = t.checked; else it.kind = t.value; try { await affSave(a); } catch (err){ toast('Not saved: ' + err.message); } fillAff(); return; }
+  if (['japtarget', 'japbeads', 'jappace', 'japbg'].includes(e.target.id)){ japSetOpt(e.target.id.slice(3), e.target.value); if (e.target.id === 'japtarget') render(); return; }
+  if (e.target.id === 'japclick' || e.target.id === 'japspeak'){ japSetOpt(e.target.id.slice(3), e.target.checked ? '1' : '0'); return; }
   if (e.target.id === 'affbg' || e.target.id === 'affreps'){ affSetOpt(e.target.id === 'affbg' ? 'bg' : 'reps', e.target.value); return; }
   if (e.target.dataset?.jsec){ const o = jSections(); o[e.target.dataset.jsec] = e.target.checked; store.set('fp_jsections_' + S.profileId, JSON.stringify(o)); fillJournal(); return; }
   if (e.target.id === 'jdate'){ if (e.target.value) { S.jDate = e.target.value === localKey(new Date()) ? null : e.target.value; render(); } return; }
