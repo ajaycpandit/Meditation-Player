@@ -2341,12 +2341,22 @@ function brSayText(txt, lang){
   const m = txt.match(/^Round (\d+)\. Deep breath in\.$/); if (m) return (lang === 'hi' ? 'चक्र ' + m[1] + '। ' : 'फेरी ' + m[1] + '. ') + BR_SAY['Take a deep breath in.'][i];
   return txt;
 }
+/* iPhone Safari only lets a page start speech from a tap, and can drop an utterance that comes right after
+   cancel(). speakUnlock() is called inside taps that start sessions; speakNow() waits a moment after cancelling. */
+function speakUnlock(){ if (!('speechSynthesis' in window) || S.speechUnlocked) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0.01; u.rate = 2; speechSynthesis.speak(u); S.speechUnlocked = true; } catch {} }
+function speakNow(u){
+  if (!('speechSynthesis' in window)) return;
+  try { speechSynthesis.resume?.(); } catch {}
+  clearTimeout(S.speakT);
+  if (speechSynthesis.speaking || speechSynthesis.pending){ try { speechSynthesis.cancel(); } catch {} S.speakT = setTimeout(() => { try { speechSynthesis.speak(u); } catch {} }, 90); }
+  else try { speechSynthesis.speak(u); } catch {}
+}
 function say(txt){
   if (!txt || !brFlag('brvoice', true) || !('speechSynthesis' in window)) return;
-  try { speechSynthesis.cancel(); let lang = brLang(), v = brVoiceFor(lang); if (lang !== 'en' && !v){ lang = 'en'; v = brVoiceFor('en'); }
+  try { let lang = brLang(), v = brVoiceFor(lang); if (lang !== 'en' && !v){ lang = 'en'; v = brVoiceFor('en'); }
     const u = new SpeechSynthesisUtterance(brSayText(txt, lang)); u.rate = lang === 'en' ? 0.88 : 0.85; u.pitch = 0.95; u.volume = 1;
     if (v){ u.voice = v; u.lang = v.lang; } else u.lang = lang === 'hi' ? 'hi-IN' : lang === 'mr' ? 'mr-IN' : 'en-IN';
-    speechSynthesis.speak(u); } catch {}
+    speakNow(u); } catch {}
 }
 if ('speechSynthesis' in window) try { speechSynthesis.addEventListener?.('voiceschanged', () => { if (S.tab === 'breathe' && $('#brlangnote')) $('#brlangnote').innerHTML = brLangNote(); }); } catch {}
 function brLangNote(){
@@ -2585,7 +2595,7 @@ function affBuild(mode, a){
 function affStart(mode){
   const a = S.aff; if (!a) return;
   const list = affBuild(mode, a); if (!list.length) return toast('Nothing to practise there yet');
-  ac(); if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); } catch {}
+  ac(); if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); } catch {} if (affOpt('voice', '0') === '1') speakUnlock();
   S.af = { list, i: -1, rep: 0, reps: Number(affOpt('reps', '3')), auto: affOpt('auto', '0') === '1', voice: affOpt('voice', '0') === '1', start: Date.now(), mode, seen: 0, area: null };
   $('#afs').hidden = false; document.body.style.overflow = 'hidden'; $('#afs-done').hidden = true; $('.afs-main').hidden = false;
   affSyncToggles(); wakeOn();
@@ -2632,7 +2642,7 @@ function affSaid(){
   chime([432, 486, 528][Math.min(2, f.rep - 1)], 2.2, 0.13);
   if (f.rep >= f.reps){ clearTimeout(S.afT); S.afT = setTimeout(() => { if (S.af === f && f.rep >= f.reps) affNext(1); }, f.auto ? 1800 : 1400); }
 }
-function affSay(t){ if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; u.pitch = 1; const v = speechSynthesis.getVoices().find(v => /en-(IN|GB)/.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch {} }
+function affSay(t){ if (!('speechSynthesis' in window)) return; try { const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; u.pitch = 1; const v = speechSynthesis.getVoices().find(v => /en-(IN|GB)/.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/.test(v.lang)); if (v) u.voice = v; speakNow(u); } catch {} }
 function affEnd(completed){
   const f = S.af; if (!f) return; clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {}
   const secs = Math.round((Date.now() - f.start) / 1000), n = completed ? f.list.length : f.seen;
@@ -2729,6 +2739,7 @@ function viewJap(p){
         <label>Music<select id="japbg"><option value="">None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN].map(x => `<option value="${x.k}" ${japOpt('bg', '') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label></div>
       <label class="cb"><input type="checkbox" id="japclick" ${japOpt('click', '1') === '1' ? 'checked' : ''}> Bead click sound</label>
       <label class="cb"><input type="checkbox" id="japspeak" ${japOpt('speak', '0') === '1' ? 'checked' : ''}> Speak the mantra with each bead (phone's Hindi voice; Slide, Tap and Auto)</label>
+      <div class="row" style="gap:.5rem;margin:.2rem 0 .1rem"><button class="btn sm" data-act="japspeaktest">🔊 Test the voice</button><span class="mute" style="font-size:.8rem" id="japvoiceinfo">${'speechSynthesis' in window ? (pickVoice(/^hi/i) ? 'Hindi voice: ' + esc(pickVoice(/^hi/i).name) : 'No Hindi voice found; it will read the English spelling.') : 'This browser can\'t speak.'}</span></div>
       ${japRecUI(m)}
       <form id="japaddform" style="margin-top:.7rem"><p class="mute" style="font-size:.85rem;margin:.2rem 0 .4rem">Add your own mantra</p>
         <input id="japaddname" placeholder="Name, e.g. Om Shanti" aria-label="Mantra name" style="margin-bottom:.4rem"><textarea id="japadddeva" rows="2" placeholder="The words, in Devanagari or English" aria-label="Mantra words" style="width:100%;box-sizing:border-box"></textarea>
@@ -2742,7 +2753,7 @@ function japStart(resume){
   if (!resume && japCur() && !confirm('Start fresh? The jap you were in the middle of will be saved first.')) return;
   if (!resume && japCur()) japSaveCur(japCur());
   const m = cur ? japMantras(p).find(x => x.id === cur.mid) || japMantra(p) : japMantra(p);
-  ac();
+  ac(); if (japOpt('speak', '0') === '1') speakUnlock();
   if (japOpt('mode', 'slide') === 'chant' && !S.japRecUrl[(cur ? { id: cur.mid } : m).id]){ S.japSet = true; render(); toast('Record this mantra once first (Settings & your own mantra → 🎙 Record it).', 4500); return; }
   const size = cur?.size || japSize();
   S.jm = { m, total: cur?.total || 0, size, local: (cur?.total || 0) % size, pos: (cur?.total || 0) % size, elapsed: cur?.elapsed || 0, t0: Date.now(), mode: japOpt('mode', 'slide'), beads: japOpt('beads', 'rudraksha'), click: japOpt('click', '1') === '1', target: japTarget() * size, hist: [] };
@@ -2853,7 +2864,7 @@ function japAuto(){
   const j = S.jm; clearTimeout(j.autoT); if (j.paused) return;
   j.autoT = setTimeout(() => { if (S.jm !== j || j.paused) return; if (!j.turning){ japCount(); japAnimTo(j.local >= j.size ? j.size : j.local, 520); } japAuto(); }, Number(japOpt('pace', '4')) * 1000);
 }
-function japChant(m){ if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(m.deva.replace(/\n/g, ' ')); const v = speechSynthesis.getVoices().find(v => /^(hi|mr|sa)/.test(v.lang)); if (v){ u.voice = v; u.lang = v.lang; } else u.text = m.tr; u.rate = 0.85; u.pitch = 0.9; speechSynthesis.speak(u); } catch {} }
+function japChant(m){ if (!('speechSynthesis' in window)) return; try { const v = pickVoice(/^hi/i) || pickVoice(/^(mr|sa)/i), u = new SpeechSynthesisUtterance(v ? m.deva.replace(/\n/g, ' ') : m.tr); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN'; u.rate = 0.85; u.pitch = 0.9; u.volume = 1; speakNow(u); } catch {} }
 /* drawing the strand: beads hang on a gentle curve; the bead at the thumb (centre) is the one being counted */
 const JAP_COL = { rudraksha: ['#c27a45', '#6e3818', '#2b1206'], sandal: ['#f1c993', '#c08a52', '#6b4320'], tulsi: ['#e2cf98', '#a8875a', '#54401f'], crystal: ['rgba(255,255,255,.95)', 'rgba(200,220,255,.45)', 'rgba(120,150,210,.55)'] };
 function japDraw(){
@@ -5978,7 +5989,7 @@ document.addEventListener('click', async e => {
     case 'jlocknow': jLockNow(); break;
     case 'junprotect': { const pass = prompt('Remove the passphrase on this device? The journal here will be stored unencrypted, and Google sync stops on this device.\n\nEnter your passphrase to confirm:'); if (!pass) break;
         try { await jUnprotect(pass); toast('Protection removed on this device'); render(); } catch (err){ jMsg(err.message); } break; }
-    case 'brstart': closeStartSheet(); startBreath(b.dataset.k); break;
+    case 'brstart': closeStartSheet(); speakUnlock(); startBreath(b.dataset.k); break;
     case 'bradjust': S.brOpen = S.brOpen === b.dataset.k ? null : b.dataset.k; render(); break;
     case 'brpause': brPause(); break;
     case 'brstop': if (S.br?.running){ if (S.br.elapsed < 30 || confirm('End this session?')) brEnd(false); } else closeBreath(); break;
@@ -5997,6 +6008,7 @@ document.addEventListener('click', async e => {
       if (j.mode === 'chant'){ clearTimeout(j.autoT); if (j.paused) S.japAudio?.pause(); else S.japAudio?.play().catch(() => {}); break; }
       if (!j.paused) japAuto(); else clearTimeout(j.autoT); break; }
     case 'japrecstart': japRecStartRec(); break;
+    case 'japspeaktest': { S.speechUnlocked = false; speakUnlock(); japChant(japMantra(p)); const v = pickVoice(/^hi/i), el = $('#japvoiceinfo'); if (el) el.textContent = v ? 'Hindi voice: ' + v.name + '. No sound? Check the side switch is not on silent and the volume is up.' : 'No Hindi voice found; reading the English spelling. No sound? Check silent mode and volume.'; break; }
     case 'japrecpick': $('#japrecfile')?.click(); break;
     case 'japrecstop': japRecStop(true); break;
     case 'japreccancel': japRecStop(false); break;
