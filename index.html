@@ -478,6 +478,32 @@ body.imm #queuebox{display:block}
 .jfsbar{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;border-bottom:1px solid var(--line);font-family:"Cormorant Garamond",Georgia,serif;font-size:1.35rem;font-weight:600}
 #jfstext{flex:1;border:0;outline:0;resize:none;padding:1.1rem 1.2rem;font:inherit;font-size:1.1rem;line-height:1.7;background:transparent;color:var(--ink);max-width:46rem;width:100%;margin:0 auto;box-sizing:border-box}
 body.jfs{overflow:hidden}
+.jbrowse > summary,.jsecd > summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.jbrowse > summary::-webkit-details-marker,.jsecd > summary::-webkit-details-marker{display:none}
+.jbrowse > summary h2,.jsecd > summary h2{margin:0}
+.jbrowse > summary > span,.jsecd > summary > span{font-size:.85rem}
+.jbrowse > summary::after,.jsecd > summary::after{content:'▾';color:var(--mute);margin-left:auto;transition:transform .2s}
+.jbrowse[open] > summary::after,.jsecd[open] > summary::after{transform:rotate(180deg)}
+.jbrowse .jcal{margin-top:.8rem}
+.jmnote{border-left:3px solid var(--gold);padding:.2rem .7rem;margin:.6rem 0}.jmnote span{font-size:.78rem}.jmnote p{margin:.1rem 0 0;white-space:pre-wrap}
+.drag{flex:none;width:2.5rem;height:2.5rem;display:grid;place-items:center;border:0;background:transparent;color:var(--mute);border-radius:10px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.drag svg{width:1.25rem;height:1.25rem;fill:currentColor}
+.drag:hover,.drag:focus-visible{color:var(--ink);background:rgba(255,255,255,.08)}
+li.dragging{position:relative;z-index:5;background:var(--card-solid,#1b2147);box-shadow:0 10px 30px rgba(0,0,0,.45);border-radius:12px;cursor:grabbing}
+li.dragging .drag{color:var(--gold);cursor:grabbing}
+.dragging-list{-webkit-user-select:none;user-select:none}
+.dragging-list li:not(.dragging){transition:transform .15s}
+.caladd{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.8rem;display:grid;gap:.6rem}
+.calrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.6rem}
+.calrow label,.calinline{display:flex;flex-direction:column;gap:.25rem;font-size:.82rem;color:var(--mute)}
+.calinline{flex-direction:row;align-items:center;gap:.5rem;color:var(--ink);font-size:.95rem}.calinline input{width:5rem}
+.caldays{display:flex;gap:.3rem;flex-wrap:wrap}
+.caldays label{border:1px solid var(--line);border-radius:999px;padding:.35rem .7rem;font-size:.85rem;font-weight:600;cursor:pointer;min-height:2.4rem;display:flex;align-items:center}
+.caldays label.on{background:var(--pri-bg);color:var(--acc-ink);border-color:transparent}
+.caldays input{position:absolute;opacity:0;width:1px;height:1px}
+.caldays label:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.calquick{gap:.35rem}.caladd > .btn.pri{justify-self:start}
+.calplan{flex-wrap:wrap}.calrmopts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem}
 .jcalgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;margin-top:.6rem;text-align:center}
 .jcalgrid b{font-size:.72rem;color:var(--mute);font-weight:600}
 .jcalgrid button{position:relative;min-height:2.6rem;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--ink);font:inherit;font-size:.92rem;cursor:pointer}
@@ -565,6 +591,8 @@ body.jfs{overflow:hidden}
 .japbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:.6rem 0 .45rem}.japbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#e6a34a);border-radius:4px;transition:width .5s}
 .weekdots i.part{border-color:var(--gold);border-style:dashed}
 .japset{margin-top:.8rem}
+.japthis{font-size:.85rem;margin:.35rem 0 0;color:var(--mute)}.japthis b{color:var(--ink)}
+.japlife{margin:.5rem 0 .2rem}.japlife li.cur .t{font-weight:700}
 #jms{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:#f6ead4;background:radial-gradient(120% 70% at 50% 100%,#3a1f10 0%,#1a0e08 55%,#0c0705 100%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;user-select:none;-webkit-user-select:none}
 #jms[hidden]{display:none}
 #jms.dim{filter:brightness(.42)}
@@ -592,9 +620,14 @@ body.jfs{overflow:hidden}
 #jms-done .btn{color:#f6ead4;border-color:rgba(246,234,212,.3)}#jms-done .btn.pri{color:var(--acc-ink)}
 @media (prefers-reduced-motion:reduce){.jms-stage,.jms-banner.in{transition:none;animation:none}}
 #toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:var(--card-solid);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow),var(--glow);padding:.65rem 1.1rem;border-radius:999px;z-index:30;max-width:90vw;text-align:center}
-#authbar{position:sticky;top:0;z-index:30;background:#ffd23f;color:#1a1200;padding:.75rem 1rem calc(.75rem) ;padding-top:max(.75rem,env(safe-area-inset-top));display:flex;gap:.75rem;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:700;border-bottom:3px solid #8a6a00;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-#authbar::before{content:'⚠';font-size:1.2rem}
-#authbar .btn{background:#1a1630;color:#fff;border-color:#1a1630;font-weight:700}
+#authbar{position:sticky;top:0;z-index:30;background:#ffd23f;color:#1a1200;padding:.4rem .7rem;padding-top:max(.4rem,env(safe-area-inset-top));display:flex;gap:.5rem;align-items:center;font-weight:700;font-size:.88rem;line-height:1.25;border-bottom:2px solid #8a6a00;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#authbar[hidden]{display:none}
+#authbar span{flex:1;min-width:0}
+#authbar .btn{background:#1a1630;color:#fff;border-color:#1a1630;font-weight:700;padding:.35rem .8rem;min-height:2.2rem;font-size:.85rem;white-space:nowrap}
+#authbar .btn.later{background:transparent;color:#1a1200;border-color:#8a6a00}
+header.top h1{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){header.top:has(#authchip:not([hidden])) h1{font-size:1.15rem}}
+.chip.authchip{background:#ffd23f;color:#1a1200;border-color:#8a6a00;font-weight:700}
 #gate{max-width:34rem;margin:3.5rem auto;padding:1.6rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(10px)}
 #gate h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:2rem;font-weight:600;margin:.2rem 0 .6rem}
 #gate p{margin:.5rem 0}
@@ -816,11 +849,11 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
 </style>
 </head>
 <body>
-<div id="authbar" hidden role="status"><span>Google sign-in expired.</span><button class="btn" data-act="reauth">Sign in again</button></div>
+<div id="authbar" hidden role="status"><span>Google sign-in expired.</span><button class="btn" data-act="reauth">Sign in again</button><button class="btn later" data-act="authlater" aria-label="Not now, hide this">Not now</button></div>
 <div id="gate"></div>
 
 <div id="app" hidden>
-  <header class="top"><h1><img class="logo" src="icons/icon.svg" alt="">Meditation Player</h1><button class="chip musicchip" id="musicchip" data-act="musicstop" hidden aria-label="Stop music"></button><button class="chip offchip" id="offchip" data-act="reconnect" hidden title="Only files saved on this device can play. Tap to reconnect.">● Offline</button><button class="chip" id="profchip" data-act="switchprofile"></button></header>
+  <header class="top"><h1><img class="logo" src="icons/icon.svg" alt="">Meditation Player</h1><button class="chip musicchip" id="musicchip" data-act="musicstop" hidden aria-label="Stop music"></button><button class="chip offchip" id="offchip" data-act="reconnect" hidden title="Only files saved on this device can play. Tap to reconnect.">● Offline</button><button class="chip authchip" id="authchip" data-act="reauth" hidden title="Sign in to Google to play Drive files and save changes">☁ Sign in</button><button class="chip" id="profchip" data-act="switchprofile"></button></header>
   <main>
     <section id="player" hidden>
       <div id="immbar"><button class="iconbtn" data-act="calmexit" aria-label="Leave calm view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span id="immsrc">Calm view</span><button class="iconbtn" data-act="breath" aria-label="Breathing guide on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></button></div>
@@ -1064,7 +1097,7 @@ function onToken(r){
   // Kept in this browser (not just this tab) so coming back to the player — or iOS reloading it after
   // you switch apps — doesn't ask you to sign in again. Google tokens stop working after ~1 hour anyway.
   store.set('fp_tok', JSON.stringify({ token: S.token, exp: S.tokenExp })); store.set('fp_signedout', null);
-  sendTokenToSW(); scheduleRefresh(); $('#authbar').hidden = true;
+  sendTokenToSW(); scheduleRefresh(); $('#authbar').hidden = true; $('#authchip').hidden = true; sessionStorage.removeItem('fp_authlater');
   if (S.signedOut){ S.signedOut = false; goOnline(); }
   p?.res();
 }
@@ -1084,9 +1117,11 @@ function withToken(fn){
 }
 function showAuthBanner(msg){
   if (!S.cfg || S.offline) return;
-  $('#authbar span').textContent = msg || (S.signedOut ? "You're signed out of Google — tap Sign in to play Drive videos and save changes." : 'Google sign-in expired.');
-  $('#authbar button').textContent = S.signedOut ? 'Sign in' : 'Sign in again';
-  $('#authbar').hidden = false;
+  // "Not now" hides the bar until the app is next opened; a small ☁ Sign in chip stays in the header
+  if (sessionStorage.getItem('fp_authlater') === '1'){ $('#authbar').hidden = true; $('#authchip').hidden = false; return; }
+  $('#authbar span').textContent = msg || (S.signedOut ? 'Signed out of Google. Saved files still play.' : 'Google sign-in expired.');
+  $('#authbar [data-act=reauth]').textContent = S.signedOut ? 'Sign in' : 'Sign in again';
+  $('#authbar').hidden = false; $('#authchip').hidden = true;
 }
 function sendTokenToSW(){ navigator.serviceWorker?.controller?.postMessage({ type: 'token', token: S.token }); }
 
@@ -1205,6 +1240,7 @@ function normalizeCfg(c){
     p.playlists = Array.isArray(p.playlists) ? p.playlists : [];
     p.schedule = p.schedule && typeof p.schedule === 'object' ? p.schedule : {};
     for (const k of Object.keys(p.schedule)) p.schedule[k] = [].concat(p.schedule[k] || []).filter(Boolean); // weekday → [playlist ids]
+    p.repeats = Array.isArray(p.repeats) ? p.repeats.filter(r => r && r.pl && r.freq && r.start) : [];             // repeating plans with start/until
     p.dated = p.dated && typeof p.dated === 'object' ? p.dated : {};                                          // 'YYYY-MM-DD' → [playlist ids]
     for (const k of Object.keys(p.dated)) p.dated[k] = [].concat(p.dated[k] || []).filter(Boolean);
     p.history = Array.isArray(p.history) ? p.history : [];
@@ -2106,11 +2142,37 @@ function chime(freq = 528, dur = 1.6, vol = 0.18){
   [[1, 1], [2.01, 0.35], [3.9, 0.12]].forEach(([m, v]) => { const o = a.createOscillator(), gg = a.createGain(); o.frequency.value = freq * m; gg.gain.value = v; o.connect(gg); gg.connect(g); o.start(t); o.stop(t + dur + 0.05); });
 }
 function tick(){ const a = ac(); if (!a) return; const t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.09); g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.14); }
+/* spoken guidance in English, Hindi or Marathi. Marathi uses a Marathi voice if the device has one, else the Hindi voice
+   (it reads Devanagari well); with no Hindi voice at all it falls back to English. */
+const BR_SAY = {"Sit tall. Bring your right thumb to your right nostril.": ["सीधे बैठिए। दाहिने अंगूठे को दाहिनी नासिका पर रखिए।", "ताठ बसा. उजवा अंगठा उजव्या नाकपुडीवर ठेवा."], "Close the right nostril. Breathe in through the left.": ["दाहिनी नासिका बंद कीजिए। बाईं ओर से सांस लीजिए।", "उजवी नाकपुडी बंद करा. डावीकडून श्वास घ्या."], "In, left.": ["बाईं से लीजिए।", "डावीकडून घ्या."], "Close the left. Breathe out through the right.": ["बाईं नासिका बंद कीजिए। दाहिनी ओर से सांस छोड़िए।", "डावी नाकपुडी बंद करा. उजवीकडून श्वास सोडा."], "Out, right.": ["दाहिनी से छोड़िए।", "उजवीकडून सोडा."], "Breathe in through the right.": ["दाहिनी ओर से सांस लीजिए।", "उजवीकडून श्वास घ्या."], "In, right.": ["दाहिनी से लीजिए।", "उजवीकडून घ्या."], "Close the right. Breathe out through the left.": ["दाहिनी नासिका बंद कीजिए। बाईं ओर से सांस छोड़िए।", "उजवी नाकपुडी बंद करा. डावीकडून श्वास सोडा."], "Out, left.": ["बाईं से छोड़िए।", "डावीकडून सोडा."], "Hold.": ["रोकिए।", "रोखा."], "Lower your hand and breathe naturally.": ["हाथ नीचे कीजिए और सहज सांस लीजिए।", "हात खाली घ्या आणि सहज श्वास घ्या."], "Close your ears gently with your thumbs. Rest your fingers over your eyes.": ["अंगूठों से कानों को धीरे से बंद कीजिए। उंगलियाँ आँखों पर रखिए।", "अंगठ्यांनी कान हलकेच बंद करा. बोटं डोळ्यांवर ठेवा."], "Breathe in through the nose.": ["नाक से सांस लीजिए।", "नाकाने श्वास घ्या."], "In.": ["सांस लीजिए।", "श्वास घ्या."], "Hum softly as you breathe out.": ["सांस छोड़ते हुए धीरे से गुंजन कीजिए।", "श्वास सोडताना हळूवार गुंजन करा."], "Hum.": ["गुंजन कीजिए।", "गुंजन करा."], "Lower your hands. Sit quietly.": ["हाथ नीचे कीजिए। शांत बैठिए।", "हात खाली घ्या. शांत बसा."], "Sit tall with your hands on your knees.": ["हाथ घुटनों पर रखकर सीधे बैठिए।", "हात गुडघ्यांवर ठेवून ताठ बसा."], "Take a deep breath in.": ["गहरी सांस लीजिए।", "दीर्घ श्वास घ्या."], "Begin.": ["शुरू कीजिए।", "सुरू करा."], "Breathe in fully, and relax.": ["पूरी सांस लीजिए, और ढीला छोड़िए।", "पूर्ण श्वास घ्या, आणि सैल सोडा."], "Breathe normally.": ["सामान्य सांस लीजिए।", "नेहमीसारखा श्वास घ्या."], "Breathe in.": ["सांस लीजिए।", "श्वास घ्या."], "Breathe out.": ["सांस छोड़िए।", "श्वास सोडा."], "Rest the tip of your tongue behind your upper teeth.": ["जीभ की नोक ऊपर के दांतों के पीछे रखिए।", "जिभेचे टोक वरच्या दातांच्या मागे ठेवा."], "Breathe out through the mouth.": ["मुँह से सांस छोड़िए।", "तोंडाने श्वास सोडा."], "Out.": ["छोड़िए।", "सोडा."], "Settle in. Close your eyes.": ["आराम से बैठिए। आँखें बंद कीजिए।", "आरामात बसा. डोळे बंद करा."], "And out, slowly.": ["और धीरे-धीरे छोड़िए।", "आणि हळूहळू सोडा."], "Well done.": ["बहुत बढ़िया।", "छान झालं."]};
+const brLang = () => store.get(brKey('brlang')) || 'en';
+const voicesFor = re => { try { return speechSynthesis.getVoices().filter(v => re.test(v.lang)); } catch { return []; } };
+const pickVoice = re => { const vs = voicesFor(re); return vs.find(v => /premium|enhanced|natural|google/i.test(v.name + v.voiceURI)) || vs.find(v => v.localService) || vs[0]; };
+function brVoiceFor(lang){
+  if (lang === 'mr') return pickVoice(/^mr/i) || pickVoice(/^hi/i);
+  if (lang === 'hi') return pickVoice(/^hi/i);
+  return pickVoice(/^en-(IN|GB)/i) || pickVoice(/^en/i);
+}
+function brSayText(txt, lang){
+  if (lang === 'en' || /^\d+$/.test(txt)) return txt;
+  const i = lang === 'hi' ? 0 : 1, t = BR_SAY[txt]; if (t) return t[i];
+  const m = txt.match(/^Round (\d+)\. Deep breath in\.$/); if (m) return (lang === 'hi' ? 'चक्र ' + m[1] + '। ' : 'फेरी ' + m[1] + '. ') + BR_SAY['Take a deep breath in.'][i];
+  return txt;
+}
 function say(txt){
   if (!txt || !brFlag('brvoice', true) || !('speechSynthesis' in window)) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.rate = 0.88; u.pitch = 0.95; u.volume = 1;
-    const v = speechSynthesis.getVoices().find(v => /en-(IN|GB)/.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/.test(v.lang)); if (v) u.voice = v;
+  try { speechSynthesis.cancel(); let lang = brLang(), v = brVoiceFor(lang); if (lang !== 'en' && !v){ lang = 'en'; v = brVoiceFor('en'); }
+    const u = new SpeechSynthesisUtterance(brSayText(txt, lang)); u.rate = lang === 'en' ? 0.88 : 0.85; u.pitch = 0.95; u.volume = 1;
+    if (v){ u.voice = v; u.lang = v.lang; } else u.lang = lang === 'hi' ? 'hi-IN' : lang === 'mr' ? 'mr-IN' : 'en-IN';
     speechSynthesis.speak(u); } catch {}
+}
+if ('speechSynthesis' in window) try { speechSynthesis.addEventListener?.('voiceschanged', () => { if (S.tab === 'breathe' && $('#brlangnote')) $('#brlangnote').innerHTML = brLangNote(); }); } catch {}
+function brLangNote(){
+  const l = brLang(); if (l === 'en' || !('speechSynthesis' in window)) return '';
+  if (l === 'mr' && voicesFor(/^mr/i).length) return '';
+  if (l === 'mr' && voicesFor(/^hi/i).length) return 'No Marathi voice on this device, so the Hindi voice reads the Marathi words.';
+  if (voicesFor(/^hi/i).length) return '';
+  return 'This device has no Hindi voice, so guidance stays in English. On iPhone: Settings → Accessibility → Spoken Content → Voices → Hindi, download a voice (e.g. Lekha).';
 }
 async function wakeOn(){ try { if ('wakeLock' in navigator && !S.wake) { S.wake = await navigator.wakeLock.request('screen'); S.wake.addEventListener?.('release', () => { S.wake = null; }); } } catch {} }
 function wakeOff(){ try { S.wake?.release(); } catch {} S.wake = null; }
@@ -2219,8 +2281,9 @@ function viewBreathe(p){
   return `<div id="affcard"></div>${viewJap(p)}<div class="card"><h2>Daily breathing practice · ${esc(p.name)}</h2>
     <div class="weekdots" aria-label="Last 7 days">${wk.map(d => `<span><i class="${days.has(localKey(d)) ? 'on' : ''} ${localKey(d) === today ? 'today' : ''}">${days.has(localKey(d)) ? '✓' : ''}</i>${DAYS[d.getDay()][1].slice(0, 2)}</span>`).join('')}</div>
     <p class="mute" style="margin:.2rem 0 .6rem">${st ? `${st}-day streak` : 'Practise a little every day — even 5 minutes.'}${days.has(today) ? ' · today ✓' : ''}</p>
-    <div class="togrow"><label><input type="checkbox" data-brflag="brvoice" ${brFlag('brvoice', true) ? 'checked' : ''}> Spoken guidance</label><label><input type="checkbox" data-brflag="brchime" ${brFlag('brchime', true) ? 'checked' : ''}> Chimes</label>
+    <div class="togrow"><label><input type="checkbox" data-brflag="brvoice" ${brFlag('brvoice', true) ? 'checked' : ''}> Spoken guidance</label><label>Voice <select id="brlang" style="width:auto" aria-label="Guidance language"><option value="en" ${brLang() === 'en' ? 'selected' : ''}>English</option><option value="hi" ${brLang() === 'hi' ? 'selected' : ''}>हिन्दी</option><option value="mr" ${brLang() === 'mr' ? 'selected' : ''}>मराठी</option></select></label><label><input type="checkbox" data-brflag="brchime" ${brFlag('brchime', true) ? 'checked' : ''}> Chimes</label>
       <label>Background <select id="brbg" style="width:auto"><option value="">None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN].map(x => `<option value="${x.k}" ${store.get(brKey('brbg')) === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${store.get(brKey('brbg')) === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label></div>
+    <p class="mute" id="brlangnote" style="font-size:.82rem;margin:.3rem 0 0">${brLangNote()}</p>
     <details style="margin-top:.5rem"><summary>Daily reminder</summary>
       <p class="mute" style="font-size:.9rem">Adds a repeating event to your phone's calendar, with an alert at that time. Tap the link in it to open the practice.</p>
       <div class="row"><input type="time" id="brtime" value="${esc(store.get(brKey('brtime')) || '07:00')}" style="width:auto"><button class="btn" data-act="brremind">Add to my calendar</button></div></details></div>
@@ -2402,6 +2465,7 @@ function affEnd(completed){
   const burst = $('#afs-burst'); burst.innerHTML = [...Array(18)].map((_, j) => `<i style="--r:${j * 20}deg;--d:${(j % 3) * 0.12}s"></i>`).join(''); burst.classList.remove('go'); void burst.offsetWidth; burst.classList.add('go');
 }
 function affClose(){ $('#afs').hidden = true; document.body.style.overflow = ''; clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {} S.af = null; wakeOff(); if (S.run?.length) maybeReflect(); render(); }
+document.addEventListener('toggle', e => { if (e.target.id === 'jbrowse') S.jBrowse = e.target.open; else if (e.target.classList?.contains('jsecd')) S.jSecOpen = e.target.open; }, true);
 document.addEventListener('keydown', e => { if (!S.af || $('#afs').hidden || !$('#afs-done').hidden) return;
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter'){ if (e.target.closest?.('button') && e.key !== 'ArrowRight') return; e.preventDefault(); affSaid(); }
   else if (e.key === 'ArrowLeft'){ e.preventDefault(); affNext(-1); } else if (e.key === 'Escape') affEnd(false); });
@@ -2426,14 +2490,24 @@ const japSetOpt = (k, v) => store.set(`fp_jap${k}_${S.profileId}`, String(v));
 const japData = p => p?.jap || {};
 const japMantras = p => [...JAP_MANTRAS, ...(japData(p).custom || [])];
 const japMantra = p => { const id = japOpt('m', 'shiva'); return japMantras(p).find(m => m.id === id) || JAP_MANTRAS[0]; };
+const japSize = () => Math.max(1, Math.min(1008, Number(japOpt('size', '108')) || 108));
 const japTarget = () => Number(japOpt('target', '1')) || 1;
 function japPendingTotals(){ try { return JSON.parse(store.get('fp_jappend_' + S.profileId) || '{}'); } catch { return {}; } }
 function japLifetime(p, id){ return (japData(p).totals?.[id] || 0) + (japPendingTotals()[id] || 0) + (S.jm && S.jm.m.id === id ? S.jm.total : 0); }
 function japCur(){ try { const c = JSON.parse(store.get('fp_japcur_' + S.profileId) || 'null'); return c && c.total > 0 ? c : null; } catch { return null; } }
 const japEntries = p => profileHistory(p).filter(e => String(e.ref).startsWith('jap:'));
 function japToday(p){ const t = localKey(new Date()); return japEntries(p).filter(e => localKey(new Date(e.at)) === t).reduce((a, e) => a + (e.count || 0), 0) + (S.jm ? S.jm.total : japCur()?.total || 0); }
+function japTodayFor(p, id){ const t = localKey(new Date()); return japEntries(p).filter(e => e.ref === 'jap:' + id && localKey(new Date(e.at)) === t).reduce((a, e) => a + (e.count || 0), 0) + (S.jm && S.jm.m.id === id ? S.jm.total : !S.jm && japCur()?.mid === id ? japCur().total : 0); }
+function japLifeTable(p, cur){
+  const ids = new Set([...Object.keys(japData(p).totals || {}), ...Object.keys(japPendingTotals()), ...(japCur() ? [japCur().mid] : [])]);
+  const rows = [...ids].map(id => { const m = japMantras(p).find(x => x.id === id), n = japLifetime(p, id) + (!S.jm && japCur()?.mid === id ? japCur().total : 0);
+    return { id, name: m?.name || (japEntries(p).find(e => e.ref === 'jap:' + id)?.title || id).replace(/^Jap · /, ''), n }; }).filter(r => r.n > 0).sort((a, b) => b.n - a.n);
+  if (!rows.length) return '';
+  const all = rows.reduce((a, r) => a + r.n, 0);
+  return `<details class="japlife"><summary>Lifetime by mantra · ${all.toLocaleString()} in all</summary><ul class="list">${rows.map(r => `<li class="${r.id === cur ? 'cur' : ''}"><span class="t">${esc(r.name)}</span><span><b>${r.n.toLocaleString()}</b> <span class="mute">· ${Math.floor(r.n / 108).toLocaleString()} malas</span></span></li>`).join('')}</ul></details>`;
+}
 const japDays = p => { const m = {}; japEntries(p).forEach(e => { const k = localKey(new Date(e.at)); m[k] = (m[k] || 0) + (e.count || 0); }); return m; };
-function japStreak(p){ const d = japDays(p), x = new Date(); if (!d[localKey(x)]) x.setDate(x.getDate() - 1); let n = 0; while (d[localKey(x)] >= 108){ n++; x.setDate(x.getDate() - 1); } return n; }
+function japStreak(p){ const d = japDays(p), x = new Date(); if (!d[localKey(x)]) x.setDate(x.getDate() - 1); let n = 0; while (d[localKey(x)] >= japSize()){ n++; x.setDate(x.getDate() - 1); } return n; }
 async function japFlushTotals(){
   const pend = japPendingTotals(); if (!Object.keys(pend).length || S.offline || S.japFlushing) return;
   S.japFlushing = true; store.set('fp_jappend_' + S.profileId, null);
@@ -2443,7 +2517,7 @@ async function japFlushTotals(){
 }
 function viewJap(p){
   setTimeout(japFlushTotals, 1500);
-  const m = japMantra(p), tgt = japTarget() * 108, today = japToday(p), cur = japCur(), mode = japOpt('mode', 'slide'), st = japStreak(p), days = japDays(p);
+  const m = japMantra(p), tgt = japTarget() * japSize(), today = japToday(p), cur = japCur(), mode = japOpt('mode', 'slide'), st = japStreak(p), days = japDays(p);
   const wk = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; }), tk = localKey(new Date());
   const lt = japLifetime(p, m.id);
   return `<div class="card japcard">
@@ -2451,14 +2525,17 @@ function viewJap(p){
     <div class="japchips" role="radiogroup" aria-label="Mantra">${japMantras(p).map(x => `<button role="radio" aria-checked="${x.id === m.id}" class="${x.id === m.id ? 'on' : ''}" data-act="japm" data-k="${x.id}">${esc(x.name)}</button>`).join('')}</div>
     <div class="japhero"><div class="japdeva" lang="${/[ऀ-ॿ]/.test(m.deva) ? 'sa' : 'en'}">${esc(m.deva).replace(/\n/g, '<br>')}</div>${m.tr !== m.deva && m.tr !== m.name ? `<div class="mute japtr">${esc(m.tr)}</div>` : ''}</div>
     <div class="japtoday"><div class="japbar" role="progressbar" aria-label="Today" aria-valuemin="0" aria-valuemax="${tgt}" aria-valuenow="${Math.min(today, tgt)}"><i style="width:${Math.min(100, today / tgt * 100)}%"></i></div>
-      <div class="row" style="justify-content:space-between;font-size:.88rem"><span>Today <b>${today.toLocaleString()}</b> of ${tgt.toLocaleString()}${today >= tgt ? ' ✓' : ''}</span><span class="mute">Lifetime ${lt.toLocaleString()}</span></div></div>
-    <div class="weekdots" aria-label="Last 7 days">${wk.map(d => { const n = days[localKey(d)] || 0; return `<span><i class="${n >= 108 ? 'on' : n ? 'part' : ''} ${localKey(d) === tk ? 'today' : ''}" title="${n} jap">${n >= 108 ? Math.floor(n / 108) : ''}</i>${DAYS[d.getDay()][1].slice(0, 2)}</span>`; }).join('')}</div>
+      <div class="row" style="justify-content:space-between;font-size:.88rem"><span>Today <b>${today.toLocaleString()}</b> of ${tgt.toLocaleString()}${today >= tgt ? ' ✓' : ''} <span class="mute">· all mantras</span></span></div>
+      <p class="japthis"><b>${esc(m.name)}</b> · today ${japTodayFor(p, m.id).toLocaleString()} · lifetime <b>${lt.toLocaleString()}</b></p></div>
+    ${japLifeTable(p, m.id)}
+    <div class="weekdots" aria-label="Last 7 days">${wk.map(d => { const n = days[localKey(d)] || 0; return `<span><i class="${n >= japSize() ? 'on' : n ? 'part' : ''} ${localKey(d) === tk ? 'today' : ''}" title="${n} jap">${n >= japSize() ? Math.floor(n / japSize()) : ''}</i>${DAYS[d.getDay()][1].slice(0, 2)}</span>`; }).join('')}</div>
     <div class="mesw" role="group" aria-label="How to count" style="display:flex;margin:.8rem 0 .2rem">${[['slide', '📿 Slide'], ['tap', '👆 Tap'], ['auto', '⏵ Auto']].map(([k, l]) => `<button data-act="japmode" data-k="${k}" class="${mode === k ? 'on' : ''}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
-    <p class="mute" style="font-size:.82rem;margin:.3rem 0 .6rem">${mode === 'slide' ? 'Pull the beads down with your thumb, one at a time, like a real mala.' : mode === 'tap' ? 'Tap anywhere on the screen for each repetition.' : `Counts by itself, one bead every ${japOpt('pace', '4')} seconds.`}</p>
-    <div class="row" style="gap:.45rem">${cur ? `<button class="btn pri" data-act="japstart" data-k="resume">▶ Continue · ${esc(japMantras(p).find(x => x.id === cur.mid)?.name || '')} ${cur.total % 108}/108</button><button class="btn" data-act="japstart">Start fresh</button>` : `<button class="btn pri" data-act="japstart">▶ Begin jap</button>`}</div>
+    <p class="mute" style="font-size:.82rem;margin:.3rem 0 .6rem">${mode === 'slide' ? 'Pull the beads down with your thumb, one at a time, like a real mala.' + (japSize() !== 108 ? ` ${japSize()} beads per round.` : '') : mode === 'tap' ? 'Tap anywhere on the screen for each repetition.' : `Counts by itself, one bead every ${japOpt('pace', '4')} seconds.`}</p>
+    <div class="row" style="gap:.45rem">${cur ? `<button class="btn pri" data-act="japstart" data-k="resume">▶ Continue · ${esc(japMantras(p).find(x => x.id === cur.mid)?.name || '')} ${cur.total % (cur.size || japSize())}/${cur.size || japSize()}</button><button class="btn" data-act="japstart">Start fresh</button>` : `<button class="btn pri" data-act="japstart">▶ Begin jap</button>`}</div>
     <details class="japset" ${S.japSet ? 'open' : ''}><summary data-act="japsettog">Settings & your own mantra</summary>
       <div class="afffields" style="margin-top:.6rem">
-        <label>Daily target<select id="japtarget">${[1, 2, 3, 5, 11, 16, 21].map(n => `<option value="${n}" ${n === japTarget() ? 'selected' : ''}>${n} ${n === 1 ? 'mala' : 'malas'} · ${(n * 108).toLocaleString()}</option>`).join('')}</select></label>
+        <label>Beads per round<select id="japsize">${[...new Set([9, 11, 21, 27, 54, 108, japSize()])].sort((a, b) => a - b).map(n => `<option value="${n}" ${n === japSize() ? 'selected' : ''}>${n}${n === 108 ? ' · full mala' : n === 54 ? ' · half' : n === 27 ? ' · quarter' : ''}</option>`).join('')}<option value="custom">Other number…</option></select></label>
+        <label>Daily target<select id="japtarget">${[1, 2, 3, 5, 11, 16, 21].map(n => `<option value="${n}" ${n === japTarget() ? 'selected' : ''}>${n} ${n === 1 ? 'round' : 'rounds'} · ${(n * japSize()).toLocaleString()}</option>`).join('')}</select></label>
         <label>Beads<select id="japbeads">${Object.entries(JAP_BEADS).map(([k, l]) => `<option value="${k}" ${japOpt('beads', 'rudraksha') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label>Auto pace<select id="jappace">${[1.5, 2, 3, 4, 5, 6, 8, 10, 15].map(n => `<option value="${n}" ${String(n) === japOpt('pace', '4') ? 'selected' : ''}>${n} seconds per bead</option>`).join('')}</select></label>
         <label>Music<select id="japbg"><option value="">None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN].map(x => `<option value="${x.k}" ${japOpt('bg', '') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label></div>
@@ -2477,7 +2554,8 @@ function japStart(resume){
   if (!resume && japCur()) japSaveCur(japCur());
   const m = cur ? japMantras(p).find(x => x.id === cur.mid) || japMantra(p) : japMantra(p);
   ac();
-  S.jm = { m, total: cur?.total || 0, local: (cur?.total || 0) % 108, pos: (cur?.total || 0) % 108, elapsed: cur?.elapsed || 0, t0: Date.now(), mode: japOpt('mode', 'slide'), beads: japOpt('beads', 'rudraksha'), click: japOpt('click', '1') === '1', target: japTarget() * 108, hist: [] };
+  const size = cur?.size || japSize();
+  S.jm = { m, total: cur?.total || 0, size, local: (cur?.total || 0) % size, pos: (cur?.total || 0) % size, elapsed: cur?.elapsed || 0, t0: Date.now(), mode: japOpt('mode', 'slide'), beads: japOpt('beads', 'rudraksha'), click: japOpt('click', '1') === '1', target: japTarget() * size, hist: [] };
   const o = $('#jms'); o.hidden = false; o.dataset.beads = S.jm.beads; document.body.style.overflow = 'hidden'; $('#jms-done').hidden = true; $('.jms-main').hidden = false;
   $('#jms-deva').innerHTML = esc(m.deva).replace(/\n/g, '<br>'); $('#jms-deva').classList.toggle('long', m.deva.length > 30);
   $('#jms-tr').textContent = m.tr !== m.deva && m.tr !== m.name ? m.tr : '';
@@ -2485,22 +2563,22 @@ function japStart(resume){
   $('#jms-hint').textContent = S.jm.mode === 'slide' ? 'Pull the beads down with your thumb' : S.jm.mode === 'tap' ? 'Tap anywhere to count' : 'Counting by itself · tap ⏸ to pause';
   $('#jms-pause').hidden = S.jm.mode !== 'auto'; $('#jms-pause').textContent = '⏸';
   wakeOn(); const bg = japOpt('bg', ''); if (bg && !S.music) startMusic(bg, true);
-  japRing(); japSize(); japUpdate(); chime(256, 3.5, 0.14);
+  japRing(); japResize(); japUpdate(); chime(256, 3.5, 0.14);
   if (S.jm.mode === 'auto') japAuto();
 }
-function japSize(){ const cv = $('#jms-cv'); if (!cv || cv.hidden) return; const r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; japDraw(); }
-addEventListener('resize', () => { if (S.jm) japSize(); });
+function japResize(){ const cv = $('#jms-cv'); if (!cv || cv.hidden) return; const r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px'; japDraw(); }
+addEventListener('resize', () => { if (S.jm) japResize(); });
 function japRing(){
-  const svg = $('#jms-ring'); if (!svg) return; const N = 108, R = 128, c = 150; let h = '';
-  for (let i = 0; i < N; i++){ const a = -Math.PI / 2 + (i + 0.5) / N * Math.PI * 2 * 0.965 + Math.PI * 0.0175; h += `<circle cx="${(c + R * Math.cos(a)).toFixed(1)}" cy="${(c + R * Math.sin(a)).toFixed(1)}" r="4.1" data-i="${i}"/>`; }
+  const svg = $('#jms-ring'); if (!svg) return; const N = S.jm.size, R = 128, c = 150; let h = '';
+  for (let i = 0; i < N; i++){ const a = -Math.PI / 2 + (i + 0.5) / N * Math.PI * 2 * 0.965 + Math.PI * 0.0175; h += `<circle cx="${(c + R * Math.cos(a)).toFixed(1)}" cy="${(c + R * Math.sin(a)).toFixed(1)}" r="${Math.max(1.2, Math.min(11, 2 * Math.PI * R / N * 0.36)).toFixed(1)}" data-i="${i}"/>`; }
   svg.innerHTML = `<circle cx="${c}" cy="${c - R}" r="8.5" class="sum"/>${h}<text x="${c}" y="${c + 6}" id="jms-ringn" text-anchor="middle"></text><text x="${c}" y="${c + 34}" id="jms-ringm" text-anchor="middle"></text>`;
 }
 function japUpdate(){
   const j = S.jm; if (!j) return;
-  $('#jms-count').textContent = `${j.local} / 108`;
-  $('#jms-mala').textContent = `Mala ${Math.floor((j.total - (j.local === 108 ? 1 : 0)) / 108) + 1}${j.target > 108 ? ` of ${j.target / 108}` : ''}`;
+  $('#jms-count').textContent = `${j.local} / ${j.size}`;
+  $('#jms-mala').textContent = `Round ${Math.floor((j.total - (j.local === j.size ? 1 : 0)) / j.size) + 1}${j.target > j.size ? ` of ${j.target / j.size}` : ''}`;
   $('#jms-today').textContent = `Today ${japToday(curProfile()).toLocaleString()} of ${j.target.toLocaleString()}`;
-  if (j.mode === 'tap'){ document.querySelectorAll('#jms-ring circle[data-i]').forEach(c => c.classList.toggle('on', Number(c.dataset.i) < j.local)); $('#jms-ringn').textContent = j.local; $('#jms-ringm').textContent = 'of 108'; }
+  if (j.mode === 'tap'){ document.querySelectorAll('#jms-ring circle[data-i]').forEach(c => c.classList.toggle('on', Number(c.dataset.i) < j.local)); $('#jms-ringn').textContent = j.local; $('#jms-ringm').textContent = 'of ' + j.size; }
   $('#jms-undo').disabled = !j.hist.length;
 }
 function beadClick(style){
@@ -2517,22 +2595,22 @@ function japCount(){
   const j = S.jm; if (!j || j.turning) return;
   j.total++; j.local++; j.hist.push(1);
   if (j.click) beadClick(j.beads); try { navigator.vibrate?.(12); } catch {}
-  store.set('fp_japcur_' + S.profileId, JSON.stringify({ mid: j.m.id, total: j.total, elapsed: j.elapsed + (Date.now() - j.t0), day: localKey(new Date()) }));
+  store.set('fp_japcur_' + S.profileId, JSON.stringify({ mid: j.m.id, total: j.total, size: j.size, elapsed: j.elapsed + (Date.now() - j.t0), day: localKey(new Date()) }));
   if (j.mode === 'tap'){ const st = $('#jms-stage'); st.classList.remove('pulse'); void st.offsetWidth; st.classList.add('pulse'); }
-  if (j.local >= 108) japMalaDone(); else japUpdate();
+  if (j.local >= j.size) japMalaDone(); else japUpdate();
 }
 function japMalaDone(){
   const j = S.jm; j.turning = true; japUpdate();
   chime(196, 5, 0.2); setTimeout(() => chime(294, 5, 0.12), 250); try { navigator.vibrate?.([40, 60, 40]); } catch {}
-  const malas = j.total / 108, hit = j.total === j.target;
-  const b = $('#jms-banner'); b.innerHTML = hit ? `🙏 Today's ${j.target / 108 > 1 ? j.target / 108 + ' malas are' : 'mala is'} complete<br><small>Continue if you like, or end with ✕</small>` : `🙏 Mala ${malas} complete<br><small>Turning the mala…</small>`;
+  const malas = j.total / j.size, hit = j.total === j.target;
+  const b = $('#jms-banner'); b.innerHTML = hit ? `🙏 Today's ${j.target / j.size > 1 ? j.target / j.size + ' rounds are' : 'round is'} complete<br><small>Continue if you like, or end with ✕</small>` : `🙏 Round ${malas} complete<br><small>Turning the mala…</small>`;
   b.hidden = false; b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
   setTimeout(() => { if (S.jm !== j) return; const cv = $('#jms-stage'); cv.classList.add('turn');
     setTimeout(() => { if (S.jm !== j) return; j.local = 0; j.pos = 0; j.hist = []; j.turning = false; cv.classList.remove('turn'); japDraw(); japUpdate(); }, 600); }, 1700);
   setTimeout(() => { b.hidden = true; }, 3400);
 }
 function japUndo(){ const j = S.jm; if (!j || j.turning || !j.hist.length || !j.local) return; j.hist.pop(); j.total--; j.local--; japAnimTo(j.local); japUpdate(); tick();
-  store.set('fp_japcur_' + S.profileId, JSON.stringify({ mid: j.m.id, total: j.total, elapsed: j.elapsed + (Date.now() - j.t0), day: localKey(new Date()) })); }
+  store.set('fp_japcur_' + S.profileId, JSON.stringify({ mid: j.m.id, total: j.total, size: j.size, elapsed: j.elapsed + (Date.now() - j.t0), day: localKey(new Date()) })); }
 function japAnimTo(target, dur = 260){
   const j = S.jm; if (!j) return; const from = j.pos, t0 = performance.now(); cancelAnimationFrame(j.raf);
   const step = now => { if (S.jm !== j) return; const k = Math.min(1, (now - t0) / dur); j.pos = from + (target - from) * (1 - Math.pow(1 - k, 3)); japDraw(); if (k < 1) j.raf = requestAnimationFrame(step); };
@@ -2540,7 +2618,7 @@ function japAnimTo(target, dur = 260){
 }
 function japAuto(){
   const j = S.jm; clearTimeout(j.autoT); if (j.paused) return;
-  j.autoT = setTimeout(() => { if (S.jm !== j || j.paused) return; if (!j.turning){ japCount(); japAnimTo(j.local >= 108 ? 108 : j.local, 520); if (japOpt('speak', '0') === '1') japChant(j.m); } japAuto(); }, Number(japOpt('pace', '4')) * 1000);
+  j.autoT = setTimeout(() => { if (S.jm !== j || j.paused) return; if (!j.turning){ japCount(); japAnimTo(j.local >= j.size ? j.size : j.local, 520); if (japOpt('speak', '0') === '1') japChant(j.m); } japAuto(); }, Number(japOpt('pace', '4')) * 1000);
 }
 function japChant(m){ if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(m.deva.replace(/\n/g, ' ')); const v = speechSynthesis.getVoices().find(v => /^(hi|mr|sa)/.test(v.lang)); if (v){ u.voice = v; u.lang = v.lang; } else u.text = m.tr; u.rate = 0.85; u.pitch = 0.9; speechSynthesis.speak(u); } catch {} }
 /* drawing the strand: beads hang on a gentle curve; the bead at the thumb (centre) is the one being counted */
@@ -2551,14 +2629,14 @@ function japDraw(){
   x.clearRect(0, 0, W, H);
   const glow = x.createRadialGradient(cx, cy, 0, cx, cy, sp * 1.6); glow.addColorStop(0, 'rgba(255,200,120,.28)'); glow.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = glow; x.fillRect(cx - sp * 2, cy - sp * 2, sp * 4, sp * 4);
   const at = u => { const a = Math.abs(u); return { x: cx + sp * 0.09 * u * u * (u > 0 ? 1 : -0.6) * 2.2, y: cy - u * sp * (1 - Math.min(0.35, a * 0.018)), s: Math.max(0.5, 1 - a * 0.045), a: Math.max(0, Math.min(1, 1.25 - a * 0.085)) }; };
-  const lo = Math.floor(j.pos) - 9, hi = Math.min(108, Math.ceil(j.pos) + 13), pts = [];
+  const lo = Math.floor(j.pos) - 9, hi = Math.min(j.size, Math.ceil(j.pos) + 13), pts = [];
   for (let i = lo; i <= hi; i++) pts.push([i, at(i - j.pos)]);
   x.lineWidth = Math.max(1.5, sp * 0.05); x.strokeStyle = 'rgba(170,30,30,.85)'; x.beginPath(); pts.forEach(([, q], k) => k ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y)); x.stroke();
   // tassel above the sumeru
-  const sq = at(108 - j.pos);
+  const sq = at(j.size - j.pos);
   if (sq.y > -sp * 3){ x.save(); x.globalAlpha = sq.a; x.strokeStyle = '#b3242b'; x.lineWidth = Math.max(1, sp * 0.035); for (let k = -5; k <= 5; k++){ x.beginPath(); x.moveTo(sq.x, sq.y - sp * 0.75); x.quadraticCurveTo(sq.x + k * sp * 0.03, sq.y - sp * 1.4, sq.x + k * sp * 0.07, sq.y - sp * 2.3); x.stroke(); } x.fillStyle = '#d4a017'; x.beginPath(); x.ellipse(sq.x, sq.y - sp * 0.72, sp * 0.16, sp * 0.12, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
   for (const [i, q] of pts.sort((a, b) => a[1].s - b[1].s)){
-    if (q.a <= 0) continue; const sumeru = i === 108, r = sp * 0.43 * q.s * (sumeru ? 1.35 : 1) * (j.beads === 'tulsi' ? 0.8 : 1), counted = i < j.pos - 0.5;
+    if (q.a <= 0) continue; const sumeru = i === j.size, r = sp * 0.43 * q.s * (sumeru ? 1.35 : 1) * (j.beads === 'tulsi' ? 0.8 : 1), counted = i < j.pos - 0.5;
     x.save(); x.globalAlpha = q.a * (counted ? 0.7 : 1);
     const g = x.createRadialGradient(q.x - r * 0.35, q.y - r * 0.4, r * 0.1, q.x, q.y, r); g.addColorStop(0, col[0]); g.addColorStop(0.55, col[1]); g.addColorStop(1, col[2]);
     x.fillStyle = g; x.beginPath(); x.arc(q.x, q.y, r, 0, Math.PI * 2); x.fill();
@@ -2584,12 +2662,12 @@ function japDraw(){
     japDraw();
   });
   const up = e => { if (!down || e.pointerId !== down.id || !S.jm) return; const j = S.jm, tap = down.moved < 6 && !down.counted; down = null;
-    if (tap && !j.turning){ japCount(); } japAnimTo(Math.min(108, j.turning ? 108 : j.local), 220); };
+    if (tap && !j.turning){ japCount(); } japAnimTo(Math.min(j.size, j.turning ? j.size : j.local), 220); };
   document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 })();
 function japSaveCur(c){
   if (!c || !c.total) return; const p = curProfile(), secs = Math.round((c.elapsed || 0) / 1000), m = japMantras(p).find(x => x.id === c.mid) || { id: c.mid, name: c.mid };
-  const e = { id: uid(), at: new Date(Date.now() - (c.elapsed || 0)).toISOString(), ref: 'jap:' + m.id, title: 'Jap · ' + m.name, num: null, heard: secs, dur: secs, done: c.total >= 108, count: c.total };
+  const e = { id: uid(), at: new Date(Date.now() - (c.elapsed || 0)).toISOString(), ref: 'jap:' + m.id, title: 'Jap · ' + m.name, num: null, heard: secs, dur: secs, done: c.total >= (c.size || 108), count: c.total, size: c.size || 108 };
   const key = pendKey(); store.set(key, JSON.stringify([...readPending(key), e].slice(-500))); scheduleHistFlush(); noteRunEntry(e);
   const pend = japPendingTotals(); pend[m.id] = (pend[m.id] || 0) + c.total; store.set('fp_jappend_' + S.profileId, JSON.stringify(pend));
   store.set('fp_japcur_' + S.profileId, null); japFlushTotals();
@@ -2599,19 +2677,19 @@ function japEnd(){
   const elapsed = j.elapsed + (Date.now() - j.t0), total = j.total;
   if (!total){ japClose(); return; }
   if (!confirm(`End this jap? ${total} counted.`)) return;
-  japSaveCur({ mid: j.m.id, total, elapsed });
+  japSaveCur({ mid: j.m.id, total, elapsed, size: j.size });
   if (S.music?.withBreath) stopMusic(); wakeOff();
   const p = curProfile(); S.jm.done = true;
   chime(256, 4, 0.15); setTimeout(() => chime(384, 4, 0.1), 300);
   $('.jms-main').hidden = true; $('#jms-done').hidden = false;
-  $('#jms-sum').innerHTML = `<b>${total.toLocaleString()}</b> jap${total >= 108 ? ` · ${Math.floor(total / 108)} ${Math.floor(total / 108) === 1 ? 'mala' : 'malas'}${total % 108 ? ` + ${total % 108}` : ''}` : ''} · <b>${Math.max(1, Math.round(elapsed / 60000))}</b> min<br><span style="opacity:.75">${esc(j.m.name)} · lifetime ${japLifetime(p, j.m.id).toLocaleString()}${japStreak(p) > 1 ? ` · ${japStreak(p)}-day streak 🔥` : ''}</span>`;
+  $('#jms-sum').innerHTML = `<b>${total.toLocaleString()}</b> jap${total >= j.size ? ` · ${Math.floor(total / j.size)} ${Math.floor(total / j.size) === 1 ? 'round' : 'rounds'}${total % j.size ? ` + ${total % j.size}` : ''}` : ''} · <b>${Math.max(1, Math.round(elapsed / 60000))}</b> min<br><span style="opacity:.75">${esc(j.m.name)} · lifetime ${japLifetime(p, j.m.id).toLocaleString()}${japStreak(p) > 1 ? ` · ${japStreak(p)}-day streak 🔥` : ''}</span>`;
 }
 function japClose(){ const j = S.jm; if (j){ clearTimeout(j.autoT); cancelAnimationFrame(j.raf); } $('#jms').hidden = true; document.body.style.overflow = ''; S.jm = null; wakeOff(); try { speechSynthesis.cancel(); } catch {} if (S.music?.withBreath) stopMusic(); render(); }
 document.addEventListener('keydown', e => { const j = S.jm; if (!j || j.done || $('#jms').hidden) return;
-  if ((e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.target.closest?.('button')){ e.preventDefault(); if (j.mode !== 'auto'){ japCount(); japAnimTo(j.local >= 108 ? 108 : j.local); } }
+  if ((e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.target.closest?.('button')){ e.preventDefault(); if (j.mode !== 'auto'){ japCount(); japAnimTo(j.local >= j.size ? j.size : j.local); } }
   else if (e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))){ e.preventDefault(); japUndo(); }
   else if (e.key === 'Escape') japEnd(); });
-document.addEventListener('visibilitychange', () => { const j = S.jm; if (!j || j.done) return; if (document.hidden){ j.elapsed += Date.now() - j.t0; j.t0 = Date.now(); } else { j.t0 = Date.now(); if (j.mode === 'slide' || j.mode === 'auto') japSize(); } });
+document.addEventListener('visibilitychange', () => { const j = S.jm; if (!j || j.done) return; if (document.hidden){ j.elapsed += Date.now() - j.t0; j.t0 = Date.now(); } else { j.t0 = Date.now(); if (j.mode === 'slide' || j.mode === 'auto') japResize(); } });
 /* =================== MUSIC & SOUNDS ===================
    Built-in: generated in the app (no files, no internet). Your music: Drive or device files marked
    "background music" in Library. Both go through one volume control and can play under a session. */
@@ -2926,13 +3004,52 @@ function setArt(src){
 }
 /* =================== LONG-PRESS MENU ===================
    Press and hold (or right-click) a catalog meditation, a Library file, a queue entry or a playlist. */
+/* drag to reorder: grab the ⠿ grip on a row (touch or mouse); arrow keys on a focused grip move one place */
+function dragApply(kind, order){
+  if (kind === 'queue'){ const cur = S.queue[S.qi]; S.queue = order.map(i => S.queue[i]); S.qi = Math.max(0, S.queue.indexOf(cur)); renderPlayer(); }
+  else if (kind === 'ed'){ const nm = $('#ed-name'); if (nm) S.editing.name = nm.value; S.editing.items = order.map(i => S.editing.items[i]); refreshEditor(); }
+}
+function dragMoveBy(kind, i, d){
+  const n = kind === 'queue' ? S.queue.length : S.editing.items.length, j = i + d; if (j < 0 || j >= n) return;
+  const order = [...Array(n).keys()]; order.splice(j, 0, order.splice(i, 1)[0]); dragApply(kind, order);
+  setTimeout(() => document.querySelector(`.drag[data-drag="${kind}"][data-i="${j}"]`)?.focus(), 0);
+}
+const scrollParent = el => { for (let x = el.parentElement; x; x = x.parentElement){ const o = getComputedStyle(x).overflowY; if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight) return x; } return null; };
+(function dragReorder(){
+  let D = null;
+  document.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.drag[data-drag]'); if (!h || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault(); const li = h.closest('li'), list = li.parentElement, r = li.getBoundingClientRect();
+    D = { h, li, list, kind: h.dataset.drag, id: e.pointerId, grab: e.clientY - r.top, y: e.clientY, sp: scrollParent(list), moved: false };
+    try { h.setPointerCapture(e.pointerId); } catch {}
+    li.classList.add('dragging'); list.classList.add('dragging-list'); try { navigator.vibrate?.(10); } catch {}
+    D.raf = requestAnimationFrame(function auto(){ if (!D) return; const vh = innerHeight, edge = 70;
+      const dy = D.y < edge ? -(edge - D.y) / 4 : D.y > vh - edge ? (D.y - (vh - edge)) / 4 : 0;
+      if (dy){ D.sp ? D.sp.scrollTop += dy : scrollBy(0, dy); place(); } D.raf = requestAnimationFrame(auto); });
+  });
+  function place(){
+    const { li, list } = D; li.style.transform = '';
+    const sibs = [...list.children].filter(x => x !== li && x.querySelector('.drag'));
+    let before = null; for (const x of sibs){ const r = x.getBoundingClientRect(); if (D.y < r.top + r.height / 2){ before = x; break; } }
+    if (before ? before !== li.nextElementSibling : li !== list.lastElementChild){ list.insertBefore(li, before); D.moved = true; }
+    const top = li.getBoundingClientRect().top; li.style.transform = `translateY(${D.y - D.grab - top}px)`;
+  }
+  document.addEventListener('pointermove', e => { if (!D || e.pointerId !== D.id) return; e.preventDefault(); D.y = e.clientY; place(); }, { passive: false });
+  const end = e => { if (!D || e.pointerId !== D.id) return; const { li, list, kind, h } = D; cancelAnimationFrame(D.raf);
+    li.style.transform = ''; li.classList.remove('dragging'); list.classList.remove('dragging-list');
+    const order = [...list.querySelectorAll('.drag[data-drag]')].map(x => Number(x.dataset.i)), changed = order.some((v, k) => v !== k);
+    D = null; S.lpFired = Date.now();   // swallow the click that ends the drag
+    if (changed) dragApply(kind, order); else h.focus(); };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('keydown', e => { const h = e.target.closest?.('.drag[data-drag]'); if (!h || !['ArrowUp', 'ArrowDown'].includes(e.key)) return; e.preventDefault(); dragMoveBy(h.dataset.drag, Number(h.dataset.i), e.key === 'ArrowUp' ? -1 : 1); });
+})();
 const LP_SEL = 'li.ci[data-ci], #librows li[data-n], #devrows li[data-n], #queue li[data-i], li.plrow[data-plid]';
 let lpT = null, lpStart = null, lpEl = null;
 function lpCancel(){ clearTimeout(lpT); lpT = null; lpEl?.classList.remove('lp-hold'); lpEl = null; }
 document.addEventListener('pointerdown', e => {
   S.lpFired = 0;   // a new touch: only the click that ends a long-press is swallowed
   if (e.pointerType === 'mouse') return;
-  const el = e.target.closest(LP_SEL); if (!el || e.target.closest('input,textarea,select,#ctx') || S.catEdit || S.catSel) return;
+  const el = e.target.closest(LP_SEL); if (!el || e.target.closest('input,textarea,select,#ctx,.drag') || S.catEdit || S.catSel) return;
   lpCancel(); lpEl = el; lpStart = [e.clientX, e.clientY];
   setTimeout(() => lpEl === el && el.classList.add('lp-hold'), 180);
   lpT = setTimeout(() => { S.lpFired = Date.now(); openCtx(el); lpCancel(); }, 520);
@@ -3358,17 +3475,26 @@ async function fillJournal(){
   const tx = (id, val, ph, rows = 2, label = ph) => `<label class="vh" for="${id}">${esc(label)}</label><textarea id="${id}" data-jf="${id.slice(2)}" rows="${rows}" placeholder="${esc(ph)}">${esc(val || '')}</textarea>`;
   const minutes = sess.reduce((a, x) => a + (x.heard || 0), 0) / 60;
   const week = on.weekly && dt.getDay() === 0 ? jWeekly(d, p) : '';
+  // one diary per day, the same in the morning and the evening; older "morning pages" notes stay readable
+  const diary = `<div class="card jsect jdiary"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Dear diary</h2><button class="btn sm" data-act="jfull" aria-label="Write full screen">Full screen</button></div>
+      ${e.mtext ? `<div class="jmnote"><span class="mute">Morning note</span><p>${esc(e.mtext)}</p></div>` : ''}
+      <label class="vh" for="jtext">Dear diary</label><textarea id="jtext" placeholder="${mode === 'morning' ? 'What\'s on your mind this morning?' : 'Write about your day…'}"></textarea>
+      <div class="jphotos" id="jphotos"></div><div class="row"><button class="btn sm" data-act="jaddphoto">📷 Add a photo</button></div></div>`;
+  const nEntries = Object.entries(S.jData.days).filter(jLive).length;
   body.innerHTML = `<div class="card jhead"><div class="jnav"><button class="btn sm" data-act="jday" data-k="-1" aria-label="Previous day">‹</button><span class="day">${dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: dt.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined })}</span><button class="btn sm" data-act="jday" data-k="1" aria-label="Next day" ${d >= today ? 'disabled' : ''}>›</button></div>
     <div class="row" style="justify-content:space-between;margin-top:.5rem"><span class="mute" style="font-size:.85rem">${p.name}${sec ? ' · 🔐' : ''}${streak > 1 ? ` · <span class="ok">${streak}-day streak</span>` : ''}</span>
       <span class="row" style="gap:.35rem"><input type="date" id="jdate" value="${d}" max="${today}" style="width:auto" aria-label="Pick a day">${d !== today ? '<button class="btn sm" data-act="jtoday">Today</button>' : ''}<button class="btn sm" data-act="jcustom" aria-expanded="${!!S.jCustom}" aria-label="Customize the page">⚙</button></span></div>
     ${S.jCustom ? `<div class="jcustom"><p class="mute" style="font-size:.85rem;margin:.6rem 0 .3rem">Show on the page:</p>${J_SECTIONS.map(([k, l]) => `<label class="cb"><input type="checkbox" data-jsec="${k}" ${on[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>` : ''}
     <div class="mesw jmode" role="group" aria-label="Part of the day" style="display:flex"><button data-act="jmode" data-k="morning" class="${mode === 'morning' ? 'on' : ''}" aria-pressed="${mode === 'morning'}">☀ Morning</button><button data-act="jmode" data-k="evening" class="${mode === 'evening' ? 'on' : ''}" aria-pressed="${mode === 'evening'}">☾ Evening</button></div></div>
+  <details class="card jbrowse" id="jbrowse" ${S.jBrowse || S.jq ? 'open' : ''}><summary><h2>📅 Past entries</h2><span class="mute">${nEntries} ${nEntries === 1 ? 'entry' : 'entries'} · calendar & search</span></summary>
+    ${jCalendar(d).replace('<div class="card jcal">', '<div class="jcal">')}
+    <input id="jq" type="search" placeholder="Search your journal…" value="${esc(S.jq || '')}" aria-label="Search your journal" style="margin:.8rem 0 .5rem"><ul class="list jlistp" id="jlist"></ul></details>
   ${week}
   ${on.checkin && intent ? sect(e.aim ? 'Today I intend to' : 'Yesterday you intended to', `<p class="jintent">${esc(intent)}</p><div class="row" role="group" aria-label="How it went">${[['yes', 'Did it'], ['partly', 'Partly'], ['no', 'Not today']].map(([k, l]) => `<button class="btn sm ${e.intentDone === k ? 'pri' : ''}" data-act="jfield" data-f="intentDone" data-v="${k}" aria-pressed="${e.intentDone === k}">${l}</button>`).join('')}</div>`, ' style="border-color:var(--gold)"') : ''}
   ${mode === 'morning' ? `
     ${on.quick ? sect('Waking up', `<div class="jquick">${jPick('sleep', 'Slept', e.sleep, [4, 5, 6, 7, 8, 9, 10], v => v + ' h')}${jPick('energy', 'Energy', e.energy, [1, 2, 3, 4, 5], v => v + ' of 5')}</div>`) : ''}
     ${sect('Today I intend to', `<input id="jfaim" data-jf="aim" value="${esc(e.aim || '')}" placeholder="${esc(y.intent ? 'Last night: ' + y.intent : 'e.g. Start the day with Bhramari, 5 rounds')}" aria-label="Today I intend to">`)}
-    ${sect('Morning pages', tx('jfmtext', e.mtext, 'A few lines to start the day…', 4, 'Morning pages'))}
+    ${on.diary ? diary : ''}
     ${d === today ? `<div class="card jsect"><div class="row" style="justify-content:space-between;align-items:center"><span>✨ Start the day with your affirmations</span><button class="btn sm pri" data-act="jaff">Begin</button></div></div>` : ''}`
   : `
     ${on.mood ? sect('How was today?', `<div class="jmoods" role="group" aria-label="How was today">${J_MOODS.map(([v, l]) => `<button data-act="jfield" data-f="mood" data-v="${v}" aria-pressed="${e.mood === v}" class="${e.mood === v ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -3378,16 +3504,13 @@ async function fillJournal(){
       <form class="row jextra" id="jextraform"><input id="jxt" list="jxl" placeholder="+ Add yoga, walk, japa…" aria-label="Other practice" style="flex:1;min-width:9rem"><datalist id="jxl"><option>Yoga</option><option>Walk</option><option>Japa</option><option>Pranayama</option><option>Reading</option><option>Prayer</option></datalist><input id="jxm" type="number" min="1" max="600" inputmode="numeric" placeholder="min" aria-label="Minutes" style="width:4.6rem"><button class="btn sm">Add</button></form>
       ${minutes >= 1 ? `<p class="mute" style="font-size:.82rem;margin:.4rem 0 0">${Math.round(minutes)} minutes in the app that day.</p>` : ''}`) : ''}
     ${on.grateful ? sect('Grateful for', [0, 1, 2].map(i => `<input class="jgrat" data-jg="${i}" value="${esc((e.grateful || [])[i] || '')}" placeholder="${i + 1}." aria-label="Grateful for, ${i + 1}">`).join('')) : ''}
-    ${on.diary ? `<div class="card jsect jdiary"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Dear diary</h2><button class="btn sm" data-act="jfull" aria-label="Write full screen">Full screen</button></div>
-      <label class="vh" for="jtext">Dear diary</label><textarea id="jtext" placeholder="Write about your day…"></textarea>
-      <div class="jphotos" id="jphotos"></div><div class="row"><button class="btn sm" data-act="jaddphoto">📷 Add a photo</button></div></div>` : ''}
+    ${on.diary ? diary : ''}
     ${on.challenge ? `<div class="jtwo">${sect('What challenged me', tx('jfchallenge', e.challenge, 'Something that was hard today…', 3))}${sect('What I let go of', tx('jfletgo', e.letgo, 'Something I can put down…', 3))}</div>` : ''}
     ${on.sankalpa ? sect('Tomorrow\'s sankalpa · intention', `<input id="jfintent" data-jf="intent" value="${esc(e.intent || '')}" placeholder="e.g. Start the day with Bhramari, 5 rounds" aria-label="Tomorrow's intention"><p class="mute" style="font-size:.82rem;margin:.4rem 0 0">Tomorrow's page will ask how it went.</p>`) : ''}
     ${on.prompt ? sect('Need something to write about?', `<p class="jintent" id="jprompt">${esc(jPromptFor(d, S.jPromptN || 0))}</p><div class="row"><button class="btn sm" data-act="jprompt">Another prompt</button><button class="btn sm" data-act="juseprompt">Write about this</button></div>`) : ''}`}
   <div class="jsaved" id="jsaved" aria-live="polite"></div>
   ${sec && (sec.lock || !sec.remember) ? '<p style="text-align:right;margin:.2rem 0"><button class="btn sm" data-act="jlocknow">🔒 Lock now</button></p>' : ''}
-  ${jCalendar(d)}
-  <div class="card"><h2>Earlier entries</h2><input id="jq" type="search" placeholder="Search your journal…" value="${esc(S.jq || '')}" aria-label="Search your journal" style="margin-bottom:.5rem"><ul class="list jlistp" id="jlist"></ul></div>`;
+`;
   const ta = $('#jtext'); if (ta) ta.value = e.text || '';
   if (focus && $('#' + focus) && focus !== 'jdate'){ const el = $('#' + focus); el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch {} }
   const phEl = $('#jphotos');
@@ -3444,16 +3567,17 @@ async function renderJSec(){
     <p class="mute" style="font-size:.84rem;margin:.3rem 0 0">${exp ? `Last copy saved ${relAgo(exp)}.` : 'No copy saved yet.'} It's one file, <b>${esc(jFileName())}</b>, holding the whole journal${sec ? ', encrypted with your passphrase' : ''}. Save it to the same iCloud folder each time and replace the old one.</p>
     ${exp && Date.now() - exp > 14 * 864e5 ? '<p class="warn" style="font-size:.84rem">It\'s been a while — save a fresh copy.</p>' : ''}`;
   if (!sec){
-    box.innerHTML = `<div class="card"><h2>Privacy & backup</h2>
+    box.innerHTML = `<details class="card jsecd" ${S.jSecOpen || S.jSetup || S.jConnectEnv ? 'open' : ''}><summary><h2>Privacy & backup</h2><span class="mute">Not protected${exp ? '' : ' · no copy saved'}</span></summary>
       <p class="mute" style="font-size:.9rem">Right now the journal is saved only in this browser on this ${where}, not encrypted.</p>
       ${S.jSetup ? jSetupForm(face) : `<div class="row"><button class="btn pri" data-act="jsetup">🔐 Protect with a passphrase & sync privately</button><button class="btn" data-act="jconnect" ${S.offline ? 'disabled' : ''}>Connect a journal from another device</button></div>`}
       ${S.jConnectEnv ? jConnectForm(face) : ''}
       <p class="warn" id="jsetmsg" role="alert" style="font-size:.9rem"></p>
-      ${copyRow}</div>`;
+      ${copyRow}</details>`;
     return;
   }
   const last = sync?.last ? relAgo(sync.last) === 'today' ? new Date(sync.last).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : relAgo(sync.last) : null;
-  box.innerHTML = `<div class="card"><h2>Privacy & backup</h2>
+  const attention = S.jNeedScope || S.jSyncErr;
+  box.innerHTML = `<details class="card jsecd" ${S.jSecOpen || attention ? 'open' : ''}><summary><h2>Privacy & backup</h2><span class="mute">🔐 Encrypted${sec.sync ? ' · ' + (S.jSyncErr ? '<span class="warn">sync problem</span>' : last ? 'synced ' + esc(last) : 'sync on') : ''}${sec.lock ? ' · Face ID' : ''}</span></summary>
     <ul class="list secl">
       <li><span class="t">🔐 <b>Encrypted with your passphrase</b><span class="snip">Only someone with the passphrase can read it — not Google, Apple, or anyone else. If it's forgotten, the journal can't be recovered.</span></span></li>
       <li><span class="t">☁ <b>${sec.sync ? 'Synced privately to your Google account' : 'Google sync is off'}</b><span class="snip" id="jsyncst">${sec.sync ? (S.jSyncing ? 'Syncing…' : S.jSyncErr ? esc(S.jSyncErr) : last ? 'Last synced ' + esc(last) : 'Not synced yet') : 'Turn on to keep your phone and computer in step.'}</span></span>
@@ -3465,7 +3589,7 @@ async function renderJSec(){
       <form class="grid2" id="jchangeform" style="margin-top:.5rem"><input type="password" id="jold" placeholder="Current passphrase" autocomplete="current-password" aria-label="Current passphrase"><input type="password" id="jnew" placeholder="New passphrase (8+ characters)" autocomplete="new-password" aria-label="New passphrase"><input type="password" id="jnew2" placeholder="New passphrase again" autocomplete="new-password" aria-label="New passphrase again"><input id="jnewhint" placeholder="Hint (optional — never the passphrase)" aria-label="Hint"><button class="btn">Change passphrase</button></form>
       <div class="row" style="margin-top:.6rem"><button class="btn danger sm" data-act="junprotect">Remove protection on this ${where}</button></div></details>
     <p class="warn" id="jsetmsg" role="alert" style="font-size:.9rem"></p>
-    ${copyRow}</div>`;
+    ${copyRow}</details>`;
 }
 function jSetupForm(face){
   return `<form id="jsetupform" class="jsetup">
@@ -3489,6 +3613,17 @@ function jMsg(t){ const m = $('#jmsg') || $('#jsetmsg'); if (m) m.textContent = 
 /* form submits */
 document.addEventListener('submit', async e => {
   const f = e.target;
+  if (f.id === 'caladdform'){ e.preventDefault();
+    const key = S.calDay, id = $('#cal-pl').value, freq = $('#cal-freq').value;
+    if (freq === 'once'){ const ok = await saveCfg(cfg => { const pr = curProfile(cfg); if (!pr) return; const arr = (pr.dated[key] ||= []); if (!arr.includes(id)) arr.push(id); }); if (ok) toast('Added to this day'); return; }
+    const start = $('#cal-start').value || key, until = $('#cal-until').value || null;
+    if (until && until < start){ toast('"Until" is before the start date'); return; }
+    const days = [...document.querySelectorAll('[data-calday]')].filter(x => x.checked).map(x => Number(x.dataset.calday));
+    if (freq === 'weekly' && !days.length){ toast('Pick at least one day'); return; }
+    const r = { id: uid(), pl: id, freq, start, until, ...(freq === 'weekly' ? { days } : {}), ...(freq === 'everyN' ? { every: Math.max(2, Math.min(60, Number($('#cal-every').value) || 2)) } : {}) };
+    const ok = await saveCfg(cfg => { const pr = curProfile(cfg); if (!pr) return; (pr.repeats ||= []).push(r); });
+    if (ok){ toast(`Added · ${repLabel(r)}`, 3500); S.calF = { freq: 'once', pl: id }; render(); }
+    return; }
   if (f.id === 'japaddform'){ e.preventDefault(); const name = $('#japaddname').value.trim(), deva = $('#japadddeva').value.trim(); if (!name && !deva) return;
     const id = 'c' + uid(); S.japSet = true; japSetOpt('m', id);
     await saveCfg(cfg => { const pr = curProfile(cfg); pr.jap ||= {}; pr.jap.custom = [...(pr.jap.custom || []), { id, name: name || deva.slice(0, 30), deva: deva || name, tr: name || deva }]; }); return; }
@@ -3615,7 +3750,7 @@ function viewPlaylists(p){
 }
 function edListHtml(){
   const e = S.editing;
-  const ctl = i => `<button class="btn sm" data-act="ed-up" data-i="${i}" aria-label="Move up">↑</button><button class="btn sm" data-act="ed-down" data-i="${i}" aria-label="Move down">↓</button><button class="btn sm danger" data-act="ed-del" data-i="${i}" aria-label="Remove">✕</button>`;
+  const ctl = i => `<button class="btn sm danger" data-act="ed-del" data-i="${i}" aria-label="Remove">✕</button><button class="drag" data-drag="ed" data-i="${i}" aria-label="Reorder: drag, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>`;
   return e.items.map((n, i) => { const it = itemByNum(n);
     return it ? itemRow(it, ctl(i)) : `<li><span class="num">${n}</span><span class="t warn">Not in library${isDevNum(String(n)) ? ' (or on another device)' : ''}</span><span class="acts">${ctl(i)}</span></li>`; }).join('')
     || '<li class="mute">Empty — pick meditations or files below.</li>';
@@ -3949,7 +4084,7 @@ function renderPlayer(){
   $('#loopbtn').textContent = 'Loop: ' + (S.loop ? 'on' : 'off');
   renderRate();
   updateMediaSession();
-  $('#queue').innerHTML = S.queue.map((q, i) => `<li class="${i === S.qi ? 'cur' : ''}" data-i="${i}"><span class="num">${q.num}</span><span class="t">${esc(q.title)}</span><button class="btn sm" data-act="jump" data-i="${i}">▶</button></li>`).join('');
+  $('#queue').innerHTML = S.queue.map((q, i) => `<li class="${i === S.qi ? 'cur' : ''}" data-i="${i}"><span class="num">${q.num}</span><span class="t">${esc(q.title)}</span><button class="btn sm" data-act="jump" data-i="${i}" aria-label="Play ${esc(q.title)}">▶</button>${S.queue.length > 1 ? `<button class="drag" data-drag="queue" data-i="${i}" aria-label="Reorder: drag, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>` : ''}</li>`).join('');
 }
 
 /* ---------- boot ---------- */
@@ -5062,9 +5197,32 @@ async function saveReflection(){
    ====================================================================== */
 S.calMonth = (d => new Date(d.getFullYear(), d.getMonth(), 1))(new Date());
 S.calDay = localKey(new Date());
+/* repeating plans: { id, pl, freq: daily|weekdays|weekends|weekly|everyN|monthly, days:[0-6], every, start, until, skip:[] } */
+const REP_FREQ = [['once', 'Only this day'], ['daily', 'Every day'], ['weekdays', 'Weekdays (Mon–Fri)'], ['weekends', 'Weekends (Sat, Sun)'], ['weekly', 'Chosen days of the week'], ['everyN', 'Every few days'], ['monthly', 'Monthly, same date']];
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const dayDiff = (a, b) => Math.round((keyToDate(b) - keyToDate(a)) / 864e5);
+function repHits(r, key){
+  if (key < r.start || (r.until && key > r.until) || (r.skip || []).includes(key)) return false;
+  const d = keyToDate(key), dow = d.getDay();
+  switch (r.freq){
+    case 'daily': return true;
+    case 'weekdays': return dow >= 1 && dow <= 5;
+    case 'weekends': return dow === 0 || dow === 6;
+    case 'weekly': return (r.days || []).includes(dow);
+    case 'everyN': return dayDiff(r.start, key) % Math.max(1, r.every || 2) === 0;
+    case 'monthly': { const sd = keyToDate(r.start).getDate(), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return d.getDate() === Math.min(sd, last); }
+  }
+  return false;
+}
+function repLabel(r){
+  const dn = i => DAYS[i][1].slice(0, 3), fmt = k => keyToDate(k).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: keyToDate(k).getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined });
+  const what = { daily: 'Every day', weekdays: 'Weekdays', weekends: 'Weekends', weekly: 'Every ' + (r.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(dn).join(', '), everyN: `Every ${r.every || 2} days`, monthly: `Monthly on the ${ordinal(keyToDate(r.start).getDate())}` }[r.freq] || r.freq;
+  return `${what} · from ${fmt(r.start)}${r.until ? ' until ' + fmt(r.until) : ''}`;
+}
 function plansFor(p, key){
   const dk = DAYS[keyToDate(key).getDay()][0], out = [];
-  for (const id of p.dated?.[key] || []){ const pl = p.playlists.find(x => x.id === id); if (pl) out.push({ pl, kind: 'date' }); }
+  for (const r of p.repeats || []){ if (!repHits(r, key)) continue; const pl = p.playlists.find(x => x.id === r.pl); if (pl && !out.some(o => o.pl.id === pl.id)) out.push({ pl, kind: 'repeat', r }); }
+  for (const id of p.dated?.[key] || []){ const pl = p.playlists.find(x => x.id === id); if (pl && !out.some(o => o.pl.id === id)) out.push({ pl, kind: 'date' }); }
   for (const id of p.schedule?.[dk] || []){ const pl = p.playlists.find(x => x.id === id); if (pl && !out.some(o => o.pl.id === id)) out.push({ pl, kind: 'weekly' }); }
   return out;
 }
@@ -5079,7 +5237,7 @@ function viewCalendar(p){
     const label = `${keyToDate(key).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}: ${plans.length ? plans.map(x => x.pl.name).join(', ') : 'nothing planned'}${played[key] ? `, ${played[key]} played` : ''}`;
     cells.push(`<button class="calcell ${key === today ? 'today' : ''} ${key < today ? 'past' : ''} ${key === S.calDay ? 'sel' : ''}" data-act="calday" data-key="${key}" aria-label="${esc(label)}" aria-pressed="${key === S.calDay}">
       <span class="dnum">${d}</span>
-      ${plans.slice(0, 2).map(x => `<span class="pchip ${x.kind === 'weekly' ? 'wk' : ''}">${esc(x.pl.name)}</span>`).join('')}${plans.length > 2 ? `<span class="pmore">+${plans.length - 2} more</span>` : ''}
+      ${plans.slice(0, 2).map(x => `<span class="pchip ${x.kind !== 'date' ? 'wk' : ''}">${esc(x.pl.name)}</span>`).join('')}${plans.length > 2 ? `<span class="pmore">+${plans.length - 2} more</span>` : ''}
       ${played[key] ? `<span class="played">✓ ${played[key]}</span>` : ''}</button>`);
   }
   return `<div class="card"><h2>Calendar · ${esc(p.name)}</h2>
@@ -5088,20 +5246,29 @@ function viewCalendar(p){
       <button class="btn sm" data-act="calnav" data-dir="0">Today</button>
       <button class="iconbtn" data-act="calnav" data-dir="1" aria-label="Next month" style="transform:rotate(-90deg)">${ICONS.down}</button></div>
     <div class="calgrid">${DAYS.map(([, n]) => `<span class="caldow">${n.slice(0, 3)}</span>`).join('')}${cells.join('')}</div>
-    <p class="mute" style="font-size:.8rem;margin:.6rem 0 0">Solid = that date only · dashed = repeats weekly · ✓ = played that day. Tap a day to plan it.</p>
+    <p class="mute" style="font-size:.8rem;margin:.6rem 0 0">Solid = that date only · dashed = repeats · ✓ = played that day. Tap a day to plan it.</p>
     ${dayPanel(p, S.calDay)}</div>`;
+}
+function calAddForm(p, key){
+  const f = S.calF ||= { freq: 'once' }, d = keyToDate(key), dow = d.getDay();
+  const days = f.days && f.forKey === key ? f.days : [dow];
+  return `<form class="caladd" id="caladdform"><div class="calrow"><label>Playlist<select id="cal-pl">${p.playlists.map(pl => `<option value="${pl.id}" ${f.pl === pl.id ? 'selected' : ''}>${esc(pl.name)}</option>`).join('')}</select></label>
+      <label>Repeat<select id="cal-freq">${REP_FREQ.map(([k, l]) => `<option value="${k}" ${f.freq === k ? 'selected' : ''}>${k === 'monthly' ? `Monthly on the ${ordinal(d.getDate())}` : l}</option>`).join('')}</select></label></div>
+    ${f.freq === 'weekly' ? `<div class="caldays" role="group" aria-label="Days of the week">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label class="${days.includes(i) ? 'on' : ''}"><input type="checkbox" data-calday="${i}" ${days.includes(i) ? 'checked' : ''}>${DAYS[i][1].slice(0, 3)}</label>`).join('')}</div>` : ''}
+    ${f.freq === 'everyN' ? `<label class="calinline">Every <input type="number" id="cal-every" min="2" max="60" value="${f.every || 2}" inputmode="numeric"> days</label>` : ''}
+    ${f.freq !== 'once' ? `<div class="calrow"><label>Starts<input type="date" id="cal-start" value="${key}"></label><label style="white-space:nowrap">Until · optional<input type="date" id="cal-until" value="${f.until || ''}" min="${key}"></label></div>
+      <div class="row calquick">${[['1 week', 7], ['1 month', 30], ['3 months', 91], ['No end', 0]].map(([l, n]) => `<button type="button" class="btn sm" data-act="caluntil" data-n="${n}">${l}</button>`).join('')}</div>` : ''}
+    <button class="btn pri">＋ Add${f.freq === 'once' ? ' to this day' : ''}</button></form>`;
 }
 function dayPanel(p, key){
   const d = keyToDate(key), [dk, dn] = DAYS[d.getDay()], plans = plansFor(p, key);
   const playedThatDay = allHistory(p).filter(e => localKey(new Date(e.at)) === key).reverse();
   return `<div class="daypanel"><h3>${d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</h3>
-    <ul class="list">${plans.map(({ pl, kind }) => `<li><span class="t"><b>${esc(pl.name)}</b> <span class="mute">· ${kind === 'weekly' ? `every ${dn}` : 'this day only'} · ${pl.items.length} item${pl.items.length === 1 ? '' : 's'}</span></span>
-      <button class="btn sm" data-act="playpl" data-id="${pl.id}">▶</button>
-      <button class="btn sm danger" data-act="calrm" data-kind="${kind}" data-id="${pl.id}" title="${kind === 'weekly' ? `Stop repeating every ${dn}` : 'Remove from this day'}">✕</button></li>`).join('') || '<li class="mute">Nothing planned.</li>'}</ul>
-    ${p.playlists.length ? `<div class="row" style="margin-top:.6rem"><select id="cal-pl" aria-label="Playlist to add">${p.playlists.map(pl => `<option value="${pl.id}">${esc(pl.name)}</option>`).join('')}</select>
-      <label class="cb"><input type="checkbox" id="cal-rep">Every ${dn}</label>
-      <button class="btn pri" data-act="caladd">＋ Add</button></div>`
-      : `<p class="mute">Make a playlist first (above), then add it to days here.</p>`}
+    <ul class="list">${plans.map(({ pl, kind, r }) => `<li class="calplan"><span class="t"><b>${esc(pl.name)}</b> <span class="mute">· ${kind === 'repeat' ? esc(repLabel(r)) : kind === 'weekly' ? `every ${dn}` : 'this day only'} · ${pl.items.length} item${pl.items.length === 1 ? '' : 's'}</span></span>
+      <button class="btn sm" data-act="playpl" data-id="${pl.id}" aria-label="Play ${esc(pl.name)}">▶</button>
+      <button class="btn sm danger" data-act="calrm" data-kind="${kind}" data-id="${pl.id}" data-rid="${r?.id || ''}" aria-label="Remove ${esc(pl.name)}">✕</button>
+      ${kind === 'repeat' && S.calRm === r.id ? `<div class="calrmopts" role="group" aria-label="Remove how"><button class="btn sm" data-act="calrmdo" data-how="skip" data-rid="${r.id}">Skip just this day</button><button class="btn sm" data-act="calrmdo" data-how="end" data-rid="${r.id}">End it before this day</button><button class="btn sm danger" data-act="calrmdo" data-how="all" data-rid="${r.id}">Remove the whole repeat</button><button class="btn sm" data-act="calrmdo" data-how="cancel">Cancel</button></div>` : ''}</li>`).join('') || '<li class="mute">Nothing planned.</li>'}</ul>
+    ${p.playlists.length ? calAddForm(p, key) : `<p class="mute">Make a playlist first (above), then add it to days here.</p>`}
     ${playedThatDay.length ? `<h2 style="margin-top:1rem">Played</h2><ul class="list">${playedThatDay.map(e => histRow(e)).join('')}</ul>` : ''}</div>`;
 }
 
@@ -5232,17 +5399,19 @@ document.addEventListener('click', async e => {
       render(); break;
     }
     case 'calday': S.calDay = b.dataset.key; render(); break;
-    case 'caladd': {
-      const id = $('#cal-pl').value, weekly = $('#cal-rep').checked, key = S.calDay, dk = DAYS[keyToDate(key).getDay()][0];
-      const ok = await saveCfg(cfg => {
-        const pr = curProfile(cfg); if (!pr) return;
-        const arr = weekly ? (pr.schedule[dk] ||= []) : (pr.dated[key] ||= []);
-        if (!arr.includes(id)) arr.push(id);
-      });
-      if (ok) toast(weekly ? `Added — repeats every ${DAYS[keyToDate(key).getDay()][1]}` : 'Added to this day');
+    case 'caluntil': { const n = Number(b.dataset.n), st = $('#cal-start')?.value || S.calDay; const u = n ? localKey(new Date(keyToDate(st).getTime() + (n - 1) * 864e5)) : ''; $('#cal-until').value = u; (S.calF ||= {}).until = u; break; }
+    case 'calrmdo': {
+      const how = b.dataset.how, rid = b.dataset.rid, key = S.calDay; S.calRm = null;
+      if (how === 'cancel'){ render(); break; }
+      const ok = await saveCfg(cfg => { const pr = curProfile(cfg); if (!pr) return; const r = pr.repeats.find(x => x.id === rid); if (!r) return;
+        if (how === 'skip') (r.skip ||= []).push(key);
+        else if (how === 'end'){ const prev = localKey(new Date(keyToDate(key).getTime() - 864e5)); if (prev < r.start) pr.repeats = pr.repeats.filter(x => x !== r); else r.until = prev; }
+        else pr.repeats = pr.repeats.filter(x => x !== r); });
+      if (ok) toast(how === 'skip' ? 'Skipped on this day' : how === 'end' ? 'Ends before this day' : 'Repeat removed');
       break;
     }
     case 'calrm': {
+      if (b.dataset.kind === 'repeat'){ S.calRm = S.calRm === b.dataset.rid ? null : b.dataset.rid; render(); break; }
       const id = b.dataset.id, key = S.calDay, [dk, dn] = DAYS[keyToDate(key).getDay()];
       if (b.dataset.kind === 'weekly' && !confirm(`Stop repeating this playlist every ${dn}? (It's removed from all ${dn}s.)`)) return;
       saveCfg(cfg => {
@@ -5439,6 +5608,7 @@ document.addEventListener('click', async e => {
     case 'offclose': $('#offdlg').close(); break;
     case 'localre': S.reId = b.dataset.id; $('#localre').click(); break;
     case 'gooffline': enterOffline(''); break;
+    case 'authlater': try { sessionStorage.setItem('fp_authlater', '1'); } catch {} $('#authbar').hidden = true; $('#authchip').hidden = false; toast('Saved files, YouTube and practices still work. Tap ☁ Sign in at the top any time.', 4500); break;
     case 'reconnect':
       if (!navigator.onLine) return toast("Still offline — reconnect to Wi-Fi or mobile data first", 4000);
       location.reload(); break;
@@ -5491,6 +5661,7 @@ document.addEventListener('click', async e => {
         pr.playlists = pr.playlists.filter(x => x.id !== ed.id);
         for (const k in pr.schedule) pr.schedule[k] = pr.schedule[k].filter(x => x !== ed.id);
         for (const k in pr.dated){ pr.dated[k] = pr.dated[k].filter(x => x !== ed.id); if (!pr.dated[k].length) delete pr.dated[k]; }
+        pr.repeats = (pr.repeats || []).filter(r => r.pl !== ed.id);
       })){ S.editing = null; render(); }
       break;
     }
@@ -5525,7 +5696,7 @@ document.addEventListener('click', async e => {
     case 'plqueue': { closeCtx(); const pl = p.playlists.find(x => x.id === b.dataset.id); if (pl){ const its = pl.items.map(itemByNum).filter(x => x && playable(x)); if (!S.queue.length) startQueue(its, pl.name); else { S.queue.push(...its); renderPlayer(); toast(`${its.length} added to the queue`); } } break; }
     case 'jday': { const dd = new Date((S.jDate || localKey(new Date())) + 'T12:00:00'); dd.setDate(dd.getDate() + Number(b.dataset.k)); S.jDate = localKey(dd); render(); break; }
     case 'jtoday': S.jDate = null; render(); break;
-    case 'jgo': S.jDate = b.dataset.d === localKey(new Date()) ? null : b.dataset.d; S.jCal = b.dataset.d.slice(0, 7); render(); scrollTo(0, 0); break;
+    case 'jgo': S.jDate = b.dataset.d === localKey(new Date()) ? null : b.dataset.d; S.jCal = b.dataset.d.slice(0, 7); if (b.closest('.jcal')) S.jBrowse = false; render(); scrollTo(0, 0); break;
     case 'jaddphoto': $('#jpick').click(); break;
     case 'jdelphoto': if (confirm('Delete this photo from your journal?')){ await jDelPhoto(S.jDate || localKey(new Date()), b.dataset.id); fillJournal(); } break;
     case 'jopen': { const u = await jThumb(b.dataset.id); $('#jview img').src = u; $('#jview').showModal(); break; }
@@ -5656,6 +5827,15 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'wakemed'){ store.set('fp_wakemed', e.target.checked ? '1' : null); if (!e.target.checked && !S.br) wakeOff(); return; }
   if (e.target.dataset?.affon || e.target.dataset?.affkind){ const a = S.aff, t = e.target, it = a?.items.find(x => x.id === (t.dataset.affon || t.dataset.affkind)); if (!it) return;
     if (t.dataset.affon) it.on = t.checked; else it.kind = t.value; try { await affSave(a); } catch (err){ toast('Not saved: ' + err.message); } fillAff(); return; }
+  if (['cal-freq', 'cal-pl', 'cal-until', 'cal-every'].includes(e.target.id) || e.target.dataset?.calday){ const f = (S.calF ||= {});
+    f.pl = $('#cal-pl')?.value; if ($('#cal-until')) f.until = $('#cal-until').value; if ($('#cal-every')) f.every = Number($('#cal-every').value) || 2;
+    if (e.target.dataset?.calday){ f.forKey = S.calDay; f.days = [...document.querySelectorAll('[data-calday]')].filter(x => x.checked).map(x => Number(x.dataset.calday)); e.target.parentElement.classList.toggle('on', e.target.checked); return; }
+    if (e.target.id === 'cal-freq'){ f.freq = e.target.value; render(); }
+    return; }
+  if (e.target.id === 'brlang'){ store.set(brKey('brlang'), e.target.value); $('#brlangnote').innerHTML = brLangNote(); say('Breathe in.'); return; }
+  if (e.target.id === 'japsize'){ let v = e.target.value;
+    if (v === 'custom'){ const n = Number(prompt('Beads per round (1–1008):', japSize())); if (!(n >= 1 && n <= 1008)){ render(); return; } v = String(Math.round(n)); }
+    if (S.jm) toast('The new round size starts with your next jap'); japSetOpt('size', v); S.japSet = true; render(); return; }
   if (['japtarget', 'japbeads', 'jappace', 'japbg'].includes(e.target.id)){ japSetOpt(e.target.id.slice(3), e.target.value); if (e.target.id === 'japtarget') render(); return; }
   if (e.target.id === 'japclick' || e.target.id === 'japspeak'){ japSetOpt(e.target.id.slice(3), e.target.checked ? '1' : '0'); return; }
   if (e.target.id === 'affbg' || e.target.id === 'affreps'){ affSetOpt(e.target.id === 'affbg' ? 'bg' : 'reps', e.target.value); return; }
