@@ -8,17 +8,21 @@
 const TOKEN_CACHE = 'fp-token';
 const TOKEN_KEY = new URL('__fp_token', self.registration.scope).href;
 let token = null;
-const SHELL_CACHE = 'fp-shell-v1';
+const SHELL_CACHE = 'fp-shell-v2';
 const SHELL_URL = new URL('index.html', self.registration.scope).href;
 // Logo + home-screen file, kept so the player looks right when opened offline
 const ASSETS = ['manifest.webmanifest', 'icons/icon.svg', 'icons/icon-32.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png']
   .map(p => new URL(p, self.registration.scope).href);
+// The app's code. Keep this list in step with the <script>/<link> tags in index.html (see README → Code structure).
+const CODE = ['css/app.css', ...['core', 'google', 'drive', 'player', 'views', 'breathe', 'affirmations', 'voice', 'meditate', 'jap', 'music', 'device',
+  'journal-store', 'journal', 'translate', 'settings', 'offline', 'catalog', 'history', 'practice', 'calendar', 'events', 'app'].map(n => `js/${n}.js`)]
+  .map(p => new URL(p, self.registration.scope).href);
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(SHELL_CACHE).then(c => Promise.all([SHELL_URL, ...ASSETS].map(u => c.add(u).catch(() => {})))));
+  e.waitUntil(caches.open(SHELL_CACHE).then(c => Promise.all([SHELL_URL, ...ASSETS, ...CODE].map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))));
 });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.delete('fp-shell-v1').then(() => self.clients.claim())));
 
 self.addEventListener('message', e => {
   const d = e.data || {};
@@ -52,6 +56,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;
   // Only the player page itself (scope/ or scope/index.html) is kept for offline use.
   if (ASSETS.includes(url.href.split(/[?#]/)[0])) { e.respondWith(asset(e.request)); return; }
+  if (CODE.includes(url.href.split(/[?#]/)[0])) { e.respondWith(code(e.request)); return; }
   if (e.request.mode === 'navigate' && (url.href.split(/[?#]/)[0] === self.registration.scope || url.href.split(/[?#]/)[0] === SHELL_URL)) { e.respondWith(page(e.request)); return; }
   // Lock-screen artwork the page made (a frame of the video, or a title card), kept in Cache Storage.
   if (/\/art\/[\w.-]+$/.test(url.pathname)) { e.respondWith(caches.open('fp-art').then(c => c.match(url.href.split(/[?#]/)[0])).then(r => r || new Response('', { status: 404 }))); return; }
@@ -71,6 +76,14 @@ async function page(req) {
   } catch (err) {
     return (await c.match(SHELL_URL)) || new Response('<h1>Offline</h1><p>Open the player once while online first.</p>', { status: 503, headers: { 'Content-Type': 'text/html' } });
   }
+}
+
+// The app's code files: network first (so updates arrive together with the page), the latest copy when offline.
+// Saved under the plain file name, so the ?v= on the page's tags doesn't leave old copies behind.
+async function code(req) {
+  const c = await caches.open(SHELL_CACHE), key = req.url.split(/[?#]/)[0];
+  try { const r = await fetch(req); if (r.ok) c.put(key, r.clone()).catch(() => {}); return r; }
+  catch (err) { return (await c.match(key)) || new Response('', { status: 504 }); }
 }
 
 // Logo files: network first (so a new logo shows up), saved copy when offline.

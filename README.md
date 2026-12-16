@@ -1,11 +1,12 @@
 # Meditation Player — setup
 
-A single web page that plays your Google Drive .mp4 files and YouTube videos. It has numbered videos, per-person profiles, playlists, a weekly schedule, and "play by number" (e.g. `3, 7, 12` or `4-9`).
+A web app that plays your Google Drive .mp4 files and YouTube videos. It has numbered videos, per-person profiles, playlists, a weekly schedule, and "play by number" (e.g. `3, 7, 12` or `4-9`).
 
 There is no server and no database. Everything is stored in **`player-config.json`**, which the app creates inside your Drive video folder.
 
 **Files to host**, all together in one folder, served over **https**:
 - `index.html` and `sw.js`
+- the `js/` folder (22 files) and the `css/` folder (`app.css`)
 - `manifest.webmanifest`
 - the `icons/` folder (`icon.svg`, `icon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`)
 
@@ -39,7 +40,9 @@ Google renames these screens from time to time. The steps stay the same.
 
 ## 3. Host it
 
-**GitHub Pages:** create a repo, upload `index.html` and `sw.js`, then go to Settings → Pages → deploy from the main branch. Use the resulting `https://…github.io/<repo>/` origin in step 1.4. The origin is just `https://yourname.github.io`, without the repo path.
+**GitHub Pages:** create a repo, upload everything listed under *Files to host*, keeping the `js/`, `css/` and `icons/` folders as folders, then go to Settings → Pages → deploy from the main branch. Use the resulting `https://…github.io/<repo>/` origin in step 1.4. The origin is just `https://yourname.github.io`, without the repo path.
+
+**Updating from the one-file version:** upload the new `index.html`, `sw.js` and the `js/` and `css/` folders. Nothing else changes: your playlists, journal, history and settings stay where they were. The first time it opens online, the app saves the new files for offline use.
 
 **Local test:** run `python -m http.server 8000` in the folder, then open <http://localhost:8000>.
 
@@ -162,6 +165,53 @@ Google renames these screens from time to time. The steps stay the same.
 - **Offline:** once the player has been opened online on a device, it also opens with no internet. It shows an **Offline** badge and plays only files saved on that device. Plays are recorded and saved to Drive when you're back online. Other changes need a connection.
 - **iPhone tip:** add the player to your Home Screen (Share → Add to Home Screen). Otherwise Safari may clear saved files and the offline copy if the player isn't opened for a while.
 - **Catalog** (Play tab) lists the meditation series. It's shared by the whole family and saved in `player-config.json`. The bar above it has search, **Filter** (when, where, position) and a **⋯** menu with Show notes, Show intros, Select to play and Edit catalog. In **Edit catalog** you set each item's file (library number, D-number or link), an optional introduction video, an optional **alternate video** with its own label (e.g. "Short version"), the time, place and position icons, and a shared note. **Show intros** hides or shows the introduction lines; each device remembers the setting. Links follow files when you renumber them. **Auto-link from library** matches catalog titles to file names; files with "intro" in the name become introductions.
+
+## Code structure
+
+The app used to be one 620 KB `index.html`. It is now split by feature so each part can be read and changed on its own. There are still no build tools: the browser loads the files exactly as they are.
+
+| File | What's in it |
+|---|---|
+| `index.html` | The page layout, your Client ID, and the list of files to load, in order |
+| `css/app.css` | All styling, including the colour schemes |
+| `js/core.js` | Small helpers used everywhere (`$`, `esc`, `store`, …), the link/number parsers, and the button/field registry (`onAct`, `onChange`) |
+| `js/google.js` | Google sign-in and the service-worker hookup |
+| `js/drive.js` | Drive API calls, reading the folder, `player-config.json`, item lookups |
+| `js/player.js` | The video/audio player, queue, and keeping Drive streams moving |
+| `js/views.js` | Drawing the screens: tabs, navigation styles, layouts, Today, Shelves, mini player |
+| `js/breathe.js` | Breathing practices (incl. Hindi/Marathi voice) |
+| `js/affirmations.js` | Affirmation sets and sessions |
+| `js/voice.js` | The "deeper voice" processing for your recordings |
+| `js/meditate.js` | Guided meditations: Anapana and Chakra, bija chant, bowls |
+| `js/jap.js` | Jap Mala: all five counting ways, lifetime totals |
+| `js/music.js` | Background music, Indian music made by the app, online sounds |
+| `js/device.js` | Do Not Disturb, lock-screen artwork, long-press menu |
+| `js/journal-store.js` | Journal **security**: encryption, on-device storage, Face ID lock, private Google sync, copies |
+| `js/journal.js` | Journal screens: the guided daily page, calendar, past entries |
+| `js/translate.js` | Private on-device Marathi translation |
+| `js/settings.js` | Backup/restore, colour schemes, speed, lock-screen controls, resume |
+| `js/offline.js` | Files on this device and offline copies of Drive files |
+| `js/catalog.js` | The family catalog |
+| `js/history.js` | History |
+| `js/practice.js` | Right now, programs, reflection after a session |
+| `js/calendar.js` | The calendar and repeats |
+| `js/events.js` | App-wide buttons and fields (sign-in, profiles, playlists, player controls, navigation), and the hand-off to each feature's own handlers |
+| `js/app.js` | Start-up: opening the app, `#folder=`/`#play=` links, signing in, choosing a profile. Loads last |
+
+**Each feature owns its buttons.** A feature's file ends with an `onAct({ … })` block listing what its buttons do, and `onChange(…)` blocks for its fields. To change what the Jap Mala's ⏸ does, for example, look at the end of `js/jap.js`; you don't need `events.js`. A new feature adds its own block the same way:
+```js
+onAct({
+  mybutton: async (b, { e, a, n, i, p }) => { /* b = the button, p = the current profile */ },
+});
+onChange(async e => { if (e.target.id === 'myfield'){ /* … */ return true; } });   // true = handled
+```
+
+**Rules that keep it working**
+- The files share one set of names, as they did when they were one file, so a name must be declared only once across all files. The check below catches a clash.
+- Files load in the order listed in `index.html`. Code that *runs while loading* (not inside a function) may only use things from the same file or an earlier one. Code inside functions can use anything.
+- **Adding a file:** add its `<script>` tag in `index.html` and its name to the `CODE` list in `sw.js`, in the same order.
+- **Releasing a change:** change the `?v=` number on the tags in `index.html` (all of them, one find-and-replace). It makes phones fetch the new files together instead of mixing old and new.
+- **Check before uploading:** `node t/structure.js` confirms that the files, the tags in `index.html` and the `sw.js` list agree, that every file parses, that no name is declared twice, and that every button's `data-act` has a handler. The browser tests in `t/` (Playwright) exercise the features; `t/sync.sh` copies the app into `t/site/` for them.
 
 ## Honest caveats
 

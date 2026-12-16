@@ -1,0 +1,370 @@
+/* ---------- player ---------- */
+let ytApiP = null, ytPlayerP = null, ytPlayer = null;
+function ensureYTApi(){
+  if (ytApiP) return ytApiP;
+  ytApiP = new Promise((res, rej) => {
+    if (window.YT?.Player) return res();
+    window.onYouTubeIframeAPIReady = () => res();
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => { ytApiP = null; rej(new Error('YouTube could not load')); };
+    document.head.appendChild(s);
+  });
+  return ytApiP;
+}
+function ensureYT(){
+  if (ytPlayerP) return ytPlayerP;
+  ytPlayerP = ensureYTApi().then(() => new Promise(res => {
+    ytPlayer = new YT.Player('ytmount', {
+      width: '100%', height: '100%',
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+      events: {
+        onReady: () => res(ytPlayer),
+        onStateChange: e => { if (e.data === YT.PlayerState.PLAYING){ try { const r = curRate(); if (ytPlayer.getPlaybackRate?.() !== r) ytPlayer.setPlaybackRate(r); } catch {} }
+          syncMediaState();
+          if (e.data === YT.PlayerState.PAUSED) notePos();
+          if (e.data === YT.PlayerState.ENDED && curItem()?.type === 'youtube'){ clearPos(refOf(curItem())); S.resumed = null; if (S.sess) S.sess.done = true; next(); } },
+        onError: e => {
+          const it = curItem();
+          toast(`#${it?.num} can't be played here (YouTube error ${e.data}) — skipping`, 4000);
+          setTimeout(next, 1500);
+        }
+      }
+    });
+  }));
+  ytPlayerP.catch(() => { ytPlayerP = null; });
+  return ytPlayerP;
+}
+const curItem = () => S.queue[S.qi];
+
+function playQueue(nums, label){
+  const items = [], skipped = [];
+  nums.forEach(n => { const it = itemByNum(n); if (it && (it.type === 'local' || !it.missing)) items.push(it); else skipped.push(n); });
+  if (skipped.length) toast(`Skipped ${skipped.map(numLabel).join(', ')} (not in library${skipped.some(isDevNum) ? ' or not on this device' : ''})`, 4000);
+  if (!items.length) return;
+  startQueue(items, label);
+}
+function startQueue(items, label){
+  endSession(); maybeReflect();   // ask about what was playing before, then start fresh
+  const ok = items.filter(it => it.virtual ? !S.offline : playable(it));
+  if (ok.length < items.length){
+    const off = items.filter(it => !ok.includes(it));
+    const elsewhere = off.find(it => it.type === 'local' && it.deviceId !== DEVICE_ID);
+    toast(S.offline ? `Offline — skipped ${off.length} that need${off.length === 1 ? 's' : ''} the internet` :
+      elsewhere ? `Skipped ${off.length}: saved on ${elsewhere.deviceName || 'another device'} only` : `Skipped ${off.length} not available on this device`, 5000);
+  }
+  items = ok;
+  if (!items.length) return;
+  S.queue = items; S.qi = 0; S.qLabel = label;
+  $('#player').hidden = false;
+  playCurrent();
+  if (calmPref()) setCalm(true);
+  $('#player').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+/* Files whose owner turned off downloads can't be streamed, but Google Drive's own viewer can still play
+   them. It can't report when a video ends, so the queue moves on with Next or an optional timer. */
+S.viewOnly = new Set();
+/* Nudge an embedded player to redraw after it's shown (works around browsers leaving it blank
+   until the next click elsewhere). */
+function repaintEmbed(el){
+  if (!el) return;
+  requestAnimationFrame(() => {
+    el.style.width = 'calc(100% - 1px)';
+    requestAnimationFrame(() => { el.style.width = ''; });
+  });
+}
+function hideDriveViewer(){
+  const f = $('#drvframe');
+  if (!f.hidden){ f.hidden = true; f.src = 'about:blank'; }
+  $('#drvnote').hidden = true;
+  clearAutoNext();
+}
+function clearAutoNext(){ clearInterval(S.autoNextT); S.autoNextT = null; S.autoNextAt = 0; }
+const fmtDur = ms => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s2 = t % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); };
+function renderDriveNote(it){
+  const n = $('#drvnote'), more = S.qi + 1 < S.queue.length || S.loop;
+  const timer = !more || !it.dur ? ''
+    : S.autoNextAt ? `<button class="btn sm" data-act="autonextcancel">⏱ Next in ${fmtDur(S.autoNextAt - Date.now())} · Cancel</button>`
+    : `<button class="btn sm" data-act="autonext" title="Press after you start the video">⏱ Auto-next after ${fmtDur(it.dur)}</button>`;
+  const why = it.preferViewer || S.chosenViewer?.has(it.id) ? 'chosen for this file because it kept getting stuck here' : 'downloads are off for this file';
+  n.innerHTML = `<span><b>Playing in Google Drive's player</b> — ${why}, so press play inside the video.${more ? ' It can\'t tell the app when it ends: tap Next when done.' : ''}</span>
+    ${more ? '<button class="btn sm pri" data-act="next">Next ⏭</button>' : ''}${timer}
+    <a class="btn" href="https://drive.google.com/file/d/${encodeURIComponent(it.id)}/view" target="_blank" rel="noopener">Open in Drive ↗</a>
+    ${!it.noDownload && (it.preferViewer || S.chosenViewer?.has(it.id)) ? '<button class="btn sm" data-act="undrive">Use this app\'s player again</button>' : ''}`;
+  n.hidden = false;
+}
+async function playDriveViewer(it){
+  const vid = $('#vid');
+  vid.pause(); vid.removeAttribute('src'); vid.load(); vid.hidden = true;
+  showAudioArt(null); showTapToPlay(false); showDiag('');
+  S.viewOnly.add(it.id);
+  if (S.sess) S.sess.viewer = true;
+  if (!it.dur && it.media !== 'audio' && tokenValid()){
+    try { it.dur = Number((await (await api(`${API}/files/${encodeURIComponent(it.id)}?fields=videoMediaMetadata(durationMillis)&supportsAllDrives=true`)).json()).videoMediaMetadata?.durationMillis) || undefined; } catch {}
+    if (curItem() !== it) return;
+  }
+  const f = $('#drvframe');
+  f.src = `https://drive.google.com/file/d/${encodeURIComponent(it.id)}/preview`;
+  f.hidden = false;
+  repaintEmbed(f);
+  renderDriveNote(it);
+}
+function playCurrent(){
+  const it = curItem(); if (!it) return;
+  const vid = $('#vid'), ytw = $('#ytwrap');
+  hideDriveViewer();
+  notePos();   // remember where the previous file was left
+  beginSession(it);
+  S.stall = { key: it.id, tries: 0 }; S.stallT0 = 0; S.lastPos = -1;
+  const ps = getPos(it);
+  S.resumed = ps ? { ref: refOf(it), t: ps.t } : null;
+  S.startAt = ps ? ps.t : 0;
+  // Sign-in lasts ~1 hour and renewing needs a tap. If it runs low, renew now while this tap counts,
+  // so a long meditation doesn't stop halfway.
+  if (it.type === 'drive' && navigator.userActivation?.isActive && tokenClient && S.token && !pendingTok && S.tokenExp - Date.now() < 30 * 60e3)
+    requestToken('').catch(() => {});
+  S.fromCopy = false;
+  if (it.type === 'local'){
+    playBlob(it, it.id, () => {
+      S.localIds.delete(it.id);
+      showDiag(`#${it.num} isn't saved on this device any more (the browser cleared it). Add it again from Library → Files on this device.`);
+      if (S.qi + 1 < S.queue.length) setTimeout(next, 3000);
+    });
+    renderPlayer(); return;
+  }
+  // A Drive file kept on this device plays from here: no internet needed, and it doesn't count
+  // toward Drive's download limit for the file.
+  if (hasCopy(it)){
+    S.fromCopy = true;
+    playBlob(it, copyKey(it.id), () => {
+      S.localIds.delete(copyKey(it.id)); S.fromCopy = false; renderPlayer();
+      if (!S.offline){ toast(`The copy of #${it.num} on this device was cleared — streaming from Drive`, 4000); playDriveNow(it); }
+      else { showDiag(`#${it.num}'s copy on this device was cleared by the browser, and there's no internet to stream it.`); if (S.qi + 1 < S.queue.length) setTimeout(next, 3000); }
+    });
+    renderPlayer(); return;
+  }
+  playDriveNow(it);
+  renderPlayer();
+}
+function playBlob(it, key, onMissing){
+  const vid = $('#vid');
+  try { ytPlayer?.stopVideo?.(); } catch {}
+  $('#ytwrap').hidden = true; vid.hidden = false; showTapToPlay(false);
+  showAudioArt(it.media === 'audio' ? it : null);
+  idbGet('files', key).then(blob => {
+    if (curItem() !== it) return;
+    if (!blob) return onMissing();
+    setLocalURL(URL.createObjectURL(blob));
+    vid.src = S.localURL;
+    vid.play().then(() => showTapToPlay(false)).catch(e => { if (e.name === 'NotAllowedError') showTapToPlay(true); });
+  }).catch(e => showDiag(`Couldn't read #${it.num} from this device: ${e.message}`));
+}
+function playDriveNow(it){
+  const vid = $('#vid'), ytw = $('#ytwrap');
+  if (it.type === 'drive' && (it.noDownload || it.preferViewer || S.viewOnly.has(it.id))){
+    try { ytPlayer?.stopVideo?.(); } catch {}
+    ytw.hidden = true;
+    playDriveViewer(it); return;
+  }
+  if (it.type === 'drive'){
+    try { ytPlayer?.stopVideo?.(); } catch {}
+    ytw.hidden = true; vid.hidden = false;
+    showAudioArt(it.media === 'audio' ? it : null);
+    const go = async () => {
+      if (it.virtual && !it.size){ // pasted Drive link: look up size (for seeking) and whether it's audio
+        try {
+          const m = await (await api(`${API}/files/${encodeURIComponent(it.id)}?fields=size,mimeType,capabilities(canDownload),videoMediaMetadata(durationMillis)&supportsAllDrives=true`)).json();
+          it.size = m.size; it.dur = Number(m.videoMediaMetadata?.durationMillis) || undefined;
+          if (m.mimeType?.startsWith('audio/')){ it.media = 'audio'; showAudioArt(it); }
+          if (m.capabilities?.canDownload === false){ if (curItem() === it){ playDriveViewer(it); } return; }
+        } catch {}
+        if (curItem() !== it) return;
+      }
+      vid.src = streamUrl(it);
+      // Browsers may block auto-start after arriving from a link; offer a tap instead.
+      vid.play().then(() => showTapToPlay(false)).catch(e => { if (e.name === 'NotAllowedError') showTapToPlay(true); });
+    };
+    if (tokenValid()) go(); else withToken(go);
+  } else {
+    vid.pause(); vid.removeAttribute('src'); vid.load();
+    vid.hidden = true; ytw.hidden = false;
+    showAudioArt(null); showTapToPlay(false);
+    ensureYT().then(p => { const st = S.startAt; S.startAt = 0; p.loadVideoById(st ? { videoId: it.id, startSeconds: st } : it.id); repaintEmbed(p.getIframe?.()); }).catch(() => { toast('YouTube player failed to load — skipping'); setTimeout(next, 1500); });
+  }
+}
+/* ---------- keep Drive streams moving ----------
+   This player streams the original file; Drive's own player streams a lighter version. If the
+   stream stops moving (slow connection, a dropped request, sign-in expired), reconnect from the
+   same spot. If a file keeps sticking, offer Drive's own player for it. */
+const streamUrl = it => `drive-stream/${encodeURIComponent(it.id)}?${it.size ? `size=${it.size}&` : ''}r=${Date.now().toString(36)}`;
+function resumeStream(it, pos){
+  const vid = $('#vid');
+  S.resumeAt = pos > 0.5 ? pos : 0;
+  vid.src = streamUrl(it);
+  vid.play().catch(() => {});
+}
+function onStall(it, why){
+  const vid = $('#vid'), pos = S.resumeAt || vid.currentTime || 0;
+  if (!tokenValid()){
+    S.resumeAt = pos;
+    showDiag(`Paused at ${fmtDur(pos * 1000)}: your Google sign-in expired. Tap “Sign in again” at the top to continue from here.`);
+    showAuthBanner(); return;
+  }
+  if (S.stall?.key !== it.id) S.stall = { key: it.id, tries: 0 };
+  S.stall.tries++;
+  if (S.stall.tries <= 3){
+    showDiag(`The video got stuck ${why} — reconnecting from ${fmtDur(pos * 1000)}…`);
+    resumeStream(it, pos);
+  } else showDiag(`Still stuck after 3 reconnects at ${fmtDur(pos * 1000)}.`);
+  if (S.stall.tries >= 2) renderStallNote(it);
+}
+function renderStallNote(it){
+  const n = $('#drvnote');
+  n.innerHTML = `<span><b>This video keeps getting stuck here.</b> Google Drive's own player streams a lighter version that usually copes better with a slow connection (it can't auto-advance to the next item).</span>
+    <button class="btn sm pri" data-act="usedrive">Play in Drive's player</button>
+    ${it.virtual ? '' : '<button class="btn sm" data-act="alwaysdrive">Always use Drive\'s player for this file</button>'}`;
+  n.hidden = false;
+}
+function next(){
+  if (!S.queue.length) return;
+  if (S.qi + 1 >= S.queue.length){
+    if (S.loop) S.qi = 0;
+    else { endSession(); maybeReflect(); toast('Finished'); renderPlayer(); return; }
+  } else S.qi++;
+  playCurrent();
+}
+function prev(){ if (!S.queue.length) return; S.qi = Math.max(0, S.qi - 1); playCurrent(); }
+function showDiag(text){ const d = $('#diag'); d.textContent = text; d.hidden = !text; }
+const MEDIA_ERR = { 1: 'playback aborted', 2: 'network error while loading', 3: 'video data could not be decoded', 4: 'format not supported, or the stream failed' };
+/* After a Drive video fails, ask the streaming helper for the first 2 bytes
+   to separate "Drive refused" from "browser can't play this format". */
+async function diagnoseDrive(it, code){
+  const parts = [`Player: ${MEDIA_ERR[code] || 'unknown error'} (code ${code ?? '?'}).`];
+  if (!navigator.serviceWorker?.controller){
+    parts.push('Streaming helper is not active on this page — reload the page and try again.');
+    return parts.join(' ');
+  }
+  try {
+    const r = await fetch(`drive-stream/${encodeURIComponent(it.id)}${it.size ? `?size=${it.size}` : ''}`, { headers: { Range: 'bytes=0-1' } });
+    if (!r.headers.get('X-FP-SW')){
+      parts.push(`Stream test: got ${r.status} from the web host, not the streaming helper — make sure sw.js is uploaded next to index.html, then reload.`);
+    } else if (r.ok){
+      parts.push(`Stream test OK (${r.status}, ${r.headers.get('Content-Type') || 'no type'}): Drive is delivering the file, so this browser can't play its video format. Phone-recorded videos are often HEVC/H.265 — try Safari or Edge, or convert the file to H.264 MP4.`);
+    } else {
+      let msg = '';
+      try { const t = await r.text(); try { msg = JSON.parse(t).error?.message || t; } catch { msg = t; } } catch {}
+      parts.push(`Stream test: Drive answered ${r.status}${msg ? ` — "${String(msg).slice(0, 240)}"` : ''}.`);
+      if (r.status === 403 && /cannot be downloaded|cannotDownloadFile/i.test(msg)) parts.viewOnly = true;
+    }
+  } catch (e){ parts.push('Stream test could not run: ' + e.message); }
+  return parts.viewOnly ? { viewOnly: true } : parts.join(' ');
+}
+function showTapToPlay(on){ $('#tapplay').hidden = !on; }
+$('#tapplay').addEventListener('click', () => { $('#vid').play().then(() => showTapToPlay(false)).catch(() => {}); });
+function showAudioArt(it){
+  const a = $('#audioart');
+  a.hidden = !it;
+  a.innerHTML = it ? `<div class="note">♪</div><div class="ttl">${esc(it.title)}</div><div class="mute">#${it.num}</div>` : '';
+}
+function stopPlayer(leaving = false){   // leaving: switching profile/folder or signing out — don't ask how it felt
+  notePos(); S.resumed = null; S.startAt = 0;
+  endSession(); if (leaving){ S.run = []; $('#reflect').hidden = true; } else maybeReflect();
+  showDiag(''); hideDriveViewer();
+  showAudioArt(null); showTapToPlay(false);
+  const vid = $('#vid');
+  vid.pause(); vid.removeAttribute('src'); vid.load();
+  try { ytPlayer?.stopVideo?.(); } catch {}
+  S.queue = []; S.qi = -1;
+  $('#player').hidden = true;
+  setCalm(false);
+  updateMediaSession();
+}
+function toggleFull(){
+  const st = $('#stage'), vid = $('#vid');
+  if (document.fullscreenElement || document.webkitFullscreenElement){
+    (document.exitFullscreen || document.webkitExitFullscreen).call(document); return;
+  }
+  if (st.requestFullscreen) st.requestFullscreen();
+  else if (st.webkitRequestFullscreen) st.webkitRequestFullscreen();
+  else if (curItem()?.type === 'drive' && vid.webkitEnterFullscreen) vid.webkitEnterFullscreen();
+}
+function setupVideoEvents(){
+  const vid = $('#vid');
+  vid.addEventListener('ended', () => { const it = curItem(); if (['drive', 'local'].includes(it?.type)){ clearPos(refOf(it)); S.resumed = null; if (S.sess) S.sess.done = true; next(); } });
+  ['play', 'pause', 'playing'].forEach(ev => vid.addEventListener(ev, syncMediaState));
+  vid.addEventListener('pause', () => { if (!vid.ended) notePos(); });
+  vid.addEventListener('durationchange', syncMediaState);
+  vid.addEventListener('playing', () => { clearTimeout(S.artT); S.artT = setTimeout(refreshArtwork, 2500); });
+  vid.addEventListener('ratechange', syncMediaState);
+  setInterval(() => { if (!isPaused()) notePos(); }, 5000);
+  setupMediaSession();
+  $('#bgm').addEventListener('ended', () => { if (S.music?.k === 'tracks') playTrack(S.music.i + 1); });
+  $('#bgm').addEventListener('error', () => { if (S.music?.k === 'tracks' && $('#bgm').getAttribute('src')) { toast('Couldn\'t play that track — skipping', 3000); setTimeout(() => playTrack(S.music.i + 1), 800); } });
+  vid.addEventListener('play', () => { if (store.get('fp_wakemed') === '1') wakeOn(); });
+  vid.addEventListener('pause', () => { if (!S.br) wakeOff(); });
+  vid.addEventListener('timeupdate', () => {   // count only time actually played (not seeks)
+    const x = S.sess; if (!x || !['drive', 'local'].includes(curItem()?.type)) return;
+    const t = vid.currentTime;
+    if (x.lastT != null){ const d = t - x.lastT; if (d > 0 && d < 2) x.heard += d * 1000; }
+    x.lastT = t;
+  });
+  vid.addEventListener('seeking', () => { if (S.sess) S.sess.lastT = null; });
+  vid.addEventListener('error', async () => {
+    const it = curItem();
+    if (S.fromCopy && it?.type === 'drive' && vid.getAttribute('src')){
+      S.fromCopy = false; renderPlayer();
+      if (!S.offline){ toast(`The copy of #${it.num} on this device couldn't play — streaming from Drive`, 4000); playDriveNow(it); return; }
+      showDiag(`#${it.num} "${it.title}": the copy on this device couldn't play — this browser may not support the file's format.`);
+      if (S.qi + 1 < S.queue.length || S.loop) setTimeout(next, 2500);
+      return;
+    }
+    if (it?.type === 'local' && vid.getAttribute('src')){
+      const more = S.qi + 1 < S.queue.length || S.loop;
+      showDiag(`#${it.num} "${it.title}" couldn't play on this device — this browser may not support the file's format.`);
+      if (more) setTimeout(next, 2500);
+      return;
+    }
+    if (it?.type !== 'drive' || !vid.getAttribute('src')) return;
+    const code = vid.error?.code;
+    if (!tokenValid()){ onStall(it, ''); return; }
+    // A network error, or a failure after it had been playing fine, is a dropped connection — reconnect.
+    if ((code === 2 || (S.lastPos > 0 && code !== 3)) && (S.stall?.key !== it.id || S.stall.tries < 3)){ onStall(it, '(connection dropped)'); return; }
+    const more = S.qi + 1 < S.queue.length || S.loop;
+    showDiag(`#${it.num} couldn't play — checking why…`);
+    const d = await diagnoseDrive(it, code);
+    if (curItem() !== it) return;
+    if (d?.viewOnly){ showDiag(''); playDriveViewer(it); toast('Downloads are off for this file — playing it in Google Drive\'s viewer', 4000); return; }
+    toast(`#${it.num} couldn't play${more ? ' — skipping' : ''}. Details under the player.`, 4000);
+    showDiag(`#${it.num} "${it.title}" couldn't play. ${d}`);
+    if (more) setTimeout(next, 2500);
+  });
+  vid.addEventListener('playing', () => showDiag(''));
+  // a new src resets the rate in some browsers: set it again as each file starts
+  vid.addEventListener('loadedmetadata', applyRate);
+  vid.addEventListener('play', applyRate);
+  setInterval(() => {   // watchdog: playing but the position hasn't moved for 12 s → stuck
+    const it = curItem();
+    if (!it || it.type !== 'drive' || S.fromCopy || vid.hidden || !vid.getAttribute('src') || vid.paused || vid.ended){ S.stallT0 = 0; return; }
+    if (vid.currentTime !== S.lastPos){ S.lastPos = vid.currentTime; S.stallT0 = 0; return; }
+    S.stallT0 ||= Date.now();
+    if (Date.now() - S.stallT0 > 12000){ S.stallT0 = 0; onStall(it, 'while loading'); }
+  }, 2000);
+  vid.addEventListener('loadedmetadata', () => {
+    if (S.resumeAt){ vid.currentTime = S.resumeAt; S.resumeAt = 0; }
+    else if (S.startAt){ if (!isFinite(vid.duration) || S.startAt < vid.duration - 5) vid.currentTime = S.startAt; S.startAt = 0; }
+    if (S.sess && !S.sess.dur && isFinite(vid.duration)) S.sess.dur = Math.round(vid.duration);
+  });
+  setInterval(() => { if (S.sess) checkpointSession(); }, 10000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden'){ checkpointSession(); notePos(); }
+    else if (S.cfg && !S.offline && !tokenValid()) showAuthBanner();
+  });
+  setInterval(() => {   // YouTube: count seconds while its player reports "playing"
+    const x = S.sess;
+    if (!x || curItem()?.type !== 'youtube' || ytPlayer?.getPlayerState?.() !== 1) return;
+    x.heard += 1000;
+    if (!x.dur){ const d = ytPlayer.getDuration?.(); if (d) x.dur = Math.round(d); }
+  }, 1000);
+  window.addEventListener('pagehide', () => { notePos(); endSession(); });
+}
