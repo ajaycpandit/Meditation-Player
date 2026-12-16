@@ -626,6 +626,10 @@ body.simplemode nav.tabs{display:none}
 .japset{margin-top:.8rem}
 .medcard{border-radius:18px;padding:1rem;margin:.7rem 0;background:linear-gradient(135deg,color-mix(in srgb,var(--m1) 45%,transparent),color-mix(in srgb,var(--m2) 10%,transparent));border:1px solid color-mix(in srgb,var(--m2) 30%,transparent)}
 .medt{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.4rem}
+.medlang{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin:.2rem 0 .6rem}.medlang button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:.3rem .8rem;font:inherit;font-size:.85rem;min-height:2.2rem;cursor:pointer}.medlang button[aria-pressed=true]{background:var(--pri-bg);color:var(--acc-ink);border-color:transparent}.medlang .mute{font-size:.78rem}
+.medtrack{margin:.7rem 0 .2rem;font-size:.92rem}
+.medsel{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--mute);margin-top:.4rem}
+.medbowl{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.6rem;font-size:.86rem}.medbowl span{flex:1;min-width:9rem}
 .medlens{display:flex;gap:.35rem;flex-wrap:wrap;margin:.7rem 0 .3rem}
 .medlens button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:.35rem .8rem;font:inherit;font-size:.85rem;min-height:2.3rem;cursor:pointer}
 .medlens button[aria-pressed=true]{background:var(--pri-bg);color:var(--acc-ink);border-color:transparent}
@@ -653,6 +657,36 @@ body.simplemode nav.tabs{display:none}
 .mds-fig .ck.on .halo{opacity:1;animation:mdsglow 7s ease-in-out infinite}
 .mds-fig .ck.on circle:last-child{opacity:1}
 @keyframes mdsglow{0%,100%{transform:scale(.85)}50%{transform:scale(1.35)}}
+.mds-fig{position:relative}
+.mds-fig .scene{position:absolute;inset:0;display:grid;place-items:center;transition:opacity 1.5s ease,transform 1.5s ease}
+.mds-fig .scene.in{animation:scenein 1.6s ease both}.mds-fig .scene.out{opacity:0;transform:scale(1.08)}
+@keyframes scenein{from{opacity:0;transform:scale(.9)}}
+.mds-fig .seated{width:100%;height:100%}
+.lotus{width:min(78vw,40vh,20rem);height:auto;overflow:visible;filter:drop-shadow(0 0 24px color-mix(in srgb,currentColor 55%,transparent))}
+.lotus .aura{opacity:.55;transform-origin:150px 150px;animation:aura 8s ease-in-out infinite}
+@keyframes aura{0%,100%{transform:scale(.86);opacity:.45}50%{transform:scale(1.04);opacity:.7}}
+.lotus .ring{transform-origin:150px 150px;animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lotus .pt{fill:color-mix(in srgb,currentColor 35%,transparent);stroke:color-mix(in srgb,currentColor 85%,#fff);stroke-width:1.2}
+.lotus .p2{fill:color-mix(in srgb,currentColor 18%,transparent);stroke-width:.8;opacity:.85}
+.lotus .p3{fill:color-mix(in srgb,currentColor 12%,transparent);stroke-width:.6;opacity:.7}
+.lotus .disc{fill:rgba(7,9,18,.55);stroke:color-mix(in srgb,currentColor 90%,#fff);stroke-width:1.5}
+.lotus .geo{fill:none;stroke:color-mix(in srgb,currentColor 70%,#fff);stroke-width:1.6;opacity:.9}
+.lotus .bijaltr{font-family:"Tiro Devanagari Sanskrit","Kohinoor Devanagari","Noto Serif Devanagari",serif;font-size:52px;font-weight:700;fill:#fff;opacity:.95;transform-origin:150px 150px}
+.lotus .dot{fill:#fff}
+.lotus.chant .bijaltr{animation:bijapulse 3.6s ease-out}
+.lotus.chant .aura{animation:aura 8s ease-in-out infinite,auraflash 3.6s ease-out}
+@keyframes bijapulse{0%{transform:scale(1)}15%{transform:scale(1.14);filter:drop-shadow(0 0 14px #fff)}100%{transform:scale(1)}}
+@keyframes auraflash{15%{opacity:.95}}
+.spine{position:absolute;right:2px;top:12%;bottom:12%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;width:14px}
+.spine::before{content:'';position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(transparent,rgba(246,241,231,.25),transparent)}
+.spine i{position:relative;width:9px;height:9px;border-radius:50%;background:rgba(246,241,231,.18);transition:all 1s}
+.spine i.past{background:color-mix(in srgb,var(--c) 70%,transparent)}
+.spine i.on{background:var(--c);box-shadow:0 0 12px 3px var(--c);transform:scale(1.35)}
+.motes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.motes i{position:absolute;left:var(--x);bottom:-6%;width:5px;height:5px;border-radius:50%;background:var(--m2);opacity:0;box-shadow:0 0 8px var(--m2);animation:mote var(--s) linear var(--d) infinite}
+@keyframes mote{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-110%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lotus .ring,.lotus .aura,.motes i,.mds-fig .scene.in{animation:none!important}}
 .orb{width:min(50vw,14rem);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff 0%,var(--m2) 30%,color-mix(in srgb,var(--m1) 60%,transparent) 62%,transparent 72%);filter:blur(2px);opacity:.85;animation:orbdrift 13s ease-in-out infinite}
 @keyframes orbdrift{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.06);opacity:.95}}
 .mds-step{max-width:32rem;margin-top:1rem}.mds-step.in{animation:afin 1.6s ease both}
@@ -663,6 +697,7 @@ body.simplemode nav.tabs{display:none}
 #mds-done{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem;animation:afin 1s ease both}#mds-done[hidden]{display:none}
 #mds-done h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:2.4rem;margin:.3rem 0;color:#f6f1e7}#mds-done .btn{color:#f6f1e7;border-color:rgba(246,241,231,.3)}#mds-done .btn.pri{color:var(--acc-ink)}
 @media (prefers-reduced-motion:reduce){.orb,.mds-fig .ck.on .halo,.mds-step.in{animation:none!important}}
+.vdepth{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap;margin-top:.6rem}.vdepth label:first-child{display:flex;flex-direction:column;gap:.25rem;font-size:.82rem;color:var(--mute)}.vdepth select{width:auto}
 .japrec{border-top:1px solid var(--line);margin-top:.7rem}
 .recdot{width:.8rem;height:.8rem;border-radius:50%;background:#e5484d;animation:recblink 1s infinite}
 @keyframes recblink{50%{opacity:.25}}
@@ -2494,7 +2529,7 @@ function closeBreath(){
   if (S.run?.length) maybeReflect();
   render();
 }
-function brDays(p){ return new Set(profileHistory(p).filter(e => String(e.ref).startsWith('breath:') && (e.done || e.heard >= 120)).map(e => localKey(new Date(e.at)))); }
+function brDays(p){ const mt = typeof medTrackRefs === 'function' ? medTrackRefs() : []; return new Set(profileHistory(p).filter(e => (String(e.ref).startsWith('breath:') || mt.includes(e.ref)) && (e.done || e.heard >= 120)).map(e => localKey(new Date(e.at)))); }
 function brStreak(p){ const days = brDays(p); let n = 0; const d = new Date(); if (!days.has(localKey(d))) d.setDate(d.getDate() - 1); while (days.has(localKey(d))){ n++; d.setDate(d.getDate() - 1); } return n; }
 /* Daily reminder: a calendar event that repeats every day (works on any phone, no server needed). */
 function reminderIcs(time, keys){
@@ -2711,6 +2746,53 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStartSh
 document.addEventListener('keydown', e => { if (!S.af || $('#afs').hidden || !$('#afs-done').hidden) return;
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter'){ if (e.target.closest?.('button') && e.key !== 'ArrowRight') return; e.preventDefault(); affSaid(); }
   else if (e.key === 'ArrowLeft'){ e.preventDefault(); affNext(-1); } else if (e.key === 'Escape') affEnd(false); });
+/* =================== DEEPER VOICE ===================
+   Your own recordings (jap chant, meditation steps, bija sounds) can be played back deeper and with a soft
+   temple echo. Lowering the playback rate lowers the pitch and slows the voice a little, which suits chanting.
+   Done on the device with OfflineAudioContext; the original recording is never changed. */
+const VDEPTH = [['0', 'Natural'], ['1', 'A little deeper'], ['2', 'Deeper'], ['3', 'Much deeper']];
+const vDepth = () => Number(store.get('fp_vdepth') ?? '0') || 0;
+const vEcho = () => (store.get('fp_vecho') ?? '0') === '1';
+S.voiceCache = {};
+function encodeWav(buf){
+  const ch = buf.getChannelData(0), n = ch.length, sr = buf.sampleRate, out = new DataView(new ArrayBuffer(44 + n * 2));
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 2, true);
+  let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(ch[i])); const g = peak > 0 ? Math.min(4, 0.92 / peak) : 1;
+  for (let i = 0; i < n; i++){ const v = Math.max(-1, Math.min(1, ch[i] * g)); out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+  return new Blob([out], { type: 'audio/wav' });
+}
+async function deepenBlob(blob, depth, echo, tail = 1.2){
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return blob;
+  const raw = await blob.arrayBuffer(), dctx = new OAC(1, 1, 44100);
+  const src0 = await new Promise((res, rej) => { const pr = dctx.decodeAudioData(raw, res, rej); if (pr?.then) pr.then(res, rej); });
+  const rate = [1, 0.93, 0.86, 0.79][depth] || 1, sr = 32000, oc = new OAC(1, Math.ceil((src0.duration / rate + (echo ? tail : 0.05)) * sr), sr);
+  const s = oc.createBufferSource(); s.buffer = src0; s.playbackRate.value = rate;
+  const warm = oc.createBiquadFilter(); warm.type = 'lowshelf'; warm.frequency.value = 240; warm.gain.value = depth ? 2 + depth * 1.5 : 0;
+  const soft = oc.createBiquadFilter(); soft.type = 'highshelf'; soft.frequency.value = 4500; soft.gain.value = -2 * depth;
+  s.connect(warm); warm.connect(soft); const dry = oc.createGain(); dry.gain.value = 0.9; soft.connect(dry); dry.connect(oc.destination);
+  if (echo){ const len = Math.floor(sr * 2.6), ir = oc.createBuffer(1, len, sr), d = ir.getChannelData(0), pre = Math.floor(sr * 0.02);
+    for (let i = pre; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - (i - pre) / (len - pre), 3.2) * 0.6;
+    const cv = oc.createConvolver(); cv.buffer = ir; const lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; const wet = oc.createGain(); wet.gain.value = 0.3;
+    soft.connect(cv); cv.connect(lp); lp.connect(wet); wet.connect(oc.destination); }
+  s.start(0);
+  const out = await new Promise((res, rej) => { oc.oncomplete = e => res(e.renderedBuffer); const pr = oc.startRendering(); if (pr?.then) pr.then(res, rej); });
+  return encodeWav(out);
+}
+// object URL for a recording, deepened per the current setting; cached per recording + setting
+async function voiceUrl(key, blob, tail){
+  const d = vDepth(), e = vEcho(), ck = `${key}|${d}|${e ? 1 : 0}`;
+  if (S.voiceCache[ck]) return S.voiceCache[ck];
+  let out = blob; if (d || e) try { out = await deepenBlob(blob, d, e, tail); } catch { out = blob; }
+  return S.voiceCache[ck] = URL.createObjectURL(out);
+}
+function voiceCacheClear(){ for (const u of Object.values(S.voiceCache)) URL.revokeObjectURL(u); S.voiceCache = {}; S.japRecUrl = {}; }
+function voiceDepthUI(){
+  return `<div class="vdepth"><label>Your voice<select id="vdepth">${VDEPTH.map(([k, l]) => `<option value="${k}" ${String(vDepth()) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <label class="cb"><input type="checkbox" id="vecho" ${vEcho() ? 'checked' : ''}> Temple echo</label></div>
+    <p class="mute" style="font-size:.78rem;margin:.2rem 0 0">Applies to all your recordings on this device. Deeper also slows the voice slightly. Your original recording is kept.</p>`;
+}
 /* =================== GUIDED MEDITATIONS ===================
    Sound-led by default: a singing bowl marks each step, the step's words show on screen, and (chakra) a soft hum
    is tuned to each centre. Voice is optional: the phone voice slowed down, or the person's own recording per step
@@ -2744,6 +2826,21 @@ const MEDS = {
       { k: 'close', t: 'Returning', g: 'Let your attention travel slowly back down to the base of the spine. Feel the body, the breath, the room. Open your eyes when you are ready.', fixed: 60 }
     ] }
 };
+const MED_HI = {
+  anapana: { name: 'आनापानसति', sub: 'सांस की सजगता',
+    settle: ['स्थिर होना', 'आराम से बैठिए, रीढ़ सीधी, हाथ ढीले। धीरे से आँखें बंद कीजिए। यहीं, इसी क्षण में आ जाइए।'],
+    know: ['आती-जाती सांस', 'सांस को वहाँ महसूस कीजिए जहाँ वह सबसे साफ़ लगे, नासिका पर या ऊपरी होंठ पर। उसे बदलिए मत। बस जानिए: सांस अंदर आ रही है, सांस बाहर जा रही है। मन भटके तो एक से दस तक सांसें गिनिए, फिर से शुरू कीजिए।'],
+    long: ['लंबी और छोटी सांस', 'जब सांस लंबी हो, जानिए कि वह लंबी है। जब छोटी हो, जानिए कि वह छोटी है।'],
+    body: ['पूरा शरीर', 'पूरे शरीर को सांस लेते हुए महसूस कीजिए, सिर से पैर तक की हल्की हलचल।'],
+    calm: ['शांत होना', 'हर बाहर जाती सांस के साथ शरीर को ढीला छोड़िए: माथा, जबड़ा, कंधे, पेट।'],
+    joy: ['सहजता और प्रसन्नता', 'शांत सांस के साथ आने वाली सहजता या हल्की प्रसन्नता को महसूस कीजिए। उसे यहीं रहने दीजिए।'],
+    mind: ['मन', 'मन की अवस्था को जैसी है वैसी ही देखिए, व्यस्त या शांत, और हर सांस से उसे स्थिर होने दीजिए।'],
+    letgo: ['छोड़ देना', 'हर सांस को उठते और जाते हुए देखिए। पकड़ने को कुछ नहीं। सांस अंदर, सांस बाहर, सब छोड़ते हुए।'],
+    silence: ['सांस के साथ विश्राम', 'बिना किसी निर्देश के, सांस के साथ विश्राम कीजिए। घंटी आपको वापस ले आएगी।'],
+    close: ['वापस लौटना', 'धीरे-धीरे ध्यान को कमरे तक फैलाइए। उंगलियाँ हिलाइए। जब तैयार हों, आँखें खोलिए।'] }
+};
+const medLang = key => MED_HI[key] && medOpt('lang_' + key, 'en') === 'hi' ? 'hi' : 'en';
+const medStepText = (key, st) => { const h = medLang(key) === 'hi' && MED_HI[key][st.k]; return h ? { t: h[0], g: h[1] } : { t: st.t, g: st.g }; };
 const medOpt = (k, def) => store.get(`fp_med${k}_${S.profileId}`) ?? def;
 const medSetOpt = (k, v) => store.set(`fp_med${k}_${S.profileId}`, String(v));
 function medPlan(key, mins){
@@ -2751,25 +2848,124 @@ function medPlan(key, mins){
   return M.steps.map(x => ({ ...x, secs: Math.round(x.fixed || Math.max(30, (total - fixed) * x.w / w)) }));
 }
 S.medRecs = new Set();
+const medTrack = key => { const n = medOpt('track_' + key, ''); const it = n && itemByNum(isNaN(n) ? n : Number(n)); return it && (it.type === 'local' || !it.missing) ? it : null; };
+const medTrackRefs = () => Object.keys(MEDS).map(medTrack).filter(Boolean).map(refOf);
+/* a real bowl recording (optional) replaces the synthesized bowl; kept in IndexedDB meta 'medbowl' */
+async function medBowlLoad(){ if (S.medBowlTried) return; S.medBowlTried = true; try { const r = await idbGet('meta', 'medbowl'); if (!r?.blob) return; const a = ac(); if (!a) return; const raw = await r.blob.arrayBuffer(); S.medBowlBuf = await new Promise((res, rej) => { const pr = a.decodeAudioData(raw, res, rej); if (pr?.then) pr.then(res, rej); }); S.medBowlName = r.name || 'your recording'; } catch { S.medBowlBuf = null; } }
 async function medRecScan(){ try { const keys = await idbReq('meta', 'readonly', o => o.getAllKeys()); S.medRecs = new Set(keys.map(String).filter(k => k.startsWith('medrec_')).map(k => k.slice(7))); } catch {} }
 function viewMeds(p){
   if (!S.medScanned){ S.medScanned = true; medRecScan().then(() => { if (S.medRecs.size && S.tab === 'breathe') render(); }); }
-  const card = key => { const M = MEDS[key], mins = Number(medOpt('len_' + key, M.def)), voice = medOpt('voice_' + key, 'off'), recN = M.steps.filter(x => S.medRecs.has(key + '_' + x.k)).length;
+  medBowlLoad();
+  const items = [...(S.cfg?.items || []), ...(S.dev || [])].filter(it => (it.type === 'local' || !it.missing) && it.num != null).sort((a, b) => String(a.num).localeCompare(String(b.num), undefined, { numeric: true }));
+  const card = key => { const M = MEDS[key], mins = Number(medOpt('len_' + key, M.def)), voice = medOpt('voice_' + key, 'off'), recN = M.steps.filter(x => S.medRecs.has(key + '_' + x.k)).length, tr = medTrack(key);
     return `<div class="medcard" style="--m1:${M.hue[0]};--m2:${M.hue[1]}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b class="medt">${M.icon} ${M.name}</b><div class="mute" style="font-size:.85rem">${M.sub}</div></div><button class="btn pri" data-act="medstart" data-k="${key}">▶ Begin</button></div>
-      <div class="medlens" role="group" aria-label="Length">${M.lens.map(n => `<button data-act="medlen" data-k="${key}" data-n="${n}" aria-pressed="${n === mins}">${n} min</button>`).join('')}</div>
-      <details class="medset" ${S.medOpen === key ? 'open' : ''}><summary data-act="medsettog" data-k="${key}">Voice: ${voice === 'off' ? 'bells and words on screen' : voice === 'phone' ? 'phone voice, slow and soft' : `your own voice (${recN} of ${M.steps.length} steps recorded)`}</summary>
-        <div class="medvoice" role="radiogroup" aria-label="Voice">${[['off', 'Bells and words on screen', 'Quietest. A bowl rings at each step; read the words if you like.'], ['phone', 'Phone voice, slow and soft', 'Reads each step aloud. Still sounds synthetic.'], ['own', 'Your own voice', 'Record each step once; it plays back at that step.']].map(([k, l, d]) => `<label class="${voice === k ? 'on' : ''}"><input type="radio" name="medvoice_${key}" data-medvoice="${key}" value="${k}" ${voice === k ? 'checked' : ''}><b>${l}</b><span>${d}</span></label>`).join('')}</div>
+      ${tr ? `<p class="medtrack">▶ Plays <b>${esc(numLabel(tr.num))} · ${esc(tr.title)}</b> from your library</p>` : `<div class="medlens" role="group" aria-label="Length">${M.lens.map(n => `<button data-act="medlen" data-k="${key}" data-n="${n}" aria-pressed="${n === mins}">${n} min</button>`).join('')}</div>`}
+      <details class="medset" ${S.medOpen === key ? 'open' : ''}><summary data-act="medsettog" data-k="${key}">${tr ? 'Settings' : 'Voice: '}${tr ? '' : voice === 'off' ? 'bells and words on screen' : voice === 'phone' ? 'phone voice, slow and soft' : `your own voice (${recN} of ${M.steps.length} steps recorded)`}</summary>
+        <label class="medsel">Session<select data-medtrack="${key}"><option value="">Built-in: bowls and words (${M.lens[0]}–${M.lens.at(-1)} min)</option>${items.map(it => `<option value="${esc(String(it.num))}" ${tr && String(tr.num) === String(it.num) ? 'selected' : ''}>Recording: ${esc(numLabel(it.num))} · ${esc(it.title)}</option>`).join('')}</select></label>
+        <p class="mute" style="font-size:.8rem;margin:.25rem 0 .6rem">Add a guided recording (for example a downloaded Ānāpānasati session) to your Drive folder or the device, then pick it here. It plays in the normal player and counts toward your breathing streak.</p>
+        ${!tr && MED_HI[key] ? `<div class="medlang" role="group" aria-label="Language">${[['en', 'English'], ['hi', 'हिन्दी']].map(([k, l]) => `<button data-act="medlang" data-k="${key}" data-l="${k}" aria-pressed="${medLang(key) === k}">${l}</button>`).join('')}<span class="mute">words on screen and the phone voice</span></div>` : ''}
+        ${tr ? '' : `<div class="medvoice" role="radiogroup" aria-label="Voice">${[['off', 'Bells and words on screen', 'Quietest. A bowl rings at each step; read the words if you like.'], ['phone', 'Phone voice, slow and soft', 'Reads each step aloud. Still sounds synthetic.'], ['own', 'Your own voice', 'Record each step once; it plays back at that step.']].map(([k, l, d]) => `<label class="${voice === k ? 'on' : ''}"><input type="radio" name="medvoice_${key}" data-medvoice="${key}" value="${k}" ${voice === k ? 'checked' : ''}><b>${l}</b><span>${d}</span></label>`).join('')}</div>
         ${voice === 'own' ? `<ul class="list medrecs">${M.steps.map(x => { const id = key + '_' + x.k, has = S.medRecs.has(id), rec = S.medRecording?.id === id;
           return `<li><span class="t"><b>${esc(x.t)}</b><span class="mute">${esc(x.g.slice(0, 70))}${x.g.length > 70 ? '…' : ''}</span></span>${rec ? `<span class="recdot" aria-hidden="true"></span><button class="btn sm pri" data-act="medrecstop">■ Save</button>` : `${has ? `<button class="btn sm" data-act="medrecplay" data-id="${id}" aria-label="Listen">▶</button>` : ''}<button class="btn sm ${has ? '' : 'pri'}" data-act="medrecstart" data-id="${id}">🎙 ${has ? 'Redo' : 'Record'}</button>${has ? `<button class="btn sm danger" data-act="medrecdel" data-id="${id}" aria-label="Delete">✕</button>` : ''}`}</li>`; }).join('')}</ul>
-          <p class="mute" style="font-size:.82rem;margin:.4rem 0 0">Read each step slowly in your own words if you like. Steps you haven't recorded just ring the bowl. Saved on this device.</p>` : ''}
-        ${key === 'chakra' ? `<label class="cb" style="margin-top:.5rem"><input type="checkbox" id="medhum" ${medOpt('hum', '1') === '1' ? 'checked' : ''}> Soft hum tuned to each chakra</label>` : ''}
+          <p class="mute" style="font-size:.82rem;margin:.4rem 0 0">Read each step slowly in your own words if you like. Steps you haven't recorded just ring the bowl. Saved on this device.</p>${recN ? voiceDepthUI() : ''}` : ''}
+        ${key === 'chakra' ? `<label class="cb" style="margin-top:.5rem"><input type="checkbox" id="medhum" ${medOpt('hum', '1') === '1' ? 'checked' : ''}> Soft hum tuned to each chakra</label>
+          <label class="medsel" style="margin-top:.5rem">Bija chant (LAM, VAM, RAM…) every few breaths<select id="medbija">${[['synth', 'Soft chanting voice (made in the app)'], ['own', 'Your own recordings'], ['off', 'Off']].map(([k, l]) => `<option value="${k}" ${medOpt('bija', 'synth') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          ${medOpt('bija', 'synth') === 'own' ? `<ul class="list medrecs">${M.steps.filter(x => x.bija && x.bija !== 'silence').map(x => { const id = 'bija_' + x.k, has = S.medRecs.has(id), rec = S.medRecording?.id === id;
+            return `<li><span class="t"><b>${x.bija} ${CHAKRA_ART[x.k].deva}</b><span class="mute">${esc(x.t)}</span></span>${rec ? `<span class="recdot" aria-hidden="true"></span><button class="btn sm pri" data-act="medrecstop">■ Save</button>` : `${has ? `<button class="btn sm" data-act="medrecplay" data-id="${id}" aria-label="Listen">▶</button>` : ''}<button class="btn sm ${has ? '' : 'pri'}" data-act="medrecstart" data-id="${id}">🎙 ${has ? 'Redo' : 'Record'}</button>${has ? `<button class="btn sm danger" data-act="medrecdel" data-id="${id}" aria-label="Delete">✕</button>` : ''}`}</li>`; }).join('')}</ul>
+            <p class="mute" style="font-size:.8rem;margin:.3rem 0 0">Chant each sound once, long and low: "laaammm". Ones you haven't recorded use the app's voice.</p>${voiceDepthUI()}` : ''}` : ''}
+        <div class="medbowl"><span>Bowl sound: <b>${S.medBowlBuf ? esc(S.medBowlName) : 'built-in'}</b></span><button class="btn sm" data-act="medbowlpick">${S.medBowlBuf ? 'Change' : 'Use a recording…'}</button>${S.medBowlBuf ? '<button class="btn sm" data-act="medbowltest">▶</button><button class="btn sm danger" data-act="medbowldel">Built-in</button>' : ''}<input type="file" accept="audio/*" id="medbowlfile" hidden></div>
         <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--mute);margin-top:.5rem">Background<select id="medbg_${key}" data-medbg="${key}">${[{ k: '', name: 'Silence (bowls only)' }, ...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN].map(x => `<option value="${x.k}" ${medOpt('bg_' + key, '') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label>
-        <p class="mute" style="font-size:.82rem;margin:.5rem 0 0">${M.note}</p></details></div>`; };
+        <p class="mute" style="font-size:.82rem;margin:.5rem 0 0">${M.note}</p>`}</details></div>`; };
   return `<div class="card"><h2>Guided meditations</h2>${card('anapana')}${card('chakra')}</div>`;
+}
+/* ---------- chakra lotus: petals, inner shape and bija letter, drawn as SVG ---------- */
+const CHAKRA_ART = {
+  root: { petals: 4, shape: 'square', deva: 'लं' }, sacral: { petals: 6, shape: 'moon', deva: 'वं' }, solar: { petals: 10, shape: 'tri', deva: 'रं' },
+  heart: { petals: 12, shape: 'star', deva: 'यं' }, throat: { petals: 16, shape: 'circle', deva: 'हं' }, brow: { petals: 2, shape: 'eye', deva: 'ॐ' }, crown: { petals: 0, shape: 'crown', deva: '' }
+};
+function petalRing(n, r0, len, wid, cls, rot = 0){
+  let h = ''; for (let i = 0; i < n; i++){ const a = rot + i * 360 / n;
+    h += `<path class="${cls}" transform="rotate(${a.toFixed(2)} 150 150)" d="M150 ${150 - r0} C ${150 - wid} ${150 - r0 - len * 0.35}, ${150 - wid * 0.55} ${150 - r0 - len * 0.85}, 150 ${150 - r0 - len} C ${150 + wid * 0.55} ${150 - r0 - len * 0.85}, ${150 + wid} ${150 - r0 - len * 0.35}, 150 ${150 - r0} Z"/>`; }
+  return h;
+}
+function chakraSVG(k, col){
+  const A = CHAKRA_ART[k]; let petals = '', inner = '';
+  if (k === 'crown') petals = petalRing(48, 52, 62, 9, 'pt p3', 3.75) + petalRing(32, 48, 52, 12, 'pt p2', 5.6) + petalRing(16, 44, 40, 15, 'pt p1');
+  else if (k === 'brow') petals = `<path class="pt p1" d="M95 150 C 40 110, 10 130, 8 150 C 10 170, 40 190, 95 150 Z"/><path class="pt p1" d="M205 150 C 260 110, 290 130, 292 150 C 290 170, 260 190, 205 150 Z"/>`;
+  else petals = petalRing(A.petals * 2, 58, 34, 22 * 4 / Math.max(4, A.petals), 'pt p2', 180 / A.petals / 2) + petalRing(A.petals, 56, 70, 34 * 4 / Math.max(4, A.petals) + 8, 'pt p1');
+  const tri = (r, up) => { const pts = [0, 120, 240].map(a => { const t = (a + (up ? -90 : 90)) * Math.PI / 180; return `${(150 + r * Math.cos(t)).toFixed(1)},${(150 + r * Math.sin(t)).toFixed(1)}`; }); return `<polygon class="geo" points="${pts.join(' ')}"/>`; };
+  if (A.shape === 'square') inner = '<rect class="geo" x="108" y="108" width="84" height="84"/>';
+  if (A.shape === 'moon') inner = '<path class="geo" d="M108 128 A 46 46 0 0 0 192 128 A 40 34 0 0 1 108 128 Z"/>';
+  if (A.shape === 'tri') inner = tri(50, false);
+  if (A.shape === 'star') inner = tri(50, true) + tri(50, false);
+  if (A.shape === 'circle') inner = tri(54, false) + '<circle class="geo" cx="150" cy="158" r="20"/>';
+  if (A.shape === 'eye') inner = '<circle class="geo" cx="150" cy="150" r="40"/>';
+  if (A.shape === 'crown') inner = '<circle class="geo" cx="150" cy="150" r="30"/>';
+  return `<svg class="lotus" viewBox="0 0 300 300" style="color:${col}" aria-hidden="true">
+    <defs><radialGradient id="lg-${k}"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="currentColor" stop-opacity=".9"/><stop offset=".7" stop-color="currentColor" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
+    <circle class="aura" cx="150" cy="150" r="148" fill="url(#lg-${k})"/>
+    <g class="ring r2">${petals}</g>
+    <circle class="disc" cx="150" cy="150" r="${k === 'brow' ? 52 : 58}"/>
+    <g class="inner">${inner}</g>
+    ${A.deva ? `<text class="bijaltr" x="150" y="150" text-anchor="middle" dominant-baseline="central">${A.deva}</text>` : '<circle class="dot" cx="150" cy="150" r="7"/>'}
+  </svg>`;
+}
+function chakraScene(md, st){
+  const box = $('#mds-fig'); if (!box) return;
+  const ks = md.M.steps.filter(x => x.col), idx = ks.findIndex(x => x.k === st.k);
+  const spine = `<div class="spine" aria-hidden="true">${ks.slice().reverse().map(x => { const i = ks.indexOf(x); return `<i style="--c:${x.col}" class="${i === idx ? 'on' : i < idx || st.k === 'close' ? 'past' : ''}"></i>`; }).join('')}</div>`;
+  const motes = st.col ? `<div class="motes" aria-hidden="true">${[...Array(14)].map((_, i) => `<i style="--x:${(8 + (i * 37) % 84)}%;--d:${(i * 0.9) % 9}s;--s:${7 + (i * 3) % 6}s"></i>`).join('')}</div>` : '';
+  const art = st.col ? chakraSVG(st.k, st.col) : md.figSVG;
+  const old = box.querySelector('.scene'); const sc = document.createElement('div'); sc.className = 'scene in'; sc.innerHTML = motes + art + spine;
+  if (old){ old.classList.add('out'); setTimeout(() => old.remove(), 1600); }
+  box.appendChild(sc);
+}
+/* ---------- bija chant: a soft synthesized voice (formant synthesis), or your own recordings ---------- */
+const BIJA_SND = { root: 'l', sacral: 'v', solar: 'r', heart: 'y', throat: 'h', brow: 'o' };
+let bijaVerb = null;
+function bijaReverb(a){
+  if (bijaVerb && bijaVerb.context === a) return bijaVerb;
+  const len = a.sampleRate * 3.2, ir = a.createBuffer(2, len, a.sampleRate);
+  for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * 0.5; }
+  const cv = a.createConvolver(); cv.buffer = ir; const wet = a.createGain(); wet.gain.value = 0.55; cv.connect(wet); wet.connect(a.destination); bijaVerb = cv; bijaVerb.context2 = a; return cv;
+}
+function bijaSynth(k, f0, vol = 0.11){
+  const a = ac(); if (!a) return; const t = a.currentTime + 0.05, c = BIJA_SND[k] || 'l', dur = 3.6;
+  const out = a.createGain(); out.gain.value = 0; out.connect(a.destination); out.connect(bijaReverb(a));
+  // voice source: two slightly detuned saws + a sub-octave for depth, with gentle vibrato
+  const vib = a.createOscillator(), vg = a.createGain(); vib.frequency.value = 4.6; vg.gain.value = f0 * 0.006; vib.connect(vg);
+  const src = a.createGain(); src.gain.value = 7;   // narrow formant filters keep only a little of the source
+  [[1, 'sawtooth', 0.5], [1.004, 'sawtooth', 0.4], [0.5, 'triangle', 0.35]].forEach(([m, ty, v]) => { const o = a.createOscillator(), g = a.createGain(); o.type = ty; o.frequency.value = f0 * m; vg.connect(o.frequency); g.gain.value = v; o.connect(g); g.connect(src); o.start(t); o.stop(t + dur + 0.2); });
+  vib.start(t); vib.stop(t + dur + 0.2);
+  // breath noise for h / v onsets
+  if (c === 'h' || c === 'v'){ const n = a.createBufferSource(), nb = a.createBuffer(1, a.sampleRate * 0.4, a.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const nf = a.createBiquadFilter(), ng = a.createGain(); nf.type = 'bandpass'; nf.frequency.value = c === 'h' ? 1500 : 3500; nf.Q.value = 0.8; ng.gain.setValueAtTime(c === 'h' ? 0.35 : 0.12, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.3); n.buffer = nb; n.connect(nf); nf.connect(ng); ng.connect(out); n.start(t); }
+  // formants: consonant → "a" (or "o" for OM) → "m"
+  const vow = c === 'o' ? [500, 860, 2450] : [720, 1100, 2500], nas = [260, 1000, 2300];
+  const onset = { l: [380, 1250, 2700], v: [320, 1450, 2400], r: [420, 1300, 1700], y: [300, 2100, 2900], h: vow, o: vow }[c];
+  const tOn = t + (c === 'h' ? 0.18 : 0.08), tV = tOn + 0.18, tM = t + 1.7, tEnd = t + dur;
+  [0, 1, 2].forEach(i => { const bp = a.createBiquadFilter(), g = a.createGain(); bp.type = 'bandpass'; bp.Q.value = [6, 9, 12][i];
+    bp.frequency.setValueAtTime(onset[i], t); bp.frequency.linearRampToValueAtTime(vow[i], tV); bp.frequency.setValueAtTime(vow[i], tM - 0.25); bp.frequency.linearRampToValueAtTime(nas[i], tM + 0.15);
+    const gv = [1, 0.6, 0.22][i]; g.gain.setValueAtTime(gv * (c === 'l' || c === 'y' ? 0.6 : 0.8), t); g.gain.linearRampToValueAtTime(gv, tV); g.gain.setValueAtTime(gv, tM - 0.2); g.gain.linearRampToValueAtTime(i === 0 ? gv * 1.2 : gv * 0.12, tM + 0.2);
+    src.connect(bp); bp.connect(g); g.connect(out); });
+  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(vol, tOn + 0.12); out.gain.setValueAtTime(vol, tM); out.gain.linearRampToValueAtTime(vol * 0.85, tM + 0.4); out.gain.linearRampToValueAtTime(0, tEnd);
+}
+async function bijaChant(md, st){
+  if (!st.bija || st.bija === 'silence') return;
+  const fig = $('#mds-fig .lotus'); if (fig){ fig.classList.remove('chant'); void fig.getBoundingClientRect(); fig.classList.add('chant'); }
+  const mode = medOpt('bija', 'synth');
+  if (mode === 'own' && S.medRecs.has('bija_' + st.k)){ const r = await idbGet('meta', 'medrec_bija_' + st.k).catch(() => null); if (r?.blob && S.md === md){ const a = S.bijaAudio ||= new Audio(); a.src = await voiceUrl('bija_' + st.k + '_' + (r.at || 0), r.blob, 2.4); a.play().catch(() => {}); return; } }
+  bijaSynth(st.k, st.f * 0.75);
+}
+function bijaSchedule(md, st){
+  clearTimeout(S.bijaT); clearInterval(S.bijaI); if (medOpt('bija', 'synth') === 'off' || !st.bija || st.bija === 'silence') return;
+  const first = md.voice === 'off' ? 3200 : 9000;
+  S.bijaT = setTimeout(() => { if (S.md !== md) return; if (!md.paused) bijaChant(md, st); S.bijaI = setInterval(() => { if (S.md === md && !md.paused && md.plan[md.i] === st) bijaChant(md, st); }, 9000); }, first);
 }
 /* ---------- sounds: singing bowl and hum ---------- */
 function bowl(freq = 220, vol = 0.22, dur = 9){
-  const a = ac(); if (!a) return; const t = a.currentTime, out = a.createGain(); out.gain.value = vol; out.connect(a.destination);
+  const a = ac(); if (!a) return;
+  if (S.medBowlBuf){ const s = a.createBufferSource(), g = a.createGain(); s.buffer = S.medBowlBuf; s.playbackRate.value = Math.max(0.6, Math.min(1.6, Math.sqrt(freq / 330))); g.gain.value = vol * 3.2; s.connect(g); g.connect(a.destination); s.start(); return; } const t = a.currentTime, out = a.createGain(); out.gain.value = vol; out.connect(a.destination);
   [[1, 1, 0], [1.003, 0.6, 0], [2.76, 0.45, 0.6], [2.765, 0.3, 0], [5.4, 0.18, 0], [8.93, 0.07, 0]].forEach(([m, v]) => {
     const o = a.createOscillator(), g = a.createGain(); o.frequency.value = freq * m; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0006, t + dur * (m > 3 ? 0.45 : 1));
     o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.1); });
@@ -2789,37 +2985,42 @@ function humStart(freq){
 function humStop(fade = 2){ const h = S.hum; if (!h) return; S.hum = null; const a = ac(); const t = a.currentTime; try { h.out.gain.cancelScheduledValues(t); h.out.gain.setValueAtTime(h.out.gain.value, t); h.out.gain.linearRampToValueAtTime(0, t + fade); h.oscs.forEach(o => o.stop(t + fade + 0.1)); } catch {} }
 /* ---------- the session ---------- */
 async function medStart(key){
+  const tr = medTrack(key); if (tr){ playQueue([tr.num], MEDS[key].name); return; }   // a guided recording from the library plays in the normal player
   const M = MEDS[key], mins = Number(medOpt('len_' + key, M.def)), voice = medOpt('voice_' + key, 'off');
   ac(); if (voice === 'phone') speakUnlock();
   const plan = medPlan(key, mins), audio = S.medAudio ||= new Audio();
   if (voice === 'own'){ audio.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA='; audio.play().catch(() => {}); }   // unlock playback inside the tap
   S.md = { key, M, plan, i: -1, t0: Date.now(), stepT0: 0, paused: false, pausedAt: 0, voice, done: false };
   const o = $('#mds'); o.hidden = false; o.dataset.k = key; o.style.setProperty('--m1', M.hue[0]); o.style.setProperty('--m2', M.hue[1]); document.body.style.overflow = 'hidden';
-  $('#mds-done').hidden = true; $('.mds-main').hidden = false; $('#mds-title').textContent = M.name; $('#mds-pause').textContent = '⏸';
-  $('#mds-fig').innerHTML = key === 'chakra' ? `<svg viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="mdsg"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="currentColor" stop-opacity=".85"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
+  $('#mds-done').hidden = true; $('.mds-main').hidden = false; $('#mds-title').textContent = medLang(key) === 'hi' ? MED_HI[key].name : M.name; $('#mds-pause').textContent = '⏸';
+  const fig = key === 'chakra' ? `<svg class="seated" viewBox="0 0 200 260" aria-hidden="true"><defs><radialGradient id="mdsg"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="currentColor" stop-opacity=".85"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
       <path class="body" d="M100 18a24 24 0 1 1 0 48a24 24 0 1 1 0-48zM100 70c-26 0-40 14-44 40l-6 52c-24 8-40 20-40 34c0 18 40 24 90 24s90-6 90-24c0-14-16-26-40-34l-6-52c-4-26-18-40-44-40z"/>
       ${M.steps.filter(x => x.col).map((x, i) => `<g class="ck" data-k="${x.k}" style="color:${x.col}"><circle cx="100" cy="${[196, 178, 158, 132, 100, 46, 16][i]}" r="22" fill="url(#mdsg)" class="halo"/><circle cx="100" cy="${[196, 178, 158, 132, 100, 46, 16][i]}" r="5.5" fill="currentColor"/></g>`).join('')}</svg>`
     : '<div class="orb" aria-hidden="true"></div>';
+  $('#mds-fig').innerHTML = key === 'chakra' ? '' : fig;
+  S.md.figSVG = fig; if (key === 'chakra') chakraScene(S.md, M.steps[0]);
   wakeOn(); const bg = medOpt('bg_' + key, ''); if (bg && !S.music) startMusic(bg, true);
   bowl(196, 0.24); setTimeout(() => bowl(196, 0.18), 2600); setTimeout(() => { if (S.md?.key === key) medNext(); }, 4200);
   S.mdT = setInterval(medTick, 250);
 }
 function medStepAudio(st){
   const md = S.md; if (!md) return;
-  if (md.voice === 'phone'){ const v = pickVoice(/^en-(IN|GB)/i) || pickVoice(/^en/i), u = new SpeechSynthesisUtterance(st.t.split(' · ')[0] + '. ' + st.g); if (v){ u.voice = v; u.lang = v.lang; } u.rate = 0.78; u.pitch = 0.92; u.volume = 0.85; setTimeout(() => { if (S.md === md) speakNow(u); }, 2200); }
-  if (md.voice === 'own'){ const id = md.key + '_' + st.k; if (S.medRecs.has(id)) idbGet('meta', 'medrec_' + id).then(r => { if (!r?.blob || S.md !== md) return; const a = S.medAudio; if (a._url) URL.revokeObjectURL(a._url); a._url = a.src = URL.createObjectURL(r.blob); setTimeout(() => { if (S.md === md && !md.paused) a.play().catch(() => {}); }, 2200); }); }
+  if (md.voice === 'phone'){ const hi = medLang(md.key) === 'hi' && pickVoice(/^hi/i), tx = medStepText(md.key, st), v = hi || pickVoice(/^en-(IN|GB)/i) || pickVoice(/^en/i);
+    const u = new SpeechSynthesisUtterance(hi ? tx.t + '। ' + tx.g : st.t.split(' · ')[0] + '. ' + st.g); if (v){ u.voice = v; u.lang = v.lang; } u.rate = hi ? 0.82 : 0.78; u.pitch = 0.92; u.volume = 0.85; setTimeout(() => { if (S.md === md) speakNow(u); }, 2200); }
+  if (md.voice === 'own'){ const id = md.key + '_' + st.k; if (S.medRecs.has(id)) idbGet('meta', 'medrec_' + id).then(async r => { if (!r?.blob || S.md !== md) return; const u = await voiceUrl('med_' + id + '_' + (r.at || 0), r.blob, 1.8); if (S.md !== md) return; const a = S.medAudio; a.src = u; setTimeout(() => { if (S.md === md && !md.paused) a.play().catch(() => {}); }, 2200); }); }
 }
 function medNext(){
   const md = S.md; if (!md) return; md.i++;
   if (md.i >= md.plan.length) return medEnd(true);
   const st = md.plan[md.i], o = $('#mds'); md.stepT0 = Date.now(); md.stepPaused = 0;
-  if (st.col){ o.style.setProperty('--m1', st.col); o.style.setProperty('--m2', st.col); document.querySelectorAll('#mds-fig .ck').forEach(g => { g.classList.toggle('on', g.dataset.k === st.k); g.classList.toggle('past', md.plan.findIndex(x => x.k === g.dataset.k) < md.i); }); }
-  else if (st.k === 'close'){ o.style.setProperty('--m1', md.M.hue[0]); o.style.setProperty('--m2', md.M.hue[1]); document.querySelectorAll('#mds-fig .ck').forEach(g => g.classList.remove('on')); }
+  if (st.col){ o.style.setProperty('--m1', st.col); o.style.setProperty('--m2', st.col); }
+  else if (st.k === 'close'){ o.style.setProperty('--m1', md.M.hue[0]); o.style.setProperty('--m2', md.M.hue[1]); }
+  if (md.key === 'chakra'){ if (md.i > 0) chakraScene(md, st); if (st.k === 'close') setTimeout(() => document.querySelectorAll('#mds-fig .ck').forEach(g => g.classList.add('past')), 300); bijaSchedule(md, st); }
   bowl(st.f ? st.f * 2 : md.i === 0 ? 196 : 261.63, st.k === 'silence' ? 0.14 : 0.2);
   if (md.key === 'chakra'){ if (st.f && st.k !== 'crown' && medOpt('hum', '1') === '1') humStart(st.f); else humStop(4); }
   const box = $('#mds-step'); box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
-  $('#mds-st').textContent = st.t; $('#mds-g').textContent = st.g;
-  $('#mds-bija').textContent = st.bija ? (st.bija === 'silence' ? 'silence' : st.bija) + ' · ' + st.where : '';
+  const tx = medStepText(md.key, st); $('#mds-st').textContent = tx.t; $('#mds-g').textContent = tx.g; $('#mds-step').lang = medLang(md.key);
+  $('#mds-bija').textContent = st.bija ? (st.bija === 'silence' ? 'silence' : st.bija + (CHAKRA_ART[st.k]?.deva ? ' ' + CHAKRA_ART[st.k].deva : '')) + ' · ' + st.where : '';
   $('#mds-dots').innerHTML = md.plan.map((x, j) => `<i class="${j < md.i ? 'done' : j === md.i ? 'cur' : ''}" style="${x.col ? `--c:${x.col}` : ''}"></i>`).join('');
   medStepAudio(st);
 }
@@ -2831,10 +3032,10 @@ function medTick(){
   if (el >= st.secs) medNext();
 }
 function medPause(){ const md = S.md; if (!md) return; md.paused = !md.paused; $('#mds-pause').textContent = md.paused ? '▶' : '⏸'; $('#mds-pause').setAttribute('aria-label', md.paused ? 'Resume' : 'Pause');
-  if (md.paused){ md.pausedAt = Date.now(); S.medAudio?.pause(); try { speechSynthesis.pause?.(); } catch {} if (S.hum) S.hum.out.gain.setTargetAtTime(0, ac().currentTime, 0.6); }
+  if (md.paused){ md.pausedAt = Date.now(); S.medAudio?.pause(); S.bijaAudio?.pause(); try { speechSynthesis.pause?.(); } catch {} if (S.hum) S.hum.out.gain.setTargetAtTime(0, ac().currentTime, 0.6); }
   else { md.stepPaused = (md.stepPaused || 0) + (Date.now() - md.pausedAt); try { speechSynthesis.resume?.(); } catch {} if (S.hum) S.hum.out.gain.setTargetAtTime(0.05, ac().currentTime, 1); } }
 function medEnd(completed){
-  const md = S.md; if (!md || md.done) return; md.done = true; clearInterval(S.mdT); humStop(4); S.medAudio?.pause(); try { speechSynthesis.cancel(); } catch {}
+  const md = S.md; if (!md || md.done) return; md.done = true; clearInterval(S.mdT); humStop(4); clearTimeout(S.bijaT); clearInterval(S.bijaI); S.bijaAudio?.pause(); S.medAudio?.pause(); try { speechSynthesis.cancel(); } catch {}
   const secs = Math.round((Date.now() - md.t0) / 1000);
   if (secs >= 30){ const e = { id: uid(), at: new Date(md.t0).toISOString(), ref: 'breath:med-' + md.key, title: md.M.name, num: null, heard: secs, dur: secs, done: completed };
     const key = pendKey(); store.set(key, JSON.stringify([...readPending(key), e].slice(-500))); scheduleHistFlush(); noteRunEntry(e); }
@@ -2845,7 +3046,7 @@ function medEnd(completed){
   $('.mds-main').hidden = true; $('#mds-done').hidden = false;
   $('#mds-sum').innerHTML = `${esc(md.M.name)} · <b>${fmtClock(secs)}</b>${completed ? '' : ' (ended early)'}<br><span style="opacity:.75">Counted in History and your breathing streak.</span>`;
 }
-function medClose(){ clearInterval(S.mdT); humStop(1); S.medAudio?.pause(); $('#mds').hidden = true; document.body.style.overflow = ''; S.md = null; wakeOff(); if (S.music?.withBreath) stopMusic(); render(); }
+function medClose(){ clearInterval(S.mdT); humStop(1); clearTimeout(S.bijaT); clearInterval(S.bijaI); S.bijaAudio?.pause(); S.medAudio?.pause(); $('#mds').hidden = true; document.body.style.overflow = ''; S.md = null; wakeOff(); if (S.music?.withBreath) stopMusic(); render(); }
 /* recording one step in your own voice */
 async function medRecStart(id){
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ toast('This browser can\'t record audio.'); return; }
@@ -2996,9 +3197,9 @@ function beadClick(style){
 /* recordings: one per mantra, kept on this device (IndexedDB meta 'japrec_<id>' = { blob, secs, at }) */
 S.japRecs = new Set(); S.japRecUrl = {};
 async function japRecScan(){ try { const keys = await idbReq('meta', 'readonly', o => o.getAllKeys()); S.japRecs = new Set(keys.filter(k => String(k).startsWith('japrec_')).map(k => String(k).slice(7))); } catch {} }
-async function japRecUrl(id){ if (S.japRecUrl[id]) return S.japRecUrl[id]; const r = await idbGet('meta', 'japrec_' + id).catch(() => null); if (!r?.blob) return null; return S.japRecUrl[id] = URL.createObjectURL(r.blob); }
-async function japRecSave(id, blob, secs){ await idbPut('meta', 'japrec_' + id, { blob, secs, at: Date.now() }); if (S.japRecUrl[id]) URL.revokeObjectURL(S.japRecUrl[id]); delete S.japRecUrl[id]; S.japRecs.add(id); await japRecUrl(id); }
-async function japRecDelete(id){ await idbDel('meta', 'japrec_' + id).catch(() => {}); if (S.japRecUrl[id]) URL.revokeObjectURL(S.japRecUrl[id]); delete S.japRecUrl[id]; S.japRecs.delete(id); }
+async function japRecUrl(id){ if (S.japRecUrl[id]) return S.japRecUrl[id]; const r = await idbGet('meta', 'japrec_' + id).catch(() => null); if (!r?.blob) return null; return S.japRecUrl[id] = await voiceUrl('jap_' + id + '_' + (r.at || 0), r.blob, 0.7); }
+async function japRecSave(id, blob, secs){ await idbPut('meta', 'japrec_' + id, { blob, secs, at: Date.now() }); delete S.japRecUrl[id]; S.japRecs.add(id); await japRecUrl(id); }
+async function japRecDelete(id){ await idbDel('meta', 'japrec_' + id).catch(() => {}); delete S.japRecUrl[id]; S.japRecs.delete(id); }
 function japRecUI(m){
   const has = S.japRecs.has(m.id), r = S.japRecording;
   return `<div class="japrec"><p style="margin:.7rem 0 .3rem"><b>Your chant of ${esc(m.name)}</b> <span class="mute">· for 🎙 Chant mode</span></p>
@@ -3006,7 +3207,7 @@ function japRecUI(m){
       <p class="mute" style="font-size:.82rem;margin:.3rem 0 0">Chant the mantra once, at the pace you like, then tap Stop. Leave a short breath at the end; that's the gap before the next bead.</p>`
     : `<div class="row" style="flex-wrap:wrap">${has ? `<button class="btn sm" data-act="japrecplay">▶ Listen</button>` : ''}<button class="btn sm ${has ? '' : 'pri'}" data-act="japrecstart">🎙 ${has ? 'Record again' : 'Record it'}</button>
       <button class="btn sm" data-act="japrecpick">Use an audio file…</button><input type="file" accept="audio/*" id="japrecfile" hidden>${has ? '<button class="btn sm danger" data-act="japrecdel">Delete</button>' : ''}</div>
-      <p class="mute" style="font-size:.82rem;margin:.3rem 0 0">${has ? 'Saved on this device. In 🎙 Chant mode it plays on repeat and each repetition moves one bead.' : 'Record one repetition (or pick a file with a single repetition). Kept on this device only.'}</p>`}</div>`;
+      <p class="mute" style="font-size:.82rem;margin:.3rem 0 0">${has ? 'Saved on this device. In 🎙 Chant mode it plays on repeat and each repetition moves one bead.' : 'Record one repetition (or pick a file with a single repetition). Kept on this device only.'}</p>${has ? voiceDepthUI() : ''}`}</div>`;
 }
 async function japRecStartRec(){
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ toast('This browser can\'t record audio. Use "Use an audio file…" instead.'); return; }
@@ -6209,6 +6410,10 @@ document.addEventListener('click', async e => {
       if (!j.paused) japAuto(); else clearTimeout(j.autoT); break; }
     case 'japrecstart': japRecStartRec(); break;
     case 'medstart': medStart(b.dataset.k); break;
+    case 'medlang': medSetOpt('lang_' + b.dataset.k, b.dataset.l); S.medOpen = b.dataset.k; render(); if (b.dataset.l === 'hi' && medOpt('voice_' + b.dataset.k, 'off') === 'phone' && !pickVoice(/^hi/i)) toast('No Hindi voice on this phone yet: Settings → Accessibility → Spoken Content → Voices → Hindi.', 5000); break;
+    case 'medbowlpick': $('#medbowlfile')?.click(); break;
+    case 'medbowltest': bowl(261.63, 0.22); break;
+    case 'medbowldel': await idbDel('meta', 'medbowl').catch(() => {}); S.medBowlBuf = null; S.medBowlName = ''; render(); break;
     case 'medlen': medSetOpt('len_' + b.dataset.k, b.dataset.n); render(); break;
     case 'medsettog': S.medOpen = S.medOpen === b.dataset.k ? null : b.dataset.k; break;
     case 'mdspause': medPause(); break;
@@ -6217,7 +6422,7 @@ document.addEventListener('click', async e => {
     case 'mdsjournal': medClose(); S.drill = null; S.ntab = null; S.tab = 'journal'; S.jDate = null; render(); break;
     case 'medrecstart': medRecStart(b.dataset.id); break;
     case 'medrecstop': medRecStop(); break;
-    case 'medrecplay': { const r = await idbGet('meta', 'medrec_' + b.dataset.id).catch(() => null); if (r?.blob){ const a = S.medAudio ||= new Audio(); if (a._url) URL.revokeObjectURL(a._url); a._url = a.src = URL.createObjectURL(r.blob); a.play().catch(() => {}); } break; }
+    case 'medrecplay': { const r = await idbGet('meta', 'medrec_' + b.dataset.id).catch(() => null); if (r?.blob){ const a = S.medAudio ||= new Audio(); a.onended = null; a.src = await voiceUrl('med_' + b.dataset.id + '_' + (r.at || 0), r.blob, 1.8); a.play().catch(() => {}); } break; }
     case 'medrecdel': if (confirm('Delete this recording?')){ await idbDel('meta', 'medrec_' + b.dataset.id).catch(() => {}); S.medRecs.delete(b.dataset.id); render(); } break;
     case 'japspeaktest': { S.speechUnlocked = false; speakUnlock(); japChant(japMantra(p)); const v = pickVoice(/^hi/i), el = $('#japvoiceinfo'); if (el) el.textContent = v ? 'Hindi voice: ' + v.name + '. No sound? Check the side switch is not on silent and the volume is up.' : 'No Hindi voice found; reading the English spelling. No sound? Check silent mode and volume.'; break; }
     case 'japrecpick': $('#japrecfile')?.click(); break;
@@ -6316,8 +6521,14 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'japsize'){ let v = e.target.value;
     if (v === 'custom'){ const n = Number(prompt('Beads per round (1–1008):', japSize())); if (!(n >= 1 && n <= 1008)){ render(); return; } v = String(Math.round(n)); }
     if (S.jm) toast('The new round size starts with your next jap'); japSetOpt('size', v); S.japSet = true; render(); return; }
+  if (e.target.id === 'vdepth' || e.target.id === 'vecho'){ store.set(e.target.id === 'vdepth' ? 'fp_vdepth' : 'fp_vecho', e.target.id === 'vdepth' ? e.target.value : (e.target.checked ? '1' : '0')); voiceCacheClear();
+    const mm = japMantra(curProfile()); if (S.japRecs.has(mm.id)) japRecUrl(mm.id); toast(vDepth() || vEcho() ? 'Your recordings will play ' + [VDEPTH[vDepth()][1].toLowerCase(), vEcho() ? 'with temple echo' : ''].filter(x => x && x !== 'natural').join(', ') : 'Your recordings play as recorded'); return; }
+  if (e.target.dataset?.medtrack){ medSetOpt('track_' + e.target.dataset.medtrack, e.target.value); S.medOpen = e.target.dataset.medtrack; render(); return; }
+  if (e.target.id === 'medbowlfile'){ const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; await idbPut('meta', 'medbowl', { blob: f, name: f.name.replace(/\.[^.]+$/, ''), at: Date.now() }); S.medBowlTried = false; S.medBowlBuf = null; await medBowlLoad();
+    if (S.medBowlBuf){ toast('Bowl sound saved'); bowl(261.63, 0.22); } else toast('That file couldn\'t be played here.'); render(); return; }
   if (e.target.dataset?.medvoice){ medSetOpt('voice_' + e.target.dataset.medvoice, e.target.value); S.medOpen = e.target.dataset.medvoice; render(); return; }
   if (e.target.dataset?.medbg){ medSetOpt('bg_' + e.target.dataset.medbg, e.target.value); return; }
+  if (e.target.id === 'medbija'){ medSetOpt('bija', e.target.value); S.medOpen = 'chakra'; render(); if (e.target.value === 'synth') bijaSynth('root', 98); return; }
   if (e.target.id === 'medhum'){ medSetOpt('hum', e.target.checked ? '1' : '0'); return; }
   if (e.target.id === 'japrecfile'){ const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
     const secs = await new Promise(res => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(a.duration); a.onerror = () => res(0); a.src = URL.createObjectURL(f); });
