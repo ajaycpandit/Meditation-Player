@@ -99,7 +99,9 @@ function japStart(resume){
   if (S.jm.mode !== 'along') $('#jms-hint').textContent = S.jm.mode === 'slide' ? 'Pull the beads down with your thumb' : S.jm.mode === 'tap' ? 'Tap anywhere to count' : S.jm.mode === 'chant' ? 'Chant along · each repetition moves one bead' : 'Counting by itself · tap ⏸ to pause';
   $('#jms-pause').hidden = !['auto', 'chant', 'along'].includes(S.jm.mode); $('#jms-pause').textContent = '⏸';
   if (S.jm.mode === 'along' && !japAlongStart()){ S.jm.mode = 'tap'; toast('Choose what to count along with under Settings & your own mantra', 4500); }
-  if (S.jm.mode === 'chant'){ const a = S.japAudio ||= new Audio(); a.src = S.japRecUrl[m.id]; a.currentTime = 0; a.play().catch(() => toast('Tap ▶ to start the chant')); japChantLoop(); }
+  if (S.jm.mode === 'chant'){ const a = S.japAudio ||= new Audio(), b2 = S.japAudioB ||= new Audio(); a.src = b2.src = S.japRecUrl[m.id]; a.currentTime = 0; a.play().catch(() => toast('Tap ▶ to start the chant'));
+    b2.muted = true; b2.play().then(() => { b2.pause(); b2.muted = false; }, () => { b2.muted = false; });   // iPhone: the second player may only sound later if a tap started it once
+    japChantLoop(); }
   wakeOn(); const bg = japOpt('bg', ''); if (bg && !S.music) startMusic(bg, true);
   japRing(); japResize(); japUpdate(); chime(256, 3.5, 0.14);
   if (S.jm.mode === 'auto') japAuto();
@@ -163,7 +165,7 @@ function japRecUI(m){
   return `<div class="japrec"><p style="margin:.7rem 0 .3rem"><b>Your chant of ${esc(m.name)}</b> <span class="mute">· for 🎙 Chant mode</span></p>
     ${r ? `<div class="row"><span class="recdot" aria-hidden="true"></span><span id="japrectime">Recording… 0:00</span><button class="btn sm pri" data-act="japrecstop">■ Stop & save</button><button class="btn sm" data-act="japreccancel">Cancel</button></div>
       <p class="mute" style="font-size:.82rem;margin:.3rem 0 0">Chant the mantra once, at the pace you like, then tap Stop. Leave a short breath at the end; that's the gap before the next bead.</p>`
-    : `<div class="row" style="flex-wrap:wrap">${has ? `<button class="btn sm" data-act="japrecplay">▶ Listen</button>` : ''}<button class="btn sm ${has ? '' : 'pri'}" data-act="japrecstart">🎙 ${has ? 'Record again' : 'Record it'}</button>
+    : `<div class="row" style="flex-wrap:wrap">${has ? `<button class="btn sm" data-act="japrecplay">▶ Listen</button><button class="btn sm" data-act="japrecorig" title="Your recording before any pitch, speed, echo or cleaning">▶ Original</button><button class="btn sm" data-act="japrecsave">⬇ Save</button>` : ''}<button class="btn sm ${has ? '' : 'pri'}" data-act="japrecstart">🎙 ${has ? 'Record again' : 'Record it'}</button>
       <button class="btn sm" data-act="japrecpick">Use an audio file…</button><input type="file" accept="audio/*" id="japrecfile" hidden>${has ? '<button class="btn sm danger" data-act="japrecdel">Delete</button>' : ''}</div>
       <details class="japclip"><summary>Or use a clip from your library or a web link</summary>
         <label class="medsel">From your library<select id="japclipitem"><option value="">Choose a file…</option>${[...(S.cfg?.items || []), ...(S.dev || [])].filter(it => it.num != null && it.type !== 'youtube' && (it.type === 'local' || !it.missing)).map(it => `<option value="${esc(String(it.num))}">${esc(numLabel(it.num))} · ${esc(it.title)}</option>`).join('')}</select></label>
@@ -225,13 +227,21 @@ function japAlongTick(){
   if (a.iv && a.next && now >= a.next && !j.turning){ a.next = Math.max(a.next + a.iv * 1000, now + a.iv * 500); japCount(); }   // no burst after a pause or the mala turn
 }
 function japAlongStop(){ clearInterval(S.alongT); const a = S.jm?.along; if (!a) return; if (a.net){ S.netEl?.pause(); } else if (a.started){ try { mediaPause(); } catch {} } }
-function japChantLoop(){
-  const j = S.jm; if (!j || j.mode !== 'chant') return;
-  const a = S.japAudio; if (!a) return;
-  a.onended = () => { if (S.jm !== j || j.paused) return;
-    japCount(); japAnimTo(j.local >= j.size ? j.size : j.local, 420);
-    clearTimeout(j.autoT); j.autoT = setTimeout(() => { if (S.jm === j && !j.paused) a.play().catch(() => {}); }, j.turning ? 2600 : Number(japOpt('gap', '0.3')) * 1000); };
+/* Each repetition counts when your voice ends. With an echo, the next repetition starts on the second player while
+   the echo of the last one is still ringing (like chanting in a temple), instead of waiting for it to die away. */
+function japChantLoop(first = S.japAudio){
+  const j = S.jm; if (!j || j.mode !== 'chant' || !first) return;
+  const tail = j.echoTail ?? (j.echoTail = (ECHO_IR[vEcho()]?.len || 0) * 0.85);
+  const arm = a => { let done = false; j.cur = a;
+    const next = () => { if (done || S.jm !== j || j.paused) return; done = true; a.ontimeupdate = null;
+      japCount(); japAnimTo(j.local >= j.size ? j.size : j.local, 420);
+      clearTimeout(j.autoT); j.autoT = setTimeout(() => { if (S.jm !== j || j.paused) return;
+        const nx = tail ? (a === S.japAudio ? S.japAudioB : S.japAudio) : a; if (nx !== a) nx.src = a.src;
+        nx.currentTime = 0; arm(nx); nx.play().catch(() => {}); }, j.turning ? 2600 : Number(japOpt('gap', '0.3')) * 1000); };
+    a.onended = next; a.ontimeupdate = tail ? () => { if (a.duration && a.currentTime >= a.duration - tail) next(); } : null; };
+  arm(first);
 }
+function japChantStop(){ for (const a of [S.japAudio, S.japAudioB]) if (a){ a.onended = null; a.ontimeupdate = null; a.pause(); } }
 function japCount(){
   const j = S.jm; if (!j || j.turning) return;
   j.total++; j.local++; j.hist.push(1);
@@ -316,7 +326,7 @@ function japSaveCur(c){
   store.set('fp_japcur_' + S.profileId, null); japFlushTotals();
 }
 function japEnd(){
-  const j = S.jm; if (!j) return; clearTimeout(j.autoT); japAlongStop(); if (S.japAudio){ S.japAudio.onended = null; S.japAudio.pause(); } cancelAnimationFrame(j.raf); try { speechSynthesis.cancel(); } catch {}
+  const j = S.jm; if (!j) return; clearTimeout(j.autoT); japAlongStop(); japChantStop(); cancelAnimationFrame(j.raf); try { speechSynthesis.cancel(); } catch {}
   const elapsed = j.elapsed + (Date.now() - j.t0), total = j.total;
   if (!total){ japClose(); return; }
   if (!confirm(`End this jap? ${total} counted.`)) return;
@@ -327,7 +337,7 @@ function japEnd(){
   $('.jms-main').hidden = true; $('#jms-done').hidden = false;
   $('#jms-sum').innerHTML = `<b>${total.toLocaleString()}</b> jap${total >= j.size ? ` · ${Math.floor(total / j.size)} ${Math.floor(total / j.size) === 1 ? 'round' : 'rounds'}${total % j.size ? ` + ${total % j.size}` : ''}` : ''} · <b>${Math.max(1, Math.round(elapsed / 60000))}</b> min<br><span style="opacity:.75">${esc(j.m.name)} · lifetime ${japLifetime(p, j.m.id).toLocaleString()}${japStreak(p) > 1 ? ` · ${japStreak(p)}-day streak 🔥` : ''}</span>`;
 }
-function japClose(){ const j = S.jm; if (j){ clearTimeout(j.autoT); cancelAnimationFrame(j.raf); japAlongStop(); } if (S.japAudio){ S.japAudio.onended = null; S.japAudio.pause(); } $('#jms').hidden = true; document.body.style.overflow = ''; S.jm = null; wakeOff(); try { speechSynthesis.cancel(); } catch {} if (S.music?.withBreath) stopMusic(); render(); }
+function japClose(){ const j = S.jm; if (j){ clearTimeout(j.autoT); cancelAnimationFrame(j.raf); japAlongStop(); } japChantStop(); $('#jms').hidden = true; document.body.style.overflow = ''; S.jm = null; wakeOff(); try { speechSynthesis.cancel(); } catch {} if (S.music?.withBreath) stopMusic(); render(); }
 document.addEventListener('keydown', e => { const j = S.jm; if (!j || j.done || $('#jms').hidden) return;
   if ((e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.target.closest?.('button')){ e.preventDefault(); if (j.mode === 'along'){ japAlongTap(); } else if (j.mode !== 'auto' && j.mode !== 'chant'){ japCount(); japAnimTo(j.local >= j.size ? j.size : j.local); } }
   else if (e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))){ e.preventDefault(); japUndo(); }
@@ -346,7 +356,7 @@ onAct({
   jmsundo: async (b, { e, a, n, i, p }) => { japUndo(); },
   jmsdim: async (b, { e, a, n, i, p }) => { { const on = !$('#jms').classList.contains('dim'); $('#jms').classList.toggle('dim', on); b.setAttribute('aria-pressed', on); return; } },
   jmspause: async (b, { e, a, n, i, p }) => { { const j = S.jm; if (!j) return; j.paused = !j.paused; b.textContent = j.paused ? '▶' : '⏸'; b.setAttribute('aria-label', j.paused ? 'Resume' : 'Pause');
-    if (j.mode === 'chant'){ clearTimeout(j.autoT); if (j.paused) S.japAudio?.pause(); else S.japAudio?.play().catch(() => {}); return; }
+    if (j.mode === 'chant'){ clearTimeout(j.autoT); const c = j.cur || S.japAudio; if (j.paused){ S.japAudio?.pause(); S.japAudioB?.pause(); } else if (c){ if (c.ended || c.currentTime >= (c.duration || 0) - (j.echoTail || 0) - 0.05){ c.currentTime = 0; japChantLoop(c); } c.play().catch(() => {}); } return; }   // paused between repetitions: resume with a fresh one
     if (j.mode === 'along'){ const a = j.along; if (a?.net){ j.paused ? S.netEl?.pause() : S.netEl?.play().catch(() => {}); } else { try { j.paused ? mediaPause() : mediaPlay(); } catch {} } return; }
     if (!j.paused) japAuto(); else clearTimeout(j.autoT); return; } },
   japrecstart: async (b, { e, a, n, i, p }) => { japRecStartRec(); },
@@ -356,6 +366,8 @@ onAct({
   japrecstop: async (b, { e, a, n, i, p }) => { japRecStop(true); },
   japreccancel: async (b, { e, a, n, i, p }) => { japRecStop(false); },
   japrecplay: async (b, { e, a, n, i, p }) => { { const id = japMantra(p).id, u = S.japRecUrl[id] || await japRecUrl(id); if (u){ const a = S.japAudio ||= new Audio(); a.onended = null; a.src = u; a.currentTime = 0; a.play().catch(() => {}); } return; } },
+  japrecsave: async (b, { p }) => saveRecording('japrec_' + japMantra(p).id),
+  japrecorig: async (b, { p }) => { const r = await idbGet('meta', 'japrec_' + japMantra(p).id).catch(() => null); if (!r?.blob) return; const a = S.japAudio ||= new Audio(); a.onended = null; if (S.japOrigUrl) URL.revokeObjectURL(S.japOrigUrl); a.src = S.japOrigUrl = URL.createObjectURL(r.blob); a.currentTime = 0; a.play().catch(() => {}); },
   japrecdel: async (b, { e, a, n, i, p }) => { if (confirm('Delete your recording of this mantra?')){ await japRecDelete(japMantra(p).id); if (japOpt('mode', 'slide') === 'chant') japSetOpt('mode', 'slide'); render(); } },
 });
 onChange(async e => {

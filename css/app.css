@@ -196,6 +196,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 #stage:fullscreen{max-height:none;aspect-ratio:auto}
 .now{padding:.8rem 1.1rem}
 .controls{display:flex;gap:.5rem;flex-wrap:wrap;padding:0 1.1rem 1rem}
+/* the small options row under the main buttons: quiet icons, Stop at the end */
+.ptools{flex-wrap:nowrap;align-items:center;gap:.3rem;padding:.1rem 1rem .9rem;border-top:1px solid var(--line);margin:0 .9rem;padding-top:.7rem}
+.ptool{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-width:2.5rem;height:2.5rem;padding:0 .55rem;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--mute);cursor:pointer;font:inherit;font-size:.9rem}
+.ptool svg{width:1.3rem;height:1.3rem}
+.ptool:hover,.ptool:focus-visible{color:var(--ink);background:var(--chip)}
+.ptool.on,.ptool[aria-pressed=true]{color:var(--gold)}
+.ptools .ratebtn{border:1px solid var(--line);height:2.2rem;padding:0 .6rem;font-size:.85rem;background:transparent;color:var(--ink)}
+.ptools .ratebtn.on{border-color:var(--gold);color:var(--gold)}
+.ptsp{flex:1}
+.ptool.pstop{color:var(--ink);border-color:var(--line);padding:0 .8rem 0 .6rem}
+.ptool.pstop svg{width:1rem;height:1rem}
+.ptool.pstop span{font-size:.85rem}
+.ptool.pstop:hover{color:#e57373;border-color:#e57373}
 .ratebtn{display:inline-flex;align-items:center;gap:.35rem;position:relative;font-size:.92rem;padding:0 .7rem 0 .95rem;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);height:2.5rem;cursor:pointer}
 .ratebtn select{line-height:1;height:100%}
 .ratebtn:hover,.ratebtn:focus-within{border-color:var(--gold)}
@@ -701,7 +714,7 @@ body.simplemode nav.tabs{display:none}
 #mds-done{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem;animation:afin 1s ease both}#mds-done[hidden]{display:none}
 #mds-done h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:2.4rem;margin:.3rem 0;color:#f6f1e7}#mds-done .btn{color:#f6f1e7;border-color:rgba(246,241,231,.3)}#mds-done .btn.pri{color:var(--acc-ink)}
 @media (prefers-reduced-motion:reduce){.orb,.mds-fig .ck.on .halo,.mds-step.in{animation:none!important}}
-.vdepth{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap;margin-top:.6rem}.vdepth label:first-child{display:flex;flex-direction:column;gap:.25rem;font-size:.82rem;color:var(--mute)}.vdepth select{width:auto}
+.vdepth{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap;margin-top:.6rem}.vdepth label:not(.cb){display:flex;flex-direction:column;gap:.25rem;font-size:.82rem;color:var(--mute)}.vdepth select{width:auto}
 .japclip{margin-top:.6rem}.japclip summary{font-size:.86rem;color:var(--mute);cursor:pointer}
 .japrec{border-top:1px solid var(--line);margin-top:.7rem}
 .recdot{width:.8rem;height:.8rem;border-radius:50%;background:#e5484d;animation:recblink 1s infinite}
@@ -911,6 +924,7 @@ code{background:var(--chip);padding:.05rem .35rem;border-radius:6px}
 .list li .t b{font-weight:700}
 #progdlg{width:min(520px,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card-solid);color:var(--ink);padding:1.3rem;box-shadow:var(--shadow),var(--glow)}
 #offdlg{width:min(520px,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card-solid);color:var(--ink);padding:1.3rem;box-shadow:var(--shadow),var(--glow)}
+#filedlg{width:min(440px,calc(100vw - 1.5rem));border:1px solid var(--line);border-radius:var(--r);background:var(--card-solid);color:var(--ink);padding:1.2rem 1.3rem 1rem;box-shadow:var(--shadow),var(--glow)}#filedlg::backdrop{background:rgba(5,8,25,.62);backdrop-filter:blur(3px)}#filedlg h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.5rem;font-weight:600;margin:0 0 .4rem}#filedlg p{margin:.3rem 0}
 #offdlg::backdrop{background:rgba(5,8,25,.62);backdrop-filter:blur(3px)}
 #offdlg h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.6rem;font-weight:600;margin:0 0 .5rem}
 #offdlg .opts{display:grid;gap:.55rem;margin:.8rem 0}

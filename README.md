@@ -84,8 +84,8 @@ Google renames these screens from time to time. The steps stay the same.
   - *Journey* — one catalog series as a path: what's done (with how it felt), the next one with "Play with intro / Skip intro", and what's still to come. "Done" uses the same rule as programs (finished or ≥80% heard).
 - **Calm view player.** A full-screen player with large play/pause and ±15 s buttons and an optional breathing guide (4 in · 4 hold · 6 out) that covers the video while it keeps playing. Open it with "◐ Calm view" in the player, or choose it as the Player style so it opens every time. Esc or ⌄ leaves it without stopping.
 - **Mini player.** When the player scrolls out of view, a slim bar (title, play/pause, next, progress) stays above the tabs on every tab. Tap it to go back to the player (or to Calm view, if that's your player style).
-- **Player controls.** Large ⏮ −15 ▶/❚❚ +15 ⏭ buttons; Loop, speed, 📌 This file, Calm view, Fullscreen and Stop below.
-- **Speed for one file.** Tap 📌 This file to give the current file its own speed; others keep the usual speed. Tap again to undo.
+- **Player controls.** Large ⏮ −15 ▶/❚❚ +15 ⏭ buttons. Below them, one quiet row of small icons: speed (1×), loop, ◐ Calm view, fullscreen (and 🌙 Focus on iPhone if turned on), with ■ Stop at the end. Icons turn gold when they're on. The video's own progress bar (tap the video) shows where you are. The queue line reads *Up next · 2*.
+- **Speed for one file.** Tap the 📌 next to the speed, then choose a speed: the current file keeps it; others keep the usual speed. Tap 📌 again to undo.
 - **Library rows** show ▶ and ⋯. The ⋯ menu has Add to queue, Keep offline, Change number, Rename (and Remove where allowed).
 - **Playlists: offline status and Save offline.** Each playlist shows "2 of 3 offline" or "all offline ✓". *⬇ Save offline* saves all its Drive files on this device in one go (keep the app open). YouTube and view-only files still need internet.
 - **Jump to a section.** Chips under the catalog search jump straight to a section (and open it if it was collapsed).
@@ -128,7 +128,13 @@ Google renames these screens from time to time. The steps stay the same.
   - **🎙 Chant:** a fourth way to count. Record yourself chanting the mantra once (Settings & your own mantra → *🎙 Record it*), or pick an audio file with one repetition. It plays on repeat and each repetition moves one bead, with an adjustable pause between chants (none to 3 s) and ⏸ to pause. One recording per mantra, saved on this device only.
     - The clip can also come from your library (a Drive file or a file on this phone) or an https link: *Or use a clip from your library or a web link*. It's copied into the app so it then works offline. YouTube can't be used as a clip, and many websites block copying (CORS); a file in your Drive folder or your own GitHub Pages site works. A clip longer than 30 s gets a note suggesting Count along instead.
   - **🎧 Along (count along with a long recording):** a fifth way to count. Choose the recording under *Settings & your own mantra → Count along with*, per mantra: any library item (Drive, YouTube or a phone file) or one of the online chants. Begin, then tap the beads each time a repetition ends. After 3 taps the app knows the pace and counts by itself while the recording plays. Any later tap counts that bead and nudges the pace (re-sync), quick double taps count once, and ↶ undo works. Counting stops whenever the audio is paused, from the ⏸ button or from the player. If no recording is chosen, Begin falls back to Tap mode with a note. Works best with recordings that keep a steady pace.
-  - **Your voice, deeper:** for any of your recordings (jap chant, meditation steps, bija sounds) choose *A little deeper*, *Deeper* or *Much deeper* (about 1, 2½ and 4 semitones lower; it also slows slightly) and an optional *Temple echo*. Your original recording is kept, so you can change it any time.
+  - **Your voice (pitch, speed, echo, clean-up):** settings under any of your recordings (jap chant, meditation steps, bija sounds), applied to all of them on this device. The original recording is always kept.
+    - **Pitch:** Natural, *A little deeper*, *Deeper*, *Much deeper* (about 1, 2½ and 4 semitones lower). Deeper no longer slows the voice by itself.
+    - **Speed:** 0.8× to 1.2×, without changing the pitch.
+    - **Echo:** none, *Small room*, *Temple* or *Large hall*. The echo now fades out completely instead of being cut off. In 🎙 Chant mode the next repetition starts as your voice ends, with the echo still ringing underneath, so an echo doesn't slow the count.
+    - **Clean start and end** (on by default): removes the silence, clicks and noise before your voice (such as the tap on Record), fades in softly, and after your voice keeps the same length of time but makes it truly silent (the tap on Stop is gone; the breath before the next bead stays).
+    - **▶ Original** plays the recording untouched, to compare.
+    - **Saving as audio files:** ⬇ *Save* next to a recording gives one file as you hear it (.wav). *⬇ Save all my recordings* gives a .zip with every recording as you hear it plus the untouched originals in an `originals` folder. On iPhone choose *Save to Files* (iCloud Drive), since recordings otherwise live only in this browser on this device. To put a jap recording back, use *Use an audio file…*.
   - **Speak the mantra with each bead** (setting): the phone's Hindi voice says the mantra on every bead in Slide, Tap and Auto. It sounds synthetic; a recording sounds far better.
   - ↶ undoes one bead; ◐ dims the screen; the screen stays awake; optional background music. On a computer: Space = one bead, Backspace = undo, Esc = end.
   - **Beads per round** (Settings): 108 by default; also 9, 11, 21, 27, 54 or any number from 1 to 1008. The ring, strand, sumeru and round count follow it; a jap you continue keeps the size it started with.
@@ -181,7 +187,7 @@ The app used to be one 620 KB `index.html`. It is now split by feature so each p
 | `js/views.js` | Drawing the screens: tabs, navigation styles, layouts, Today, Shelves, mini player |
 | `js/breathe.js` | Breathing practices (incl. Hindi/Marathi voice) |
 | `js/affirmations.js` | Affirmation sets and sessions |
-| `js/voice.js` | The "deeper voice" processing for your recordings |
+| `js/voice.js` | Your recordings: pitch, speed, echo, clean-up, saving as audio files (.wav / .zip) |
 | `js/meditate.js` | Guided meditations: Anapana and Chakra, bija chant, bowls |
 | `js/jap.js` | Jap Mala: all five counting ways, lifetime totals |
 | `js/music.js` | Background music, Indian music made by the app, online sounds |

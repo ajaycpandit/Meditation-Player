@@ -284,7 +284,8 @@ function renderPlayer(){
   $('#now').innerHTML = `<span class="num">${it.num}</span> <b>${esc(it.title)}</b>${S.fromCopy ? ' <span class="src offl" title="Playing the copy kept on this device">on this device</span>' : ''} <span class="mute">· ${S.qi + 1} of ${S.queue.length}${S.qLabel && S.qLabel !== it.title ? ' · ' + esc(S.qLabel) : ''}</span>`;
   document.querySelectorAll('#player .focusbtn').forEach(b => { b.hidden = !focusReady(); });
   if (S.resumed && S.resumed.ref === refOf(it)) $('#now').innerHTML += ` <button class="btn sm resumechip" data-act="startover" title="Play from the beginning">Continued from ${fmtClock(S.resumed.t)} · Start over</button>`;
-  $('#loopbtn').textContent = 'Loop: ' + (S.loop ? 'on' : 'off');
+  { const lb = $('#loopbtn'); lb.setAttribute('aria-pressed', !!S.loop); lb.classList.toggle('on', !!S.loop); lb.title = S.loop ? 'Loop is on' : 'Loop'; }
+  { const up = S.queue.length - S.qi - 1, sm = $('#queuebox summary'); if (sm) sm.textContent = up > 0 ? `Up next · ${up}` : S.queue.length > 1 ? 'Queue' : 'Queue · just this one'; }
   renderRate();
   updateMediaSession();
   $('#queue').innerHTML = S.queue.map((q, i) => `<li class="${i === S.qi ? 'cur' : ''}" data-i="${i}"><span class="num">${q.num}</span><span class="t">${esc(q.title)}</span><button class="btn sm" data-act="jump" data-i="${i}" aria-label="Play ${esc(q.title)}">▶</button>${S.queue.length > 1 ? `<button class="drag" data-drag="queue" data-i="${i}" aria-label="Reorder: drag, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>` : ''}</li>`).join('');

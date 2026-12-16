@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20261217a">
+<link rel="stylesheet" href="css/app.css?v=20261217d">
 </head>
 <body>
 <div id="authbar" hidden role="status"><span>Google sign-in expired.</span><button class="btn" data-act="reauth">Sign in again</button><button class="btn later" data-act="authlater" aria-label="Not now, hide this">Not now</button></div>
@@ -48,15 +48,16 @@
         <button data-act="fwd15" aria-label="Forward 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/></svg><span class="lbl">15</span></button>
         <button data-act="next" class="sm2" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5v14l10-7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg></button>
       </div>
-      <div class="controls">
-        <button class="btn focusbtn" data-act="focuson" hidden>🌙 Focus</button>
-        <button class="btn focusbtn" data-act="focusoff" hidden>☀ Focus off</button>
-        <button class="btn" data-act="calm" title="A quieter, full-screen player">◐ Calm view</button>
-        <button class="btn" data-act="loop" id="loopbtn">Loop: off</button>
-        <label class="btn ratebtn" title="Playback speed"><span class="vh">Speed</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg><select id="ratesel" aria-label="Playback speed"></select></label>
-        <button class="btn" id="ratepin" data-act="ratepin" aria-pressed="false" aria-label="Keep this speed for this file only">📌 This file</button>
-        <button class="btn" data-act="full">Fullscreen</button>
-        <button class="btn danger" data-act="close">Stop</button>
+      <div class="controls ptools" role="toolbar" aria-label="Player options">
+        <label class="ptool ratebtn" title="Playback speed"><span class="vh">Speed</span><select id="ratesel" aria-label="Playback speed"></select></label>
+        <button class="ptool" id="ratepin" data-act="ratepin" aria-pressed="false" aria-label="Keep this speed for this file only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 15v5"/></svg></button>
+        <button class="ptool" data-act="loop" id="loopbtn" aria-pressed="false" aria-label="Loop" title="Loop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg></button>
+        <button class="ptool" data-act="calm" aria-label="Calm view" title="Calm view: a quieter, full-screen player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+        <button class="ptool" data-act="full" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="ptool focusbtn" data-act="focuson" hidden aria-label="Turn Focus on" title="Focus: silence notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+        <button class="ptool focusbtn on" data-act="focusoff" hidden aria-label="Turn Focus off" title="Focus is on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+        <span class="ptsp"></span>
+        <button class="ptool pstop" data-act="close" aria-label="Stop" title="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></svg><span>Stop</span></button>
       </div>
       <details class="now" id="queuebox"><summary>Queue</summary><ol class="list" id="queue"></ol></details>
     </section>
@@ -203,29 +204,29 @@ const S = { token:null, tokenExp:0, folderId:null, cfg:null, cfgId:null, profile
   queue:[], qi:-1, qLabel:'', loop:false, editing:null, filter:'', quick:'', syncing:false, resumeAt:0 };
 
 </script>
-<script src="js/core.js?v=20261217a"></script>
-<script src="js/google.js?v=20261217a"></script>
-<script src="js/drive.js?v=20261217a"></script>
-<script src="js/player.js?v=20261217a"></script>
-<script src="js/views.js?v=20261217a"></script>
-<script src="js/breathe.js?v=20261217a"></script>
-<script src="js/affirmations.js?v=20261217a"></script>
-<script src="js/voice.js?v=20261217a"></script>
-<script src="js/meditate.js?v=20261217a"></script>
-<script src="js/jap.js?v=20261217a"></script>
-<script src="js/music.js?v=20261217a"></script>
-<script src="js/device.js?v=20261217a"></script>
-<script src="js/journal-store.js?v=20261217a"></script>
-<script src="js/journal.js?v=20261217a"></script>
-<script src="js/translate.js?v=20261217a"></script>
-<script src="js/settings.js?v=20261217a"></script>
-<script src="js/offline.js?v=20261217a"></script>
-<script src="js/catalog.js?v=20261217a"></script>
-<script src="js/history.js?v=20261217a"></script>
-<script src="js/practice.js?v=20261217a"></script>
-<script src="js/calendar.js?v=20261217a"></script>
-<script src="js/events.js?v=20261217a"></script>
-<script src="js/app.js?v=20261217a"></script>
+<script src="js/core.js?v=20261217d"></script>
+<script src="js/google.js?v=20261217d"></script>
+<script src="js/drive.js?v=20261217d"></script>
+<script src="js/player.js?v=20261217d"></script>
+<script src="js/views.js?v=20261217d"></script>
+<script src="js/breathe.js?v=20261217d"></script>
+<script src="js/affirmations.js?v=20261217d"></script>
+<script src="js/voice.js?v=20261217d"></script>
+<script src="js/meditate.js?v=20261217d"></script>
+<script src="js/jap.js?v=20261217d"></script>
+<script src="js/music.js?v=20261217d"></script>
+<script src="js/device.js?v=20261217d"></script>
+<script src="js/journal-store.js?v=20261217d"></script>
+<script src="js/journal.js?v=20261217d"></script>
+<script src="js/translate.js?v=20261217d"></script>
+<script src="js/settings.js?v=20261217d"></script>
+<script src="js/offline.js?v=20261217d"></script>
+<script src="js/catalog.js?v=20261217d"></script>
+<script src="js/history.js?v=20261217d"></script>
+<script src="js/practice.js?v=20261217d"></script>
+<script src="js/calendar.js?v=20261217d"></script>
+<script src="js/events.js?v=20261217d"></script>
+<script src="js/app.js?v=20261217d"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="gisLoaded()" onerror="boot({ offline: true })"></script>
 </body>
 </html>

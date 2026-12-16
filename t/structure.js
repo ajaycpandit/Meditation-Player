@@ -16,7 +16,7 @@ const seen = {}; files.filter(f => f.endsWith('.js')).forEach(f => { for (const 
 Object.entries(seen).filter(([, v]) => v.length > 1).forEach(([k, v]) => bad.push(`"${k}" declared at the top of more than one place: ${v.join(', ')}`));
 // every data-act="name" written in the page or the code must have a handler: onAct({ name: … }) in a feature file, or case 'name' in events.js
 const allJs = files.filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
-const handled = new Set([...allJs.matchAll(/^  '?([\w-]+)'?: (?:async \(|\(\.\.\.x\))/gm)].map(m => m[1]).concat([...allJs.matchAll(/case '([\w-]+)'/g)].map(m => m[1])));
+const handled = new Set([...allJs.matchAll(/^  '?([\w-]+)'?: (?:async |\(\.\.\.x\))/gm)].map(m => m[1]).concat([...allJs.matchAll(/case '([\w-]+)'/g)].map(m => m[1])));
 const used = new Set([...(allJs + html).matchAll(/data-act=\\?"([\w-]+)\\?"/g)].map(m => m[1]));
 const unhandled = [...used].filter(a => !handled.has(a));
 if (unhandled.length) bad.push('buttons with no handler (data-act): ' + unhandled.join(' '));
