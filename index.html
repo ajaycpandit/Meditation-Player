@@ -133,6 +133,25 @@ header.top h1 .star{color:var(--gold);margin-right:.25rem}
 header.top h1 .logo{width:1.55em;height:1.55em;border-radius:.42em;vertical-align:-.35em;margin-right:.45rem;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .gatelogo{width:72px;height:72px;border-radius:17px;display:block;margin:0 0 .6rem;box-shadow:var(--shadow)}
 header.top{padding-top:max(.65rem,env(safe-area-inset-top))}
+#subbar{position:sticky;top:var(--hdronly,3.4rem);z-index:5;padding:.45rem max(1rem,env(safe-area-inset-left));background:var(--hdr);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+#subbar[hidden]{display:none}
+#subbar > *{max-width:60rem;margin:0 auto}
+#subbar .mesw{margin:0 auto}
+#subbar .backbtn{margin:0}
+.mesw.nsw{display:flex;gap:.3rem;margin:.9rem 0;padding:.25rem;background:var(--chip);border:1px solid var(--line);border-radius:999px}
+.mesw.nsw button{flex:1;min-height:2.6rem;border:0;border-radius:999px;background:transparent;color:var(--mute);font:inherit;font-weight:600;cursor:pointer}
+.mesw.nsw button.on{background:var(--pri-bg);color:var(--acc-ink)}
+/* new navigation styles: the tab bar stays pinned to the bottom at every screen width */
+body.newnav{padding-bottom:calc(4.4rem + env(safe-area-inset-bottom))}
+body.newnav nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--hdr);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:.3rem .4rem calc(.3rem + env(safe-area-inset-bottom));overflow:visible;justify-content:center}
+body.newnav nav.tabs button{flex:1;max-width:9rem;flex-direction:column;gap:.15rem;min-width:0;padding:.35rem .2rem;font-size:.72rem;border-radius:14px;min-height:3.2rem}
+body.newnav nav.tabs .ti{width:1.45rem;height:1.45rem}
+body.newnav nav.tabs button.fab{flex:none;width:4rem;height:4rem;min-height:0;margin-top:-1.6rem;border-radius:50%;align-self:center;justify-content:center}
+body.newnav nav.tabs button.fab span{display:none}
+body.newnav nav.tabs button.fab .ti{width:1.7rem;height:1.7rem;fill:currentColor;stroke:none}
+/* iPhone Safari: keep fixed bars on their own layer so they don't drift while the page scrolls */
+nav.tabs{-webkit-transform:translateZ(0);transform:translateZ(0)}
+@media (min-width:701px){body:not(.newnav) nav.tabs{position:sticky;top:calc(var(--hdronly,4rem) + .4rem);z-index:6;background:var(--hdr);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 20px rgba(0,0,0,.25)}}
 .chip{background:var(--chip);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:.4rem .9rem;font:inherit;font-size:.9rem;cursor:pointer}
 nav.tabs{display:flex;gap:.25rem;margin:1rem 0;padding:.3rem;background:var(--chip);border:1px solid var(--line);border-radius:999px;overflow-x:auto}
 nav.tabs button{flex:1;min-width:5.2rem;padding:.6rem .8rem;border:0;background:transparent;color:var(--mute);border-radius:999px;font:inherit;font-weight:600;cursor:pointer;transition:background .2s,color .2s;display:flex;align-items:center;justify-content:center;gap:.35rem}
@@ -627,6 +646,12 @@ body.simplemode nav.tabs{display:none}
 .medcard{border-radius:18px;padding:1rem;margin:.7rem 0;background:linear-gradient(135deg,color-mix(in srgb,var(--m1) 45%,transparent),color-mix(in srgb,var(--m2) 10%,transparent));border:1px solid color-mix(in srgb,var(--m2) 30%,transparent)}
 .medt{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.4rem}
 .medlang{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin:.2rem 0 .6rem}.medlang button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:.3rem .8rem;font:inherit;font-size:.85rem;min-height:2.2rem;cursor:pointer}.medlang button[aria-pressed=true]{background:var(--pri-bg);color:var(--acc-ink);border-color:transparent}.medlang .mute{font-size:.78rem}
+.netcat{font-size:.8rem;font-weight:700;color:var(--mute);margin:.8rem 0 .3rem;letter-spacing:.02em}
+.netcredits{margin-top:.7rem;font-size:.82rem}.netcredits a{color:var(--gold)}
+.trstatus{font-size:.85rem;margin:.4rem 0 0}
+.trpanel{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.6rem}.trpanel summary{cursor:pointer;font-weight:700}.trpanel summary .mute{font-weight:400;font-size:.82rem}
+.trf{margin:.6rem 0}.trf b{font-size:.8rem;color:var(--mute);font-weight:600}.trf p{margin:.15rem 0 0;white-space:pre-wrap;line-height:1.6}.trf ul{margin:.15rem 0 0;padding-left:1.1rem}
+.trmodels{display:grid;gap:.4rem;margin-top:.6rem}.trmodels label{display:flex;flex-direction:column;gap:.1rem;border:1px solid var(--line);border-radius:12px;padding:.55rem .7rem;cursor:pointer;position:relative}.trmodels label.on{border-color:var(--gold);background:rgba(240,196,106,.08)}.trmodels input{position:absolute;opacity:0;width:1px;height:1px}.trmodels label:focus-within{outline:2px solid var(--gold);outline-offset:2px}.trmodels span{font-size:.8rem;color:var(--mute)}.trmodels .btn{align-self:flex-start;margin-top:.3rem}
 .medtrack{margin:.7rem 0 .2rem;font-size:.92rem}
 .medsel{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--mute);margin-top:.4rem}
 .medbowl{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.6rem;font-size:.86rem}.medbowl span{flex:1;min-width:9rem}
@@ -698,6 +723,7 @@ body.simplemode nav.tabs{display:none}
 #mds-done h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:2.4rem;margin:.3rem 0;color:#f6f1e7}#mds-done .btn{color:#f6f1e7;border-color:rgba(246,241,231,.3)}#mds-done .btn.pri{color:var(--acc-ink)}
 @media (prefers-reduced-motion:reduce){.orb,.mds-fig .ck.on .halo,.mds-step.in{animation:none!important}}
 .vdepth{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap;margin-top:.6rem}.vdepth label:first-child{display:flex;flex-direction:column;gap:.25rem;font-size:.82rem;color:var(--mute)}.vdepth select{width:auto}
+.japclip{margin-top:.6rem}.japclip summary{font-size:.86rem;color:var(--mute);cursor:pointer}
 .japrec{border-top:1px solid var(--line);margin-top:.7rem}
 .recdot{width:.8rem;height:.8rem;border-radius:50%;background:#e5484d;animation:recblink 1s infinite}
 @keyframes recblink{50%{opacity:.25}}
@@ -964,6 +990,7 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
 
 <div id="app" hidden>
   <header class="top"><h1><img class="logo" src="icons/icon.svg" alt="">Meditation Player</h1><button class="chip musicchip" id="musicchip" data-act="musicstop" hidden aria-label="Stop music"></button><button class="chip offchip" id="offchip" data-act="reconnect" hidden title="Only files saved on this device can play. Tap to reconnect.">● Offline</button><button class="chip authchip" id="authchip" data-act="reauth" hidden title="Sign in to Google to play Drive files and save changes">☁ Sign in</button><button class="chip" id="profchip" data-act="switchprofile"></button></header>
+    <div id="subbar" hidden></div>
   <main>
     <section id="player" hidden>
       <div id="immbar"><button class="iconbtn" data-act="calmexit" aria-label="Leave calm view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span id="immsrc">Calm view</span><button class="iconbtn" data-act="breath" aria-label="Breathing guide on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></button></div>
@@ -1897,7 +1924,16 @@ function itemRow(it, actions){
     <span class="t" title="${esc(it.title)}">${esc(it.title)}${localNote}${it.missing ? ' <span class="warn">(missing from Drive)</span>' : ''}${hasCopy(it) ? (copyOld(it) ? ' <span class="src offl old" title="The file in Drive has changed since this copy was saved">offline · older copy</span>' : ' <span class="src offl" title="Kept on this device — plays without internet">offline ✓</span>') : ''}${it.noDownload ? ' <span class="src" title="Downloads are turned off for this file; it plays in Google Drive\'s own viewer">view-only</span>' : ''}</span><span class="acts">${actions}</span></li>`;
 }
 /* Keep the floating catalog bar just under the header (its height changes with font size and wrapping). */
-function setHeaderVar(){ const h = document.querySelector('header.top'); if (h?.offsetHeight) document.documentElement.style.setProperty('--hdrh', h.offsetHeight + 'px'); }
+function setHeaderVar(){ const h = document.querySelector('header.top'), sb = $('#subbar'); if (!h?.offsetHeight) return; const st = document.documentElement.style;
+  const nv = $('nav.tabs'), topTabs = nv && getComputedStyle(nv).position === 'sticky' ? nv.offsetHeight + 10 : 0;   // Classic on wide screens: tabs pinned at the top
+  st.setProperty('--hdronly', h.offsetHeight + 'px'); st.setProperty('--hdrh', h.offsetHeight + (sb && !sb.hidden ? sb.offsetHeight : 0) + topTabs + 'px'); }
+// a page's top tabs (the first .mesw in the view, or a ‹ back button) move into the sticky strip under the header
+function placeSubbar(){
+  const sb = $('#subbar'), v = $('#view'); if (!sb || !v) return;
+  const first = v.firstElementChild, take = first && ((first.classList.contains('mesw') && !first.classList.contains('jmode')) || first.classList.contains('backbtn'));
+  sb.innerHTML = ''; if (take) sb.appendChild(first);
+  sb.hidden = !take || (first.classList.contains('mesw') && getComputedStyle(first).display === 'none');
+}
 function markStuck(){
   const t = document.querySelector('.cattools'); if (!t) return;
   const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdrh')) || 0;
@@ -1912,7 +1948,8 @@ function render(){
   const p = curProfile();
   $('#profchip').textContent = p ? '👤 ' + p.name : 'Profile';
   $('#offchip').hidden = !S.offline;
-  if (navStyle() !== 'classic'){ renderNav(p); renderPlayer(); setHeaderVar(); markStuck(); return; }
+  document.body.classList.toggle('newnav', navStyle() !== 'classic' && navStyle() !== 'simple');
+  if (navStyle() !== 'classic'){ renderNav(p); placeSubbar(); renderPlayer(); setHeaderVar(); markStuck(); return; }
   if (!$('nav.tabs [data-tab=play]')) $('nav.tabs').innerHTML = CLASSIC_TABS;
   document.body.classList.remove('simplemode');
   document.querySelectorAll('nav.tabs button').forEach(b => { const on = b.dataset.tab === S.tab || (b.dataset.tab === 'me' && ['history', 'journal', 'settings'].includes(S.tab)); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
@@ -1926,7 +1963,7 @@ function render(){
   else if (S.tab === 'history') v.innerHTML = meSwitch() + viewHistory(p);
   else v.innerHTML = meSwitch() + viewSettings(p);
   renderPlayer();
-  setHeaderVar(); markStuck();
+  placeSubbar(); setHeaderVar(); markStuck();
 }
 /* ---------- navigation styles (per profile on this device) ----------
    classic = the original five tabs. A–E are the layouts from the demo; simple = one screen of big buttons.
@@ -1982,7 +2019,7 @@ function renderNav(p){
     : `<button data-act="ntab" data-tab="${k}" class="${S.ntab === k ? 'on' : ''}" ${S.ntab === k ? 'aria-current="page"' : ''}><svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[k]}</svg><span>${l}</span></button>`).join('');
   const subs = navSubs(nav, S.ntab), k = viewKey();
   const head = S.drill ? `<button class="btn sm backbtn" data-act="ndrillback">‹ ${esc(S.drill)}</button>`
-    : subs && subs.length > 1 ? `<div class="mesw" role="tablist" aria-label="${esc(tabs.find(x => x[0] === S.ntab)?.[1] || '')}">${subs.map(([sk, l]) => `<button role="tab" data-act="nsub" data-k="${sk}" class="${sk === k ? 'on' : ''}" aria-selected="${sk === k}">${l}</button>`).join('')}</div>` : '';
+    : subs && subs.length > 1 ? `<div class="mesw nsw" role="tablist" aria-label="${esc(tabs.find(x => x[0] === S.ntab)?.[1] || '')}">${subs.map(([sk, l]) => `<button role="tab" data-act="nsub" data-k="${sk}" class="${sk === k ? 'on' : ''}" aria-selected="${sk === k}">${l}</button>`).join('')}</div>` : '';
   v.innerHTML = head + viewFor(p, k);
 }
 function viewFor(p, k){
@@ -2550,7 +2587,7 @@ function viewBreathe(p, part = 'all'){
   const card = key => { const B = BREATHS[key], o = brOpts(key), mins = Math.max(1, Math.round(brTotal(key) / 60));
     return `<div class="card brcard"><span class="sub">${B.sub}</span><h3>${B.name}</h3><p>${B.desc}</p>
       ${B.caution ? `<p class="caution">⚠ ${B.caution}</p>` : ''}
-      ${B.sound ? `<label class="mute" style="font-size:.85rem;display:flex;gap:.5rem;align-items:center">Sound <select id="brsilentbg" style="width:auto"><option value="" ${store.get(brKey('brsilentbg')) === '' ? 'selected' : ''}>Silence (bells only)</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN].map(x => `<option value="${x.k}" ${(store.get(brKey('brsilentbg')) ?? 'white') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${store.get(brKey('brsilentbg')) === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label>` : ''}
+      ${B.sound ? `<label class="mute" style="font-size:.85rem;display:flex;gap:.5rem;align-items:center">Sound <select id="brsilentbg" style="width:auto"><option value="" ${store.get(brKey('brsilentbg')) === '' ? 'selected' : ''}>Silence (bells only)</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${(store.get(brKey('brsilentbg')) ?? 'white') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${store.get(brKey('brsilentbg')) === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label>` : ''}
       ${open === key ? `<div class="bropts">${B.defs.map(([k, l, mn, mx]) => `<label>${l}<input type="number" inputmode="decimal" data-br="${key}" data-k="${k}" min="${mn}" max="${mx}" step="${k === 'pace' ? 0.25 : 1}" value="${o[k]}"></label>`).join('')}</div>` : ''}
       <div class="row"><button class="btn pri" data-act="brstart" data-k="${key}">▶ Start · ${mins} min</button><button class="btn sm" data-act="bradjust" data-k="${key}" aria-expanded="${open === key}">${open === key ? 'Done' : 'Adjust'}</button></div></div>`; };
   if (part === 'all') setTimeout(fillAff);
@@ -2558,7 +2595,7 @@ function viewBreathe(p, part = 'all'){
     <div class="weekdots" aria-label="Last 7 days">${wk.map(d => `<span><i class="${days.has(localKey(d)) ? 'on' : ''} ${localKey(d) === today ? 'today' : ''}">${days.has(localKey(d)) ? '✓' : ''}</i>${DAYS[d.getDay()][1].slice(0, 2)}</span>`).join('')}</div>
     <p class="mute" style="margin:.2rem 0 .6rem">${st ? `${st}-day streak` : 'Practise a little every day — even 5 minutes.'}${days.has(today) ? ' · today ✓' : ''}</p>
     <div class="togrow"><label><input type="checkbox" data-brflag="brvoice" ${brFlag('brvoice', true) ? 'checked' : ''}> Spoken guidance</label><label>Voice <select id="brlang" style="width:auto" aria-label="Guidance language"><option value="en" ${brLang() === 'en' ? 'selected' : ''}>English</option><option value="hi" ${brLang() === 'hi' ? 'selected' : ''}>हिन्दी</option><option value="mr" ${brLang() === 'mr' ? 'selected' : ''}>मराठी</option></select></label><label><input type="checkbox" data-brflag="brchime" ${brFlag('brchime', true) ? 'checked' : ''}> Chimes</label>
-      <label>Background <select id="brbg" style="width:auto"><option value="">None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN].map(x => `<option value="${x.k}" ${store.get(brKey('brbg')) === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${store.get(brKey('brbg')) === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label></div>
+      <label>Background <select id="brbg" style="width:auto"><option value="">None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${store.get(brKey('brbg')) === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${store.get(brKey('brbg')) === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label></div>
     <p class="mute" id="brlangnote" style="font-size:.82rem;margin:.3rem 0 0">${brLangNote()}</p>
     <details style="margin-top:.5rem"><summary>Daily reminder</summary>
       <p class="mute" style="font-size:.9rem">Adds a repeating event to your phone's calendar, with an alert at that time. Tap the link in it to open the practice.</p>
@@ -2646,7 +2683,7 @@ function affEditor(a){
   const bg = affOpt('bg', 'in:auto');
   return `<div class="affedit">
     <div class="afsettings"><label>Say each <select id="affreps" style="width:auto">${[1, 2, 3, 5, 7].map(n => `<option value="${n}" ${String(n) === affOpt('reps', '3') ? 'selected' : ''}>${n}×</option>`).join('')}</select></label>
-      <label>Music <select id="affbg" style="width:auto"><option value="" ${bg === '' ? 'selected' : ''}>None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN].map(x => `<option value="${x.k}" ${bg === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${bg === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label></div>
+      <label>Music <select id="affbg" style="width:auto"><option value="" ${bg === '' ? 'selected' : ''}>None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${bg === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${bg === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label></div>
     <details ${AFF_FIELDS.some(([k]) => a.items.some(it => it.on && it.text.includes('{' + k + '}')) && !String(a.fields[k] || '').trim()) ? 'open' : ''}><summary>Your details <span class="mute">(fill the blanks in your affirmations)</span></summary>
       <div class="afffields">${AFF_FIELDS.map(([k, l, ph]) => `<label>${l}<input id="aff-f-${k}" data-afff="${k}" value="${esc(a.fields[k] || '')}" placeholder="${esc(ph)}"></label>`).join('')}</div></details>
     <div class="affareatabs" role="tablist">${AFF_AREAS.map(x => `<button role="tab" aria-selected="${x.k === area}" class="${x.k === area ? 'on' : ''}" data-act="affarea" data-k="${x.k}">${x.icon} ${x.name}</button>`).join('')}</div>
@@ -2741,7 +2778,7 @@ function affEnd(completed){
   const burst = $('#afs-burst'); burst.innerHTML = [...Array(18)].map((_, j) => `<i style="--r:${j * 20}deg;--d:${(j % 3) * 0.12}s"></i>`).join(''); burst.classList.remove('go'); void burst.offsetWidth; burst.classList.add('go');
 }
 function affClose(){ $('#afs').hidden = true; document.body.style.overflow = ''; clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {} S.af = null; wakeOff(); if (S.run?.length) maybeReflect(); render(); }
-document.addEventListener('toggle', e => { if (e.target.id === 'jbrowse') S.jBrowse = e.target.open; else if (e.target.classList?.contains('jsecd')) S.jSecOpen = e.target.open; }, true);
+document.addEventListener('toggle', e => { if (e.target.classList?.contains('trcard')) S.trCardOpen = e.target.open; else if (e.target.classList?.contains('trpanel')) S.trOpen = e.target.open ? (S.jDate || localKey(new Date())) : null; else if (e.target.id === 'jbrowse') S.jBrowse = e.target.open; else if (e.target.classList?.contains('jsecd')) S.jSecOpen = e.target.open; }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStartSheet(); });
 document.addEventListener('keydown', e => { if (!S.af || $('#afs').hidden || !$('#afs-done').hidden) return;
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter'){ if (e.target.closest?.('button') && e.key !== 'ArrowRight') return; e.preventDefault(); affSaid(); }
@@ -2873,8 +2910,9 @@ function viewMeds(p){
           ${medOpt('bija', 'synth') === 'own' ? `<ul class="list medrecs">${M.steps.filter(x => x.bija && x.bija !== 'silence').map(x => { const id = 'bija_' + x.k, has = S.medRecs.has(id), rec = S.medRecording?.id === id;
             return `<li><span class="t"><b>${x.bija} ${CHAKRA_ART[x.k].deva}</b><span class="mute">${esc(x.t)}</span></span>${rec ? `<span class="recdot" aria-hidden="true"></span><button class="btn sm pri" data-act="medrecstop">■ Save</button>` : `${has ? `<button class="btn sm" data-act="medrecplay" data-id="${id}" aria-label="Listen">▶</button>` : ''}<button class="btn sm ${has ? '' : 'pri'}" data-act="medrecstart" data-id="${id}">🎙 ${has ? 'Redo' : 'Record'}</button>${has ? `<button class="btn sm danger" data-act="medrecdel" data-id="${id}" aria-label="Delete">✕</button>` : ''}`}</li>`; }).join('')}</ul>
             <p class="mute" style="font-size:.8rem;margin:.3rem 0 0">Chant each sound once, long and low: "laaammm". Ones you haven't recorded use the app's voice.</p>${voiceDepthUI()}` : ''}` : ''}
-        <div class="medbowl"><span>Bowl sound: <b>${S.medBowlBuf ? esc(S.medBowlName) : 'built-in'}</b></span><button class="btn sm" data-act="medbowlpick">${S.medBowlBuf ? 'Change' : 'Use a recording…'}</button>${S.medBowlBuf ? '<button class="btn sm" data-act="medbowltest">▶</button><button class="btn sm danger" data-act="medbowldel">Built-in</button>' : ''}<input type="file" accept="audio/*" id="medbowlfile" hidden></div>
-        <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--mute);margin-top:.5rem">Background<select id="medbg_${key}" data-medbg="${key}">${[{ k: '', name: 'Silence (bowls only)' }, ...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN].map(x => `<option value="${x.k}" ${medOpt('bg_' + key, '') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label>
+        <label class="medsel" style="margin-top:.6rem">Bowl sound<select id="medbowlnet"><option value="">${S.medBowlBuf ? 'Your recording: ' + esc(S.medBowlName) : 'Built-in (works offline)'}</option>${NETSOUNDS.filter(x => x.cat === 'bowl').map(x => `<option value="${x.k}" ${store.get('fp_medbowlnet') === x.k ? 'selected' : ''}>🌐 ${x.name} (online)</option>`).join('')}</select></label>
+        <div class="medbowl"><span class="mute" style="font-size:.8rem">Or your own bowl file:</span><button class="btn sm" data-act="medbowlpick">${S.medBowlBuf ? 'Change' : 'Use a recording…'}</button>${S.medBowlBuf ? '<button class="btn sm" data-act="medbowltest">▶</button><button class="btn sm danger" data-act="medbowldel">Built-in</button>' : ''}<input type="file" accept="audio/*" id="medbowlfile" hidden></div>
+        <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--mute);margin-top:.5rem">Background<select id="medbg_${key}" data-medbg="${key}">${[{ k: '', name: 'Silence (bowls only)' }, ...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${medOpt('bg_' + key, '') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label>
         <p class="mute" style="font-size:.82rem;margin:.5rem 0 0">${M.note}</p>`}</details></div>`; };
   return `<div class="card"><h2>Guided meditations</h2>${card('anapana')}${card('chakra')}</div>`;
 }
@@ -2964,6 +3002,7 @@ function bijaSchedule(md, st){
 }
 /* ---------- sounds: singing bowl and hum ---------- */
 function bowl(freq = 220, vol = 0.22, dur = 9){
+  const onb = netDef(store.get('fp_medbowlnet') || ''); if (onb && navigator.onLine !== false){ const el = netAudio(onb, new Audio()); el.preservesPitch = false; el.webkitPreservesPitch = false; el.playbackRate = Math.max(0.6, Math.min(1.6, Math.sqrt(freq / 330))); el.volume = Math.min(1, vol * 3.5); el.play().catch(() => {}); return; }
   const a = ac(); if (!a) return;
   if (S.medBowlBuf){ const s = a.createBufferSource(), g = a.createGain(); s.buffer = S.medBowlBuf; s.playbackRate.value = Math.max(0.6, Math.min(1.6, Math.sqrt(freq / 330))); g.gain.value = vol * 3.2; s.connect(g); g.connect(a.destination); s.start(); return; } const t = a.currentTime, out = a.createGain(); out.gain.value = vol; out.connect(a.destination);
   [[1, 1, 0], [1.003, 0.6, 0], [2.76, 0.45, 0.6], [2.765, 0.3, 0], [5.4, 0.18, 0], [8.93, 0.07, 0]].forEach(([m, v]) => {
@@ -3127,8 +3166,8 @@ function viewJap(p){
       <p class="japthis"><b>${esc(m.name)}</b> · today ${japTodayFor(p, m.id).toLocaleString()} · lifetime <b>${lt.toLocaleString()}</b></p></div>
     ${japLifeTable(p, m.id)}
     <div class="weekdots" aria-label="Last 7 days">${wk.map(d => { const n = days[localKey(d)] || 0; return `<span><i class="${n >= japSize() ? 'on' : n ? 'part' : ''} ${localKey(d) === tk ? 'today' : ''}" title="${n} jap">${n >= japSize() ? Math.floor(n / japSize()) : ''}</i>${DAYS[d.getDay()][1].slice(0, 2)}</span>`; }).join('')}</div>
-    <div class="mesw" role="group" aria-label="How to count" style="display:flex;margin:.8rem 0 .2rem">${[['slide', '📿 Slide'], ['tap', '👆 Tap'], ['auto', '⏵ Auto'], ['chant', '🎙 Chant']].map(([k, l]) => `<button data-act="japmode" data-k="${k}" class="${mode === k ? 'on' : ''}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
-    <p class="mute" style="font-size:.82rem;margin:.3rem 0 .6rem">${mode === 'slide' ? 'Pull the beads down with your thumb, one at a time, like a real mala.' + (japSize() !== 108 ? ` ${japSize()} beads per round.` : '') : mode === 'tap' ? 'Tap anywhere on the screen for each repetition.' : mode === 'chant' ? (S.japRecs.has(m.id) ? 'Plays your recording on repeat; each repetition moves one bead. Chant along.' : 'Plays your own recording of the mantra on repeat. Record it once under Settings below.') : `Counts by itself, one bead every ${japOpt('pace', '4')} seconds.`}</p>
+    <div class="mesw" role="group" aria-label="How to count" style="display:flex;margin:.8rem 0 .2rem">${[['slide', '📿 Slide'], ['tap', '👆 Tap'], ['auto', '⏵ Auto'], ['chant', '🎙 Chant'], ['along', '🎧 Along']].map(([k, l]) => `<button data-act="japmode" data-k="${k}" class="${mode === k ? 'on' : ''}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
+    <p class="mute" style="font-size:.82rem;margin:.3rem 0 .6rem">${mode === 'slide' ? 'Pull the beads down with your thumb, one at a time, like a real mala.' + (japSize() !== 108 ? ` ${japSize()} beads per round.` : '') : mode === 'tap' ? 'Tap anywhere on the screen for each repetition.' : mode === 'along' ? (japAlongSrc(m.id) ? `Counts along with <b>${esc(japAlongSources().find(x => x.v === japAlongSrc(m.id))?.l || 'your recording')}</b>. Tap when the first few repetitions end; it keeps the pace from there.` : 'Plays a long recording of this mantra and counts with it. Choose the recording under Settings below.') : mode === 'chant' ? (S.japRecs.has(m.id) ? 'Plays your recording on repeat; each repetition moves one bead. Chant along.' : 'Plays your own recording of the mantra on repeat. Record it once under Settings below.') : `Counts by itself, one bead every ${japOpt('pace', '4')} seconds.`}</p>
     <div class="row" style="gap:.45rem">${cur ? `<button class="btn pri" data-act="japstart" data-k="resume">▶ Continue · ${esc(japMantras(p).find(x => x.id === cur.mid)?.name || '')} ${cur.total % (cur.size || japSize())}/${cur.size || japSize()}</button><button class="btn" data-act="japstart">Start fresh</button>` : `<button class="btn pri" data-act="japstart">▶ Begin jap</button>`}</div>
     <details class="japset" ${S.japSet ? 'open' : ''}><summary data-act="japsettog">Settings & your own mantra</summary>
       <div class="afffields" style="margin-top:.6rem">
@@ -3137,8 +3176,9 @@ function viewJap(p){
         <label>Beads<select id="japbeads">${Object.entries(JAP_BEADS).map(([k, l]) => `<option value="${k}" ${japOpt('beads', 'rudraksha') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label>Pause between chants<select id="japgap">${[0, 0.3, 0.6, 1, 1.5, 2, 3].map(n => `<option value="${n}" ${String(n) === japOpt('gap', '0.3') ? 'selected' : ''}>${n ? n + ' s' : 'None'}</option>`).join('')}</select></label>
         <label>Auto pace<select id="jappace">${[1.5, 2, 3, 4, 5, 6, 8, 10, 15].map(n => `<option value="${n}" ${String(n) === japOpt('pace', '4') ? 'selected' : ''}>${n} seconds per bead</option>`).join('')}</select></label>
-        <label>Music<select id="japbg"><option value="">None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN].map(x => `<option value="${x.k}" ${japOpt('bg', '') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label></div>
+        <label>Music<select id="japbg"><option value="">None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${japOpt('bg', '') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label></div>
       <label class="cb"><input type="checkbox" id="japclick" ${japOpt('click', '1') === '1' ? 'checked' : ''}> Bead click sound</label>
+      <label class="medsel" style="margin:.2rem 0 .5rem">🎧 Count along with (for ${esc(m.name)})<select id="japalong"><option value="">Choose a recording…</option>${japAlongSources().map(x => `<option value="${esc(x.v)}" ${japAlongSrc(m.id) === x.v ? 'selected' : ''}>${esc(x.l)}</option>`).join('')}</select></label>
       <label class="cb"><input type="checkbox" id="japspeak" ${japOpt('speak', '0') === '1' ? 'checked' : ''}> Speak the mantra with each bead (phone's Hindi voice; Slide, Tap and Auto)</label>
       <div class="row" style="gap:.5rem;margin:.2rem 0 .1rem"><button class="btn sm" data-act="japspeaktest">🔊 Test the voice</button><span class="mute" style="font-size:.8rem" id="japvoiceinfo">${'speechSynthesis' in window ? (pickVoice(/^hi/i) ? 'Hindi voice: ' + esc(pickVoice(/^hi/i).name) : 'No Hindi voice found; it will read the English spelling.') : 'This browser can\'t speak.'}</span></div>
       ${japRecUI(m)}
@@ -3161,9 +3201,10 @@ function japStart(resume){
   const o = $('#jms'); o.hidden = false; o.dataset.beads = S.jm.beads; document.body.style.overflow = 'hidden'; $('#jms-done').hidden = true; $('.jms-main').hidden = false;
   $('#jms-deva').innerHTML = esc(m.deva).replace(/\n/g, '<br>'); $('#jms-deva').classList.toggle('long', m.deva.length > 30);
   $('#jms-tr').textContent = m.tr !== m.deva && m.tr !== m.name ? m.tr : '';
-  $('#jms-ring').toggleAttribute('hidden', S.jm.mode !== 'tap'); $('#jms-cv').hidden = S.jm.mode === 'tap';
-  $('#jms-hint').textContent = S.jm.mode === 'slide' ? 'Pull the beads down with your thumb' : S.jm.mode === 'tap' ? 'Tap anywhere to count' : S.jm.mode === 'chant' ? 'Chant along · each repetition moves one bead' : 'Counting by itself · tap ⏸ to pause';
-  $('#jms-pause').hidden = !['auto', 'chant'].includes(S.jm.mode); $('#jms-pause').textContent = '⏸';
+  $('#jms-ring').toggleAttribute('hidden', S.jm.mode !== 'tap' && S.jm.mode !== 'along'); $('#jms-cv').hidden = S.jm.mode === 'tap' || S.jm.mode === 'along';
+  if (S.jm.mode !== 'along') $('#jms-hint').textContent = S.jm.mode === 'slide' ? 'Pull the beads down with your thumb' : S.jm.mode === 'tap' ? 'Tap anywhere to count' : S.jm.mode === 'chant' ? 'Chant along · each repetition moves one bead' : 'Counting by itself · tap ⏸ to pause';
+  $('#jms-pause').hidden = !['auto', 'chant', 'along'].includes(S.jm.mode); $('#jms-pause').textContent = '⏸';
+  if (S.jm.mode === 'along' && !japAlongStart()){ S.jm.mode = 'tap'; toast('Choose what to count along with under Settings & your own mantra', 4500); }
   if (S.jm.mode === 'chant'){ const a = S.japAudio ||= new Audio(); a.src = S.japRecUrl[m.id]; a.currentTime = 0; a.play().catch(() => toast('Tap ▶ to start the chant')); japChantLoop(); }
   wakeOn(); const bg = japOpt('bg', ''); if (bg && !S.music) startMusic(bg, true);
   japRing(); japResize(); japUpdate(); chime(256, 3.5, 0.14);
@@ -3181,7 +3222,7 @@ function japUpdate(){
   $('#jms-count').textContent = `${j.local} / ${j.size}`;
   $('#jms-mala').textContent = `Round ${Math.floor((j.total - (j.local === j.size ? 1 : 0)) / j.size) + 1}${j.target > j.size ? ` of ${j.target / j.size}` : ''}`;
   $('#jms-today').textContent = `Today ${japToday(curProfile()).toLocaleString()} of ${j.target.toLocaleString()}`;
-  if (j.mode === 'tap'){ document.querySelectorAll('#jms-ring circle[data-i]').forEach(c => c.classList.toggle('on', Number(c.dataset.i) < j.local)); $('#jms-ringn').textContent = j.local; $('#jms-ringm').textContent = 'of ' + j.size; }
+  if (j.mode === 'tap' || j.mode === 'along'){ document.querySelectorAll('#jms-ring circle[data-i]').forEach(c => c.classList.toggle('on', Number(c.dataset.i) < j.local)); $('#jms-ringn').textContent = j.local; $('#jms-ringm').textContent = 'of ' + j.size; }
   $('#jms-undo').disabled = !j.hist.length;
 }
 function beadClick(style){
@@ -3200,6 +3241,29 @@ async function japRecScan(){ try { const keys = await idbReq('meta', 'readonly',
 async function japRecUrl(id){ if (S.japRecUrl[id]) return S.japRecUrl[id]; const r = await idbGet('meta', 'japrec_' + id).catch(() => null); if (!r?.blob) return null; return S.japRecUrl[id] = await voiceUrl('jap_' + id + '_' + (r.at || 0), r.blob, 0.7); }
 async function japRecSave(id, blob, secs){ await idbPut('meta', 'japrec_' + id, { blob, secs, at: Date.now() }); delete S.japRecUrl[id]; S.japRecs.add(id); await japRecUrl(id); }
 async function japRecDelete(id){ await idbDel('meta', 'japrec_' + id).catch(() => {}); delete S.japRecUrl[id]; S.japRecs.delete(id); }
+/* a library file (this phone or Drive) or a web link becomes the mantra's chant clip; copied into the app */
+async function japClipFromItem(it){
+  let blob = null;
+  if (it.type === 'local') blob = await idbGet('files', it.id).catch(() => null);
+  else if (it.type === 'youtube') throw new Error('YouTube videos can\'t be used as a clip. Use "Count along" for them.');
+  else { blob = await idbGet('files', copyKey(it.id)).catch(() => null);
+    if (!blob){ if (S.offline || navigator.onLine === false) throw new Error('Connect to the internet to copy it from Drive.'); if (!tokenValid()) throw new Error('Sign in to Google first, then try again.');
+      const r = await api(`${API}/files/${encodeURIComponent(it.id)}?alt=media&supportsAllDrives=true`); blob = await r.blob(); } }
+  if (!blob) throw new Error('That file isn\'t available on this phone.');
+  return blob;
+}
+async function japClipFromUrl(u){
+  if (!/^https:\/\//i.test(u)) throw new Error('Use a link that starts with https://');
+  let r; try { r = await fetch(u, { mode: 'cors' }); } catch { throw new Error('That site doesn\'t allow apps to copy its audio (CORS). A file in your own GitHub Pages site or Drive works.'); }
+  if (!r.ok) throw new Error('The link answered ' + r.status);
+  const b = await r.blob(); if (!/^audio|^video|octet/.test(b.type || 'audio')) throw new Error('That link isn\'t an audio file.'); return b;
+}
+async function japClipSave(blob, label){
+  const secs = await new Promise(res => { const a = new Audio(), u = URL.createObjectURL(blob); a.preload = 'metadata'; a.onloadedmetadata = () => { res(a.duration); URL.revokeObjectURL(u); }; a.onerror = () => res(0); a.src = u; });
+  if (!secs) throw new Error('That audio couldn\'t be played here.');
+  await japRecSave(japMantra(curProfile()).id, blob, secs);
+  toast(`${label} · ${secs.toFixed(1)} s per repetition${secs > 30 ? '. That\'s long: each play counts as one bead. For a long recording, "Count along" fits better.' : ''}`, 5000);
+}
 function japRecUI(m){
   const has = S.japRecs.has(m.id), r = S.japRecording;
   return `<div class="japrec"><p style="margin:.7rem 0 .3rem"><b>Your chant of ${esc(m.name)}</b> <span class="mute">· for 🎙 Chant mode</span></p>
@@ -3207,6 +3271,10 @@ function japRecUI(m){
       <p class="mute" style="font-size:.82rem;margin:.3rem 0 0">Chant the mantra once, at the pace you like, then tap Stop. Leave a short breath at the end; that's the gap before the next bead.</p>`
     : `<div class="row" style="flex-wrap:wrap">${has ? `<button class="btn sm" data-act="japrecplay">▶ Listen</button>` : ''}<button class="btn sm ${has ? '' : 'pri'}" data-act="japrecstart">🎙 ${has ? 'Record again' : 'Record it'}</button>
       <button class="btn sm" data-act="japrecpick">Use an audio file…</button><input type="file" accept="audio/*" id="japrecfile" hidden>${has ? '<button class="btn sm danger" data-act="japrecdel">Delete</button>' : ''}</div>
+      <details class="japclip"><summary>Or use a clip from your library or a web link</summary>
+        <label class="medsel">From your library<select id="japclipitem"><option value="">Choose a file…</option>${[...(S.cfg?.items || []), ...(S.dev || [])].filter(it => it.num != null && it.type !== 'youtube' && (it.type === 'local' || !it.missing)).map(it => `<option value="${esc(String(it.num))}">${esc(numLabel(it.num))} · ${esc(it.title)}</option>`).join('')}</select></label>
+        <div class="row" style="margin-top:.4rem"><input id="japclipurl" placeholder="https://… link to one repetition (mp3, m4a, wav)" aria-label="Web link" style="flex:1;min-width:12rem"><button class="btn sm" data-act="japclipurl">Use link</button></div>
+        <p class="mute" style="font-size:.78rem;margin:.3rem 0 0">The clip should hold one repetition. It's copied into the app, so it then works offline. Many sites block copying; a file in your Drive folder or your own GitHub Pages site works.</p></details>
       <p class="mute" style="font-size:.82rem;margin:.3rem 0 0">${has ? 'Saved on this device. In 🎙 Chant mode it plays on repeat and each repetition moves one bead.' : 'Record one repetition (or pick a file with a single repetition). Kept on this device only.'}</p>${has ? voiceDepthUI() : ''}`}</div>`;
 }
 async function japRecStartRec(){
@@ -3228,6 +3296,41 @@ function japRecStop(save){
     render(); };
   try { r.rec.stop(); } catch { r.stream.getTracks().forEach(t => t.stop()); render(); }
 }
+/* Count along: a long recording plays (online chant, Drive, this phone or YouTube). The first few taps at
+   the end of each repetition teach the pace; then beads move by themselves while the audio plays. A tap any
+   time counts that bead and re-syncs; the count pauses whenever the audio pauses. */
+const japAlongSrc = mid => japOpt('along_' + mid, '');
+function japAlongSources(){
+  const items = [...(S.cfg?.items || []), ...(S.dev || [])].filter(it => it.num != null && (it.type === 'local' || it.type === 'youtube' || !it.missing));
+  return [...NETSOUNDS.filter(x => x.cat === 'chant').map(x => ({ v: x.k, l: '🌐 ' + x.name + ' (online)' })), ...items.map(it => ({ v: 'item:' + it.num, l: numLabel(it.num) + ' · ' + it.title }))];
+}
+function alongPlaying(){ const j = S.jm; if (!j?.along) return false; return j.along.net ? !S.netEl?.paused : !isPaused(); }
+function japAlongStart(){
+  const j = S.jm, src = japAlongSrc(j.m.id); if (!src){ return false; }
+  j.along = { taps: [], iv: 0, next: 0, net: src.startsWith('net:'), pausedSince: 0 };
+  if (j.along.net){ const x = netDef(src); const el = S.netEl ||= new Audio(); el.loop = true; netAudio(x, el); el.play().catch(() => toast('Tap ▶ to start the chant')); }
+  else { const it = itemByNum(src.slice(5)); if (!it){ toast('That recording isn\'t in your library any more'); return false; } playQueue([it.num], 'Count along'); j.along.started = true; }
+  japAlongHint(); clearInterval(S.alongT); S.alongT = setInterval(japAlongTick, 150); return true;
+}
+function japAlongHint(){ const a = S.jm?.along; if (!a) return; const n = a.taps.length;
+  $('#jms-hint').textContent = a.iv ? `Counting along · ${a.iv.toFixed(1)} s per repetition · tap to re-sync` : n === 0 ? 'Tap the beads each time a repetition ends' : `Learning the pace… tap ${Math.max(1, 3 - n)} more ${3 - n === 1 ? 'time' : 'times'}`; }
+function japAlongTap(){
+  const j = S.jm, a = j?.along; if (!a || j.turning) return; const now = Date.now();
+  if (a.taps.length && now - a.taps.at(-1) < 900) return;   // ignore a double tap
+  a.taps.push(now); if (a.taps.length > 6) a.taps.shift();
+  if (a.iv){ const d = now - (a.next - a.iv * 1000); if (d > a.iv * 650 && d < a.iv * 1350) a.iv = a.iv * 0.7 + (d / 1000) * 0.3; }   // smooth the pace toward the tap
+  else if (a.taps.length >= 3){ const ds = a.taps.slice(1).map((t, i) => t - a.taps[i]); a.iv = ds.reduce((x, y) => x + y, 0) / ds.length / 1000; }
+  a.next = now + (a.iv || 0) * 1000;
+  japCount(); japAlongHint();
+}
+function japAlongTick(){
+  const j = S.jm, a = j?.along; if (!a){ clearInterval(S.alongT); return; }
+  const now = Date.now(), playing = alongPlaying() && !j.paused;
+  if (!playing){ if (!a.pausedSince) a.pausedSince = now; return; }
+  if (a.pausedSince){ if (a.next) a.next += now - a.pausedSince; a.pausedSince = 0; }
+  if (a.iv && a.next && now >= a.next && !j.turning){ a.next = Math.max(a.next + a.iv * 1000, now + a.iv * 500); japCount(); }   // no burst after a pause or the mala turn
+}
+function japAlongStop(){ clearInterval(S.alongT); const a = S.jm?.along; if (!a) return; if (a.net){ S.netEl?.pause(); } else if (a.started){ try { mediaPause(); } catch {} } }
 function japChantLoop(){
   const j = S.jm; if (!j || j.mode !== 'chant') return;
   const a = S.japAudio; if (!a) return;
@@ -3239,9 +3342,9 @@ function japCount(){
   const j = S.jm; if (!j || j.turning) return;
   j.total++; j.local++; j.hist.push(1);
   if (j.click) beadClick(j.beads); try { navigator.vibrate?.(12); } catch {}
-  if (j.mode !== 'chant' && japOpt('speak', '0') === '1') japChant(j.m);
+  if (j.mode !== 'chant' && j.mode !== 'along' && japOpt('speak', '0') === '1') japChant(j.m);
   store.set('fp_japcur_' + S.profileId, JSON.stringify({ mid: j.m.id, total: j.total, size: j.size, elapsed: j.elapsed + (Date.now() - j.t0), day: localKey(new Date()) }));
-  if (j.mode === 'tap'){ const st = $('#jms-stage'); st.classList.remove('pulse'); void st.offsetWidth; st.classList.add('pulse'); }
+  if (j.mode === 'tap' || j.mode === 'along'){ const st = $('#jms-stage'); st.classList.remove('pulse'); void st.offsetWidth; st.classList.add('pulse'); }
   if (j.local >= j.size) japMalaDone(); else japUpdate();
 }
 function japMalaDone(){
@@ -3295,9 +3398,10 @@ function japDraw(){
 (function japPointer(){
   let down = null;
   document.addEventListener('pointerdown', e => {
-    const st = e.target.closest?.('#jms-stage'); if (!st || !S.jm || S.jm.turning || S.jm.mode === 'auto' || S.jm.mode === 'chant') return;
+    const st = e.target.closest?.('#jms-stage'); if (!st || !S.jm || S.jm.turning || S.jm.mode === 'auto' || S.jm.mode === 'chant') return;   // along handled below
     e.preventDefault(); st.setPointerCapture?.(e.pointerId); down = { y: e.clientY, x: e.clientX, last: e.clientY, moved: 0, id: e.pointerId };
     if (S.jm.mode === 'tap'){ japCount(); down = null; }
+    else if (S.jm.mode === 'along'){ japAlongTap(); down = null; }
   });
   document.addEventListener('pointermove', e => {
     if (!down || e.pointerId !== down.id || !S.jm) return; const j = S.jm, cv = $('#jms-cv'), sp = Math.min(cv.clientWidth * 0.17, cv.clientHeight * 0.085);
@@ -3318,7 +3422,7 @@ function japSaveCur(c){
   store.set('fp_japcur_' + S.profileId, null); japFlushTotals();
 }
 function japEnd(){
-  const j = S.jm; if (!j) return; clearTimeout(j.autoT); if (S.japAudio){ S.japAudio.onended = null; S.japAudio.pause(); } cancelAnimationFrame(j.raf); try { speechSynthesis.cancel(); } catch {}
+  const j = S.jm; if (!j) return; clearTimeout(j.autoT); japAlongStop(); if (S.japAudio){ S.japAudio.onended = null; S.japAudio.pause(); } cancelAnimationFrame(j.raf); try { speechSynthesis.cancel(); } catch {}
   const elapsed = j.elapsed + (Date.now() - j.t0), total = j.total;
   if (!total){ japClose(); return; }
   if (!confirm(`End this jap? ${total} counted.`)) return;
@@ -3329,12 +3433,12 @@ function japEnd(){
   $('.jms-main').hidden = true; $('#jms-done').hidden = false;
   $('#jms-sum').innerHTML = `<b>${total.toLocaleString()}</b> jap${total >= j.size ? ` · ${Math.floor(total / j.size)} ${Math.floor(total / j.size) === 1 ? 'round' : 'rounds'}${total % j.size ? ` + ${total % j.size}` : ''}` : ''} · <b>${Math.max(1, Math.round(elapsed / 60000))}</b> min<br><span style="opacity:.75">${esc(j.m.name)} · lifetime ${japLifetime(p, j.m.id).toLocaleString()}${japStreak(p) > 1 ? ` · ${japStreak(p)}-day streak 🔥` : ''}</span>`;
 }
-function japClose(){ const j = S.jm; if (j){ clearTimeout(j.autoT); cancelAnimationFrame(j.raf); } if (S.japAudio){ S.japAudio.onended = null; S.japAudio.pause(); } $('#jms').hidden = true; document.body.style.overflow = ''; S.jm = null; wakeOff(); try { speechSynthesis.cancel(); } catch {} if (S.music?.withBreath) stopMusic(); render(); }
+function japClose(){ const j = S.jm; if (j){ clearTimeout(j.autoT); cancelAnimationFrame(j.raf); japAlongStop(); } if (S.japAudio){ S.japAudio.onended = null; S.japAudio.pause(); } $('#jms').hidden = true; document.body.style.overflow = ''; S.jm = null; wakeOff(); try { speechSynthesis.cancel(); } catch {} if (S.music?.withBreath) stopMusic(); render(); }
 document.addEventListener('keydown', e => { const j = S.jm; if (!j || j.done || $('#jms').hidden) return;
-  if ((e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.target.closest?.('button')){ e.preventDefault(); if (j.mode !== 'auto' && j.mode !== 'chant'){ japCount(); japAnimTo(j.local >= j.size ? j.size : j.local); } }
+  if ((e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.target.closest?.('button')){ e.preventDefault(); if (j.mode === 'along'){ japAlongTap(); } else if (j.mode !== 'auto' && j.mode !== 'chant'){ japCount(); japAnimTo(j.local >= j.size ? j.size : j.local); } }
   else if (e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))){ e.preventDefault(); japUndo(); }
   else if (e.key === 'Escape') japEnd(); });
-document.addEventListener('visibilitychange', () => { const j = S.jm; if (!j || j.done) return; if (document.hidden){ j.elapsed += Date.now() - j.t0; j.t0 = Date.now(); } else { j.t0 = Date.now(); if (j.mode !== 'tap') japResize(); } });
+document.addEventListener('visibilitychange', () => { const j = S.jm; if (!j || j.done) return; if (document.hidden){ j.elapsed += Date.now() - j.t0; j.t0 = Date.now(); } else { j.t0 = Date.now(); if (j.mode !== 'tap' && j.mode !== 'along') japResize(); } });
 /* =================== MUSIC & SOUNDS ===================
    Built-in: generated in the app (no files, no internet). Your music: Drive or device files marked
    "background music" in Library. Both go through one volume control and can play under a session. */
@@ -3528,10 +3632,35 @@ async function playTrack(i){
   el.play().catch(() => {});
   S.music.name = it.title; renderMusicChip(); if (S.tab === 'breathe') render();
 }
+/* Online recordings (streamed from Freesound; need internet). Real instruments and voices, free licences.
+   The -hq preview is tried first and the -lq one if it fails. Short recordings loop. */
+const NET_BASE = 'https://cdn.freesound.org/previews/';
+const NETSOUNDS = [
+  { k: 'net:bowl-big', name: 'Big singing bowl', d: 'Tibetan bowl, 30 cm · 43 s, loops', cat: 'bowl', id: 116315, u: 2061858, by: 'Garuda1982', lic: 'CC0' },
+  { k: 'net:bowl-small', name: 'Small singing bowl', d: 'One clear strike · 1:24', cat: 'bowl', id: 122650, u: 649468, by: 'juskiddink', lic: 'CC BY 4.0' },
+  { k: 'net:bowl-crystal', name: 'Crystal bowl drone', d: 'Quartz bowl, deep drone · 3:47', cat: 'bowl', id: 129219, u: 649468, by: 'juskiddink', lic: 'CC BY 4.0' },
+  { k: 'net:bowl-longplayer', name: 'Lighthouse singing bowls', d: 'Many bowls, slowly changing · 2:48', cat: 'bowl', id: 697041, u: 847303, by: 'Headphaze', lic: 'CC0' },
+  { k: 'net:om', name: 'Om chant', d: 'Deep male voice · 1:26, loops', cat: 'chant', id: 565834, u: 2019171, by: 'BaDoink', lic: 'CC0' },
+  { k: 'net:tibetan', name: 'Tibetan overtone chant', d: 'Very deep monk-style chant · 23 s, loops', cat: 'chant', id: 15488, u: 45941, by: 'djgriffin', lic: 'CC BY-NC 4.0' },
+  { k: 'net:tanpura', name: 'Acoustic tanpura', d: 'Real tanpura, Pa-Sa · 2:13, loops', cat: 'drone', id: 153262, u: 1859932, by: 'sankalp', lic: 'CC0' },
+  { k: 'net:tanpura-c', name: 'Electronic tanpura in C', d: 'Steady drone · 4:39, loops', cat: 'drone', id: 155497, u: 1859932, by: 'sankalp', lic: 'CC BY 4.0' },
+  { k: 'net:rain', name: 'Gentle rain, distant thunder', d: 'Field recording · 19 min', cat: 'nature', id: 237213, u: 985466, by: 'Sclolex', lic: 'CC0' },
+  { k: 'net:dawn', name: 'Blackbirds at dawn', d: 'Dawn chorus · 4:51, loops', cat: 'nature', id: 341675, u: 1149179, by: 'squashy555', lic: 'CC0' }
+];
+const netDef = k => NETSOUNDS.find(x => x.k === k);
+const netUrl = (x, q = 'hq') => `${NET_BASE}${Math.floor(x.id / 1000)}/${x.id}_${x.u}-${q}.mp3`;
+const netPage = x => `https://freesound.org/s/${x.id}/`;
+function netAudio(x, el){ el.src = netUrl(x, 'hq'); el.onerror = () => { if (el.src.includes('-hq.')){ el.src = netUrl(x, 'lq'); el.play().catch(() => {}); } else toast('Couldn\'t load "' + x.name + '". Check the internet connection.'); }; return el; }
+const NET_CATS = [['bowl', 'Singing bowls'], ['chant', 'Chanting'], ['drone', 'Tanpura'], ['nature', 'Nature']];
 function startMusic(k, withBreath = false){
   stopMusic(true);
   if (!ac()) return toast('This browser can\'t play generated sound', 4000);
-  if (k === 'tracks' || k.startsWith('track:')){
+  if (k.startsWith('net:')){
+    const x = netDef(k); if (!x) return;
+    if (S.offline || navigator.onLine === false) return toast('Online sounds need an internet connection', 4000);
+    const el = S.netEl ||= new Audio(); el.loop = true; el.volume = Math.min(1, musicVol() * 1.4); netAudio(x, el); el.play().catch(() => toast('Tap ▶ again to start the sound'));
+    S.music = { k, name: x.name, net: true, withBreath };
+  } else if (k === 'tracks' || k.startsWith('track:')){
     let list = musicTracks().filter(trackPlayable);
     if (!list.length) return toast(S.offline ? 'None of your music is saved on this device' : 'No music yet — mark files in Library (⋯ → Use as background music)', 5000);
     let i = 0;
@@ -3551,7 +3680,7 @@ function startMusic(k, withBreath = false){
 }
 function stopMusic(quiet){
   const m = S.music; if (!m) return;
-  m.node?.stop(); if (m.k === 'tracks'){ const el = $('#bgm'); el.pause(); el.removeAttribute('src'); el.load(); }
+  m.node?.stop(); if (m.net && S.netEl){ S.netEl.pause(); S.netEl.removeAttribute('src'); S.netEl.load(); } if (m.k === 'tracks'){ const el = $('#bgm'); el.pause(); el.removeAttribute('src'); el.load(); }
   S.music = null; clearTimeout(S.sleepT); clearInterval(S.rotT); renderMusicChip();
   if (!quiet && S.tab === 'breathe') render();
 }
@@ -3580,6 +3709,10 @@ function viewMusic(p){
     <div class="volrow"><label for="musicvol" class="mute" style="font-size:.88rem">Volume</label><input type="range" id="musicvol" min="0.05" max="1" step="0.05" value="${musicVol()}">
       <label class="mute" style="font-size:.88rem">Stop after <select id="musicsleep">${[[0, 'Never'], [10, '10 min'], [20, '20 min'], [30, '30 min'], [45, '45 min'], [60, '1 hour']].map(([v, l]) => `<option value="${v}" ${Number(store.get('fp_musicsleep') || 0) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       ${cur ? '<button class="btn" data-act="musicstop">■ Stop</button>' : ''}</div>
+    <h3 style="margin:1rem 0 .2rem;font-size:1rem">Online recordings <span class="mute" style="font-weight:400;font-size:.82rem">· need internet</span></h3>
+    <p class="mute" style="font-size:.86rem;margin:0">Real bowls, voices and instruments, streamed when you're online. Free recordings shared on Freesound.</p>
+    ${NET_CATS.map(([c, l]) => `<div class="netcat">${l}</div><div class="sndgrid" role="group" aria-label="${l}">${NETSOUNDS.filter(x => x.cat === c).map(x => `<button data-act="snd" data-k="${x.k}" aria-pressed="${cur?.k === x.k}"><b>${cur?.k === x.k ? '♪ ' : ''}${x.name}</b><small>${x.d}</small></button>`).join('')}</div>`).join('')}
+    <details class="netcredits"><summary>Credits & licences</summary><ul class="steps">${NETSOUNDS.map(x => `<li>${x.name}: <a href="${netPage(x)}" target="_blank" rel="noopener">${x.by}</a> · ${x.lic}</li>`).join('')}</ul></details>
     <h3 style="margin:1rem 0 .3rem;font-size:1rem">Your music</h3>
     ${tr.length ? `<ul class="list">${tr.map(it => `<li><span class="num">${esc(String(it.num))}</span><span class="t">${cur?.k === 'tracks' && cur.list[cur.i] === it ? '♪ ' : ''}${esc(it.title)}${hasCopy(it) || it.type === 'local' ? ' <span class="src offl">offline ✓</span>' : ''}</span><button class="btn sm" data-act="trackplay" data-ref="${esc(refOf(it))}" ${trackPlayable(it) ? '' : 'disabled'} aria-label="Play ${esc(it.title)} as background music">▶</button></li>`).join('')}</ul>
       <div class="row" style="margin-top:.5rem"><button class="btn" data-act="snd" data-k="tracks">▶ Play all</button><label class="cb"><input type="checkbox" id="musicshuffle" ${S.musicShuffle ? 'checked' : ''}> Shuffle</label>${cur?.k === 'tracks' ? '<button class="btn" data-act="tracknext">Next track ⏭</button>' : ''}</div>`
@@ -4079,7 +4212,7 @@ async function jImport(file){
 function relAgo(ms){ const d = Math.floor((Date.now() - ms) / 864e5); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; }
 function viewJournal(p){
   setTimeout(fillJournal);
-  return `<div id="jbody"><div class="card"><p class="mute">Opening your journal…</p></div></div><div id="jsec"></div>`;
+  return `<div id="jbody"><div class="card"><p class="mute">Opening your journal…</p></div></div><div id="jsec"></div><div id="jtrcard">${trCard()}</div>`;
 }
 function jUnlockCard(sec){
   return `<div class="card jlock"><h2>🔒 Journal locked</h2>
@@ -4121,10 +4254,11 @@ async function fillJournal(){
   const minutes = sess.reduce((a, x) => a + (x.heard || 0), 0) / 60;
   const week = on.weekly && dt.getDay() === 0 ? jWeekly(d, p) : '';
   // one diary per day, the same in the morning and the evening; older "morning pages" notes stay readable
-  const diary = `<div class="card jsect jdiary"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Dear diary</h2><button class="btn sm" data-act="jfull" aria-label="Write full screen">Full screen</button></div>
+  const diary = `<div class="card jsect jdiary"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Dear diary</h2><span class="row" style="gap:.35rem"><button class="btn sm" data-act="trday" aria-label="Translate this day to Marathi on this phone">मराठी</button><button class="btn sm" data-act="jfull" aria-label="Write full screen">Full screen</button></span></div>
+      <p class="mute trstatus" id="trstatus" hidden aria-live="polite"></p>
       ${e.mtext ? `<div class="jmnote"><span class="mute">Morning note</span><p>${esc(e.mtext)}</p></div>` : ''}
       <label class="vh" for="jtext">Dear diary</label><textarea id="jtext" placeholder="${mode === 'morning' ? 'What\'s on your mind this morning?' : 'Write about your day…'}"></textarea>
-      <div class="jphotos" id="jphotos"></div><div class="row"><button class="btn sm" data-act="jaddphoto">📷 Add a photo</button></div></div>`;
+      <div class="jphotos" id="jphotos"></div><div class="row"><button class="btn sm" data-act="jaddphoto">📷 Add a photo</button></div>${trPanel(d, e)}</div>`;
   const nEntries = Object.entries(S.jData.days).filter(jLive).length;
   body.innerHTML = `<div class="card jhead"><div class="jnav"><button class="btn sm" data-act="jday" data-k="-1" aria-label="Previous day">‹</button><span class="day">${dt.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: dt.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined })}</span><button class="btn sm" data-act="jday" data-k="1" aria-label="Next day" ${d >= today ? 'disabled' : ''}>›</button></div>
     <div class="row" style="justify-content:space-between;margin-top:.5rem"><span class="mute" style="font-size:.85rem">${p.name}${sec ? ' · 🔐' : ''}${streak > 1 ? ` · <span class="ok">${streak}-day streak</span>` : ''}</span>
@@ -4202,6 +4336,84 @@ function fillJList(){
   const hay = v => [v.text, v.mtext, v.word, v.aim, v.intent, v.challenge, v.letgo, v.weekq, ...(v.grateful || []), ...(v.extra || []).map(x => x.t)].filter(Boolean).join(' ').toLowerCase();
   const days = Object.entries(data.days).filter(jLive).filter(([k, v]) => k !== d && (!q || hay(v).includes(q) || k.includes(q))).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 60);
   ul.innerHTML = days.map(([k, v]) => `<li data-act="jgo" data-d="${k}" tabindex="0" role="button"><span class="t"><b>${new Date(k + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</b>${v.photos?.length ? ` <span class="mute">· 📷 ${v.photos.length}</span>` : ''}<span class="snip">${v.mood ? (J_MOODS.find(m => m[0] === v.mood)?.[1] || '') + (v.word ? ' · ' + esc(v.word) : '') + ' — ' : v.word ? esc(v.word) + ' — ' : ''}${esc((v.text || v.mtext || (v.grateful || []).filter(Boolean).join(', ') || (v.aim || v.intent ? 'Intention: ' + (v.aim || v.intent) : '') || v.challenge || v.weekq || '').slice(0, 140) || (v.photos?.length ? '(photos)' : ''))}</span></span></li>`).join('') || `<li class="mute">${q ? 'Nothing matches.' : 'Your past entries will show here.'}</li>`;
+}
+/* =================== PRIVATE TRANSLATION (on this device) ===================
+   English → Marathi with a translation model that runs inside the app (Transformers.js, WebAssembly).
+   Only the model is downloaded, once; journal text never leaves the phone. Translations are saved in the
+   day's entry (day.tr.mr), so they are encrypted and synced with the journal like everything else. */
+const TR_LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
+const TR_MODELS = [
+  { k: 'opus', id: 'fintutto/opus-mt-en-mr', name: 'Small · OPUS-MT English→Marathi', size: 'about 100–150 MB (estimate)', note: 'Quick. Basic quality: the meaning comes through, the wording can be stiff.' },
+  { k: 'nllb', id: 'Xenova/nllb-200-distilled-600M', name: 'Large · NLLB-200 (600M)', size: 'about 900 MB', note: 'Better quality. May be too heavy for an iPhone; better on an iPad or computer.', src: 'eng_Latn', tgt: 'mar_Deva' }
+];
+function trModel(){ let c = null; try { c = JSON.parse(store.get('fp_trmodel') || 'null'); } catch {} if (c?.k === 'custom') return { ...c, id: c.id || '', name: c.id ? 'Custom · ' + c.id : 'Custom model', size: 'your own model' }; return TR_MODELS.find(m => m.k === c?.k) || TR_MODELS[0]; }
+const trKey = c => c.id + '|' + (c.host || '');
+const trReady = c => store.get('fp_trready_' + trKey(c)) === '1';
+async function trLib(){ return S.trLibMod ||= await import(TR_LIB); }
+async function trPipe(onProg){
+  const c = trModel(), key = trKey(c);
+  if (!c.id) throw new Error('Enter the custom model\'s name first.');
+  if (S.trPipe && S.trPipeKey === key) return S.trPipe;
+  if (!trReady(c) && navigator.onLine === false) throw new Error('Download the model once while you are online (Wi-Fi is best).');
+  const T = await trLib();
+  T.env.allowLocalModels = false; T.env.useBrowserCache = true;
+  if (c.host){ T.env.remoteHost = c.host.replace(/\/?$/, '/'); T.env.remotePathTemplate = '{model}/'; }
+  else { T.env.remoteHost = 'https://huggingface.co/'; T.env.remotePathTemplate = '{model}/resolve/{revision}/'; }
+  const files = {};
+  const prog = p => { if (p.status === 'progress' && p.file){ files[p.file] = [p.loaded || 0, p.total || 0]; const v = Object.values(files), l = v.reduce((a, x) => a + x[0], 0), t = v.reduce((a, x) => a + x[1], 0); onProg?.(`Downloading the model · ${(l / 1e6).toFixed(0)} of ${(t / 1e6).toFixed(0)} MB`); } else if (p.status === 'ready') onProg?.('Preparing…'); };
+  let pipe; try { pipe = await T.pipeline('translation', c.id, { dtype: 'q8', device: 'wasm', progress_callback: prog }); }
+  catch (e){ if (c.k !== 'custom') throw e; pipe = await T.pipeline('translation', c.id, { dtype: 'fp32', device: 'wasm', progress_callback: prog }); }
+  S.trPipe = pipe; S.trPipeKey = key; store.set('fp_trready_' + key, '1'); return pipe;
+}
+function trChunks(text){
+  // keep paragraphs; split long ones into sentences of a manageable length
+  return text.split(/\n/).map(par => { if (par.trim().length < 280) return [par]; const out = []; let cur = ''; for (const sn of par.match(/[^.!?।]+[.!?।]*\s*/g) || [par]){ if ((cur + sn).length > 280 && cur){ out.push(cur); cur = ''; } cur += sn; } if (cur) out.push(cur); return out; });
+}
+async function trText(text, onProg, done = { n: 0, of: 1 }){
+  const pipe = await trPipe(onProg), c = trModel(), pars = trChunks(text), res = [];
+  for (const par of pars){ const parts = [];
+    for (const ch of par){ if (!ch.trim()){ parts.push(ch); continue; } done.n++; onProg?.(`Translating ${done.n} of ${done.of}…`); await new Promise(r => setTimeout(r, 20));
+      const r = await pipe(ch.trim(), { ...(c.src ? { src_lang: c.src, tgt_lang: c.tgt } : {}), max_new_tokens: 512 }); parts.push((Array.isArray(r) ? r[0] : r)?.translation_text || ''); }
+    res.push(parts.join(' ')); }
+  return res.join('\n');
+}
+const TR_FIELDS = [['aim', 'आजचा संकल्प'], ['word', 'एक शब्द'], ['grateful', 'कृतज्ञ'], ['text', 'प्रिय डायरी'], ['mtext', 'सकाळची नोंद'], ['challenge', 'आव्हान'], ['letgo', 'सोडून दिले'], ['intent', 'उद्याचा संकल्प'], ['weekq', 'पुढच्या आठवड्यात']];
+const trSource = e => JSON.stringify(TR_FIELDS.map(([k]) => e[k] || ''));
+async function trDay(d){
+  const e = jDay(d), st = $('#trstatus'), say = t => { const el = $('#trstatus'); if (el) el.textContent = t; };
+  const todo = TR_FIELDS.filter(([k]) => Array.isArray(e[k]) ? e[k].some(x => String(x || '').trim()) : String(e[k] || '').trim());
+  if (!todo.length){ toast('Nothing written on this day yet'); return; }
+  if (S.trBusy) return; S.trBusy = true; if (st){ st.hidden = false; say('Starting…'); }
+  try {
+    const count = todo.reduce((a, [k]) => a + (Array.isArray(e[k]) ? e[k].filter(x => String(x || '').trim()).length : trChunks(e[k]).flat().filter(x => x.trim()).length), 0), prog = { n: 0, of: count }, out = {};
+    for (const [k] of todo) out[k] = Array.isArray(e[k]) ? await Promise.all([]).then(async () => { const a = []; for (const x of e[k]) a.push(String(x || '').trim() ? await trText(x, say, prog) : ''); return a; }) : await trText(e[k], say, prog);
+    const c = trModel();
+    await jSetField(d, { tr: { ...(jDay(d).tr || {}), mr: { f: out, model: c.name, at: Date.now(), src: trSource(e) } } });
+    S.trOpen = d; toast('Translated on this device'); fillJournal();
+  } catch (err){ say(''); toast('Translation didn\'t work: ' + (err?.message || err).toString().slice(0, 140), 6000); }
+  finally { S.trBusy = false; const el = $('#trstatus'); if (el) el.hidden = true; }
+}
+function trPanel(d, e){
+  const t = e.tr?.mr; if (!t) return '';
+  const stale = t.src !== trSource(e), when = new Date(t.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const body = TR_FIELDS.filter(([k]) => t.f[k] && (Array.isArray(t.f[k]) ? t.f[k].some(Boolean) : String(t.f[k]).trim())).map(([k, l]) => `<div class="trf"><b>${l}</b>${Array.isArray(t.f[k]) ? `<ul>${t.f[k].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(t.f[k])}</p>`}</div>`).join('');
+  return `<details class="trpanel" ${S.trOpen === d ? 'open' : ''} lang="mr"><summary>मराठी अनुवाद <span class="mute">· ${esc(t.model)} · ${when}</span>${stale ? ' <span class="warn">· the entry changed since</span>' : ''}</summary>${body}
+    <div class="row" style="margin-top:.5rem"><button class="btn sm" data-act="trday">↻ Translate again</button><button class="btn sm danger" data-act="trdel">Delete translation</button></div></details>`;
+}
+async function trRemove(c){
+  try { const cache = await caches.open('transformers-cache'); for (const r of await cache.keys()) if (r.url.includes('/' + c.id + '/')) await cache.delete(r); } catch {}
+  store.set('fp_trready_' + trKey(c), null); if (S.trPipeKey === trKey(c)){ S.trPipe = null; S.trPipeKey = null; }
+}
+function trCard(){
+  const c = trModel(), custom = (() => { try { const x = JSON.parse(store.get('fp_trmodel') || 'null'); return x?.k === 'custom' ? x : {}; } catch { return {}; } })();
+  return `<details class="card jsecd trcard" ${S.trCardOpen ? 'open' : ''}><summary><h2>मराठी translation</h2><span class="mute">${trReady(c) ? '✓ ready, works offline' : 'private, on this device'}</span></summary>
+    <p class="mute" style="font-size:.88rem">Translates a day's entry from English to Marathi <b>on this phone</b>. Only the translation model is downloaded, once; your journal is never sent anywhere. The translation is saved with the entry, encrypted like the rest of your journal.</p>
+    <div class="trmodels" role="radiogroup" aria-label="Translation model">${[...TR_MODELS, { k: 'custom', name: 'Custom model', size: 'your own model or server', note: 'A Transformers.js translation model by its Hugging Face name, or files you host yourself.' }].map(m => { const on = c.k === m.k, ready = m.k !== 'custom' && trReady(m);
+      return `<label class="${on ? 'on' : ''}"><input type="radio" name="trmodel" value="${m.k}" ${on ? 'checked' : ''} data-trmodel="${m.k}"><b>${m.name}</b><span>${m.size}${ready ? ' · <span class="ok">downloaded</span>' : ''}</span><span>${m.note}</span>${ready ? `<button type="button" class="btn sm" data-act="trremove" data-k="${m.k}">Remove from phone</button>` : ''}</label>`; }).join('')}</div>
+    ${c.k === 'custom' ? `<div class="afffields" style="margin-top:.6rem"><label>Model name<input id="trc-id" value="${esc(custom.id || '')}" placeholder="e.g. your-name/indictrans2-en-mr-onnx"></label><label>Your server (optional)<input id="trc-host" value="${esc(custom.host || '')}" placeholder="https://my-server.local/models/"></label><label>Source language code (optional)<input id="trc-src" value="${esc(custom.src || '')}" placeholder="eng_Latn"></label><label>Target language code (optional)<input id="trc-tgt" value="${esc(custom.tgt || '')}" placeholder="mar_Deva"></label></div>
+      <p class="mute" style="font-size:.8rem;margin:.3rem 0 0">With your own server, the app loads <code>server/model-name/</code>config.json, tokenizer files and <code>onnx/</code>. The server must allow requests from this app's address (CORS).</p>` : ''}
+    <div class="row" style="margin-top:.7rem">${trReady(c) ? '<span class="ok">✓ This model is on your phone.</span>' : `<button class="btn pri" data-act="trprep">⬇ Download ${c.k === 'custom' ? 'this model' : c.size.split(' (')[0]} now</button>`}<span class="mute" id="trprep" style="font-size:.85rem"></span></div>
+    <p class="mute" style="font-size:.8rem;margin:.5rem 0 0">Use Wi-Fi for the download. Translated text is a reading aid; check anything important against your original.</p></details>`;
 }
 async function renderJSec(){
   const box = $('#jsec'); if (!box || S.tab !== 'journal') return;
@@ -6371,6 +6583,10 @@ document.addEventListener('click', async e => {
     case 'jcal': { const [yy, mm] = (S.jCal || (S.jDate || localKey(new Date())).slice(0, 7)).split('-').map(Number), x = new Date(yy, mm - 1 + Number(b.dataset.k), 1); S.jCal = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; fillJournal(); break; }
     case 'jprompt': S.jPromptN = (S.jPromptN || 0) + 1; fillJournal(); break;
     case 'juseprompt': { const ta = $('#jtext'), pr = $('#jprompt')?.textContent || ''; if (ta){ ta.value = (ta.value ? ta.value + '\n\n' : '') + pr + '\n'; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); ta.scrollIntoView({ block: 'center' }); } break; }
+    case 'trday': trDay(S.jDate || localKey(new Date())); break;
+    case 'trdel': { const d = S.jDate || localKey(new Date()), tr = { ...(jDay(d).tr || {}) }; delete tr.mr; await jSetField(d, { tr: Object.keys(tr).length ? tr : null }); fillJournal(); break; }
+    case 'trprep': { const el = $('#trprep'); b.disabled = true; try { await trPipe(t => { if (el) el.textContent = t; }); toast('Translation model ready. It now works offline.'); } catch (err){ toast('Couldn\'t get the model: ' + String(err?.message || err).slice(0, 140), 6000); } $('#jtrcard') && ($('#jtrcard').innerHTML = trCard()); break; }
+    case 'trremove': { const m = TR_MODELS.find(x => x.k === b.dataset.k); if (m && confirm(`Remove ${m.name} from this phone? Saved translations stay.`)){ await trRemove(m); $('#jtrcard').innerHTML = trCard(); toast('Removed'); } break; }
     case 'jfull': { const ta = $('#jtext'); if (!ta) break; document.body.classList.add('jfs'); $('#jfsbox').hidden = false; const f = $('#jfstext'); f.value = ta.value; f.focus(); break; }
     case 'jfulldone': { const f = $('#jfstext'), ta = $('#jtext'); if (ta){ ta.value = f.value; ta.dispatchEvent(new Event('input', { bubbles: true })); } $('#jfsbox').hidden = true; document.body.classList.remove('jfs'); break; }
     case 'jimport': $('#jimport').click(); break;
@@ -6407,6 +6623,7 @@ document.addEventListener('click', async e => {
     case 'jmsdim': { const on = !$('#jms').classList.contains('dim'); $('#jms').classList.toggle('dim', on); b.setAttribute('aria-pressed', on); break; }
     case 'jmspause': { const j = S.jm; if (!j) break; j.paused = !j.paused; b.textContent = j.paused ? '▶' : '⏸'; b.setAttribute('aria-label', j.paused ? 'Resume' : 'Pause');
       if (j.mode === 'chant'){ clearTimeout(j.autoT); if (j.paused) S.japAudio?.pause(); else S.japAudio?.play().catch(() => {}); break; }
+      if (j.mode === 'along'){ const a = j.along; if (a?.net){ j.paused ? S.netEl?.pause() : S.netEl?.play().catch(() => {}); } else { try { j.paused ? mediaPause() : mediaPlay(); } catch {} } break; }
       if (!j.paused) japAuto(); else clearTimeout(j.autoT); break; }
     case 'japrecstart': japRecStartRec(); break;
     case 'medstart': medStart(b.dataset.k); break;
@@ -6425,6 +6642,7 @@ document.addEventListener('click', async e => {
     case 'medrecplay': { const r = await idbGet('meta', 'medrec_' + b.dataset.id).catch(() => null); if (r?.blob){ const a = S.medAudio ||= new Audio(); a.onended = null; a.src = await voiceUrl('med_' + b.dataset.id + '_' + (r.at || 0), r.blob, 1.8); a.play().catch(() => {}); } break; }
     case 'medrecdel': if (confirm('Delete this recording?')){ await idbDel('meta', 'medrec_' + b.dataset.id).catch(() => {}); S.medRecs.delete(b.dataset.id); render(); } break;
     case 'japspeaktest': { S.speechUnlocked = false; speakUnlock(); japChant(japMantra(p)); const v = pickVoice(/^hi/i), el = $('#japvoiceinfo'); if (el) el.textContent = v ? 'Hindi voice: ' + v.name + '. No sound? Check the side switch is not on silent and the volume is up.' : 'No Hindi voice found; reading the English spelling. No sound? Check silent mode and volume.'; break; }
+    case 'japclipurl': { const u = $('#japclipurl').value.trim(); if (!u) break; b.disabled = true; try { await japClipSave(await japClipFromUrl(u), 'Clip saved'); render(); } catch (err){ toast(err.message, 6000); b.disabled = false; } break; }
     case 'japrecpick': $('#japrecfile')?.click(); break;
     case 'japrecstop': japRecStop(true); break;
     case 'japreccancel': japRecStop(false); break;
@@ -6521,6 +6739,8 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'japsize'){ let v = e.target.value;
     if (v === 'custom'){ const n = Number(prompt('Beads per round (1–1008):', japSize())); if (!(n >= 1 && n <= 1008)){ render(); return; } v = String(Math.round(n)); }
     if (S.jm) toast('The new round size starts with your next jap'); japSetOpt('size', v); S.japSet = true; render(); return; }
+  if (e.target.dataset?.trmodel){ const k = e.target.dataset.trmodel; let prev = {}; try { prev = JSON.parse(store.get('fp_trmodel') || '{}') || {}; } catch {} store.set('fp_trmodel', JSON.stringify(k === 'custom' ? { ...prev, k } : { k })); S.trCardOpen = true; S.trPipe = null; S.trPipeKey = null; $('#jtrcard').innerHTML = trCard(); return; }
+  if (['trc-id', 'trc-host', 'trc-src', 'trc-tgt'].includes(e.target.id)){ store.set('fp_trmodel', JSON.stringify({ k: 'custom', id: $('#trc-id').value.trim(), host: $('#trc-host').value.trim(), src: $('#trc-src').value.trim(), tgt: $('#trc-tgt').value.trim() })); S.trPipe = null; S.trPipeKey = null; return; }   // no redraw here: it would fight the field losing focus
   if (e.target.id === 'vdepth' || e.target.id === 'vecho'){ store.set(e.target.id === 'vdepth' ? 'fp_vdepth' : 'fp_vecho', e.target.id === 'vdepth' ? e.target.value : (e.target.checked ? '1' : '0')); voiceCacheClear();
     const mm = japMantra(curProfile()); if (S.japRecs.has(mm.id)) japRecUrl(mm.id); toast(vDepth() || vEcho() ? 'Your recordings will play ' + [VDEPTH[vDepth()][1].toLowerCase(), vEcho() ? 'with temple echo' : ''].filter(x => x && x !== 'natural').join(', ') : 'Your recordings play as recorded'); return; }
   if (e.target.dataset?.medtrack){ medSetOpt('track_' + e.target.dataset.medtrack, e.target.value); S.medOpen = e.target.dataset.medtrack; render(); return; }
@@ -6528,8 +6748,12 @@ document.addEventListener('change', async e => {
     if (S.medBowlBuf){ toast('Bowl sound saved'); bowl(261.63, 0.22); } else toast('That file couldn\'t be played here.'); render(); return; }
   if (e.target.dataset?.medvoice){ medSetOpt('voice_' + e.target.dataset.medvoice, e.target.value); S.medOpen = e.target.dataset.medvoice; render(); return; }
   if (e.target.dataset?.medbg){ medSetOpt('bg_' + e.target.dataset.medbg, e.target.value); return; }
+  if (e.target.id === 'medbowlnet'){ store.set('fp_medbowlnet', e.target.value || null); if (e.target.value) bowl(261.63, 0.2); return; }
   if (e.target.id === 'medbija'){ medSetOpt('bija', e.target.value); S.medOpen = 'chakra'; render(); if (e.target.value === 'synth') bijaSynth('root', 98); return; }
   if (e.target.id === 'medhum'){ medSetOpt('hum', e.target.checked ? '1' : '0'); return; }
+  if (e.target.id === 'japalong'){ japSetOpt('along_' + japMantra(curProfile()).id, e.target.value); if (e.target.value) japSetOpt('mode', 'along'); render(); return; }
+  if (e.target.id === 'japclipitem' && e.target.value){ const it = itemByNum(e.target.value); if (!it) return; toast('Copying…');
+    try { await japClipSave(await japClipFromItem(it), `#${numLabel(it.num)} saved as the chant`); render(); } catch (err){ toast(err.message, 6000); e.target.value = ''; } return; }
   if (e.target.id === 'japrecfile'){ const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
     const secs = await new Promise(res => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(a.duration); a.onerror = () => res(0); a.src = URL.createObjectURL(f); });
     if (!secs){ toast('That file couldn\'t be played here.'); return; }

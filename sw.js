@@ -46,6 +46,9 @@ async function getToken() {
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
+  // the on-device translation engine (Transformers.js + its WebAssembly runtime) is kept so it works offline;
+  // model files are cached by the engine itself. Nothing from the journal goes through here.
+  if (url.href.startsWith('https://cdn.jsdelivr.net/npm/@huggingface/transformers@')){ e.respondWith(caches.open('fp-tr-lib').then(async c => { const hit = await c.match(e.request.url); if (hit) return hit; const r = await fetch(e.request); if (r.ok) c.put(e.request.url, r.clone()); return r; })); return; }
   if (url.origin !== self.location.origin) return;
   // Only the player page itself (scope/ or scope/index.html) is kept for offline use.
   if (ASSETS.includes(url.href.split(/[?#]/)[0])) { e.respondWith(asset(e.request)); return; }
