@@ -87,26 +87,6 @@ const POSES = {
     cue: 'Seated tall, let one ear drop toward the shoulder. Keep the opposite shoulder heavy and breathe.' },
 };
 
-// draw a pose: stick-and-round figure in the app's colours
-function poseSVG(k, opts = {}){
-  const P0 = POSES[k]; if (!P0) return '';
-  const f = (opts.frame && P0.f2) ? P0.f2 : P0.f, mir = opts.side === 'L';
-  const ln = (a, b, w, o = 1) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${w}" opacity="${o}"/>`;
-  const limb = (from, j, w, o) => ln(from, j[0], w, o) + ln(j[0], j[1], w, o);
-  let prop = '';
-  if (P0.prop === 'chair') prop = `<g class="yprop"><path d="M38 64h28M40 64v30M64 64v30M38 64V32"/></g>`;
-  if (P0.prop === 'chairF') prop = `<g class="yprop"><path d="M40 64h40M42 64v30M78 64v30"/><rect x="40" y="30" width="40" height="30" rx="3" opacity=".35"/></g>`;
-  if (P0.prop === 'wall') prop = `<g class="yprop"><path d="M84 30v64"/></g>`;
-  const torso = f.C ? `<path d="M${f.N[0]} ${f.N[1]}Q${f.C[0]} ${f.C[1]} ${f.P[0]} ${f.P[1]}" stroke-width="7.5" fill="none"/>` : ln(f.N, f.P, 7.5);
-  return `<svg class="ysvg ${opts.cls || ''}" viewBox="0 -12 120 112" role="img" aria-label="${esc(P0.en)}">
-    <g ${mir ? 'transform="translate(120 0) scale(-1 1)"' : ''}>
-      <path class="yground" d="M2 95.5h116"/>${prop}
-      <g class="yfig" stroke-linecap="round" stroke-linejoin="round">
-        ${limb(f.N, f.fa, 4.5, .42)}${limb(f.P, f.fl, 5.5, .42)}
-        ${torso}${limb(f.P, f.nl, 5.5)}${limb(f.N, f.na, 4.5)}
-        <circle cx="${f.H[0]}" cy="${f.H[1]}" r="6.4" stroke="none"/></g></g></svg>`;
-}
-
 /* ---------- Surya Namaskar: 12 positions, each with its mantra and its breath ---------- */
 const SURYA = [
   ['pranamasana', 'Om Mitraya Namah', 'ॐ मित्राय नमः', 'out'], ['urdhva', 'Om Ravaye Namah', 'ॐ रवये नमः', 'in'],
@@ -176,13 +156,14 @@ function yogaStart(key){
     <div class="yos-done" id="yos-done" hidden></div>`;
   el.hidden = false; document.body.classList.add('noscroll'); wakeOn(); medBowlLoad();
   const bg = yOpt('bg', ''); if (bg && !S.music){ startMusic(bg, true); S.yo.music = true; }
-  bowl(220, 0.2); yogaGo(0);
+  bowl(220, 0.2); yogaGo(0); cancelAnimationFrame(S.yo.raf); yogaFigLoop();
   clearInterval(S.yoT); S.yoT = setInterval(yogaTick, 200);
 }
 function yogaGo(i){
   const y = S.yo; if (!y) return; if (i >= y.plan.length) return yogaEnd(true); i = Math.max(0, i);
   const st = y.plan[i], P0 = POSES[st.pose], prev = y.plan[y.i]; y.i = i; y.left = st.breaths * yBreath() * 1000; y.total = y.left; y.stepT = Date.now(); y.frame = 0;
-  $('#yos-fig').innerHTML = poseSVG(st.pose, { side: st.side, cls: 'big' });
+  const sameView = prev && !!POSES[prev.pose].front === !!P0.front && (POSES[prev.pose].prop || '') === (P0.prop || '');   // a glide only makes sense seen from the same angle
+  y.anim = y.lastJ && sameView && !yCalm() ? { from: y.lastJ, t0: performance.now() } : null; y.figDirty = true; if (!y.lastJ) $('#yos-fig').innerHTML = poseSVG(st.pose, { side: st.side, cls: 'big', id: 'yos' });
   $('#yos-en').textContent = P0.en; $('#yos-sa').textContent = `${P0.sa} · ${P0.dev}`;
   const sd = $('#yos-side'); sd.hidden = !st.side; sd.textContent = y.S0.surya ? (st.side === 'L' ? 'Left leg back' : 'Right leg back') : st.side === 'L' ? 'Left side' : 'Right side';
   const mt = $('#yos-mantra'); mt.hidden = !st.mantra || yOpt('mantra', 'say') === 'off';
@@ -213,14 +194,14 @@ function yogaTick(){
   const bLeft = Math.max(0, Math.ceil(y.left / bl)), within = ((y.total - y.left) % bl) / bl;
   $('#yos-left').textContent = bLeft; $('#yos-bw').textContent = bLeft === 1 ? 'breath' : 'breaths';
   $('#yos-arc').style.strokeDashoffset = String(276.5 * (1 - Math.max(0, y.left) / y.total));
-  if (POSES[st.pose].frames){ const f = within < 0.5 ? 0 : 1; if (f !== y.frame){ y.frame = f; $('#yos-fig').innerHTML = poseSVG(st.pose, { side: st.side, frame: f, cls: 'big' }); } }   // cat ↔ cow with the breath
+  // the figure itself is drawn by yogaFigLoop
   const done = y.plan.slice(0, y.i).reduce((a, s) => a + s.breaths, 0) * bl + (y.total - y.left), all = y.plan.reduce((a, s) => a + s.breaths, 0) * bl;
   $('#yos-prog').style.width = Math.min(100, 100 * done / all) + '%';
   const rem = Math.max(0, Math.round((all - done) / 1000)); $('#yos-tm').textContent = `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}`;
   if (y.left <= 0) yogaGo(y.i + 1);
 }
 function yogaEnd(completed){
-  const y = S.yo; if (!y || y.done) return; y.done = true; if (y.music) stopMusic(); clearInterval(S.yoT); focusEnd(); S.yoAudio?.pause(); try { speechSynthesis.cancel(); } catch {}
+  const y = S.yo; if (!y || y.done) return; y.done = true; cancelAnimationFrame(y.raf); if (y.music) stopMusic(); clearInterval(S.yoT); focusEnd(); S.yoAudio?.pause(); try { speechSynthesis.cancel(); } catch {}
   const secs = Math.round((Date.now() - y.t0) / 1000);
   if (secs >= 30){ const e = { id: uid(), at: new Date(y.t0).toISOString(), ref: 'breath:yoga-' + y.key, title: 'Yoga · ' + y.S0.name, num: null, heard: secs, dur: secs, done: completed };
     const key = pendKey(); store.set(key, JSON.stringify([...readPending(key), e].slice(-500))); scheduleHistFlush(); noteRunEntry(e); }
@@ -233,7 +214,7 @@ function yogaEnd(completed){
     <div class="row" style="justify-content:center"><button class="btn pri" data-act="yoclose">Close</button><button class="btn" data-act="yojournal">Write in journal</button></div>`;
   d.hidden = false;
 }
-function yogaClose(){ clearInterval(S.yoT); const y = S.yo; if (y?.music) stopMusic(); if (y && !y.done){ y.done = true; focusEnd(); wakeOff(); try { speechSynthesis.cancel(); } catch {} } S.yoAudio?.pause(); S.yo = null; const el = $('#yos'); if (el) el.hidden = true; document.body.classList.remove('noscroll'); if (S.tab === 'breathe') render(); }
+function yogaClose(){ clearInterval(S.yoT); const y = S.yo; if (y) cancelAnimationFrame(y.raf); if (y?.music) stopMusic(); if (y && !y.done){ y.done = true; focusEnd(); wakeOff(); try { speechSynthesis.cancel(); } catch {} } S.yoAudio?.pause(); S.yo = null; const el = $('#yos'); if (el) el.hidden = true; document.body.classList.remove('noscroll'); if (S.tab === 'breathe') render(); }
 
 /* ---------- the Yoga card ---------- */
 function viewYoga(p){
@@ -363,4 +344,21 @@ function figureSVG(j, opts = {}){
     <g class="ynear" fill="url(#${id}n)">${[torso, limb(j.P, j.nl, 4.8, 3.6, 2.6), foot(j.nl[1], j.nl[0]), capsule(neckBase, j.H, 2.9, 2.6)].flatMap(d => d.split('|')).map(d => `<path d="${d}"/>`).join('')}
       <circle cx="${j.H[0].toFixed(2)}" cy="${j.H[1].toFixed(2)}" r="6.6"/>${[limb(j.N, j.na, 3.4, 2.8, 2.2), hand(j.na[1])].flatMap(d => d.split('|')).map(d => `<path d="${d}"/>`).join('')}</g></svg>`;
 }
-const poseSVG2 = (k, opts = {}) => figureSVG(poseJoints(k, opts.side, opts.frame ? 1 : 0), { ...opts, label: POSES[k]?.en });
+let yFigN = 0;   // each drawing gets its own gradient id
+function poseSVG(k, opts = {}){ return figureSVG(poseJoints(k, opts.side, opts.frame ? 1 : 0), { ...opts, id: opts.id || 'p' + (++yFigN), label: POSES[k]?.en }); }
+const yCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* the figure on the session screen: glides from the last pose into the next (0.9 s), and in Cat–Cow
+   moves continuously with the breath. Drawn about 30 times a second only while something moves. */
+function yogaFigLoop(){
+  const y = S.yo; if (!y || y.done) return;
+  y.raf = requestAnimationFrame(yogaFigLoop);
+  const st = y.plan[y.i], P0 = POSES[st.pose], now = performance.now(); if (!st) return;
+  if (now - (y.lastDraw || 0) < 33) return;
+  let t = 0;
+  if (P0.frames){ const bl = yBreath() * 1000, el = (y.total - y.left) + (y.paused ? 0 : Date.now() - (y.lastTick || Date.now())), w = (el % bl) / bl;
+    t = yCalm() ? (w < 0.5 ? 0 : 1) : (1 - Math.cos(2 * Math.PI * w)) / 2; }       // breathing in → cow, out → cat
+  if (!y.anim && !P0.frames && !y.figDirty) return;
+  let j = poseJoints(st.pose, st.side, t);
+  if (y.anim){ const k = Math.min(1, (now - y.anim.t0) / 900), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; j = lerpJ(y.anim.from, j, e); if (k >= 1) y.anim = null; }
+  $('#yos-fig').innerHTML = figureSVG(j, { id: 'yos', cls: 'big', label: P0.en }); y.lastJ = j; y.lastDraw = now; y.figDirty = false;
+}

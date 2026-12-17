@@ -4,8 +4,9 @@
    day's entry (day.tr.mr), so they are encrypted and synced with the journal like everything else. */
 const TR_LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
 const TR_MODELS = [
-  { k: 'opus', id: 'fintutto/opus-mt-en-mr', name: 'Small · OPUS-MT English→Marathi', size: 'about 100–150 MB (estimate)', note: 'Quick. Basic quality: the meaning comes through, the wording can be stiff.' },
-  { k: 'nllb', id: 'Xenova/nllb-200-distilled-600M', name: 'Large · NLLB-200 (600M)', size: 'about 900 MB', note: 'Better quality. May be too heavy for an iPhone; better on an iPad or computer.', src: 'eng_Latn', tgt: 'mar_Deva' }
+  { k: 'it2', id: 'it2/indictrans2-en-indic-dist-200M-int8', engine: 'it2', name: 'Recommended · IndicTrans2 English→Marathi', size: 'about 305 MB', mb: 305, note: 'Made for Indian languages by AI4Bharat (IIT Madras); much better Marathi than the small model, and light enough for an iPhone.' },
+  { k: 'opus', id: 'fintutto/opus-mt-en-mr', name: 'Small · OPUS-MT English→Marathi', size: 'about 100–150 MB (estimate)', mb: 150, note: 'Quick. Basic quality: the meaning comes through, the wording can be stiff.' },
+  { k: 'nllb', id: 'Xenova/nllb-200-distilled-600M', name: 'Large · NLLB-200 (600M)', size: 'about 900 MB', mb: 900, note: 'Computer only: it needs more memory than an iPhone or iPad allows a web page, so it can\'t run there.', src: 'eng_Latn', tgt: 'mar_Deva', noIOS: true }
 ];
 function trModel(){ let c = null; try { c = JSON.parse(store.get('fp_trmodel') || 'null'); } catch {} if (c?.k === 'custom') return { ...c, id: c.id || '', name: c.id ? 'Custom · ' + c.id : 'Custom model', size: 'your own model' }; return TR_MODELS.find(m => m.k === c?.k) || TR_MODELS[0]; }
 const trKey = c => c.id + '|' + (c.host || '');
@@ -15,6 +16,8 @@ async function trPipe(onProg){
   const c = trModel(), key = trKey(c);
   if (!c.id) throw new Error('Enter the custom model\'s name first.');
   if (S.trPipe && S.trPipeKey === key) return S.trPipe;
+  if (c.noIOS && IS_IOS) throw new Error('This model is too big for an iPhone or iPad: the phone closes the page while loading it. Choose IndicTrans2.');
+  if (c.engine === 'it2'){ const p = await it2Pipe(onProg); S.trPipe = p; S.trPipeKey = key; store.set('fp_trready_' + key, '1'); return p; }
   if (!trReady(c) && navigator.onLine === false) throw new Error('Download the model once while you are online (Wi-Fi is best).');
   const T = await trLib();
   T.env.allowLocalModels = false; T.env.useBrowserCache = true;
@@ -62,6 +65,7 @@ function trPanel(d, e){
     <div class="row" style="margin-top:.5rem"><button class="btn sm" data-act="trday">↻ Translate again</button><button class="btn sm danger" data-act="trdel">Delete translation</button></div></details>`;
 }
 async function trRemove(c){
+  if (c.engine === 'it2'){ await it2Remove(); store.set('fp_trready_' + trKey(c), null); if (S.trPipeKey === trKey(c)){ S.trPipe = null; S.trPipeKey = null; } return; }
   try { const cache = await caches.open('transformers-cache'); for (const r of await cache.keys()) if (r.url.includes('/' + c.id + '/')) await cache.delete(r); } catch {}
   store.set('fp_trready_' + trKey(c), null); if (S.trPipeKey === trKey(c)){ S.trPipe = null; S.trPipeKey = null; }
 }
@@ -70,7 +74,8 @@ function trCard(){
   return `<details class="card jsecd trcard" ${S.trCardOpen ? 'open' : ''}><summary><h2>मराठी translation</h2><span class="mute">${trReady(c) ? '✓ ready, works offline' : 'private, on this device'}</span></summary>
     <p class="mute" style="font-size:.88rem">Translates a day's entry from English to Marathi <b>on this phone</b>. Only the translation model is downloaded, once; your journal is never sent anywhere. The translation is saved with the entry, encrypted like the rest of your journal.</p>
     <div class="trmodels" role="radiogroup" aria-label="Translation model">${[...TR_MODELS, { k: 'custom', name: 'Custom model', size: 'your own model or server', note: 'A Transformers.js translation model by its Hugging Face name, or files you host yourself.' }].map(m => { const on = c.k === m.k, ready = m.k !== 'custom' && trReady(m);
-      return `<label class="${on ? 'on' : ''}"><input type="radio" name="trmodel" value="${m.k}" ${on ? 'checked' : ''} data-trmodel="${m.k}"><b>${m.name}</b><span>${m.size}${ready ? ' · <span class="ok">downloaded</span>' : ''}</span><span>${m.note}</span>${ready ? `<button type="button" class="btn sm" data-act="trremove" data-k="${m.k}">Remove from phone</button>` : ''}</label>`; }).join('')}</div>
+      const blocked = m.noIOS && IS_IOS;
+      return `<label class="${on ? 'on' : ''} ${blocked ? 'off' : ''}"><input type="radio" name="trmodel" value="${m.k}" ${on ? 'checked' : ''} ${blocked ? 'disabled' : ''} data-trmodel="${m.k}"><b>${m.name}</b><span>${m.size}${ready ? ' · <span class="ok">downloaded</span>' : ''}</span><span>${m.note}</span>${ready ? `<button type="button" class="btn sm" data-act="trremove" data-k="${m.k}">Remove from phone</button>` : ''}</label>`; }).join('')}</div>
     ${c.k === 'custom' ? `<div class="afffields" style="margin-top:.6rem"><label>Model name<input id="trc-id" value="${esc(custom.id || '')}" placeholder="e.g. your-name/indictrans2-en-mr-onnx"></label><label>Your server (optional)<input id="trc-host" value="${esc(custom.host || '')}" placeholder="https://my-server.local/models/"></label><label>Source language code (optional)<input id="trc-src" value="${esc(custom.src || '')}" placeholder="eng_Latn"></label><label>Target language code (optional)<input id="trc-tgt" value="${esc(custom.tgt || '')}" placeholder="mar_Deva"></label></div>
       <p class="mute" style="font-size:.8rem;margin:.3rem 0 0">With your own server, the app loads <code>server/model-name/</code>config.json, tokenizer files and <code>onnx/</code>. The server must allow requests from this app's address (CORS).</p>` : ''}
     <div class="row" style="margin-top:.7rem">${trReady(c) ? '<span class="ok">✓ This model is on your phone.</span>' : `<button class="btn pri" data-act="trprep">⬇ Download ${c.k === 'custom' ? 'this model' : c.size.split(' (')[0]} now</button>`}<span class="mute" id="trprep" style="font-size:.85rem"></span></div>
@@ -324,7 +329,11 @@ function refreshEditor(){ $('#edlist').innerHTML = edListHtml(); $('#picklist').
 onAct({
   trday: async (b, { e, a, n, i, p }) => { trDay(S.jDate || localKey(new Date())); },
   trdel: async (b, { e, a, n, i, p }) => { { const d = S.jDate || localKey(new Date()), tr = { ...(jDay(d).tr || {}) }; delete tr.mr; await jSetField(d, { tr: Object.keys(tr).length ? tr : null }); fillJournal(); return; } },
-  trprep: async (b, { e, a, n, i, p }) => { { const el = $('#trprep'); b.disabled = true; try { await trPipe(t => { if (el) el.textContent = t; }); toast('Translation model ready. It now works offline.'); } catch (err){ toast('Couldn\'t get the model: ' + String(err?.message || err).slice(0, 140), 6000); } $('#jtrcard') && ($('#jtrcard').innerHTML = trCard()); return; } },
+  trprep: async (b, { e, a, n, i, p }) => { { const el = $('#trprep'), c = trModel();
+    if (c.noIOS && IS_IOS) return toast('NLLB is too big for an iPhone or iPad. Choose IndicTrans2.', 5000);
+    if (!trReady(c) && c.mb){ try { const est = await navigator.storage?.estimate?.(); if (est?.quota && est.quota - est.usage < c.mb * 1.25e6 && !confirm(`This needs about ${c.mb} MB, and this browser may not have that much room left. Try anyway?`)) return; } catch {} }
+    try { await navigator.storage?.persist?.(); } catch {}   // ask the browser to keep the model (and the journal) when space runs low
+    b.disabled = true; try { await trPipe(t => { if (el) el.textContent = t; }); toast('Translation model ready. It now works offline.'); } catch (err){ toast('Couldn\'t get the model: ' + String(err?.message || err).slice(0, 140), 6000); } $('#jtrcard') && ($('#jtrcard').innerHTML = trCard()); return; } },
   trremove: async (b, { e, a, n, i, p }) => { { const m = TR_MODELS.find(x => x.k === b.dataset.k); if (m && confirm(`Remove ${m.name} from this phone? Saved translations stay.`)){ await trRemove(m); $('#jtrcard').innerHTML = trCard(); toast('Removed'); } return; } },
 });
 onChange(async e => {

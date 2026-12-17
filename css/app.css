@@ -1020,9 +1020,9 @@ legend{font-size:.85rem;color:var(--mute);font-weight:600;padding:0;margin-botto
 /* ---------- yoga ---------- */
 body.noscroll{overflow:hidden}
 .ysvg{display:block;width:100%;height:auto}
-.yfig{stroke:var(--gold);fill:var(--gold)}
-.yground{stroke:var(--line);stroke-width:1.5;fill:none}
-.yprop{stroke:var(--mute);stroke-width:2.2;fill:none;stroke-linecap:round;opacity:.6}
+:root{--yg1:color-mix(in srgb,var(--gold) 62%,#fff);--yg2:var(--gold);--yfar:color-mix(in srgb,var(--gold) 52%,var(--card-solid));--ymat:color-mix(in srgb,var(--ink) 16%,transparent);--yshadow:color-mix(in srgb,#000 22%,transparent);--yprop:color-mix(in srgb,var(--mute) 80%,transparent)}
+.yg1{stop-color:var(--yg1)}.yg2{stop-color:var(--yg2)}.yfar{fill:var(--yfar)}.ymat{fill:var(--ymat)}.yshadow{fill:var(--yshadow)}
+.yprop2{stroke:var(--yprop);fill:none;stroke-linecap:round}.yprop2 .yback{fill:color-mix(in srgb,var(--yprop) 18%,transparent);stroke:var(--yprop);stroke-width:1.6}
 .ylist{display:grid;gap:.5rem}
 .ycard{border:1px solid var(--line);border-radius:14px;background:var(--chip);overflow:hidden}
 .ycard.open{border-color:var(--gold)}
@@ -1041,7 +1041,7 @@ body.noscroll{overflow:hidden}
 .yedfig{width:3rem;flex:none}
 #yos{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#1d2a5c 0%,#0b0f2a 70%);color:#f1ecdf;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow-y:auto}
 #yos[hidden]{display:none}
-#yos .yfig{stroke:#f3cf6b;fill:#f3cf6b}#yos .yground{stroke:#ffffff30}#yos .yprop{stroke:#c9d2ff}
+#yos{--yg1:#f8de95;--yg2:#e2a94a;--yfar:#9a7535;--ymat:#353b78;--yshadow:#00000059;--yprop:#c9d2ffb0}
 .yos-top{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem}
 .yos-top .iconbtn{color:#f1ecdf}
 .yos-title{flex:1;display:grid;text-align:center}.yos-title span{font-size:.8rem;opacity:.7}
@@ -1071,3 +1071,4 @@ body.noscroll{overflow:hidden}
 .yos-ctl .iconbtn svg{width:1.3rem;height:1.3rem}.yos-ctl .iconbtn.big svg{width:1.7rem;height:1.7rem}
 
 .vprow{display:flex;align-items:flex-end;gap:.5rem;margin:.35rem 0}.vprow label{flex:1;display:grid;gap:.2rem;font-size:.85rem;color:var(--mute)}
+.trmodels label.off{opacity:.55}
