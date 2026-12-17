@@ -1069,3 +1069,5 @@ body.noscroll{overflow:hidden}
 @media (max-height:700px){.yos-fig{width:min(60vw,15rem)}.yos-names h2{font-size:1.5rem}}
 .yhead .t{min-width:0}.yhead .t .mute{white-space:normal}
 .yos-ctl .iconbtn svg{width:1.3rem;height:1.3rem}.yos-ctl .iconbtn.big svg{width:1.7rem;height:1.7rem}
+
+.vprow{display:flex;align-items:flex-end;gap:.5rem;margin:.35rem 0}.vprow label{flex:1;display:grid;gap:.2rem;font-size:.85rem;color:var(--mute)}

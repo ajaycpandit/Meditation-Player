@@ -114,6 +114,7 @@ function viewSettings(p){
     <p class="big">${esc(p.name)}</p>
     <div class="row"><button class="btn" data-act="switchprofile">Switch profile</button><button class="btn" data-act="renameprofile">Rename</button><button class="btn danger" data-act="deleteprofile">Delete profile</button></div>
   </div>
+  <div class="card"><h2>Phone voice</h2><div class="vpicker">${voicePickerHTML()}</div></div>
   <div class="card"><h2>Family link</h2>
     <p class="mute">Send this to family so the app opens straight to this folder. They still sign in with their own Google account.</p>
     <div class="row"><button class="btn pri" data-act="copylink">Copy family link</button><button class="btn" data-act="changefolder">Change folder</button></div>

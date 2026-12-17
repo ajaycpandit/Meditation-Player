@@ -174,7 +174,8 @@ function yogaStart(key){
       <div class="yos-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" id="yos-arc"/></svg><div><b id="yos-left"></b><span id="yos-bw"></span></div></div></div>
     <div class="yos-ctl"><button class="iconbtn" data-act="yoprev" aria-label="Previous pose">${YI.prev}</button><button class="iconbtn big" data-act="yopause" id="yos-pause" aria-label="Pause">${YI.pause}</button><button class="iconbtn" data-act="yonext" aria-label="Next pose">${YI.next}</button></div>
     <div class="yos-done" id="yos-done" hidden></div>`;
-  el.hidden = false; document.body.classList.add('noscroll'); wakeOn();
+  el.hidden = false; document.body.classList.add('noscroll'); wakeOn(); medBowlLoad();
+  const bg = yOpt('bg', ''); if (bg && !S.music){ startMusic(bg, true); S.yo.music = true; }
   bowl(220, 0.2); yogaGo(0);
   clearInterval(S.yoT); S.yoT = setInterval(yogaTick, 200);
 }
@@ -200,7 +201,7 @@ function yogaSay(st){
   const hi = y.hi && pickVoice(/^hi/i), side = st.side ? (hi ? (st.side === 'L' ? 'बाईं ओर। ' : 'दाईं ओर। ') : (st.side === 'L' ? 'Left side. ' : 'Right side. ')) : '';
   let text;
   if (y.S0.surya){ const m = yOpt('mantra', 'say') === 'say' ? (hi ? st.mdev : st.mantra) + '. ' : ''; text = m + (hi ? P0.dev : P0.sa) + '. ' + BREATH_WORD[st.br][hi ? 1 : 0] + '.'; }
-  else text = hi ? `${P0.dev}। ${side}${st.breaths} साँस तक रुकिए।` : `${P0.en}. ${side}${P0.cue}${yGentle() && P0.mod ? ' Or, gentler: ' + P0.mod : ''}`;
+  else text = hi ? `${P0.dev}। ${side}${st.breaths} साँस तक रुकिए।` : yOpt('cues', 'full') === 'short' ? `${P0.en}. ${side}Hold for ${st.breaths} breaths.` : `${P0.en}. ${side}${P0.cue}${yGentle() && P0.mod ? ' Or, gentler: ' + P0.mod : ''}`;
   const u = new SpeechSynthesisUtterance(text), v = hi || pickVoice(/^en-(IN|GB)/i) || pickVoice(/^en/i);
   if (v){ u.voice = v; u.lang = v.lang; } u.rate = y.S0.surya ? 0.92 : 0.86; u.pitch = 0.95; u.volume = 0.9;
   speakNow(u);
@@ -219,7 +220,7 @@ function yogaTick(){
   if (y.left <= 0) yogaGo(y.i + 1);
 }
 function yogaEnd(completed){
-  const y = S.yo; if (!y || y.done) return; y.done = true; clearInterval(S.yoT); focusEnd(); S.yoAudio?.pause(); try { speechSynthesis.cancel(); } catch {}
+  const y = S.yo; if (!y || y.done) return; y.done = true; if (y.music) stopMusic(); clearInterval(S.yoT); focusEnd(); S.yoAudio?.pause(); try { speechSynthesis.cancel(); } catch {}
   const secs = Math.round((Date.now() - y.t0) / 1000);
   if (secs >= 30){ const e = { id: uid(), at: new Date(y.t0).toISOString(), ref: 'breath:yoga-' + y.key, title: 'Yoga · ' + y.S0.name, num: null, heard: secs, dur: secs, done: completed };
     const key = pendKey(); store.set(key, JSON.stringify([...readPending(key), e].slice(-500))); scheduleHistFlush(); noteRunEntry(e); }
@@ -232,11 +233,12 @@ function yogaEnd(completed){
     <div class="row" style="justify-content:center"><button class="btn pri" data-act="yoclose">Close</button><button class="btn" data-act="yojournal">Write in journal</button></div>`;
   d.hidden = false;
 }
-function yogaClose(){ clearInterval(S.yoT); const y = S.yo; if (y && !y.done){ y.done = true; focusEnd(); wakeOff(); try { speechSynthesis.cancel(); } catch {} } S.yoAudio?.pause(); S.yo = null; const el = $('#yos'); if (el) el.hidden = true; document.body.classList.remove('noscroll'); if (S.tab === 'breathe') render(); }
+function yogaClose(){ clearInterval(S.yoT); const y = S.yo; if (y?.music) stopMusic(); if (y && !y.done){ y.done = true; focusEnd(); wakeOff(); try { speechSynthesis.cancel(); } catch {} } S.yoAudio?.pause(); S.yo = null; const el = $('#yos'); if (el) el.hidden = true; document.body.classList.remove('noscroll'); if (S.tab === 'breathe') render(); }
 
 /* ---------- the Yoga card ---------- */
 function viewYoga(p){
   if (!S.medScanned){ S.medScanned = true; medRecScan().then(() => { if (S.tab === 'breathe') render(); }); }
+  medBowlLoad();
   const open = S.yoOpen, voice = yOpt('voice', 'phone'), ed = S.yoEd;
   const sel = (id, list, cur) => `<select id="${id}">${list.map(([k, l]) => `<option value="${k}" ${String(cur) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   const mins = k => Math.max(1, Math.round(yPlanSecs(k) / 60));
@@ -258,7 +260,12 @@ function viewYoga(p){
     ${S.yoSet ? `<div class="yopts">
       <label>Level ${sel('ylevel', [['gentle', 'Gentle (leaves out plank and chair pose, offers easier versions)'], ['strong', 'Stronger (all poses, longer holds)']], yOpt('level', 'gentle'))}</label>
       <label>One breath ${sel('ybreath', [3, 4, 5, 6, 7, 8].map(n => [String(n), n + ' seconds']), yOpt('breath', '5'))}</label>
-      <label>Voice ${sel('yvoice', [['phone', 'Phone voice · English'], ['phone-hi', 'Phone voice · हिन्दी (short cues)'], ['own', 'My recordings'], ['off', 'Off (bowls only)']], voice)}</label></div>` : ''}`}
+      <label>Voice ${sel('yvoice', [['phone', 'Phone voice · English'], ['phone-hi', 'Phone voice · हिन्दी (short cues)'], ['own', 'My recordings'], ['off', 'Off (bowls only)']], voice)}</label>
+      ${voice === 'phone' ? `<label>What it says ${sel('ycues', [['full', 'Full instructions'], ['short', 'Short: pose name, side and the hold']], yOpt('cues', 'full'))}</label>` : ''}
+      ${voice.startsWith('phone') ? `<div class="vpicker">${voicePickerHTML()}</div>` : ''}
+      <label>Bowl sound <select id="yobowl"><option value="">${S.medBowlBuf ? 'Your recording: ' + esc(S.medBowlName) : 'Built-in (works offline)'}</option>${NETSOUNDS.filter(x => x.cat === 'bowl').map(x => `<option value="${x.k}" ${store.get('fp_medbowlnet') === x.k ? 'selected' : ''}>🌐 ${esc(x.name)} (online)</option>`).join('')}</select></label>
+      <label>Background ${(() => { const cur = yOpt('bg', ''); return `<select id="ybg"><option value="">None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN, ...NETSOUNDS.filter(x => x.cat !== 'bowl').map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${cur === x.k ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${cur === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select>`; })()}</label>
+      <p class="mute" style="font-size:.78rem;margin:0">The bowl setting is shared with the guided meditations.</p></div>` : ''}`}
     <p class="caution" style="margin-top:.7rem">Move gently and never into pain. Skip any pose that doesn't suit your body, and check with your doctor if you're pregnant, have high blood pressure, or a back, neck or knee problem.</p></div>`;
 }
 /* build your own sequence */
@@ -280,7 +287,7 @@ onAct({
   yostart: async b => yogaStart(b.dataset.k),
   yoset: async () => { S.yoSet = !S.yoSet; render(); },
   yopause: async () => { const y = S.yo; if (!y) return; y.paused = !y.paused; $('#yos-pause').innerHTML = y.paused ? YI.play : YI.pause; $('#yos-pause').setAttribute('aria-label', y.paused ? 'Resume' : 'Pause');
-    if (y.paused){ try { speechSynthesis.cancel(); } catch {} S.yoAudio?.pause(); } else y.lastTick = Date.now(); },
+    if (y.paused){ try { speechSynthesis.cancel(); } catch {} S.yoAudio?.pause(); if (y.music) stopMusic(); } else { y.lastTick = Date.now(); const bg = yOpt('bg', ''); if (y.music && bg && !S.music) startMusic(bg, true); } },
   yonext: async () => { if (S.yo) yogaGo(S.yo.i + 1); },
   yoprev: async () => { if (S.yo) yogaGo(Math.max(0, S.yo.i - 1)); },
   yoend: async () => { if (S.yo?.done) return yogaClose(); yogaEnd(false); },
@@ -299,8 +306,61 @@ onAct({
   yeddelete: async () => { const e = S.yoEd; if (!confirm('Delete this sequence?')) return; await ySaveCustom(list => { const k = list.findIndex(x => x.id === e.id); if (k >= 0) list.splice(k, 1); }); S.yoEd = null; render(); },
 });
 onChange(async e => {
-  const t = e.target, map = { yrounds: 'rounds', ypace: 'pace', ymantra: 'mantra', ylevel: 'level', ybreath: 'breath', yvoice: 'voice' };
+  const t = e.target, map = { yrounds: 'rounds', ypace: 'pace', ymantra: 'mantra', ylevel: 'level', ybreath: 'breath', yvoice: 'voice', ycues: 'cues', ybg: 'bg' };
+  if (t.id === 'yobowl'){ store.set('fp_medbowlnet', t.value || null); bowl(261.63, 0.2); return true; }
   if (map[t.id]){ ySetOpt(map[t.id], t.value); render(); return true; }
   if (t.dataset?.yedb != null && S.yoEd){ S.yoEd.steps[Number(t.dataset.yedb)][1] = Math.max(1, Math.min(60, Number(t.value) || 5)); S.yoEd.name = $('#yed-name')?.value ?? S.yoEd.name; return true; }
   return false;
 });
+
+/* ---------- figure, second style: a soft, filled body ----------
+   Same joints as above; each segment is a tapered capsule (thick at the hip and shoulder, slim at the wrist
+   and ankle), with a shaped torso, head and neck, hands and feet, on a mat with a soft shadow. Mirroring for
+   the left side is done on the numbers, so a figure can move smoothly from one pose (or side) to the next. */
+const mirrorPt = q => q && [120 - q[0], q[1]];
+function poseJoints(k, side, frame = 0){
+  const P0 = POSES[k]; if (!P0) return null;
+  const a = P0.f, b = P0.f2, t = b ? frame : 0, mix = (p, q) => p && q ? [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t] : p;
+  const pick = key => key === 'fa' || key === 'na' || key === 'fl' || key === 'nl' ? [mix(a[key][0], b?.[key][0]), mix(a[key][1], b?.[key][1])] : mix(a[key], b?.[key]);
+  const j = { H: pick('H'), N: pick('N'), P: pick('P'), C: a.C ? pick('C') : null, fa: pick('fa'), na: pick('na'), fl: pick('fl'), nl: pick('nl') };
+  if (side === 'L'){ for (const key of ['H', 'N', 'P', 'C']) j[key] = mirrorPt(j[key]); for (const key of ['fa', 'na', 'fl', 'nl']) j[key] = j[key].map(mirrorPt); }
+  j.dir = side === 'L' ? -1 : 1; j.front = !!P0.front; j.prop = P0.prop || ''; return j;
+}
+const lerpJ = (A, B, t) => { if (!A) return B; const L = (p, q) => p && q ? [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t] : (q || p), o = { ...B };
+  for (const key of ['H', 'N', 'P', 'C']) o[key] = (A[key] || B[key]) ? L(A[key] || (key === 'C' ? [(A.N[0] + A.P[0]) / 2, (A.N[1] + A.P[1]) / 2] : null), B[key] || (key === 'C' ? [(B.N[0] + B.P[0]) / 2, (B.N[1] + B.P[1]) / 2] : null)) : null;
+  for (const key of ['fa', 'na', 'fl', 'nl']) o[key] = [L(A[key][0], B[key][0]), L(A[key][1], B[key][1])];
+  o.dir = t < 0.5 ? A.dir : B.dir; o.front = t < 0.5 ? A.front : B.front; o.prop = B.prop; return o; };
+// a tapered capsule from p (radius r1) to q (radius r2)
+function capsule(p, q, r1, r2){
+  // outline built from points: half a circle round each end, joined by the two tangent sides (no arc flags to get wrong)
+  const dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 0.001, ang = Math.atan2(dy, dx);
+  const s = Math.max(-0.95, Math.min(0.95, (r1 - r2) / d)), off = Math.acos(s), pts = [], N = 7;
+  for (let i = 0; i <= N; i++){ const t = ang + off + (2 * Math.PI - 2 * off) * i / N; pts.push([p[0] + Math.cos(t) * r1, p[1] + Math.sin(t) * r1]); }   // round the start, the long way
+  for (let i = 0; i <= N; i++){ const t = ang - off + 2 * off * i / N; pts.push([q[0] + Math.cos(t) * r2, q[1] + Math.sin(t) * r2]); }                     // round the end
+  return 'M' + pts.map(([x, y]) => x.toFixed(2) + ' ' + y.toFixed(2)).join('L') + 'Z';
+}
+function figureSVG(j, opts = {}){
+  if (!j) return '';
+  const id = 'yg' + (opts.id || ''), limb = (from, seg, r0, r1, r2) => capsule(from, seg[0], r0, r1) + '|' + capsule(seg[0], seg[1], r1, r2);
+  const foot = (ank, knee) => { if (j.front) return `M${ank[0] + 2.6} ${ank[1]}a2.6 2.6 0 1 1 -5.2 0a2.6 2.6 0 1 1 5.2 0Z`;
+    const sx = ank[0] - knee[0], sy = ank[1] - knee[1], d = Math.hypot(sx, sy) || 1; let fx = -sy / d, fy = sx / d; if (fx * j.dir < 0){ fx = -fx; fy = -fy; }   // across the shin, towards the front
+    return capsule(ank, [ank[0] + fx * 5.5, ank[1] + fy * 5.5], 2.4, 1.6); };
+  const hand = h => `M${h[0] + 2.3} ${h[1]}a2.3 2.3 0 1 1 -4.6 0a2.3 2.3 0 1 1 4.6 0Z`;
+  // torso: one capsule, or a few along the curve when the spine bends
+  let torso = '';
+  if (j.C){ let prev = j.N; for (let i = 1; i <= 6; i++){ const t = i / 6, mt = 1 - t, q = [mt * mt * j.N[0] + 2 * mt * t * j.C[0] + t * t * j.P[0], mt * mt * j.N[1] + 2 * mt * t * j.C[1] + t * t * j.P[1]]; torso += (torso ? '|' : '') + capsule(prev, q, 7.6 - 1.2 * (i - 1) / 5, 7.6 - 1.2 * i / 5 + (i === 6 ? 0.2 : 0)); prev = q; } }
+  else torso = capsule(j.N, j.P, 7.6, 6.6);
+  const neckBase = [j.N[0] + (j.H[0] - j.N[0]) * 0.25, j.N[1] + (j.H[1] - j.N[1]) * 0.25];
+  let prop = '';
+  if (j.prop === 'chair'){ const m = j.dir < 0; const x = v => m ? 120 - v : v; prop = `<g class="yprop2"><path d="M${x(36)} 64H${x(66)}" stroke-width="3.2"/><path d="M${x(38)} 64V94M${x(64)} 64V94" stroke-width="2.4"/><path d="M${x(37)} 64V30" stroke-width="3"/></g>`; }
+  if (j.prop === 'chairF') prop = `<g class="yprop2"><rect x="40" y="28" width="40" height="32" rx="4" class="yback"/><path d="M38 64H82" stroke-width="3.2"/><path d="M41 64V94M79 64V94" stroke-width="2.4"/></g>`;
+  if (j.prop === 'wall') prop = `<g class="yprop2"><path d="M${j.dir < 0 ? 36 : 84} 22V94" stroke-width="3"/></g>`;
+  const minx = Math.min(j.H[0], j.P[0], j.fl[1][0], j.nl[1][0], j.fa[1][0], j.na[1][0]) - 8, maxx = Math.max(j.H[0], j.P[0], j.fl[1][0], j.nl[1][0], j.fa[1][0], j.na[1][0]) + 8;
+  return `<svg class="ysvg y2 ${opts.cls || ''}" viewBox="0 -12 120 112" role="img" aria-label="${esc(opts.label || '')}">
+    <defs><linearGradient id="${id}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="yg1"/><stop offset="1" class="yg2"/></linearGradient></defs>
+    <rect class="ymat" x="4" y="94.2" width="112" height="3.4" rx="1.7"/><ellipse class="yshadow" cx="${((minx + maxx) / 2).toFixed(1)}" cy="95" rx="${Math.max(10, (maxx - minx) / 2).toFixed(1)}" ry="2.2"/>${prop}
+    <g class="yfar" fill-rule="nonzero">${[limb(j.N, j.fa, 3.3, 2.7, 2.1), hand(j.fa[1]), limb(j.P, j.fl, 4.6, 3.5, 2.5), foot(j.fl[1], j.fl[0])].flatMap(d => d.split('|')).map(d => `<path d="${d}"/>`).join('')}</g>
+    <g class="ynear" fill="url(#${id}n)">${[torso, limb(j.P, j.nl, 4.8, 3.6, 2.6), foot(j.nl[1], j.nl[0]), capsule(neckBase, j.H, 2.9, 2.6)].flatMap(d => d.split('|')).map(d => `<path d="${d}"/>`).join('')}
+      <circle cx="${j.H[0].toFixed(2)}" cy="${j.H[1].toFixed(2)}" r="6.6"/>${[limb(j.N, j.na, 3.4, 2.8, 2.2), hand(j.na[1])].flatMap(d => d.split('|')).map(d => `<path d="${d}"/>`).join('')}</g></svg>`;
+}
+const poseSVG2 = (k, opts = {}) => figureSVG(poseJoints(k, opts.side, opts.frame ? 1 : 0), { ...opts, label: POSES[k]?.en });
