@@ -192,6 +192,7 @@ function humStart(freq){
 function humStop(fade = 2){ const h = S.hum; if (!h) return; S.hum = null; const a = ac(); const t = a.currentTime; try { h.out.gain.cancelScheduledValues(t); h.out.gain.setValueAtTime(h.out.gain.value, t); h.out.gain.linearRampToValueAtTime(0, t + fade); h.oscs.forEach(o => o.stop(t + fade + 0.1)); } catch {} }
 /* ---------- the session ---------- */
 async function medStart(key){
+  focusStart('meditate');
   const tr = medTrack(key); if (tr){ playQueue([tr.num], MEDS[key].name); return; }   // a guided recording from the library plays in the normal player
   const M = MEDS[key], mins = Number(medOpt('len_' + key, M.def)), voice = medOpt('voice_' + key, 'off');
   ac(); if (voice === 'phone') speakUnlock();
@@ -242,7 +243,7 @@ function medPause(){ const md = S.md; if (!md) return; md.paused = !md.paused; $
   if (md.paused){ md.pausedAt = Date.now(); S.medAudio?.pause(); S.bijaAudio?.pause(); try { speechSynthesis.pause?.(); } catch {} if (S.hum) S.hum.out.gain.setTargetAtTime(0, ac().currentTime, 0.6); }
   else { md.stepPaused = (md.stepPaused || 0) + (Date.now() - md.pausedAt); try { speechSynthesis.resume?.(); } catch {} if (S.hum) S.hum.out.gain.setTargetAtTime(0.05, ac().currentTime, 1); } }
 function medEnd(completed){
-  const md = S.md; if (!md || md.done) return; md.done = true; clearInterval(S.mdT); humStop(4); clearTimeout(S.bijaT); clearInterval(S.bijaI); S.bijaAudio?.pause(); S.medAudio?.pause(); try { speechSynthesis.cancel(); } catch {}
+  const md = S.md; if (!md || md.done) return; md.done = true; focusEnd(); clearInterval(S.mdT); humStop(4); clearTimeout(S.bijaT); clearInterval(S.bijaI); S.bijaAudio?.pause(); S.medAudio?.pause(); try { speechSynthesis.cancel(); } catch {}
   const secs = Math.round((Date.now() - md.t0) / 1000);
   if (secs >= 30){ const e = { id: uid(), at: new Date(md.t0).toISOString(), ref: 'breath:med-' + md.key, title: md.M.name, num: null, heard: secs, dur: secs, done: completed };
     const key = pendKey(); store.set(key, JSON.stringify([...readPending(key), e].slice(-500))); scheduleHistFlush(); noteRunEntry(e); }

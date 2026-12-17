@@ -106,7 +106,7 @@ function affBuild(mode, a){
   return AFF_AREAS.flatMap(ar => list.filter(x => x.area === ar.k).sort((x, y) => order[x.kind] - order[y.kind]));
 }
 function affStart(mode){
-  const a = S.aff; if (!a) return;
+  const a = S.aff; if (!a) return; focusStart('affirm');
   const list = affBuild(mode, a); if (!list.length) return toast('Nothing to practise there yet');
   ac(); if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); } catch {} if (affOpt('voice', '0') === '1') speakUnlock();
   S.af = { list, i: -1, rep: 0, reps: Number(affOpt('reps', '3')), auto: affOpt('auto', '0') === '1', voice: affOpt('voice', '0') === '1', start: Date.now(), mode, seen: 0, area: null };
@@ -157,7 +157,7 @@ function affSaid(){
 }
 function affSay(t){ if (!('speechSynthesis' in window)) return; try { const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; u.pitch = 1; const v = speechSynthesis.getVoices().find(v => /en-(IN|GB)/.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/.test(v.lang)); if (v) u.voice = v; speakNow(u); } catch {} }
 function affEnd(completed){
-  const f = S.af; if (!f) return; clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {}
+  const f = S.af; if (!f) return; focusEnd(); clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {}
   const secs = Math.round((Date.now() - f.start) / 1000), n = completed ? f.list.length : f.seen;
   if ((completed || secs >= 20) && n){ const e = { id: uid(), at: new Date(f.start).toISOString(), ref: 'aff:' + f.mode, title: 'Affirmations', num: null, heard: secs, dur: secs, done: completed };
     const key = pendKey(); store.set(key, JSON.stringify([...readPending(key), e].slice(-500))); scheduleHistFlush(); noteRunEntry(e); }

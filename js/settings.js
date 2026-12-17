@@ -260,7 +260,9 @@ function continueEntry(){
   return null;
 }
 function continueCard(){
-  const c = continueEntry(); if (!c) return '';
+  const r = qResume(), c = continueEntry();
+  if (r && (!c || r.refs.includes(c.ref) || r.at >= c.x.at - 60e3)){ const h = qResumeCard(); if (h) return h; }
+  if (!c) return '';
   const pct = c.x.d ? Math.round(100 * c.x.t / c.x.d) : 0;
   return `<div class="card contcard"><div class="row" style="flex-wrap:nowrap;gap:.8rem">
     <div style="flex:1;min-width:0"><h2 style="margin:0 0 .2rem">Continue where you left off</h2>

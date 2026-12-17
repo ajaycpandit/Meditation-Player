@@ -17,8 +17,40 @@ function viewFocus(){
     <div class="row"><label class="cb"><input type="checkbox" id="focusbtn" ${store.get('fp_focusbtn') === '1' ? 'checked' : ''}> Show 🌙 Focus button</label></div>` : ''}
     ${!IS_IOS || S.showBothFocus ? `<ol class="steps"><li>Swipe down twice → tap <b>Do Not Disturb</b> (add the tile with ✎ if it's missing).</li><li>Or Settings → <b>Modes</b> (Samsung) / <b>Digital Wellbeing → Bedtime or Focus</b> to make a “Meditation” mode you can start from the same panel.</li></ol>` : ''}
     <label class="cb" style="margin:.6rem 0 .2rem"><input type="checkbox" id="wakemed" ${store.get('fp_wakemed') === '1' ? 'checked' : ''}> Keep the screen awake while a meditation plays</label>
+    <label class="cb" style="margin:.2rem 0"><input type="checkbox" id="focusremind" ${focusRemind() ? 'checked' : ''}> Remind me to turn Focus on when I start a practice, and off when I finish <span class="mute">(this profile)</span></label>
     <p class="mute" style="font-size:.82rem">Breathing sessions always keep the screen awake.${IS_IOS ? '' : ' <button class="btn sm" data-act="focusboth">Show iPhone steps</button>'}</p></div>`;
 }
+/* ---------- Focus reminders ----------
+   The app can't see or change Focus, so when a practice starts it can remind you to turn Focus on, and when it
+   ends, to turn it off. Off by default; a setting per profile. Once per practice (a whole playlist is one),
+   "Keep it on" carries over to the next practice for an hour, and "Not today" stops the reminders until tomorrow. */
+const focusRemind = () => store.get(prefKey('focusremind')) === '1';
+const FOCUS_KIND = { play: 'playing', breathe: 'breathing', meditate: 'meditation', affirm: 'affirmations', jap: 'jap', yoga: 'yoga' };
+function focusStart(kind){
+  if (!focusRemind() || store.get(prefKey('focusnotoday')) === localKey(new Date())) return;
+  const f = S.focusAct;
+  if (f && !f.endAt) return;                                                     // already inside a practice (e.g. jap's Count along starting the player)
+  if (f && f.kept && Date.now() - f.endAt < 60 * 60e3){ S.focusAct = { kind, on: true, endAt: 0 }; return; }   // you kept it on
+  S.focusAct = { kind, on: false, endAt: 0 };
+  focusNote('start');
+}
+function focusEnd(){
+  const f = S.focusAct; if (!f || f.endAt) return; f.endAt = Date.now();
+  if (f.on) focusNote('end'); else focusNoteHide();
+}
+function focusNote(which){
+  let el = $('#focusnote'); if (!el){ el = document.createElement('div'); el.id = 'focusnote'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  const sc = focusReady(), what = FOCUS_KIND[S.focusAct?.kind] || 'practice';
+  el.innerHTML = which === 'start'
+    ? `<div class="fnico" aria-hidden="true">🌙</div><div class="fnt"><b>Is Focus on?</b><span>${IS_IOS ? 'Swipe down from the top-right corner → <b>Focus</b>, so nothing interrupts your ' + esc(what) + '.' : 'Turn on Do Not Disturb so nothing interrupts your ' + esc(what) + '.'}</span></div>
+       <div class="fnb"><button class="btn sm pri" data-act="fnon">It's on</button>${sc ? '<button class="btn sm" data-act="fnrun">Turn on with Shortcut</button>' : ''}<button class="btn sm" data-act="fnskip">Skip</button><button class="linkbtn" data-act="fntoday">Not today</button></div>`
+    : `<div class="fnico" aria-hidden="true">☀</div><div class="fnt"><b>All done</b><span>Remember to turn Focus off${IS_IOS ? ' (Control Center → Focus)' : ''}.</span></div>
+       <div class="fnb"><button class="btn sm pri" data-act="fndone">Done</button>${sc ? '<button class="btn sm" data-act="fnrunoff">Turn off with Shortcut</button>' : ''}<button class="btn sm" data-act="fnkeep">Keep it on</button></div>`;
+  el.dataset.which = which; el.hidden = false;
+  clearTimeout(S.focusNoteT); S.focusNoteT = setTimeout(focusNoteHide, which === 'start' ? 25000 : 40000);   // never stays in the way
+}
+function focusNoteHide(){ clearTimeout(S.focusNoteT); const el = $('#focusnote'); if (el) el.hidden = true; }
+
 /* =================== LOCK-SCREEN ARTWORK ===================
    A frame from the video (or, for audio, a card with the number and title), stored in Cache
    Storage and served by the service worker at art/<key>.jpg so the lock screen can load it. */
@@ -188,6 +220,13 @@ function enqueueItem(it, label){
 
 /* ---------- what this feature's buttons and fields do (registered with events.js) ---------- */
 onAct({
+  fnon: async () => { if (S.focusAct) S.focusAct.on = true; focusNoteHide(); },
+  fnrun: async () => { if (S.focusAct) S.focusAct.on = true; focusNoteHide(); runFocus(false); },
+  fnskip: async () => { if (S.focusAct) S.focusAct.on = false; focusNoteHide(); },
+  fntoday: async () => { store.set(prefKey('focusnotoday'), localKey(new Date())); if (S.focusAct) S.focusAct.on = false; focusNoteHide(); toast('No Focus reminders until tomorrow'); },
+  fndone: async () => focusNoteHide(),
+  fnrunoff: async () => { focusNoteHide(); runFocus(true); },
+  fnkeep: async () => { if (S.focusAct) S.focusAct.kept = true; focusNoteHide(); },
   calm: async (b, { e, a, n, i, p }) => { setCalm(true); },
   focusoff: async (b, { e, a, n, i, p }) => { runFocus(true); },
   focuson: async (b, { e, a, n, i, p }) => { if (S.br?.running && !S.br.paused) brPause(); runFocus(); },
@@ -198,6 +237,7 @@ onChange(async e => {
   if (e.target.id === 'focusbtn'){ store.set('fp_focusbtn', e.target.checked ? '1' : null); renderPlayer(); return true; }
 });
 onChange(async e => {
+  if (e.target.id === 'focusremind'){ store.set(prefKey('focusremind'), e.target.checked ? '1' : null); toast(e.target.checked ? 'You\'ll get a Focus reminder when a practice starts and ends' : 'Focus reminders off'); return true; }
   if (e.target.id === 'focusname'){ store.set('fp_focusname', e.target.value.trim() || null); return true; }
 });
 onChange(async e => {

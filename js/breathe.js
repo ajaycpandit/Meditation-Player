@@ -144,6 +144,7 @@ function wakeOff(){ try { S.wake?.release(); } catch {} S.wake = null; }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (S.br?.running || (curItem() && !isPaused() && store.get('fp_wakemed') === '1'))) wakeOn(); });
 /* runner */
 function startBreath(key){
+  focusStart('breathe');
   const P = brPhases(key);
   ac();   // unlock audio inside the tap
   if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); } catch {}
@@ -199,7 +200,7 @@ function brPause(){
   else { b.i--; b.elapsed -= b.phaseT; brNext(); }
 }
 function brEnd(completed){
-  const b = S.br; if (!b) return;
+  const b = S.br; if (!b) return; focusEnd();
   clearInterval(S.brT); b.running = false;
   try { speechSynthesis.cancel(); } catch {}
   if (completed && b.key !== 'silent'){ chime(432, 3, 0.2); say('Well done.'); }
@@ -235,6 +236,7 @@ function reminderIcs(time, keys){
 function viewBreathe(p, part = 'all'){
   if (part === 'aff'){ setTimeout(fillAff); return '<div id="affcard"></div>'; }
   if (part === 'jap') return viewJap(p);
+  if (part === 'yoga') return viewYoga(p);
   const days = brDays(p), st = brStreak(p), today = localKey(new Date());
   const wk = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
   const open = S.brOpen;
@@ -245,7 +247,7 @@ function viewBreathe(p, part = 'all'){
       ${open === key ? `<div class="bropts">${B.defs.map(([k, l, mn, mx]) => `<label>${l}<input type="number" inputmode="decimal" data-br="${key}" data-k="${k}" min="${mn}" max="${mx}" step="${k === 'pace' ? 0.25 : 1}" value="${o[k]}"></label>`).join('')}</div>` : ''}
       <div class="row"><button class="btn pri" data-act="brstart" data-k="${key}">▶ Start · ${mins} min</button><button class="btn sm" data-act="bradjust" data-k="${key}" aria-expanded="${open === key}">${open === key ? 'Done' : 'Adjust'}</button></div></div>`; };
   if (part === 'all') setTimeout(fillAff);
-  return `${part === 'all' ? `<div id="affcard"></div>${viewJap(p)}` : ''}${viewMeds(p)}<div class="card"><h2>Daily breathing practice · ${esc(p.name)}</h2>
+  return `${part === 'all' ? `<div id="affcard"></div>${viewJap(p)}` : ''}${viewMeds(p)}${part === 'all' ? viewYoga(p) : ''}<div class="card"><h2>Daily breathing practice · ${esc(p.name)}</h2>
     <div class="weekdots" aria-label="Last 7 days">${wk.map(d => `<span><i class="${days.has(localKey(d)) ? 'on' : ''} ${localKey(d) === today ? 'today' : ''}">${days.has(localKey(d)) ? '✓' : ''}</i>${DAYS[d.getDay()][1].slice(0, 2)}</span>`).join('')}</div>
     <p class="mute" style="margin:.2rem 0 .6rem">${st ? `${st}-day streak` : 'Practise a little every day — even 5 minutes.'}${days.has(today) ? ' · today ✓' : ''}</p>
     <div class="togrow"><label><input type="checkbox" data-brflag="brvoice" ${brFlag('brvoice', true) ? 'checked' : ''}> Spoken guidance</label><label>Voice <select id="brlang" style="width:auto" aria-label="Guidance language"><option value="en" ${brLang() === 'en' ? 'selected' : ''}>English</option><option value="hi" ${brLang() === 'hi' ? 'selected' : ''}>हिन्दी</option><option value="mr" ${brLang() === 'mr' ? 'selected' : ''}>मराठी</option></select></label><label><input type="checkbox" data-brflag="brchime" ${brFlag('brchime', true) ? 'checked' : ''}> Chimes</label>

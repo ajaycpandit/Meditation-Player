@@ -6,7 +6,7 @@ There is no server and no database. Everything is stored in **`player-config.jso
 
 **Files to host**, all together in one folder, served over **https**:
 - `index.html` and `sw.js`
-- the `js/` folder (22 files) and the `css/` folder (`app.css`)
+- the `js/` folder (24 files) and the `css/` folder (`app.css`)
 - `manifest.webmanifest`
 - the `icons/` folder (`icon.svg`, `icon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`)
 
@@ -77,6 +77,7 @@ Google renames these screens from time to time. The steps stay the same.
 - **Colour scheme (Settings → Appearance).** Auto (follows the device's light/dark), Night sky, Ivory, Dawn, Forest, Saffron and High contrast. Saved per profile on each device.
 - **Lock screen, Control Center, headphones and car buttons.** While a Drive file, offline copy or device file plays, its title shows on the lock screen with play/pause, next/previous and ±15 s. YouTube and Drive's own embedded player show their own controls instead. On iPhone, Safari may pause *video* when the screen locks; audio files keep playing.
 - **Continue where you left off.** Each profile's position in each file is remembered on the device (after 30 s; cleared when you finish). Playing that file again starts where you stopped, with a "Start over" button, and the Play tab shows a "Continue" card for the latest unfinished one.
+- **Resume an unfinished playlist.** If you stop part-way through a playlist (or any queue of 2+ files) — Stop, closing the app, or leaving it paused — the Continue card shows it: *Morning playlist · 2 of 5 done · stopped in #3 at 7:12*, with **▶ Resume playlist**. It starts the file you were on where you stopped, then carries on with the rest. The playlist's row on the Playlists tab shows *⏸ Stopped at 3 of 5 · Resume*. Resuming uses the playlist as it is now; if the file you were on was removed, it starts at the next one. Finishing the queue clears it; *Not now* forgets it; it's kept for 14 days. The Start sheet's first tile becomes *Resume*.
 - **Tabs at the bottom on phones.** Play · Library · Playlists · Me (History and Settings are inside Me). Computers keep the tabs at the top.
 - **Home screen layouts (Settings → Appearance, per profile on each device).**
   - *Classic* — the catalog page as before.
@@ -103,6 +104,8 @@ Google renames these screens from time to time. The steps stay the same.
 - **Lock screen artwork:** while a Drive file, offline copy or device file plays, the lock screen shows a frame from the video (or, for audio, a card with its number and title) next to the title. YouTube shows its own thumbnail.
 - **Calm view** always shows the queue under the controls.
 - **Focus off:** a second Shortcut (Set Focus → Turn Off) adds a ☀ Focus off button next to 🌙 Focus.
+- **Focus reminders (Settings → Do Not Disturb, per profile, off by default).** The app can't see or switch Focus, so it reminds you: when a practice starts (player, breathing, meditation, affirmations, jap, yoga) a card asks *Is Focus on?* with *It's on* · *Turn on with Shortcut* (if set up) · *Skip* · *Not today*. When the practice ends or you press Stop, if you said it was on: *Remember to turn Focus off* with *Done* · *Turn off with Shortcut* · *Keep it on* (the next practice within an hour then doesn't ask). Once per practice — a whole playlist is one. The cards hide themselves after 25–40 s.
+- **Quicker than the Shortcut trip:** iPhone always switches to the Shortcuts app to run a shortcut, and a home-screen web app can't be returned to automatically. Control Center (swipe down from the top-right → Focus), the Action button or Back Tap set to your Focus shortcut, a Focus schedule, or Siri all switch Focus without leaving the app.
 - **Affirmations (top of the Breathe tab).** 24 starter affirmations across four areas (Health, Relationships, Work & purpose, Money & abundance), each area with three kinds: *Thank you* (gratitude for what you have), *It is done* (the goal, as if already true) and *I love doing this* (the habit that gets you there).
   - **Today's affirmation** changes daily (favourites first). **Quick** = one per area (~2 min), **Full** = all that are on, **♥ Favourites**, or one area.
   - **The session:** full screen, colours change per area, words appear one by one. Tap *I said it* for each repetition (1–7×, default 3); soft chimes; ‹ to go back, ♥ to favourite. 🔊 reads each one aloud; ⏵ runs it by itself. Background music is your choice (default: Indian music for the time of day). On a computer: → / Space = said it, ← = back, Esc = end. Sessions count in History, the journal's *Today's practice* and the streak.
@@ -151,6 +154,7 @@ Google renames these screens from time to time. The steps stay the same.
   - **Simple:** one screen of big buttons (today's playlist, breathing, jap, affirmations), no tabs; *Change how the app looks* at the bottom switches back.
   - **Today / Now** shows your day: Continue, affirmations, jap progress toward your target, your usual breathing practice, today's planned playlists and the journal, each with one tap to start. Your Home screen choice (Classic, Today, Shelves, Journey, Simple) still applies to the Catalog page under Listen.
 - **Calendar: repeating playlists.** Tap a day, pick a playlist and how it repeats: *Only this day*, *Every day*, *Weekdays*, *Weekends*, *Chosen days of the week*, *Every few days* (2–60) or *Monthly on the same date* (the 31st falls on the last day of shorter months). Set *Starts* and an optional *Until*, or use the 1 week / 1 month / 3 months / No end buttons. Tapping ✕ on a repeating playlist offers *Skip just this day*, *End it before this day* or *Remove the whole repeat*. Older "every Monday" plans keep working.
+- **Calendar on a phone: labels and colours.** Each playlist can have a 1–3 character label (letters or an emoji, e.g. *AM*, *ॐ*) and a colour, set in its editor; without them it shows its initials in a colour of its own. Phone-width calendars show the labels in each day; wider screens show the names. A key under the month lists which label is which, and **Upcoming** lists the next 7 days with full names (today's with ▶).
 - **Reorder by dragging.** In the queue (player) and when editing a playlist, hold the ⠿ grip at the right of a row and drag it up or down; the list scrolls by itself near the edges. On a computer, focus the grip and use ↑ / ↓. Reordering the queue never interrupts what's playing.
 - **Signed out of Google?** A slim yellow bar offers *Sign in* or *Not now*. *Not now* hides it until you next open the app and leaves a small **☁ Sign in** button in the header. Saved files, YouTube, playlists, practices and the journal keep working; Drive files and syncing changes need sign-in.
 - **Journal (Me → Journal; Journal tab on computers)** — a guided daily page. Saved in this browser on this device.
@@ -172,6 +176,15 @@ Google renames these screens from time to time. The steps stay the same.
 - **iPhone tip:** add the player to your Home Screen (Share → Add to Home Screen). Otherwise Safari may clear saved files and the offline copy if the player isn't opened for a while.
 - **Catalog** (Play tab) lists the meditation series. It's shared by the whole family and saved in `player-config.json`. The bar above it has search, **Filter** (when, where, position) and a **⋯** menu with Show notes, Show intros, Select to play and Edit catalog. In **Edit catalog** you set each item's file (library number, D-number or link), an optional introduction video, an optional **alternate video** with its own label (e.g. "Short version"), the time, place and position icons, and a shared note. **Show intros** hides or shows the introduction lines; each device remembers the setting. Links follow files when you renumber them. **Auto-link from library** matches catalog titles to file names; files with "intro" in the name become introductions.
 
+## Yoga
+
+In Breathe (classic layout) or **Practice → Yoga** (layouts A, C, E), the Explore/Practice tiles and the Start sheet.
+
+- **Sessions:** *Surya Namaskar* (the 12 positions in the common sequence — Pranamasana, Hasta Uttanasana, Padahastasana, Ashwa Sanchalanasana, Dandasana, Ashtanga Namaskara, Bhujangasana, Parvatasana, then back — each with its mantra, Om Mitraya Namah … Om Bhaskaraya Namah, and its breath; rounds 2–24, alternating which leg steps back; pace 1, 2 or 3 breaths a position; mantras spoken and shown, shown only, or off), *Gentle morning stretch*, *Evening wind-down* (ends in Legs up the wall and Shavasana), *Chair yoga* (all seated), and **your own sequences** (*＋ Build your own sequence*: pick poses, breaths each, order; saved to your profile).
+- **Guided screen:** a drawn figure of each pose (35 poses; sided poses mirror for the left side; Cat–Cow moves with the breath), English and Sanskrit names, the cue, a gentler option, a ring counting down breaths, a progress bar and time left, ⏮ ⏸ ⏭, the screen stays awake. A soft bowl marks each new pose and a higher one the change of side. Logged to History as *Yoga · …*.
+- **Settings:** Level *Gentle* (leaves out Plank and Chair pose outside Surya Namaskar, and offers the easier version of each pose) or *Stronger* (all poses, holds about 1.4× longer); one breath = 3–8 seconds; Voice: phone voice in English (full cues), हिन्दी (pose name, side and the hold, plus mantras), **my recordings** (record each pose's cue yourself under the session; pitch/speed/echo settings apply; ⬇ saves them), or off.
+- **Safety:** the app can't see your posture. Move gently, never into pain, and skip what doesn't suit you; check with your doctor if you're pregnant or have high blood pressure or a back, neck or knee problem.
+
 ## Code structure
 
 The app used to be one 620 KB `index.html`. It is now split by feature so each part can be read and changed on its own. There are still no build tools: the browser loads the files exactly as they are.
@@ -189,9 +202,10 @@ The app used to be one 620 KB `index.html`. It is now split by feature so each p
 | `js/affirmations.js` | Affirmation sets and sessions |
 | `js/voice.js` | Your recordings: pitch, speed, echo, clean-up, saving as audio files (.wav / .zip) |
 | `js/meditate.js` | Guided meditations: Anapana and Chakra, bija chant, bowls |
+| `js/yoga.js` | Yoga: pose drawings, Surya Namaskar, sessions, the guided screen, your own sequences |
 | `js/jap.js` | Jap Mala: all five counting ways, lifetime totals |
 | `js/music.js` | Background music, Indian music made by the app, online sounds |
-| `js/device.js` | Do Not Disturb, lock-screen artwork, long-press menu |
+| `js/device.js` | Do Not Disturb and Focus reminders, lock-screen artwork, long-press menu |
 | `js/journal-store.js` | Journal **security**: encryption, on-device storage, Face ID lock, private Google sync, copies |
 | `js/journal.js` | Journal screens: the guided daily page, calendar, past entries |
 | `js/translate.js` | Private on-device Marathi translation |
@@ -200,7 +214,7 @@ The app used to be one 620 KB `index.html`. It is now split by feature so each p
 | `js/catalog.js` | The family catalog |
 | `js/history.js` | History |
 | `js/practice.js` | Right now, programs, reflection after a session |
-| `js/calendar.js` | The calendar and repeats |
+| `js/calendar.js` | The calendar, repeats, playlist labels/colours, Upcoming |
 | `js/events.js` | App-wide buttons and fields (sign-in, profiles, playlists, player controls, navigation), and the hand-off to each feature's own handlers |
 | `js/app.js` | Start-up: opening the app, `#folder=`/`#play=` links, signing in, choosing a profile. Loads last |
 

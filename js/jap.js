@@ -86,6 +86,7 @@ function viewJap(p){
 function japStart(resume){
   const p = curProfile(); let cur = resume ? japCur() : null;
   if (!resume && japCur() && !confirm('Start fresh? The jap you were in the middle of will be saved first.')) return;
+  focusStart('jap');
   if (!resume && japCur()) japSaveCur(japCur());
   const m = cur ? japMantras(p).find(x => x.id === cur.mid) || japMantra(p) : japMantra(p);
   ac(); if (japOpt('speak', '0') === '1') speakUnlock();
@@ -326,7 +327,7 @@ function japSaveCur(c){
   store.set('fp_japcur_' + S.profileId, null); japFlushTotals();
 }
 function japEnd(){
-  const j = S.jm; if (!j) return; clearTimeout(j.autoT); japAlongStop(); japChantStop(); cancelAnimationFrame(j.raf); try { speechSynthesis.cancel(); } catch {}
+  const j = S.jm; if (!j) return; focusEnd(); clearTimeout(j.autoT); japAlongStop(); japChantStop(); cancelAnimationFrame(j.raf); try { speechSynthesis.cancel(); } catch {}
   const elapsed = j.elapsed + (Date.now() - j.t0), total = j.total;
   if (!total){ japClose(); return; }
   if (!confirm(`End this jap? ${total} counted.`)) return;
@@ -337,7 +338,7 @@ function japEnd(){
   $('.jms-main').hidden = true; $('#jms-done').hidden = false;
   $('#jms-sum').innerHTML = `<b>${total.toLocaleString()}</b> jap${total >= j.size ? ` · ${Math.floor(total / j.size)} ${Math.floor(total / j.size) === 1 ? 'round' : 'rounds'}${total % j.size ? ` + ${total % j.size}` : ''}` : ''} · <b>${Math.max(1, Math.round(elapsed / 60000))}</b> min<br><span style="opacity:.75">${esc(j.m.name)} · lifetime ${japLifetime(p, j.m.id).toLocaleString()}${japStreak(p) > 1 ? ` · ${japStreak(p)}-day streak 🔥` : ''}</span>`;
 }
-function japClose(){ const j = S.jm; if (j){ clearTimeout(j.autoT); cancelAnimationFrame(j.raf); japAlongStop(); } japChantStop(); $('#jms').hidden = true; document.body.style.overflow = ''; S.jm = null; wakeOff(); try { speechSynthesis.cancel(); } catch {} if (S.music?.withBreath) stopMusic(); render(); }
+function japClose(){ focusEnd(); const j = S.jm; if (j){ clearTimeout(j.autoT); cancelAnimationFrame(j.raf); japAlongStop(); } japChantStop(); $('#jms').hidden = true; document.body.style.overflow = ''; S.jm = null; wakeOff(); try { speechSynthesis.cancel(); } catch {} if (S.music?.withBreath) stopMusic(); render(); }
 document.addEventListener('keydown', e => { const j = S.jm; if (!j || j.done || $('#jms').hidden) return;
   if ((e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.target.closest?.('button')){ e.preventDefault(); if (j.mode === 'along'){ japAlongTap(); } else if (j.mode !== 'auto' && j.mode !== 'chant'){ japCount(); japAnimTo(j.local >= j.size ? j.size : j.local); } }
   else if (e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))){ e.preventDefault(); japUndo(); }

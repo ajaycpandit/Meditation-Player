@@ -114,6 +114,7 @@ const fileSafe = s => String(s).replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' 
 function recName(k, p = curProfile()){
   if (k.startsWith('japrec_')){ const id = k.slice(7), m = p && japMantras(p).find(x => x.id === id); return 'Jap - ' + (m?.name || id); }
   const id = k.replace(/^medrec_/, '');
+  if (id.startsWith('yoga_')) return 'Yoga - ' + (POSES[id.slice(5)]?.en || id.slice(5));
   if (id.startsWith('bija_')){ const ck = id.slice(5), st = MEDS.chakra?.steps.find(x => x.k === ck); return 'Chakra bija - ' + (st?.bija || ck); }
   const cut = id.indexOf('_'), mk = id.slice(0, cut), sk = id.slice(cut + 1), M = MEDS[mk], ix = M ? M.steps.findIndex(x => x.k === sk) : -1;
   return (M ? M.name : mk) + ' - ' + (ix >= 0 ? String(ix + 1).padStart(2, '0') + ' ' + M.steps[ix].t : sk);

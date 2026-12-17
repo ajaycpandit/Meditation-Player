@@ -159,7 +159,7 @@ function rightNowCard(p){
       <span class="sp"></span>${p.programs?.length ? '' : `<button class="linkbtn" data-act="prognew">＋ Start a practice program</button>`}</div>
   </div>`;
 }
-function playPlaylist(pl){ if (!pl?.items.length) return toast('That playlist is empty'); playQueue(pl.items, pl.name); }
+function playPlaylist(pl){ if (!pl?.items.length) return toast('That playlist is empty'); playQueue(pl.items, pl.name, { pl: pl.id }); }
 function playRightNow(){
   const p = curProfile(), pick = rightNowList(p)[S.rnIdx]; if (!pick) return;
   if (pick.kind === 'playlist') return playPlaylist(pick.pl);

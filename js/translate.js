@@ -258,7 +258,7 @@ function scanInfo(){
 function viewPlaylists(p){
   return `
   <div class="card"><h2>${esc(p.name)}'s playlists</h2>
-    <ul class="list">${p.playlists.map(pl => { const o = plOffline(pl); return `<li class="plrow" data-plid="${pl.id}"><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length} · ${pl.items.slice(0, 8).map(numLabel).join(' ')}${pl.items.length > 8 ? ' …' : ''}</span>${offStat(pl)}</span>
+    <ul class="list">${p.playlists.map(pl => { const o = plOffline(pl); return `<li class="plrow" data-plid="${pl.id}"><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length} · ${pl.items.slice(0, 8).map(numLabel).join(' ')}${pl.items.length > 8 ? ' …' : ''}</span>${offStat(pl)}${plResumeNote(pl)}</span>
       <button class="btn sm" data-act="playpl" data-id="${pl.id}" aria-label="Play ${esc(pl.name)}">▶</button>
       ${o.canSave.length ? `<button class="btn sm" data-act="saveoffpl" data-id="${pl.id}" ${S.offline || S.batch ? 'disabled' : ''} title="Save its Drive files on this device">⬇ Save offline</button>` : ''}
       <button class="btn sm" data-act="editpl" data-id="${pl.id}">Edit</button></li>`; }).join('') || '<li class="mute">No playlists yet.</li>'}</ul>
@@ -301,6 +301,9 @@ function viewEditor(){
   return `
   <div class="card"><h2>${e.id ? 'Edit playlist' : 'New playlist'}</h2>
     <input id="ed-name" placeholder="Playlist name" value="${esc(e.name)}">
+    <div class="edcal"><label>Calendar label <input id="ed-label" maxlength="3" placeholder="${esc(plLabel({ name: e.name || 'Playlist' }))}" value="${esc(e.label || '')}" aria-describedby="edcalhint"></label>
+      <div class="edcolors" role="radiogroup" aria-label="Calendar colour">${PL_COLORS.map(c => `<label class="edsw" style="--pc:${c}"><input type="radio" name="edcolor" value="${c}" ${(e.color || plColor({ id: e.id || e.name, name: e.name })) === c ? 'checked' : ''}><span aria-hidden="true"></span><span class="vh">${c}</span></label>`).join('')}</div>
+      <p class="mute" id="edcalhint" style="font-size:.78rem;margin:.2rem 0 0">Shown in the calendar on a phone. Up to 3 letters or an emoji; left empty, its initials are used.</p></div>
     <ol class="list" id="edlist" style="margin-top:.6rem">${edListHtml()}</ol>
     <div class="row" style="margin-top:1rem"><button class="btn pri" data-act="ed-save">Save</button><button class="btn" data-act="ed-cancel">Cancel</button>
       ${e.id ? '<button class="btn danger" data-act="ed-delete">Delete playlist</button>' : ''}</div>

@@ -1,3 +1,14 @@
+/* ---------- playlist labels and colours (for the calendar on a phone) ----------
+   A playlist can have a 1–3 character label and a colour (set in its editor). Without them it gets its
+   initials and a colour of its own, so every playlist is recognisable in a small calendar box. */
+const PL_COLORS = ['#e9c46a', '#6cc3b0', '#9d98ee', '#ee8f7c', '#e39ac4', '#7fb1ea', '#a9cc6b', '#d6b38a'];
+function plLabel(pl){
+  if (pl.label) return pl.label;
+  const w = String(pl.name || '?').trim().split(/\s+/).filter(Boolean);
+  return w.length > 1 ? w.slice(0, 3).map(x => [...x][0]).join('').toUpperCase() : [...(w[0] || '?')].slice(0, 3).join('');
+}
+function plColor(pl){ if (pl.color) return pl.color; let h = 7; for (const c of String(pl.id || pl.name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PL_COLORS[h % PL_COLORS.length]; }
+const plChip = (pl, kind, cls = '') => `<span class="pchip ${kind && kind !== 'date' ? 'wk' : ''} ${cls}" style="--pc:${plColor(pl)}"><b class="pshort">${esc(plLabel(pl))}</b><span class="pfull">${esc(pl.name)}</span></span>`;
 /* ======================================================================
    CALENDAR — playlists on specific dates, or repeating every weekday.
    ====================================================================== */
@@ -43,7 +54,7 @@ function viewCalendar(p){
     const label = `${keyToDate(key).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}: ${plans.length ? plans.map(x => x.pl.name).join(', ') : 'nothing planned'}${played[key] ? `, ${played[key]} played` : ''}`;
     cells.push(`<button class="calcell ${key === today ? 'today' : ''} ${key < today ? 'past' : ''} ${key === S.calDay ? 'sel' : ''}" data-act="calday" data-key="${key}" aria-label="${esc(label)}" aria-pressed="${key === S.calDay}">
       <span class="dnum">${d}</span>
-      ${plans.slice(0, 2).map(x => `<span class="pchip ${x.kind !== 'date' ? 'wk' : ''}">${esc(x.pl.name)}</span>`).join('')}${plans.length > 2 ? `<span class="pmore">+${plans.length - 2} more</span>` : ''}
+      ${plans.slice(0, 3).map(x => plChip(x.pl, x.kind)).join('')}${plans.length > 3 ? `<span class="pmore">+${plans.length - 3}</span>` : ''}
       ${played[key] ? `<span class="played">✓ ${played[key]}</span>` : ''}</button>`);
   }
   return `<div class="card"><h2>Calendar · ${esc(p.name)}</h2>
@@ -53,6 +64,8 @@ function viewCalendar(p){
       <button class="iconbtn" data-act="calnav" data-dir="1" aria-label="Next month" style="transform:rotate(-90deg)">${ICONS.down}</button></div>
     <div class="calgrid">${DAYS.map(([, n]) => `<span class="caldow">${n.slice(0, 3)}</span>`).join('')}${cells.join('')}</div>
     <p class="mute" style="font-size:.8rem;margin:.6rem 0 0">Solid = that date only · dashed = repeats · ✓ = played that day. Tap a day to plan it.</p>
+    ${calLegend(p, y, mo, nDays)}
+    ${calUpcoming(p)}
     ${dayPanel(p, S.calDay)}</div>`;
 }
 function calAddForm(p, key){
@@ -115,4 +128,27 @@ onChange(async e => {
     if (e.target.dataset?.calday){ f.forKey = S.calDay; f.days = [...document.querySelectorAll('[data-calday]')].filter(x => x.checked).map(x => Number(x.dataset.calday)); e.target.parentElement.classList.toggle('on', e.target.checked); return true; }
     if (e.target.id === 'cal-freq'){ f.freq = e.target.value; render(); }
     return true; }
+});
+
+/* the key under the month: which label is which playlist */
+function calLegend(p, y, mo, nDays){
+  const seen = new Map();
+  for (let d = 1; d <= nDays; d++) for (const x of plansFor(p, localKey(new Date(y, mo, d)))) seen.set(x.pl.id, x.pl);
+  if (!seen.size) return '';
+  return `<div class="callegend" aria-label="Playlist labels">${[...seen.values()].map(pl => `<span>${plChip(pl, 'date', 'short')} ${esc(pl.name)}</span>`).join('')}</div>`;
+}
+/* the next 7 days with full playlist names */
+function calUpcoming(p){
+  const rows = [], t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  for (let i = 0; i < 7; i++){
+    const d = new Date(t0); d.setDate(t0.getDate() + i); const key = localKey(d), plans = plansFor(p, key); if (!plans.length) continue;
+    rows.push(`<li><span class="upday">${i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })}</span>
+      <span class="t">${plans.map(x => `<span class="upl">${plChip(x.pl, x.kind, 'short')}<span class="upn">${esc(x.pl.name)}</span>${i === 0 ? `<button class="iconbtn upplay" data-act="playpl" data-id="${x.pl.id}" aria-label="Play ${esc(x.pl.name)}">▶</button>` : ''}</span>`).join('')}</span></li>`);
+  }
+  return rows.length ? `<div class="calup"><h3>Upcoming</h3><ul class="list">${rows.join('')}</ul></div>` : '';
+}
+onChange(async e => {
+  if (e.target.id === 'ed-label' && S.editing){ S.editing.label = e.target.value.trim().slice(0, 3); return true; }
+  if (e.target.name === 'edcolor' && S.editing){ S.editing.color = e.target.value; return true; }
+  return false;
 });

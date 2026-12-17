@@ -37,14 +37,15 @@ function ensureYT(){
 }
 const curItem = () => S.queue[S.qi];
 
-function playQueue(nums, label){
+function playQueue(nums, label, opts = {}){
   const items = [], skipped = [];
   nums.forEach(n => { const it = itemByNum(n); if (it && (it.type === 'local' || !it.missing)) items.push(it); else skipped.push(n); });
   if (skipped.length) toast(`Skipped ${skipped.map(numLabel).join(', ')} (not in library${skipped.some(isDevNum) ? ' or not on this device' : ''})`, 4000);
   if (!items.length) return;
-  startQueue(items, label);
+  startQueue(items, label, opts);
 }
-function startQueue(items, label){
+function startQueue(items, label, opts = {}){   // opts.at: start at this item · opts.pl: the playlist it came from
+  focusStart('play');
   endSession(); maybeReflect();   // ask about what was playing before, then start fresh
   const ok = items.filter(it => it.virtual ? !S.offline : playable(it));
   if (ok.length < items.length){
@@ -55,7 +56,7 @@ function startQueue(items, label){
   }
   items = ok;
   if (!items.length) return;
-  S.queue = items; S.qi = 0; S.qLabel = label;
+  S.queue = items; S.qi = Math.max(0, Math.min(opts.at || 0, items.length - 1)); S.qLabel = label; S.qRun = { pl: opts.pl || null };
   $('#player').hidden = false;
   playCurrent();
   if (calmPref()) setCalm(true);
@@ -111,6 +112,7 @@ async function playDriveViewer(it){
   renderDriveNote(it);
 }
 function playCurrent(){
+  qSave();
   const it = curItem(); if (!it) return;
   const vid = $('#vid'), ytw = $('#ytwrap');
   hideDriveViewer();
@@ -230,7 +232,7 @@ function next(){
   if (!S.queue.length) return;
   if (S.qi + 1 >= S.queue.length){
     if (S.loop) S.qi = 0;
-    else { endSession(); maybeReflect(); toast('Finished'); renderPlayer(); return; }
+    else { endSession(); maybeReflect(); toast('Finished'); renderPlayer(); focusEnd(); qClear(); return; }
   } else S.qi++;
   playCurrent();
 }
@@ -268,8 +270,9 @@ function showAudioArt(it){
   a.innerHTML = it ? `<div class="note">♪</div><div class="ttl">${esc(it.title)}</div><div class="mute">#${it.num}</div>` : '';
 }
 function stopPlayer(leaving = false){   // leaving: switching profile/folder or signing out — don't ask how it felt
-  notePos(); S.resumed = null; S.startAt = 0;
-  endSession(); if (leaving){ S.run = []; $('#reflect').hidden = true; } else maybeReflect();
+  notePos(); qSave(); S.resumed = null; S.startAt = 0;
+  endSession(); if (leaving){ S.run = []; $('#reflect').hidden = true; } else { maybeReflect(); focusEnd(); }
+  if (!leaving && S.tab === 'playlists' && !S.editing) render();   // show the "Stopped at" note on its row right away
   showDiag(''); hideDriveViewer();
   showAudioArt(null); showTapToPlay(false);
   const vid = $('#vid');
@@ -366,5 +369,49 @@ function setupVideoEvents(){
     x.heard += 1000;
     if (!x.dur){ const d = ytPlayer.getDuration?.(); if (d) x.dur = Math.round(d); }
   }, 1000);
-  window.addEventListener('pagehide', () => { notePos(); endSession(); });
+  window.addEventListener('pagehide', () => { notePos(); qSave(); endSession(); });
 }
+
+/* ---------- unfinished queues: a playlist (or any queue of 2+ files) that stopped part-way ----------
+   Saved per profile whenever the player moves to a file, stops, or the app closes. Where you were inside the
+   file comes from the usual saved positions. Resuming a playlist uses the playlist as it is now. */
+const qrKey = () => prefKey('qresume');
+function qResume(){ try { const r = JSON.parse(store.get(qrKey()) || 'null'); return r && Date.now() - r.at < 14 * 864e5 && r.refs?.length > 1 ? r : null; } catch { return null; } }
+function qSave(){
+  if (!S.profileId || !S.qRun || S.queue.length < 2 || !S.queue[S.qi]) return;
+  store.set(qrKey(), JSON.stringify({ label: S.qLabel || '', pl: S.qRun.pl, refs: S.queue.map(refOf), qi: S.qi, at: Date.now() }));
+}
+function qClear(){ store.set(qrKey(), null); }
+// the queue to resume: the playlist as it is now (or the saved list), starting at the file you were on —
+// or, if that file is gone, at the next one that's still there
+function qResumePlan(r = qResume()){
+  if (!r) return null;
+  const p = curProfile(), pl = r.pl ? p?.playlists.find(x => x.id === r.pl) : null, cur = r.refs[r.qi];
+  const items = (pl ? pl.items.map(n => itemByNum(n)) : r.refs.map(ref => itemByRef(ref))).filter(it => it && (it.virtual ? !S.offline : playable(it)));
+  if (!items.length) return null;
+  let at = items.findIndex(it => refOf(it) === cur);
+  if (at < 0){ const after = r.refs.slice(r.qi + 1); at = Math.max(0, items.findIndex(it => after.includes(refOf(it)))); }
+  const it = items[at], ps = getPos(it);
+  return { r, pl, items, at, it, ps, label: pl ? pl.name : r.label || 'Your queue', done: at, total: items.length };
+}
+function qResumeCard(){
+  const q = qResumePlan(); if (!q) return '';
+  const frac = q.ps?.d ? q.ps.t / q.ps.d : 0, pct = Math.round(100 * (q.done + frac) / q.total);
+  return `<div class="card contcard qrcard"><div>
+    <div><h2 style="margin:0 0 .2rem">Continue where you left off</h2>
+      <div class="big serif conttitle">${esc(q.label)}</div>
+      <div class="mute" style="font-size:.86rem">${q.done} of ${q.total} done · stopped in ${q.it.virtual ? '' : '#' + esc(String(q.it.num)) + ' '}${esc(q.it.title)}${q.ps ? ' at ' + fmtClock(q.ps.t) : ''} · ${relDay(q.r.at)}</div>
+      <div class="contbar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>
+    <div class="qrbtns"><button class="btn pri" data-act="qresume">▶ Resume${q.pl ? ' playlist' : ''}</button>
+      <button class="btn sm" data-act="qforget" title="Forget where you stopped">Not now</button></div></div></div>`;
+}
+// small note on a playlist's row: "Stopped at 3 of 5 · Resume"
+function plResumeNote(pl){
+  const r = qResume(); if (!r || r.pl !== pl.id) return '';
+  const q = qResumePlan(r); if (!q) return '';
+  return `<span class="plresume">⏸ Stopped at ${q.at + 1} of ${q.total} <button class="linkbtn" data-act="qresume">Resume</button></span>`;
+}
+onAct({
+  qresume: async () => { const q = qResumePlan(); if (!q) return toast('Nothing to resume'); startQueue(q.items, q.label, { at: q.at, pl: q.pl?.id }); },
+  qforget: async () => { qClear(); render(); },
+});

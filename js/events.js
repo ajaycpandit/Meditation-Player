@@ -96,7 +96,7 @@ document.addEventListener('click', async e => {
     case 'playpl': closeStartSheet(); {
       const pl = p.playlists.find(x => x.id === b.dataset.id);
       if (!pl?.items.length) return toast('That playlist is empty');
-      playQueue(pl.items, pl.name); break;
+      playQueue(pl.items, pl.name, { pl: pl.id }); break;
     }
     case 'playone': playQueue([n], ''); break;
     case 'enqueue': {
@@ -183,7 +183,7 @@ document.addEventListener('click', async e => {
     case 'newpl': S.editing = { id: null, name: '', items: [] }; S.pickQ = ''; S.byNum = false; render(); break;
     case 'editpl': {
       const pl = p.playlists.find(x => x.id === b.dataset.id);
-      S.editing = { id: pl.id, name: pl.name, items: pl.items.slice() }; S.pickQ = ''; S.byNum = false; render(); break;
+      S.editing = { id: pl.id, name: pl.name, items: pl.items.slice(), label: pl.label || '', color: pl.color || '' }; S.pickQ = ''; S.byNum = false; render(); break;
     }
     case 'ed-add': {
       S.editing.name = $('#ed-name').value; S.byNum = true;
@@ -213,8 +213,9 @@ document.addEventListener('click', async e => {
       const ok = await saveCfg(cfg => {
         const pr = curProfile(cfg); if (!pr) return;
         const pl = ed.id && pr.playlists.find(x => x.id === ed.id);
-        if (pl){ pl.name = name; pl.items = ed.items; }
-        else pr.playlists.push({ id: ed.id || uid(), name, items: ed.items });
+        const label = ($('#ed-label')?.value || ed.label || '').trim().slice(0, 3), color = document.querySelector('input[name=edcolor]:checked')?.value || ed.color || '';
+        if (pl){ pl.name = name; pl.items = ed.items; if (label) pl.label = label; else delete pl.label; if (color) pl.color = color; else delete pl.color; }
+        else pr.playlists.push({ id: ed.id || uid(), name, items: ed.items, ...(label ? { label } : {}), ...(color ? { color } : {}) });
       });
       if (ok){ S.editing = null; render(); toast('Saved'); }
       break;
