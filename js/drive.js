@@ -146,6 +146,7 @@ function applySync(cfg, files){
   const present = new Set(files.map(f => f.id));
   const known = new Map(cfg.items.filter(i => i.type === 'drive').map(i => [i.id, i]));
   for (const it of known.values()){
+    if (it.linked) continue;   // added from a link, not from the folder
     const miss = !present.has(it.id);
     if (!!it.missing !== miss){ if (miss) it.missing = true; else delete it.missing; changed = true; }
   }

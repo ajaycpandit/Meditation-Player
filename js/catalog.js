@@ -219,7 +219,7 @@ function viewCatalog(){
       <div class="menuwrap"><button class="tbtn icon" data-act="catmenu" aria-haspopup="menu" aria-expanded="${S.menuOpen}" aria-label="More options">⋯</button>
         ${S.menuOpen ? `<div class="menu" role="menu">
           ${mi('catnotes', ICONS.note, 'Show notes', S.showNotes)}${mi('catintros', ICONS.introi, 'Show intros', S.showIntros)}<hr>
-          ${mi('catsel', ICONS.check, 'Select to play…', S.catSel)}${mi('catedit', ICONS.edit, 'Edit catalog', S.catEdit)}</div>` : ''}</div>
+          ${mi('catsel', ICONS.check, 'Select to play…', S.catSel)}${mi('catedit', ICONS.edit, 'Edit catalog', S.catEdit)}<hr><button class="mitem" role="menuitem" data-act="alopen">＋<span>Add videos from your list</span></button></div>` : ''}</div>
     </div>
     ${!S.catEdit && !S.catSel && (S.cfg.catalog?.sections || []).length > 1 ? `<div class="secjump" role="navigation" aria-label="Jump to a section">${S.cfg.catalog.sections.map(sec => `<button data-act="secjump" data-sec="${sec.id}">${esc(sec.title)}</button>`).join('')}</div>` : ''}
     ${S.filterOpen ? `<div class="fpanel">${panel}${nF ? '<button class="linkbtn" data-act="catfclear">Clear filters</button>' : ''}</div>` : nF ? `<div class="fchips">${active}</div>` : ''}

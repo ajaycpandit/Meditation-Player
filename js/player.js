@@ -44,7 +44,9 @@ function playQueue(nums, label, opts = {}){
   if (!items.length) return;
   startQueue(items, label, opts);
 }
-function startQueue(items, label, opts = {}){   // opts.at: start at this item · opts.pl: the playlist it came from
+function startQueue(items, label, opts = {}){   // opts.at: start at this item · opts.pl: the playlist it came from · opts.skip: leave out what was played today
+  if (!opts.asked && opts.at == null && items.length > 1){ const done = items.filter(playedToday); if (done.length) return skipAsk(items, label, opts, done); }
+  if (opts.skip) items = items.filter(it => !playedToday(it));
   focusStart('play');
   endSession(); maybeReflect();   // ask about what was playing before, then start fresh
   const ok = items.filter(it => it.virtual ? !S.offline : playable(it));
@@ -56,7 +58,7 @@ function startQueue(items, label, opts = {}){   // opts.at: start at this item �
   }
   items = ok;
   if (!items.length) return;
-  S.queue = items; S.qi = Math.max(0, Math.min(opts.at || 0, items.length - 1)); S.qLabel = label; S.qRun = { pl: opts.pl || null };
+  S.queue = items; S.qi = Math.max(0, Math.min(opts.at || 0, items.length - 1)); S.qLabel = label; S.qRun = { pl: opts.pl || null, skip: !!opts.skip };
   $('#player').hidden = false;
   playCurrent();
   if (calmPref()) setCalm(true);
@@ -230,10 +232,12 @@ function renderStallNote(it){
 }
 function next(){
   if (!S.queue.length) return;
-  if (S.qi + 1 >= S.queue.length){
+  let n = S.qi + 1;
+  if (S.qRun?.skip && !S.loop){ while (n < S.queue.length && playedToday(S.queue[n])) n++; }   // finished elsewhere since the playlist started
+  if (n >= S.queue.length){
     if (S.loop) S.qi = 0;
     else { endSession(); maybeReflect(); toast('Finished'); renderPlayer(); focusEnd(); qClear(); return; }
-  } else S.qi++;
+  } else S.qi = n;
   playCurrent();
 }
 function prev(){ if (!S.queue.length) return; S.qi = Math.max(0, S.qi - 1); playCurrent(); }
@@ -415,3 +419,39 @@ onAct({
   qresume: async () => { const q = qResumePlan(); if (!q) return toast('Nothing to resume'); startQueue(q.items, q.label, { at: q.at, pl: q.pl?.id }); },
   qforget: async () => { qClear(); render(); },
 });
+
+/* ---------- skipping what was already played today ----------
+   A file counts as played today when today's history has it finished (or 90% heard) — played on its own, from the
+   catalog or from another playlist. Starting a queue that holds such files asks: skip them, or play everything
+   (or skips them straight away with the "always" setting). While the queue plays, Next also passes over files
+   finished elsewhere in the meantime. Resuming a stopped playlist doesn't ask: it starts where you stopped. */
+function playedToday(it){
+  if (!it) return false; const ref = refOf(it), today = localKey(new Date()), p = curProfile(); if (!p) return false;
+  return allHistory(p).some(e => e.ref === ref && !e.live && localKey(new Date(e.at)) === today && (e.done || (e.dur && e.heard != null && e.heard >= e.dur * 0.9)));
+}
+const skipAlways = () => store.get(prefKey('skipplayed')) === '1';
+function skipAsk(items, label, opts, done){
+  const all = done.length === items.length;
+  if (skipAlways() && !all){ toast(`Skipped ${done.length} played today`); return startQueue(items, label, { ...opts, asked: true, skip: true }); }
+  S.skipQ = { items, label, opts };
+  let d = $('#skipdlg'); if (!d){ d = document.createElement('dialog'); d.id = 'skipdlg'; document.body.appendChild(d); }
+  const names = done.slice(0, 4).map(it => `<li>${it.virtual ? '' : numLabel(it.num) + ' '}${esc(it.title)}</li>`).join('') + (done.length > 4 ? `<li class="mute">and ${done.length - 4} more</li>` : '');
+  d.innerHTML = all
+    ? `<h2>Already played today</h2><p>You've played all ${items.length} in ${esc(label || 'this list')} today.</p><ul class="skiplist">${names}</ul>
+       <div class="row" style="justify-content:flex-end"><button class="btn" data-act="skipcancel">Not now</button><button class="btn pri" data-act="skipall">▶ Play them again</button></div>`
+    : `<h2>${done.length} of ${items.length} played today</h2><p>Already played today in ${esc(label || 'this list')}:</p><ul class="skiplist">${names}</ul>
+       <label class="cb"><input type="checkbox" id="skipalways"> Always skip them without asking</label>
+       <div class="row" style="justify-content:flex-end"><button class="btn" data-act="skipall">Play all ${items.length}</button><button class="btn pri" data-act="skipdo">▶ Skip them · play ${items.length - done.length}</button></div>`;
+  if (!d.open) d.showModal();
+}
+function skipGo(skip){
+  const q = S.skipQ; $('#skipdlg')?.close(); S.skipQ = null; if (!q) return;
+  if (skip && $('#skipalways')?.checked){ store.set(prefKey('skipplayed'), '1'); toast('Played files will be skipped without asking. Change it in Settings.', 4000); }
+  startQueue(q.items, q.label, { ...q.opts, asked: true, skip });
+}
+onAct({
+  skipdo: async () => skipGo(true),
+  skipall: async () => skipGo(false),
+  skipcancel: async () => { $('#skipdlg')?.close(); S.skipQ = null; },
+});
+onChange(async e => { if (e.target.id !== 'skipset') return false; store.set(prefKey('skipplayed'), e.target.checked ? '1' : null); toast(e.target.checked ? 'Played files will be skipped without asking' : 'You\'ll be asked each time'); return true; });

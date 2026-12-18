@@ -234,6 +234,7 @@ function viewLibrary(){
   <div class="row" style="margin:1rem 0 .2rem"><input id="filter" placeholder="Search by name or number (12, D3)" value="${esc(S.filter)}"></div>
   <div class="card libsec ${S.libClosed.has('on') ? 'closed' : ''}"><h2><button class="libhead" data-act="libsec" data-k="on" aria-expanded="${!S.libClosed.has('on')}">Online · Google Drive & YouTube · ${online}<span class="chev" aria-hidden="true">⌄</span></button></h2>
     <p class="mute libnote">Shared with the family. Numbers 1, 2, 3… Tap ⋯ → Keep offline to save a Drive file on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} under the same number: it then plays without internet and even when Drive has paused downloads of it.</p>
+    <div class="row" style="margin:.3rem 0 .7rem"><button class="btn pri" data-act="alopen">＋ Add videos from your list</button><button class="btn sm" data-act="alcopy" title="Copy every online video as a list: number, name and link">Copy as a list</button></div>
     <ul class="list" id="librows">${libRows()}</ul>
     <div class="row" style="margin-top:.8rem"><button class="btn" data-act="sync" ${S.syncing || S.offline ? 'disabled' : ''}>${S.syncing ? 'Syncing…' : '↻ Sync Drive folder'}</button>
       <input id="yturl" placeholder="Add a YouTube link" style="flex:1;min-width:12rem"><button class="btn" data-act="addyt">Add</button></div>
