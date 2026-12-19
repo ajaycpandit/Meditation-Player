@@ -9,17 +9,20 @@ const AL_EXAMPLE = '#1 Morning meditation https://youtu.be/…\n#2 Body scan - h
 const alDriveFolderId = u => (String(u).match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]{10,})/) || [])[1] || null;
 const alResourceKey = u => (String(u).match(/[?&]resourcekey=([\w-]+)/i) || [])[1] || null;
 
+// a link, with or without https:// — bare Drive/YouTube addresses count too
+const AL_URL = /(?:https?:\/\/|\b(?:(?:www|m|music)\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com|drive\.google\.com|docs\.google\.com)\/)[^\s<>"')\]]*/gi;
 // one note → rows of { num, name, url, kind, id }
 function alParse(text){
   const rows = [], skipped = []; let pending = null;
   const lines = String(text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   for (const line of lines){
-    const urls = line.match(/https?:\/\/[^\s<>"')\]]+/gi) || [];
-    let rest = line.replace(/https?:\/\/[^\s<>"')\]]+/gi, ' '), num = null;
+    const urls = (line.match(AL_URL) || []).map(u => /^https?:\/\//i.test(u) ? u : 'https://' + u);   // notes often drop the https://
+    let rest = line.replace(AL_URL, ' '), num = null;
     let m = rest.match(/#\s*(\d{1,4})\b/) || rest.match(/^\s*(?:no\.?|number)\s*(\d{1,4})\b/i) || rest.match(/^\s*(\d{1,4})(?=\s*[.):\-–—|,]|\s+\D)/) || rest.match(/\((\d{1,4})\)[\s:\-–—|,.]*$/);
     if (m){ num = Number(m[1]); rest = rest.replace(m[0], ' '); }
     const name = rest.replace(/^[\s\-–—:|,.()#*•]+|[\s\-–—:|,.()#*•]+$/g, '').replace(/\s{2,}/g, ' ').trim();
     if (!urls.length){ if (pending) skipped.push(pending.line); pending = { num, name, line }; continue; }   // a name line; its link may be on the next line
+    if (pending && (name || num != null)) skipped.push(pending.line);   // a name line whose link never came
     for (const url of urls){
       const usePend = pending && !name && num == null;
       const r = { num: num ?? (usePend ? pending.num : null), name: name || (usePend ? pending.name : '') || '', url: url.replace(/[.,;]+$/, '') };
@@ -89,7 +92,7 @@ function alRender(){
         <span class="al-f"><span class="row al-ed"><label class="al-num">#<input inputmode="numeric" value="${r.num ?? ''}" placeholder="${r.plan ?? ''}" data-alnum="${i}" aria-label="Number"></label><input value="${esc(r.name)}" placeholder="${esc(r.file || (r.kind === 'youtube' ? 'YouTube video' : 'Drive file'))}" data-alname="${i}" aria-label="Name"></span>
           <small>${r.off ? (r.warn ? `<span class="warn">Left out · ⚠ ${esc(r.warn)}</span>` : 'Left out') : note(r)}</small></span>
         <button class="iconbtn" data-act="aloff" data-i="${i}" aria-label="${r.off ? 'Put back' : 'Leave out'}">${r.off ? '↶' : '✕'}</button></li>` : '').join('')}</ul>
-      ${bad.length || st.skipped.length ? `<details class="al-skip"><summary>${bad.length + st.skipped.length} line${bad.length + st.skipped.length === 1 ? '' : 's'} not added</summary><ul>${bad.map(r => `<li>${esc(r.name || r.url)} · ${r.kind === 'folder' ? 'a Drive folder link: set the app\'s Drive folder in Library instead' : 'not a YouTube or Google Drive link'}</li>`).join('')}${st.skipped.map(s => `<li>${esc(s)} · no link</li>`).join('')}</ul></details>` : ''}
+      ${bad.length || st.skipped.length ? `<details class="al-skip" open><summary class="warn">⚠ ${bad.length + st.skipped.length} line${bad.length + st.skipped.length === 1 ? '' : 's'} not added</summary><ul>${bad.map(r => `<li>${esc(r.name || r.url)} · ${r.kind === 'folder' ? 'a Drive folder link: set the app\'s Drive folder in Library instead' : 'not a YouTube or Google Drive link'}</li>`).join('')}${st.skipped.map(s => `<li>${esc(s)} · no link</li>`).join('')}</ul></details>` : ''}
       <label class="al-sec">Show them on the Play page in the section <input id="al-sec" value="${esc(st.sec)}" placeholder="My list" list="al-secs"><datalist id="al-secs">${(S.cfg.catalog?.sections || []).map(x => `<option value="${esc(x.title)}">`).join('')}</datalist></label>
       ${rows.some(r => r.ex) ? `<label class="cb"><input type="checkbox" id="al-uselist" ${st.useList ? 'checked' : ''}> Use the names and numbers from my list for videos already in the app</label>` : ''}
       ${drive.length ? `<label class="cb"><input type="checkbox" id="al-off" ${st.offline ? 'checked' : ''}> Also keep the Drive videos on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'}, so they play without internet <span class="mute">(YouTube videos always need internet)</span></label>` : ''}
@@ -106,12 +109,18 @@ async function alSave(){
   let added = 0, updated = 0;
   const ok = await saveCfg(cfg => {
     added = updated = 0;
+    // videos already in the app first: they may swap numbers with each other (renumberItem swaps, playlists follow),
+    // but never take a number from a video that isn't in this list; then the new ones go into the numbers left
+    const exOf = r => cfg.items.find(i => i.type === (r.kind === 'youtube' ? 'youtube' : 'drive') && i.id === r.id);
+    const inList = new Set(rows.map(exOf).filter(Boolean)), moved = new Set();
+    for (const r of rows){ const ex = exOf(r); if (!ex) continue; let ch = false;
+      const holder = cfg.items.find(i => i !== ex && i.num === r.plan && i.type !== 'local');
+      if (ex.num !== r.plan && (!holder || inList.has(holder))){ renumberItem(cfg, ex.num, r.plan); ch = true; if (holder) moved.add(holder); }
+      if (st.useList && r.name && ex.title !== r.name){ ex.title = r.name; ch = true; }
+      if (ch || moved.has(ex)) updated++; }
     for (const r of rows){
-      const type = r.kind === 'youtube' ? 'youtube' : 'drive', ex = cfg.items.find(i => i.type === type && i.id === r.id);
-      if (ex){ let ch = false;
-        if (ex.num !== r.plan && !cfg.items.some(i => i !== ex && i.num === r.plan)){ renumberItem(cfg, ex.num, r.plan); ch = true; }
-        if (st.useList && r.name && ex.title !== r.name){ ex.title = r.name; ch = true; }
-        if (ch) updated++; continue; }
+      const type = r.kind === 'youtube' ? 'youtube' : 'drive';
+      if (exOf(r)) continue;
       let num = r.plan; while (cfg.items.some(i => i.num === num && i.type !== 'local')) num++;   // someone else saved meanwhile
       cfg.items.push(type === 'youtube' ? { num, type, id: r.id, title: r.name }
         : { num, type, id: r.id, title: r.name || (r.file || 'Drive file').replace(/\.[^.]+$/, ''), linked: true, media: r.media || 'video', ...(r.file ? { file: r.file } : {}), ...(r.size ? { size: r.size } : {}), ...(r.dur ? { dur: r.dur } : {}), ...(r.rk ? { rk: r.rk } : {}) });

@@ -262,3 +262,5 @@ onChange(async e => { if (e.target.id === 'myfield'){ /* … */ return true; } }
 - **Two people saving at the exact same second:** each save re-reads the latest file first, so normal use is safe, but a true simultaneous save could lose one change.
 - **Profiles are not passwords.** Anyone signed in can pick any profile.
 - **Very large files:** Drive applies daily download limits per file. That's not an issue for family viewing, but heavy repeat play of one huge file could hit it.
+
+Links work with or without `https://` (e.g. `youtu.be/…`, `drive.google.com/file/d/…`, `docs.google.com/file/d/…`, `/u/0/uc?id=…`, YouTube shorts/live/embed). Any line that isn't added is listed, open, in orange on the check screen — nothing is dropped silently. Pasting a list again never deletes or duplicates anything: videos already in the app are matched by their link and keep their place unless the list gives them a new number (two of your videos can swap numbers; playlists follow the video). A number held by a video that isn't in the list is never taken; that line gets the next free number and the check screen says so.

@@ -83,7 +83,7 @@ function resolveLink(link, cfg = S.cfg){
 }
 /* A pasted YouTube or Google Drive file link that isn't in the library still plays in the player. */
 function parseDriveFileId(u){
-  const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=)([\w-]{10,})/);
+  const m = String(u).match(/(?:drive|docs)\.google\.com\/(?:u\/\d+\/)?(?:file\/(?:u\/\d+\/)?d\/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=)([\w-]{10,})/);
   return m ? m[1] : null;
 }
 const virtualCache = new Map();
