@@ -162,9 +162,12 @@ document.addEventListener('click', async e => {
         saveCfg(cfg => cfg.profiles.forEach(pr => pr.playlists.forEach(pl => { pl.items = pl.items.filter(x => x !== n); })), { quiet: true });
         render(); break;
       }
-      if (!confirm(`Remove #${n} from the library? It will also be taken out of every playlist. The number won't be reused.${it?.type === 'local' && it.deviceId === DEVICE_ID ? ' The copy saved on this device is deleted too.' : ''}`)) return;
+      const lk = it?.type === 'drive' && it.linked;   // added from a link (your list), not from the Drive folder
+      if (!confirm(lk ? `Remove #${n} "${it.title}"? It's taken out of every playlist and off the Play page. The file stays in Google Drive — this only removes it from the app. The number won't be reused.`
+        : `Remove #${n} from the library? It will also be taken out of every playlist${it?.type === 'youtube' ? ' and off the Play page' : ''}. The number won't be reused.${it?.type === 'local' && it.deviceId === DEVICE_ID ? ' The copy saved on this device is deleted too.' : ''}`)) return;
       const ok = await saveCfg(cfg => {
         cfg.items = cfg.items.filter(q => q.num !== n);
+        if ((lk || it?.type === 'youtube') && cfg.catalog){ const ref = refOf(it); cfg.catalog.sections = cfg.catalog.sections.filter(sec => { const had = sec.items.length; sec.items = sec.items.filter(ci => ci.link?.ref !== ref); return sec.items.length || !had; }); }   // a section this emptied goes too
         cfg.profiles.forEach(pr => pr.playlists.forEach(pl => { pl.items = pl.items.filter(x => x !== n); }));
       });
       if (ok && it?.type === 'local' && it.deviceId === DEVICE_ID){ await idbDel('files', it.id).catch(() => {}); S.localIds.delete(it.id); updateStorageInfo(); }

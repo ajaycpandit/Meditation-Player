@@ -224,7 +224,7 @@ function libRows(device = false){
       ${it.type === 'drive' || it.type === 'local' ? mi('musictoggle', it.music ? '♪ Not background music' : '♪ Use as background music') : ''}
       ${mi('renumber', '# Change number')}
       ${mi('rename', '✎ Rename')}
-      ${it.type === 'youtube' || it.type === 'local' || it.missing ? `<hr>${mi('remove', '✕ Remove', 'style="color:var(--bad)"')}` : ''}</div>` : ''}</span>`); }).join('')
+      ${it.type === 'youtube' || it.type === 'local' || it.missing || it.linked ? `<hr>${mi('remove', '✕ Remove', 'style="color:var(--bad)"')}` : ''}</div>` : ''}</span>`); }).join('')
     || `<li class="mute">${f ? 'No files match.' : device ? 'No files saved on this device yet.' : 'No files yet.'}</li>`;
 }
 function viewLibrary(){
