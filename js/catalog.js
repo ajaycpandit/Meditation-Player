@@ -145,7 +145,7 @@ function autoLinkCatalog(cfg){
         const hits = lib.filter(x => keys.some(k => k.length >= 6 && containsKey(x.n, k)) && x.n.includes('intro') === intro);
         return hits.length === 1 ? hits[0].i : null;
       };
-      if (!ci.link){ const h = find(false); if (h){ ci.link = { ref: refOf(h) }; linked++; } }
+      if (!ci.link && !ci.folder){ const h = find(false); if (h){ ci.link = { ref: refOf(h) }; linked++; } }
       if (!ci.intro){ const h = find(true); if (h){ ci.intro = { ref: refOf(h) }; linked++; } }
     }
   }
@@ -201,7 +201,7 @@ function matchCI(sec, ci){
   for (const k of S.catF) if (!ci.when.includes(k) && !ci.where.includes(k) && !ci.pose.includes(k)) return false;
   const words = S.catQ.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return true;
-  const hay = `${ci.part} ${ci.title} ${ci.note} ${ci.altLabel} ${sec.title}`.toLowerCase();
+  const hay = `${ci.part} ${ci.title} ${ci.note} ${ci.altLabel} ${sec.title} ${(ci.folder?.files || []).map(f => f.name + ' ' + (f.sub || '')).join(' ')}`.toLowerCase();
   return words.every(w => hay.includes(w));
 }
 function viewCatalog(){
@@ -262,6 +262,7 @@ function catBody(){
   return secs + none + foot;
 }
 function ciRow(sec, ci, idx, curRef){
+  if (ci.folder) return ciFolderRow(sec, ci, idx, curRef);
   const r = ciMain(ci), ri = resolveLink(ci.intro);
   const tags = [...ci.when, ...ci.where, ...ci.pose].filter(k => ICONS[k]).map(k => `<span class="tagi" role="img" title="${TAG_LABEL[k]}" aria-label="${TAG_LABEL[k]}">${ICONS[k]}</span>`).join('');
   const status = r?.offline ? `${numLabel(r.item.num)} · <span class="ok">offline ✓</span>${onlineLabel(r.online) ? ` · online: ${esc(onlineLabel(r.online))}` : ''}` : r ? linkStatus(r) : 'No link yet';
@@ -301,6 +302,52 @@ function ciRow(sec, ci, idx, curRef){
       ${noteBtn}${action}</div>${intro}
     ${ci.note && noteOpen ? `<div class="ci-note">${esc(ci.note)}</div>` : ''}</li>`;
 }
+/* A Drive folder from your list: a heading (no play button of its own, but ▶ All) with its files under it,
+   grouped by subfolder. The files have no library numbers; they play as pasted-link items. */
+const CIF_ITEMS = new Map();
+function cifItem(f){
+  let it = CIF_ITEMS.get(f.id);
+  if (!it){ it = { type: 'drive', id: f.id, num: '↗', title: f.name.replace(/\.[^.]+$/, ''), virtual: true, media: f.media || 'video', ...(f.size ? { size: f.size } : {}), ...(f.dur ? { dur: f.dur } : {}) }; CIF_ITEMS.set(f.id, it); }
+  return it;
+}
+function ciFolderRow(sec, ci, idx, curRef){
+  S.cifClosed ||= new Set();
+  const files = ci.folder.files || [], n = files.length;
+  const words = S.catQ.toLowerCase().split(/\s+/).filter(Boolean);
+  const headHit = words.length && words.every(w => `${ci.title} ${ci.note} ${sec.title}`.toLowerCase().includes(w));
+  const shown = words.length && !headHit ? files.filter(f => words.every(w => `${f.name} ${f.sub || ''}`.toLowerCase().includes(w))) : files;
+  const open = !S.cifClosed.has(ci.id) || (words.length && !headHit);
+  const dur = s => s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '';
+  const action = S.catEdit
+    ? `<button class="iconbtn" data-act="ciedit" title="Edit">${ICONS.edit}</button>
+       <button class="iconbtn" data-act="cimove" data-dir="-1" title="Move up" ${idx === 0 ? 'disabled' : ''}>${ICONS.up}</button>
+       <button class="iconbtn" data-act="cimove" data-dir="1" title="Move down" ${idx === sec.items.length - 1 ? 'disabled' : ''}>${ICONS.down}</button>`
+    : S.catSel ? '' : n > 1 ? `<button class="btn sm" data-act="cifall" title="Play every file in this folder, in order">${ICONS.play} All ${n}</button>` : '';
+  let lastSub = null;
+  const rows = shown.map(f => {
+    const i = files.indexOf(f), ref = 'drive:' + f.id, now = ref === curRef;
+    const head = (f.sub || '') !== lastSub && f.sub ? `<li class="cifsub">📁 ${esc(f.sub)}</li>` : ''; lastSub = f.sub || '';
+    return `${head}<li class="ciff ${now ? 'now' : ''} ${f.sub ? 'insub' : ''}" data-fi="${i}" data-ref="${esc(ref)}">
+      <span class="ciff-t">${esc(f.name.replace(/\.[^.]+$/, ''))}</span>
+      <span class="ciff-m">${f.media === 'audio' ? '🎵 ' : ''}${dur(f.dur)}${S.lastMap?.[ref] ? ` · ${relDay(S.lastMap[ref])}` : ''}</span>
+      ${S.catEdit || S.catSel ? '' : `<button class="qadd" data-act="cifqueue" aria-label="Add ${esc(f.name)} to the queue" title="Add to queue">＋</button><button class="playbtn" data-act="cifplay" aria-label="Play ${esc(f.name)}" title="Play">${ICONS.play}</button>`}</li>`;
+  }).join('');
+  return `<li class="ci cifolder" data-sec="${sec.id}" data-ci="${ci.id}">
+    <div class="ci-main"><span class="part" aria-hidden="true">📁</span>
+      <div class="ci-text"><div class="ci-title">${esc(ci.title)}</div><div class="ci-meta"><span>${ci.folder.num != null ? `#${ci.folder.num} · ` : ''}Drive folder · ${n} file${n === 1 ? '' : 's'}</span></div></div>
+      <button class="iconbtn cif-tog" data-act="ciftog" aria-expanded="${!!open}" title="${open ? 'Hide' : 'Show'} the files">${open ? ICONS.up : ICONS.down}</button>${action}</div>
+    ${open ? `<ol class="ciffiles">${rows || '<li class="empty">No files</li>'}</ol>` : ''}
+    ${ci.note && (S.showNotes || S.openNotes.has(ci.id)) ? `<div class="ci-note">${esc(ci.note)}</div>` : ''}</li>`;
+}
+onAct({
+  cifplay: async b => { const li = b.closest('li.ci'), { ci } = findCI(li.dataset.sec, li.dataset.ci), f = ci?.folder?.files?.[+b.closest('.ciff').dataset.fi];
+    if (f) startQueue([cifItem(f)], `${ci.title} — ${cifItem(f).title}`); },
+  cifqueue: async b => { const li = b.closest('li.ci'), { ci } = findCI(li.dataset.sec, li.dataset.ci), f = ci?.folder?.files?.[+b.closest('.ciff').dataset.fi];
+    if (f) enqueueItem(cifItem(f), ci.title); },
+  cifall: async b => { const li = b.closest('li.ci'), { ci } = findCI(li.dataset.sec, li.dataset.ci);
+    if (ci?.folder?.files?.length) startQueue(ci.folder.files.map(cifItem), ci.title); },
+  ciftog: async b => { S.cifClosed ||= new Set(); const id = b.closest('li.ci').dataset.ci; S.cifClosed.has(id) ? S.cifClosed.delete(id) : S.cifClosed.add(id); rerenderCatalog(); if (!document.getElementById('catbody')) render(); },
+});
 function rerenderCatalog(){ const b = $('#catbody'); if (b) b.innerHTML = catBody(); updateSelBar(); }
 function selBar(){
   document.body.classList.toggle('has-sel', S.catSel && S.sel.length > 0);
