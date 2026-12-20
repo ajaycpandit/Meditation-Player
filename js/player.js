@@ -315,6 +315,7 @@ function setupVideoEvents(){
   vid.addEventListener('ratechange', syncMediaState);
   setInterval(() => { if (!isPaused()) notePos(); }, 5000);
   setupMediaSession();
+  vid.addEventListener('play', () => { if (S.upNext){ vid.pause(); next(); } });   // the video's own ▶ or the lock screen's, while waiting: go on, don't replay
   $('#bgm').addEventListener('ended', () => { if (S.music?.k === 'tracks') playTrack(S.music.i + 1); });
   $('#bgm').addEventListener('error', () => { if (S.music?.k === 'tracks' && $('#bgm').getAttribute('src')) { toast('Couldn\'t play that track — skipping', 3000); setTimeout(() => playTrack(S.music.i + 1), 800); } });
   vid.addEventListener('play', () => { if (store.get('fp_wakemed') === '1') wakeOn(); });
@@ -467,9 +468,9 @@ onChange(async e => { if (e.target.id !== 'skipset') return false; store.set(pre
 
 /* Autoplay: what happens when a file in a playlist ends (per profile).
    '0' straight away (the old behaviour) · '10'/'30'/'60' after a countdown · 'off' wait for a tap. */
-const AUTONEXT_OPTS = [['0', 'Straight away'], ['10', 'After 10 seconds'], ['30', 'After 30 seconds'], ['60', 'After 1 minute'], ['off', 'Don\'t — wait for me']];
+const AUTONEXT_OPTS = [['0', 'On — next file starts right away'], ['10', 'On — after a 10-second pause'], ['30', 'On — after a 30-second pause'], ['60', 'On — after a 1-minute pause'], ['off', 'Off — stop after each file']];
 const autoNextMode = () => { const v = store.get(prefKey('autonext')); return AUTONEXT_OPTS.some(o => o[0] === v) ? v : '0'; };
-const autoNextSelect = id => `<select id="${id}" aria-label="When a file ends, play the next one">${AUTONEXT_OPTS.map(([v, l]) => `<option value="${v}" ${v === autoNextMode() ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+const autoNextSelect = id => `<select id="${id}" aria-label="Autoplay">${AUTONEXT_OPTS.map(([v, l]) => `<option value="${v}" ${v === autoNextMode() ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
 function afterEnd(){
   const n = upNextIdx(), mode = autoNextMode();
   if (n < 0 || mode === '0') return next();
@@ -481,12 +482,12 @@ function clearUpNext(){ if (!S.upNext) return; clearInterval(S.upNext.t); S.upNe
 function renderUpNext(){
   const el = $('#upnext'), u = S.upNext; if (!el || !u) return;
   const it = S.queue[u.n], name = esc(it?.title || ''), left = u.at ? Math.max(0, Math.ceil((u.at - Date.now()) / 1000)) : 0;
-  const head = u.at ? `Up next in <b>${left} s</b>: “${name}”` : `✓ Finished. Up next: “${name}”`;
+  const head = u.at ? `Up next in <b>${left} s</b>: “${name}”` : `✓ Finished. Autoplay is off — tap ▶ for the next one: “${name}”`;
   if (el.dataset.k === `${u.n}|${!!u.at}` && u.at){ const b = el.querySelector('.un-h b'); if (b){ b.textContent = left + ' s'; return; } }
   el.dataset.k = `${u.n}|${!!u.at}`;
   el.innerHTML = `<div class="un-h">${head}</div>
     <div class="row un-b"><button class="btn pri sm" data-act="upnextgo">▶ ${u.at ? 'Play now' : 'Play next'}</button>${u.at ? '<button class="btn sm" data-act="upnextwait">Wait</button>' : ''}
-      <label class="un-set mute">Next file: ${autoNextSelect('upnextsel')}</label></div>`;
+      <label class="un-set mute">Autoplay ${autoNextSelect('upnextsel')}</label></div>`;
   el.hidden = false;
 }
 onAct({
@@ -496,7 +497,7 @@ onAct({
 onChange(async e => {
   if (e.target.id !== 'autonextset' && e.target.id !== 'upnextsel') return false;
   store.set(prefKey('autonext'), e.target.value === '0' ? null : e.target.value);
-  toast('Next file: ' + AUTONEXT_OPTS.find(o => o[0] === e.target.value)[1].toLowerCase() + ' (this profile)');
+  toast('Autoplay ' + AUTONEXT_OPTS.find(o => o[0] === e.target.value)[1].replace(/^On/, 'on').replace(/^Off/, 'off') + ' (this profile)');
   if (e.target.id === 'upnextsel' && S.upNext){ const v = e.target.value; clearInterval(S.upNext.t); S.upNext.t = null;
     if (v === '0') return next(), true;
     S.upNext.at = v === 'off' ? 0 : Date.now() + Number(v) * 1000; if (S.upNext.at) S.upNext.t = setInterval(() => { if (!S.upNext) return; if (Date.now() >= S.upNext.at){ next(); return; } renderUpNext(); }, 500); renderUpNext(); }

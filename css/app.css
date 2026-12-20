@@ -1116,3 +1116,12 @@ body.noscroll{overflow:hidden}
 body.imm #upnext{text-align:center}
 body.imm #upnext .un-b{justify-content:center}
 body.imm #upnext .un-set{margin-left:0}
+
+/* foldable cards (History, Settings) */
+.foldh{cursor:pointer;display:flex;align-items:center;gap:.4rem;-webkit-user-select:none;user-select:none}
+.foldbtn{margin-left:auto;flex:none;background:none;border:0;padding:.25rem;color:inherit;opacity:.6;cursor:pointer;line-height:0;border-radius:.5rem}
+.foldbtn svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.card.folded .foldbtn svg{transform:rotate(-90deg)}
+.card.folded > :not(.foldhead){display:none}
+.card.folded > .foldhead, .card.folded > .foldhead h2{margin-bottom:0}
+@media (prefers-reduced-motion: reduce){ .foldbtn svg{transition:none} }

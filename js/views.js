@@ -69,6 +69,7 @@ function render(){
   else if (S.tab === 'journal') v.innerHTML = meSwitch() + viewJournal(p);
   else if (S.tab === 'history') v.innerHTML = meSwitch() + viewHistory(p);
   else v.innerHTML = meSwitch() + viewSettings(p);
+  if (S.tab === 'history' || S.tab === 'settings') foldCards(v, S.tab);
   renderPlayer();
   placeSubbar(); setHeaderVar(); markStuck();
 }
@@ -452,3 +453,27 @@ async function backupToDrive(){
     toast(/insufficient|permission|403/i.test(e.message) ? 'You don\'t have permission to add files to this Drive folder — download the backup instead' : 'Couldn\'t save to Drive: ' + e.message, 6000);
   }
 }
+
+/* Foldable cards (History, Settings): tap a card's title to fold it to just the title. Remembered on this device. */
+const foldSet = () => { try { return new Set(JSON.parse(store.get('fp_folded') || '[]')); } catch { return new Set(); } };
+function foldCards(v, scope){
+  const set = foldSet();
+  v.querySelectorAll('.card').forEach(c => {
+    if (c.parentElement.closest('.card')) return;
+    const h = c.querySelector(':scope > h2, :scope > * > h2'); if (!h) return;
+    const head = h.parentElement === c ? h : h.parentElement;
+    const key = scope + ':' + h.textContent.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().slice(0, 60), folded = set.has(key);
+    head.classList.add('foldhead'); h.classList.add('foldh'); h.dataset.act = 'cardfold'; c.dataset.fold = key;
+    h.insertAdjacentHTML('beforeend', `<button class="foldbtn" data-act="cardfold" aria-expanded="${!folded}" aria-label="${folded ? 'Show' : 'Fold'} this card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`);
+    c.classList.toggle('folded', folded);
+  });
+}
+onAct({
+  cardfold: async b => {
+    const c = b.closest('.card'); if (!c?.dataset.fold) return;
+    const set = foldSet(), on = !c.classList.contains('folded'), btn = c.querySelector('.foldbtn');
+    c.classList.toggle('folded', on); on ? set.add(c.dataset.fold) : set.delete(c.dataset.fold);
+    if (btn){ btn.setAttribute('aria-expanded', String(!on)); btn.setAttribute('aria-label', (on ? 'Show' : 'Fold') + ' this card'); }
+    store.set('fp_folded', set.size ? JSON.stringify([...set].slice(-200)) : null);
+  },
+});

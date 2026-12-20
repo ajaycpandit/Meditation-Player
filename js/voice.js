@@ -4,7 +4,8 @@
    All done on this device (OfflineAudioContext); the original recording is never changed.
    Anything can be saved as an audio file, one at a time or all together in a .zip. */
 const VDEPTH = [['0', 'Natural'], ['1', 'A little deeper'], ['2', 'Deeper'], ['3', 'Much deeper']];
-const VSPEED = [['0.8', 'Slower (0.8×)'], ['0.9', 'A little slower (0.9×)'], ['1', 'As recorded'], ['1.1', 'A little faster (1.1×)'], ['1.2', 'Faster (1.2×)']];
+const VSPEED = [['0.5', 'Half speed (0.5×)'], ['0.6', 'Much slower (0.6×)'], ['0.7', 'Slower (0.7×)'], ['0.75', 'Slower (0.75×)'], ['0.8', 'Slower (0.8×)'], ['0.85', 'A little slower (0.85×)'], ['0.9', 'A little slower (0.9×)'], ['0.95', 'A touch slower (0.95×)'],
+  ['1', 'As recorded (1×)'], ['1.05', 'A touch faster (1.05×)'], ['1.1', 'A little faster (1.1×)'], ['1.15', 'A little faster (1.15×)'], ['1.2', 'Faster (1.2×)'], ['1.25', 'Faster (1.25×)'], ['1.3', 'Faster (1.3×)'], ['1.4', 'Much faster (1.4×)'], ['1.5', 'Much faster (1.5×)'], ['1.75', 'Very fast (1.75×)'], ['2', 'Double speed (2×)']];
 const VECHO = [['0', 'No echo'], ['room', 'Small room'], ['1', 'Temple'], ['hall', 'Large hall']];
 const ECHO_IR = { room: { len: 0.9, wet: 0.2, lp: 4200, pow: 2.6 }, '1': { len: 2.6, wet: 0.3, lp: 3200, pow: 3.2 }, hall: { len: 4.2, wet: 0.36, lp: 2600, pow: 3.6 } };
 const vDepth = () => Number(store.get('fp_vdepth') ?? '0') || 0;
