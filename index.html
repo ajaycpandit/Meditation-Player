@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20261219f">
+<link rel="stylesheet" href="css/app.css?v=20261220a">
 </head>
 <body>
 <div id="authbar" hidden role="status"><span>Google sign-in expired.</span><button class="btn" data-act="reauth">Sign in again</button><button class="btn later" data-act="authlater" aria-label="Not now, hide this">Not now</button></div>
@@ -41,6 +41,7 @@
       <div class="now" id="now"></div>
       <div class="now warn" id="diag" hidden></div>
       <div class="now drvnote" id="drvnote" hidden></div>
+      <div class="now upnext" id="upnext" hidden aria-live="polite"></div>
       <div id="immctl">
         <button data-act="prev" class="sm2" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 5v14L9 12z"/><rect x="5" y="5" width="3" height="14" rx="1"/></svg></button>
         <button data-act="back15" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span class="lbl">15</span></button>
@@ -204,32 +205,32 @@ const S = { token:null, tokenExp:0, folderId:null, cfg:null, cfgId:null, profile
   queue:[], qi:-1, qLabel:'', loop:false, editing:null, filter:'', quick:'', syncing:false, resumeAt:0 };
 
 </script>
-<script src="js/core.js?v=20261219f"></script>
-<script src="js/google.js?v=20261219f"></script>
-<script src="js/drive.js?v=20261219f"></script>
-<script src="js/player.js?v=20261219f"></script>
-<script src="js/views.js?v=20261219f"></script>
-<script src="js/breathe.js?v=20261219f"></script>
-<script src="js/affirmations.js?v=20261219f"></script>
-<script src="js/voice.js?v=20261219f"></script>
-<script src="js/meditate.js?v=20261219f"></script>
-<script src="js/jap.js?v=20261219f"></script>
-<script src="js/yoga.js?v=20261219f"></script>
-<script src="js/music.js?v=20261219f"></script>
-<script src="js/device.js?v=20261219f"></script>
-<script src="js/journal-store.js?v=20261219f"></script>
-<script src="js/journal.js?v=20261219f"></script>
-<script src="js/translate.js?v=20261219f"></script>
-<script src="js/indictrans.js?v=20261219f"></script>
-<script src="js/settings.js?v=20261219f"></script>
-<script src="js/offline.js?v=20261219f"></script>
-<script src="js/catalog.js?v=20261219f"></script>
-<script src="js/addlist.js?v=20261219f"></script>
-<script src="js/history.js?v=20261219f"></script>
-<script src="js/practice.js?v=20261219f"></script>
-<script src="js/calendar.js?v=20261219f"></script>
-<script src="js/events.js?v=20261219f"></script>
-<script src="js/app.js?v=20261219f"></script>
+<script src="js/core.js?v=20261220a"></script>
+<script src="js/google.js?v=20261220a"></script>
+<script src="js/drive.js?v=20261220a"></script>
+<script src="js/player.js?v=20261220a"></script>
+<script src="js/views.js?v=20261220a"></script>
+<script src="js/breathe.js?v=20261220a"></script>
+<script src="js/affirmations.js?v=20261220a"></script>
+<script src="js/voice.js?v=20261220a"></script>
+<script src="js/meditate.js?v=20261220a"></script>
+<script src="js/jap.js?v=20261220a"></script>
+<script src="js/yoga.js?v=20261220a"></script>
+<script src="js/music.js?v=20261220a"></script>
+<script src="js/device.js?v=20261220a"></script>
+<script src="js/journal-store.js?v=20261220a"></script>
+<script src="js/journal.js?v=20261220a"></script>
+<script src="js/translate.js?v=20261220a"></script>
+<script src="js/indictrans.js?v=20261220a"></script>
+<script src="js/settings.js?v=20261220a"></script>
+<script src="js/offline.js?v=20261220a"></script>
+<script src="js/catalog.js?v=20261220a"></script>
+<script src="js/addlist.js?v=20261220a"></script>
+<script src="js/history.js?v=20261220a"></script>
+<script src="js/practice.js?v=20261220a"></script>
+<script src="js/calendar.js?v=20261220a"></script>
+<script src="js/events.js?v=20261220a"></script>
+<script src="js/app.js?v=20261220a"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="gisLoaded()" onerror="boot({ offline: true })"></script>
 </body>
 </html>
