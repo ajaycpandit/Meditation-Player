@@ -17,13 +17,18 @@ async function ytApi(path, params){
   const q = new URLSearchParams({ ...params, key: YT_API_KEY });
   const res = await fetch(YT_API + path + '?' + q);
   if (!res.ok){
-    let reason = ''; try { reason = (await res.json()).error?.errors?.[0]?.reason || ''; } catch {}
-    const e = new Error(reason === 'quotaExceeded' ? 'YouTube\'s daily limit for this key is used up — try again tomorrow.'
-      : reason === 'keyInvalid' || res.status === 400 && /key/i.test(reason) ? 'The YouTube API key in index.html isn\'t valid.'
-      : reason === 'accessNotConfigured' || reason === 'SERVICE_DISABLED' ? 'The YouTube Data API isn\'t turned on for this key\'s Google Cloud project.'
-      : res.status === 403 ? 'YouTube refused the request (check the key\'s website restriction includes this site).'
-      : res.status === 404 ? 'not found' : `YouTube answered ${res.status}.`);
-    e.status = res.status; e.reason = reason; throw e;
+    let reason = '', why = '', msg = '';
+    try { const j = (await res.json()).error || {}; reason = j.errors?.[0]?.reason || ''; msg = j.message || '';
+      why = (j.details || []).map(d => d.reason).find(Boolean) || j.status || ''; } catch {}
+    const all = `${reason} ${why} ${msg}`;
+    const e = new Error(/quotaExceeded|RATE_LIMIT/i.test(all) ? 'YouTube\'s daily limit for this key is used up — try again tomorrow.'
+      : /API_KEY_INVALID|keyInvalid|API key not valid/i.test(all) ? 'YouTube says the API key isn\'t valid. Check YT_API_KEY in index.html was copied completely (about 39 characters, starting "AIza", no spaces). A key made in the last few minutes may not work yet — wait 5 minutes and try again.'
+      : /HTTP_REFERRER_BLOCKED|referer/i.test(all) ? `YouTube blocked this site for that key. In the key's Website restrictions, add ${location.origin}/* exactly.`
+      : /SERVICE_BLOCKED|API_KEY_SERVICE/i.test(all) ? 'The key isn\'t allowed to use YouTube. In the key\'s API restrictions, tick "YouTube Data API v3" (or choose Don\'t restrict key).'
+      : /accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(all) ? 'The YouTube Data API isn\'t turned on in the key\'s Google Cloud project: APIs & Services → Library → YouTube Data API v3 → Enable (it can take a few minutes).'
+      : res.status === 404 ? 'not found'
+      : `YouTube answered ${res.status}${msg ? `: ${msg.replace(/<[^>]+>/g, '').slice(0, 200)}` : ''}${why ? ` (${why})` : ''}`);
+    e.status = res.status; e.reason = reason || why; throw e;
   }
   return res.json();
 }
