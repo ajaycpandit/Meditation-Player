@@ -1125,3 +1125,7 @@ body.imm #upnext .un-set{margin-left:0}
 .card.folded > :not(.foldhead){display:none}
 .card.folded > .foldhead, .card.folded > .foldhead h2{margin-bottom:0}
 @media (prefers-reduced-motion: reduce){ .foldbtn svg{transition:none} }
+
+/* played-today files in a skip-run: still listed, dimmed */
+#queue li.qskip .num, #queue li.qskip .qt{opacity:.5}
+#queue .qskiptag{display:block;font-size:.75rem;opacity:.85;margin-top:.1rem;white-space:normal}

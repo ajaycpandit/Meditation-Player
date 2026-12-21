@@ -46,7 +46,6 @@ function playQueue(nums, label, opts = {}){
 }
 function startQueue(items, label, opts = {}){   // opts.at: start at this item · opts.pl: the playlist it came from · opts.skip: leave out what was played today
   if (!opts.asked && opts.at == null && items.length > 1){ const done = items.filter(playedToday); if (done.length) return skipAsk(items, label, opts, done); }
-  if (opts.skip) items = items.filter(it => !playedToday(it));
   focusStart('play');
   endSession(); maybeReflect();   // ask about what was playing before, then start fresh
   const ok = items.filter(it => it.virtual ? !S.offline : playable(it));
@@ -59,6 +58,7 @@ function startQueue(items, label, opts = {}){   // opts.at: start at this item �
   items = ok;
   if (!items.length) return;
   S.queue = items; S.qi = Math.max(0, Math.min(opts.at || 0, items.length - 1)); S.qLabel = label; S.qRun = { pl: opts.pl || null, skip: !!opts.skip };
+  if (opts.skip){ let i = S.qi; while (i < items.length && playedToday(items[i])) i++; if (i < items.length) S.qi = i; }   // played-today files stay in the queue (shown as skipped), playback starts at the first one not played
   $('#player').hidden = false;
   playCurrent();
   if (calmPref()) setCalm(true);

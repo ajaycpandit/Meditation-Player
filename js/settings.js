@@ -290,9 +290,11 @@ function renderPlayer(){
   document.querySelectorAll('#player .focusbtn').forEach(b => { b.hidden = !focusReady(); });
   if (S.resumed && S.resumed.ref === refOf(it)) $('#now').innerHTML += ` <button class="btn sm resumechip" data-act="startover" title="Play from the beginning">Continued from ${fmtClock(S.resumed.t)} · Start over</button>`;
   { const lb = $('#loopbtn'); lb.setAttribute('aria-pressed', !!S.loop); lb.classList.toggle('on', !!S.loop); lb.title = S.loop ? 'Loop is on' : 'Loop'; }
-  { const up = S.queue.length - S.qi - 1, sm = $('#queuebox summary'); if (sm) sm.textContent = up > 0 ? `Up next · ${up}` : S.queue.length > 1 ? 'Queue' : 'Queue · just this one'; }
+  const skipped = i => S.qRun?.skip && i !== S.qi && playedToday(S.queue[i]);   // stays in the queue, dimmed; ▶ still plays it
+  { const later = S.queue.slice(S.qi + 1).map((q, k) => S.qi + 1 + k), up = later.filter(i => !skipped(i)).length, sk = later.length - up, sm = $('#queuebox summary');
+    if (sm) sm.textContent = up > 0 ? `Up next · ${up}${sk ? ` · ${sk} skipped` : ''}` : sk ? `Queue · ${sk} skipped` : S.queue.length > 1 ? 'Queue' : 'Queue · just this one'; }
   renderRate();
   updateMediaSession();
-  $('#queue').innerHTML = S.queue.map((q, i) => `<li class="${i === S.qi ? 'cur' : ''}" data-i="${i}"><span class="num">${q.num}</span><span class="t">${esc(q.title)}</span><button class="btn sm" data-act="jump" data-i="${i}" aria-label="Play ${esc(q.title)}">▶</button>${S.queue.length > 1 ? `<button class="drag" data-drag="queue" data-i="${i}" aria-label="Reorder: drag, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>` : ''}</li>`).join('');
+  $('#queue').innerHTML = S.queue.map((q, i) => `<li class="${i === S.qi ? 'cur' : ''}${skipped(i) ? ' qskip' : ''}" data-i="${i}"><span class="num">${q.num}</span><span class="t"><span class="qt">${esc(q.title)}</span>${skipped(i) ? `<small class="qskiptag">✓ played today · ${i > S.qi ? 'will be skipped' : 'skipped'}</small>` : ''}</span><button class="btn sm" data-act="jump" data-i="${i}" aria-label="Play ${esc(q.title)}">▶</button>${S.queue.length > 1 ? `<button class="drag" data-drag="queue" data-i="${i}" aria-label="Reorder: drag, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>` : ''}</li>`).join('');
 }
 
