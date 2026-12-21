@@ -116,6 +116,7 @@ function viewSettings(p){
   </div>
   <div class="card"><h2>Playlists</h2><label>Autoplay <span class="mute">— in a playlist, play the next file by itself (this profile)</span> ${autoNextSelect('autonextset')}</label><label class="cb"><input type="checkbox" id="skipset" ${skipAlways() ? 'checked' : ''}> When a playlist starts, skip what I've already played today without asking <span class="mute">(this profile)</span></label>
     <p class="mute" style="font-size:.82rem;margin:.2rem 0 0">Off: you're asked each time a playlist has files you finished today.</p></div>
+  ${ytSettingsCard()}
   <div class="card"><h2>Phone voice</h2><div class="vpicker">${voicePickerHTML()}</div></div>
   <div class="card"><h2>Family link</h2>
     <p class="mute">Send this to family so the app opens straight to this folder. They still sign in with their own Google account.</p>

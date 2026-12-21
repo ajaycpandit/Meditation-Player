@@ -79,7 +79,7 @@ function repaintEmbed(el){
 function hideDriveViewer(){
   const f = $('#drvframe');
   if (!f.hidden){ f.hidden = true; f.src = 'about:blank'; }
-  $('#drvnote').hidden = true;
+  $('#drvnote').hidden = true; $('#player').classList.remove('drvmode');
   clearAutoNext();
 }
 function clearAutoNext(){ clearInterval(S.autoNextT); S.autoNextT = null; S.autoNextAt = 0; }
@@ -90,8 +90,15 @@ function renderDriveNote(it){
   const timer = !more || !it.dur ? ''
     : S.autoNextAt ? `<button class="btn sm" data-act="autonextcancel">⏱ Next in ${fmtDur(S.autoNextAt - Date.now())} · Cancel</button>`
     : `<button class="btn sm" data-act="autonext" title="Press after you start the video">⏱ Auto-next after ${fmtDur(it.dur)}</button>`;
-  const why = it.preferViewer || S.chosenViewer?.has(it.id) ? 'chosen for this file because it kept getting stuck here' : 'downloads are off for this file';
-  n.innerHTML = `<span><b>Playing in Google Drive's player</b> — ${why}, so press play inside the video.${more ? ' It can\'t tell the app when it ends: tap Next when done.' : ''}</span>
+  const stuck = it.preferViewer || S.chosenViewer?.has(it.id);
+  const why = stuck ? 'the app switched this file to Google\'s player because it kept getting stuck here.'
+    : 'the owner of this file has turned off downloads, so it can only play in Google\'s player.';
+  const fix = stuck ? '' : `<details class="drvfix"><summary>How to fix</summary><ul>
+      <li><b>Someone else's file</b> (your folder or list only links to it): ask the owner to open it in Google Drive → <b>Share</b> → ⚙ (top right) → tick <i>"Viewers and commenters can see the option to download, print, and copy"</i>.</li>
+      <li><b>Your own file</b>: do the same in its Share settings.</li>
+      <li><b>Or keep your own copy</b>: in Drive, right-click it → <b>Make a copy</b> (if the owner allows it), then use the copy's link in your list, or put the copy in your synced folder.</li>
+    </ul>After that it plays in this app's player, with all the controls, Autoplay and offline copies.</details>`;
+  n.innerHTML = `<span><b>Playing in Google Drive's player</b> — ${why} The app's buttons can't reach it: press play inside the video${more ? ', and tap <b>Next</b> when it ends — the app can\'t tell' : ''}.</span>${fix}
     ${more ? '<button class="btn sm pri" data-act="next">Next ⏭</button>' : ''}${timer}
     <a class="btn" href="https://drive.google.com/file/d/${encodeURIComponent(it.id)}/view" target="_blank" rel="noopener">Open in Drive ↗</a>
     ${!it.noDownload && (it.preferViewer || S.chosenViewer?.has(it.id)) ? '<button class="btn sm" data-act="undrive">Use this app\'s player again</button>' : ''}`;
@@ -109,7 +116,7 @@ async function playDriveViewer(it){
   }
   const f = $('#drvframe');
   f.src = `https://drive.google.com/file/d/${encodeURIComponent(it.id)}/preview`;
-  f.hidden = false;
+  f.hidden = false; $('#player').classList.add('drvmode');   // the app's own buttons can't reach Google's player: hide them
   repaintEmbed(f);
   renderDriveNote(it);
 }

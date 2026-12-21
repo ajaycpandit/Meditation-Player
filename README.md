@@ -272,3 +272,30 @@ Links work with or without `https://` (e.g. `youtu.be/…`, `drive.google.com/fi
 ## Foldable cards
 
 In **History** and **Settings**, tap a card's title (or its ⌄ arrow) to fold it down to just the title; tap again to open it. Folded cards stay folded on this device until you open them. Controls inside a card work as before.
+
+
+## When a Drive file plays in Google's own player
+
+A Drive file plays in Google Drive's embedded player (not this app's) in two cases, and the note under the video says which:
+
+- **The owner turned off downloads** for people the file is shared with. Drive then won't give the video to any other player. The note has a **How to fix** list: the owner ticks *"Viewers and commenters can see the option to download, print, and copy"* under Share → ⚙, or you keep your own copy (Make a copy) and use that.
+- **It kept getting stuck** in this app's player, so the app switched it. **Use this app's player again** in the note switches back.
+
+While Google's player is showing, the app's −15 / ▶ / +15, speed and loop buttons are hidden — they can't reach Google's player (browsers don't let one site control another's embedded player, and Drive's player has no remote controls). ⏮ / ⏭ and Stop stay. Google's player dims the picture while its own controls are showing; that's its design.
+
+
+## YouTube channels
+
+**Settings → YouTube channels**: paste a channel's link (`youtube.com/@name`, `youtube.com/channel/UC…`, or any video link from that channel) and tap **Add**. While online, the **Play page** shows a section per channel, after your own sections: **Videos** and **Shorts** tabs, newest first (the latest 50 of each), 10 at a time with **Show more**, each with ▶ and ＋ (queue). They play in the app's YouTube player and show up in History. Search on the Play page searches their titles too. Fold a channel like any section; ↻ checks for new videos (lists are otherwise kept on the device for an hour). Channels are shared by everyone using this library; reorder or remove them in Settings. Offline, the last list shows but can't play.
+
+Only public channel data is read: nothing about your YouTube account, and your subscriptions aren't involved. Shorts come from YouTube's own shorts list for the channel; if YouTube doesn't provide it, videos of 3 minutes or less are treated as shorts.
+
+### One-time setup: a YouTube API key (about 5 minutes, free)
+
+1. Open **console.cloud.google.com** and pick the **same project** as your Client ID.
+2. **APIs & Services → Library** → search **YouTube Data API v3** → **Enable**.
+3. **APIs & Services → Credentials → + Create credentials → API key**.
+4. Click the new key and restrict it: **Application restrictions → Websites** → add `https://YOUR-NAME.github.io/*` (your site's address); **API restrictions → Restrict key → YouTube Data API v3**. **Save**.
+5. Paste the key into `index.html`: `const YT_API_KEY = '…';` (next to the Client ID).
+
+The key is visible in the page, which is normal for this kind of key; the website restriction stops other sites using it. YouTube gives each key a free daily allowance (10,000 units); one channel refresh uses about 4, so it won't run out in normal use. Without a key, the rest of the app works as before and the channel sections say a key is needed.

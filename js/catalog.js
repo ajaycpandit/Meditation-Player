@@ -259,7 +259,7 @@ function catBody(){
   const none = filtering && !secs.trim()
     ? `<div class="card"><p class="mute">Nothing matches.${S.catF.size ? ' Meditations without those icons are hidden while a filter is on — add them with Edit catalog.' : ''}</p></div>` : '';
   const foot = S.catEdit ? `<div class="row catfoot"><button class="btn" data-act="secnew">＋ Add section</button><button class="btn" data-act="catautolink">✦ Auto-link from library</button></div>` : '';
-  return secs + none + foot;
+  return secs + (S.catEdit ? '' : ytSections()) + none + foot;
 }
 function ciRow(sec, ci, idx, curRef){
   if (ci.folder) return ciFolderRow(sec, ci, idx, curRef);
