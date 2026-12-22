@@ -256,7 +256,7 @@ function yEditorHTML(p){
     <input id="yed-name" placeholder="Sequence name" value="${esc(e.name)}">
     <ol class="list yedlist">${e.steps.map(([k, b], i) => `<li><span class="yedfig">${poseSVG(k)}</span><span class="t"><b>${esc(POSES[k].en)}</b><span class="mute">${POSES[k].sided ? 'both sides' : ''}</span></span>
       <label class="mute" style="font-size:.8rem">Breaths <input type="number" min="1" max="60" value="${b}" data-yedb="${i}" style="width:4.2rem"></label>
-      <button class="btn sm" data-act="yedup" data-i="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button class="btn sm danger" data-act="yeddel" data-i="${i}" aria-label="Remove">✕</button></li>`).join('') || '<li class="mute">No poses yet. Add some below.</li>'}</ol>
+      ${e.steps.length > 1 ? gripBtn('yed', i) : ''}<button class="btn sm danger" data-act="yeddel" data-i="${i}" aria-label="Remove">✕</button></li>`).join('') || '<li class="mute">No poses yet. Add some below.</li>'}</ol>
     <div class="row"><select id="yed-add" aria-label="Pose to add">${opts}</select><button class="btn sm" data-act="yedadd">＋ Add pose</button></div>
     <div class="row" style="margin-top:.8rem"><button class="btn pri" data-act="yedsave">Save</button><button class="btn" data-act="yedcancel">Cancel</button>${e.id ? '<button class="btn danger" data-act="yeddelete">Delete sequence</button>' : ''}</div>`;
 }

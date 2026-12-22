@@ -318,3 +318,8 @@ The key is visible in the page, which is normal for this kind of key; the websit
 Settings → YouTube channels → **Connect my YouTube**. A separate, read-only YouTube sign-in (only asked when you tap Connect; Drive sign-in is unchanged). Then the Play page gets a **My YouTube** section: **Playlists** (open one to see its videos, ▶ Play all, ▶ / ＋ each), **Liked** videos, and **Subscriptions** (＋ Show on the Play page turns one into a channel section for everyone). Lists are kept on the device; the sign-in lasts about an hour and ↻ signs in again when needed. **Disconnect** in Settings removes it from this device. Watch Later and watch history can't be shown — YouTube doesn't give them to apps. Private videos are skipped.
 
 Before connecting: Google will warn that the app isn't verified (it's your own) — **Advanced → Go to …** continues. Only Google accounts listed as **test users** (Google Cloud → OAuth consent screen → Test users) can connect.
+
+
+## Reordering: drag and drop
+
+Everything you can reorder uses the **⠿ grip**: press and drag it up or down (touch or mouse); on a keyboard, focus the grip and use ↑ / ↓. Where it appears: playlist editor and the queue (as before), the Play page in **Edit catalog** — whole sections (fold them first to drag them easily; the grip stays on folded sections) and the entries inside a section — **YouTube channels** in Settings, and the steps of a custom **yoga** sequence. While a search or filter is active on the Play page, the grips are hidden (the order would be ambiguous).

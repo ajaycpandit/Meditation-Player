@@ -243,16 +243,15 @@ function catBody(){
     const tools = S.catEdit
       ? `<button class="btn sm" data-act="secadd" data-sec="${sec.id}">＋ Meditation</button>
          <button class="iconbtn" data-act="secedit" data-sec="${sec.id}" title="Rename section">${ICONS.edit}</button>
-         <button class="iconbtn" data-act="secmove" data-sec="${sec.id}" data-dir="-1" title="Move up" ${si === 0 ? 'disabled' : ''}>${ICONS.up}</button>
-         <button class="iconbtn" data-act="secmove" data-sec="${sec.id}" data-dir="1" title="Move down" ${si === cat.sections.length - 1 ? 'disabled' : ''}>${ICONS.down}</button>
+         ${filtering ? '' : gripBtn('sec', si)}
          <button class="btn sm danger" data-act="secdel" data-sec="${sec.id}">Delete</button>`
       : nums.length > 1 ? `<button class="btn pri sm" data-act="secplay" data-sec="${sec.id}">${ICONS.play} Play all ${nums.length}</button>` : '';
     const closed = S.collapsed.has(sec.id) && !filtering;   // a search or filter always shows its matches
-    return `<section class="card catsec ${closed ? 'closed' : ''}" id="sec-${sec.id}">
+    return `<section class="card catsec ${closed ? 'closed' : ''}" id="sec-${sec.id}" data-dragrow>
       <header class="sechead"><button class="secbtn" data-act="sectoggle" data-sec="${sec.id}" aria-expanded="${!closed}">
           <span class="chev">${ICONS.down}</span><span><h2 class="sectitle">${esc(sec.title)}</h2>
           <span class="seccount">${sec.items.length} meditation${sec.items.length === 1 ? '' : 's'}${closed && nums.length ? ` · ${nums.length} linked` : ''}</span>${sec.tag ? `<span class="sectag">${esc(sec.tag)}</span>` : ''}</span></button>
-        <div class="row">${closed ? '' : tools}</div></header>
+        <div class="row">${closed ? (S.catEdit && !filtering ? gripBtn('sec', si) : '') : tools}</div></header>
       <ol class="cilist" ${closed ? 'hidden' : ''}>${items.map((ci, ii) => ciRow(sec, ci, ii, curRef)).join('') || `<li class="empty">${filtering ? 'No meditations match.' : 'Empty section.'}</li>`}</ol>
     </section>`;
   }).join('');
@@ -261,6 +260,7 @@ function catBody(){
   const foot = S.catEdit ? `<div class="row catfoot"><button class="btn" data-act="secnew">＋ Add section</button><button class="btn" data-act="catautolink">✦ Auto-link from library</button></div>` : '';
   return secs + (S.catEdit ? '' : ytSections()) + none + foot;
 }
+const catFiltering = () => S.catF.size > 0 || S.catQ.trim() !== '';
 function ciRow(sec, ci, idx, curRef){
   if (ci.folder) return ciFolderRow(sec, ci, idx, curRef);
   const r = ciMain(ci), ri = resolveLink(ci.intro);
@@ -274,8 +274,7 @@ function ciRow(sec, ci, idx, curRef){
     ? `<button class="selbtn ${selIdx >= 0 ? 'on' : ''}" data-act="cisel" aria-pressed="${selIdx >= 0}" aria-label="Select ${esc(ci.title)}" ${selectable ? '' : 'disabled title="Can\'t be added: no playable link"'}>${selIdx >= 0 ? selIdx + 1 : ''}</button>`
     : S.catEdit
     ? `<button class="iconbtn" data-act="ciedit" title="Edit">${ICONS.edit}</button>
-       <button class="iconbtn" data-act="cimove" data-dir="-1" title="Move up" ${idx === 0 ? 'disabled' : ''}>${ICONS.up}</button>
-       <button class="iconbtn" data-act="cimove" data-dir="1" title="Move down" ${idx === sec.items.length - 1 ? 'disabled' : ''}>${ICONS.down}</button>`
+       ${catFiltering() ? '' : gripBtn('ci', sec.items.indexOf(ci), sec.id)}`
     : r && r.kind !== 'missing'
       ? `${r.kind === 'item' ? `<button class="qadd" data-act="ciqueue" aria-label="Add ${esc(ci.title)} to the queue" title="Add to queue">＋</button>` : ''}<button class="playbtn" data-act="ciplay" aria-label="${r.kind === 'url' ? 'Open' : 'Play'} ${esc(ci.title)}" title="${r.kind === 'url' ? 'Opens in a new tab' : 'Play'}">${r.kind === 'url' ? ICONS.ext : ICONS.play}</button>`
       : `<span class="playbtn off" aria-hidden="true">${ICONS.play}</span>`;
@@ -320,8 +319,7 @@ function ciFolderRow(sec, ci, idx, curRef){
   const dur = s => s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : '';
   const action = S.catEdit
     ? `<button class="iconbtn" data-act="ciedit" title="Edit">${ICONS.edit}</button>
-       <button class="iconbtn" data-act="cimove" data-dir="-1" title="Move up" ${idx === 0 ? 'disabled' : ''}>${ICONS.up}</button>
-       <button class="iconbtn" data-act="cimove" data-dir="1" title="Move down" ${idx === sec.items.length - 1 ? 'disabled' : ''}>${ICONS.down}</button>`
+       ${catFiltering() ? '' : gripBtn('ci', sec.items.indexOf(ci), sec.id)}`
     : S.catSel ? '' : n > 1 ? `<button class="btn sm" data-act="cifall" title="Play every file in this folder, in order">${ICONS.play} All ${n}</button>` : '';
   let lastSub = null;
   const rows = shown.map(f => {

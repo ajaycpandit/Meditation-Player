@@ -216,8 +216,7 @@ function ytSettingsCard(){
     ${S.ytAddErr ? `<p class="warn yterr" role="alert">⚠ ${esc(S.ytAddErr)}</p>` : ''}
     <div class="row"><input id="ytadd" placeholder="youtube.com/@channel" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn pri" data-act="ytadd">Add</button></div>
     ${chans.length ? `<ul class="ytlist">${chans.map((c, i) => `<li>${c.thumb ? `<img class="ytav" src="${esc(c.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span>${esc(c.title)}${c.handle ? ` <small class="mute">${esc(c.handle)}</small>` : ''}</span>
-        <button class="iconbtn" data-act="ytmove" data-ch="${c.id}" data-dir="-1" title="Move up" ${i === 0 ? 'disabled' : ''}>${ICONS.up}</button>
-        <button class="iconbtn" data-act="ytmove" data-ch="${c.id}" data-dir="1" title="Move down" ${i === chans.length - 1 ? 'disabled' : ''}>${ICONS.down}</button>
+        ${chans.length > 1 ? gripBtn('ytch', i) : ''}
         <button class="iconbtn" data-act="ytdel" data-ch="${c.id}" title="Remove" aria-label="Remove ${esc(c.title)}">✕</button></li>`).join('')}</ul>` : ''}
     ${ytKeyOk() ? ytMeCard() : ''}
   </div>`;

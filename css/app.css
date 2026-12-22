@@ -1185,3 +1185,7 @@ body.imm #upnext .un-set{margin-left:0}
 .ytplbody > .btn{margin-bottom:.4rem}
 .ytsub{display:flex;align-items:center;gap:.6rem}
 .ytsub .ci-text{flex:1;min-width:0}
+/* dragging whole Play-page sections */
+section[data-dragrow].dragging{position:relative;z-index:6;box-shadow:0 14px 36px rgba(0,0,0,.5);cursor:grabbing}
+section[data-dragrow].dragging .sechead .drag{color:var(--gold);cursor:grabbing}
+.sechead .drag{width:2.2rem;height:2.2rem}

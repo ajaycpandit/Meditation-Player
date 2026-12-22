@@ -94,21 +94,31 @@ function setArt(src){
 /* =================== LONG-PRESS MENU ===================
    Press and hold (or right-click) a catalog meditation, a Library file, a queue entry or a playlist. */
 /* drag to reorder: grab the ⠿ grip on a row (touch or mouse); arrow keys on a focused grip move one place */
-function dragApply(kind, order){
+const gripBtn = (kind, i, ctx = '') => `<button class="drag" data-drag="${kind}" data-i="${i}"${ctx ? ` data-ctx="${esc(ctx)}"` : ''} aria-label="Reorder: drag, or use the arrow keys" title="Drag to reorder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>`;
+const dragRow = h => h.closest('li, [data-dragrow]');   // the nearest row: an entry inside a section moves the entry, a section's own grip moves the section
+const dragGrips = (list, kind) => [...list.children].map(x => x.querySelector(`.drag[data-drag="${kind}"]`)).filter(Boolean);
+const byIds = (arr, ids) => arr.sort((a, b) => { const x = ids.indexOf(a.id), y = ids.indexOf(b.id); return (x < 0 ? 1e9 : x) - (y < 0 ? 1e9 : y); });
+function dragApply(kind, order, h){
+  if (kind === 'sec'){ const ids = order.map(i => S.cfg.catalog.sections[i]?.id); saveCfg(cfg => { byIds(cfg.catalog.sections, ids); }); return; }
+  if (kind === 'ci'){ const sid = h?.dataset.ctx, sec = S.cfg.catalog.sections.find(x => x.id === sid); if (!sec) return;
+    const ids = order.map(i => sec.items[i]?.id); saveCfg(cfg => { const s2 = cfg.catalog.sections.find(x => x.id === sid); if (s2) byIds(s2.items, ids); }); return; }
+  if (kind === 'ytch'){ const ids = order.map(i => (S.cfg.ytChannels || [])[i]?.id); saveCfg(cfg => { byIds(cfg.ytChannels || [], ids); }).then(() => render()); return; }
+  if (kind === 'yed'){ const e = S.yoEd; if (!e) return; const nm = $('#yed-name'); if (nm) e.name = nm.value; e.steps = order.map(i => e.steps[i]); render(); return; }
   if (kind === 'queue'){ const cur = S.queue[S.qi]; S.queue = order.map(i => S.queue[i]); S.qi = Math.max(0, S.queue.indexOf(cur)); renderPlayer(); }
   else if (kind === 'ed'){ const nm = $('#ed-name'); if (nm) S.editing.name = nm.value; S.editing.items = order.map(i => S.editing.items[i]); refreshEditor(); }
 }
-function dragMoveBy(kind, i, d){
-  const n = kind === 'queue' ? S.queue.length : S.editing.items.length, j = i + d; if (j < 0 || j >= n) return;
-  const order = [...Array(n).keys()]; order.splice(j, 0, order.splice(i, 1)[0]); dragApply(kind, order);
-  setTimeout(() => document.querySelector(`.drag[data-drag="${kind}"][data-i="${j}"]`)?.focus(), 0);
+function dragMoveBy(h, d){
+  const kind = h.dataset.drag, ctx = h.dataset.ctx, grips = dragGrips(dragRow(h).parentElement, kind), order = grips.map(g => Number(g.dataset.i));
+  const k = grips.indexOf(h), j = k + d; if (k < 0 || j < 0 || j >= order.length) return;
+  order.splice(j, 0, order.splice(k, 1)[0]); dragApply(kind, order, h);
+  setTimeout(() => document.querySelector(`.drag[data-drag="${kind}"][data-i="${order[j]}"]${ctx ? `[data-ctx="${CSS.escape(ctx)}"]` : ''}`)?.focus(), 400);
 }
 const scrollParent = el => { for (let x = el.parentElement; x; x = x.parentElement){ const o = getComputedStyle(x).overflowY; if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight) return x; } return null; };
 (function dragReorder(){
   let D = null;
   document.addEventListener('pointerdown', e => {
     const h = e.target.closest('.drag[data-drag]'); if (!h || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    e.preventDefault(); const li = h.closest('li'), list = li.parentElement, r = li.getBoundingClientRect();
+    e.preventDefault(); const li = dragRow(h), list = li.parentElement, r = li.getBoundingClientRect();
     D = { h, li, list, kind: h.dataset.drag, id: e.pointerId, grab: e.clientY - r.top, y: e.clientY, sp: scrollParent(list), moved: false };
     try { h.setPointerCapture(e.pointerId); } catch {}
     li.classList.add('dragging'); list.classList.add('dragging-list'); try { navigator.vibrate?.(10); } catch {}
@@ -118,7 +128,7 @@ const scrollParent = el => { for (let x = el.parentElement; x; x = x.parentEleme
   });
   function place(){
     const { li, list } = D; li.style.transform = '';
-    const sibs = [...list.children].filter(x => x !== li && x.querySelector('.drag'));
+    const sibs = [...list.children].filter(x => x !== li && x.querySelector(`.drag[data-drag="${D.kind}"]`));
     let before = null; for (const x of sibs){ const r = x.getBoundingClientRect(); if (D.y < r.top + r.height / 2){ before = x; break; } }
     if (before ? before !== li.nextElementSibling : li !== list.lastElementChild){ list.insertBefore(li, before); D.moved = true; }
     const top = li.getBoundingClientRect().top; li.style.transform = `translateY(${D.y - D.grab - top}px)`;
@@ -126,11 +136,11 @@ const scrollParent = el => { for (let x = el.parentElement; x; x = x.parentEleme
   document.addEventListener('pointermove', e => { if (!D || e.pointerId !== D.id) return; e.preventDefault(); D.y = e.clientY; place(); }, { passive: false });
   const end = e => { if (!D || e.pointerId !== D.id) return; const { li, list, kind, h } = D; cancelAnimationFrame(D.raf);
     li.style.transform = ''; li.classList.remove('dragging'); list.classList.remove('dragging-list');
-    const order = [...list.querySelectorAll('.drag[data-drag]')].map(x => Number(x.dataset.i)), changed = order.some((v, k) => v !== k);
+    const order = dragGrips(list, kind).map(x => Number(x.dataset.i)), changed = order.some((v, k) => v !== order.slice().sort((a, b) => a - b)[k]);
     D = null; S.lpFired = Date.now();   // swallow the click that ends the drag
-    if (changed) dragApply(kind, order); else h.focus(); };
+    if (changed) dragApply(kind, order, h); else h.focus(); };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
-  document.addEventListener('keydown', e => { const h = e.target.closest?.('.drag[data-drag]'); if (!h || !['ArrowUp', 'ArrowDown'].includes(e.key)) return; e.preventDefault(); dragMoveBy(h.dataset.drag, Number(h.dataset.i), e.key === 'ArrowUp' ? -1 : 1); });
+  document.addEventListener('keydown', e => { const h = e.target.closest?.('.drag[data-drag]'); if (!h || !['ArrowUp', 'ArrowDown'].includes(e.key)) return; e.preventDefault(); dragMoveBy(h, e.key === 'ArrowUp' ? -1 : 1); });
 })();
 const LP_SEL = 'li.ci[data-ci], #librows li[data-n], #devrows li[data-n], #queue li[data-i], li.plrow[data-plid]';
 let lpT = null, lpStart = null, lpEl = null;
