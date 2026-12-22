@@ -248,7 +248,10 @@ function ytMeToken(prompt = ''){
 async function ytMeApi(path, params){
   const res = await fetch(YT_API + path + '?' + new URLSearchParams(params), { headers: { Authorization: 'Bearer ' + S.ytTok.t } });
   if (res.status === 401){ S.ytTok = null; const e = new Error('The YouTube sign-in has expired — tap Reconnect.'); e.status = 401; throw e; }
-  if (!res.ok){ let m = ''; try { m = (await res.json()).error?.message || ''; } catch {} throw new Error(`YouTube answered ${res.status}${m ? ': ' + m.replace(/<[^>]+>/g, '').slice(0, 160) : ''}`); }
+  if (!res.ok){ let m = '', r = ''; try { const j = (await res.json()).error || {}; m = j.message || ''; r = j.errors?.[0]?.reason || ''; } catch {}
+    const e = new Error(res.status === 404 && /channelNotFound|subscriberNotFound|channel/i.test(r + m)
+      ? 'This Google account has no YouTube channel of its own, so YouTube has no playlists or subscriptions for it.'
+      : `YouTube answered ${res.status}${m ? ': ' + m.replace(/<[^>]+>/g, '').slice(0, 160) : ''}`); e.status = res.status; e.reason = r; throw e; }
   return res.json();
 }
 const ytVid = x => ({ id: x.contentDetails?.videoId || x.snippet?.resourceId?.videoId || (typeof x.id === 'string' ? x.id : ''), title: x.snippet?.title || '', at: x.contentDetails?.videoPublishedAt || x.snippet?.publishedAt || '',
@@ -258,16 +261,22 @@ async function ytMeLoad(){
   S.ytMeBusy = true; S.ytMeErr = ''; ytMeRerender();
   try {
     if (!ytMeTokOk()) await ytMeToken('');
-    const [pl, liked, subs] = await Promise.all([
+    // each list on its own: one failing (e.g. no channel → no playlists) doesn't hide the others
+    const got = await Promise.allSettled([
       ytMeApi('playlists', { part: 'snippet,contentDetails', mine: 'true', maxResults: '50' }),
       ytMeApi('videos', { part: 'snippet,contentDetails', myRating: 'like', maxResults: '50' }),
       ytMeApi('subscriptions', { part: 'snippet', mine: 'true', maxResults: '50', order: 'alphabetical' })]);
+    if (got.every(g => g.status === 'rejected')) throw got[0].reason;
+    const [pl, liked, subs] = got.map(g => g.status === 'fulfilled' ? g.value : { items: [] });
+    const fails = got.map((g, i) => g.status === 'rejected' ? `${['Playlists', 'Liked videos', 'Subscriptions'][i]}: ${g.reason.message}` : '').filter(Boolean);
+    if (fails.length) S.ytMeErr = [...new Set(fails.map(f => f.replace(/^[^:]+: /, '')))].length === 1 ? `${fails.map(f => f.split(':')[0]).join(', ')} couldn't load — ${fails[0].replace(/^[^:]+: /, '')}` : fails.join(' · ');
     const data = { at: Date.now(),
       playlists: (pl.items || []).map(p => ({ id: p.id, title: p.snippet?.title || 'Playlist', n: p.contentDetails?.itemCount || 0, thumb: p.snippet?.thumbnails?.medium?.url || p.snippet?.thumbnails?.default?.url || '' })),
       liked: (liked.items || []).map(ytVid).filter(ytOkVid),
       subs: (subs.items || []).map(s => ({ id: s.snippet?.resourceId?.channelId, title: s.snippet?.title || '', thumb: s.snippet?.thumbnails?.default?.url || '' })).filter(s => s.id) };
     store.set(ytMeKey(), JSON.stringify(data)); S.ytPlItems = {};
   } catch (e){ S.ytMeErr = e.message || 'Couldn\'t reach YouTube.'; }
+  if (/no YouTube channel of its own/.test(S.ytMeErr)) S.ytMeErr += ' If your YouTube is on another Google account or a brand channel: Settings → Disconnect, then Connect again and pick that account / channel.';
   S.ytMeBusy = false; ytMeRerender();
 }
 async function ytPlLoad(id){
@@ -325,7 +334,7 @@ function ytMeFind(b){
 }
 onAct({
   ytmeconnect: async () => {
-    try { await ytMeToken('consent'); store.set(prefKey('ytmeon'), '1'); toast('Connected — your YouTube is on the Play page', 4000); await ytMeLoad(); }
+    try { await ytMeToken('select_account consent'); store.set(prefKey('ytmeon'), '1'); toast('Connected — your YouTube is on the Play page', 4000); await ytMeLoad(); }
     catch (e){ S.ytMeErr = e.message; render(); }
   },
   ytmeoff: async () => {
