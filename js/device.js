@@ -231,7 +231,7 @@ onAct({
   focusoff: async (b, { e, a, n, i, p }) => { runFocus(true); },
   focuson: async (b, { e, a, n, i, p }) => { if (S.br?.running && !S.br.paused) brPause(); runFocus(); },
   focusboth: async (b, { e, a, n, i, p }) => { S.showBothFocus = true; render(); },
-  calmexit: async (b, { e, a, n, i, p }) => { setCalm(false); },
+  calmexit: async (b, { e, a, n, i, p }) => { S.minimized = true; setCalm(false); },   // ⌄ minimises to the floating window / bar
 });
 onChange(async e => {
   if (e.target.id === 'focusbtn'){ store.set('fp_focusbtn', e.target.checked ? '1' : null); renderPlayer(); return true; }

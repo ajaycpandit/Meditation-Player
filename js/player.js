@@ -289,7 +289,7 @@ function showAudioArt(it){
   a.innerHTML = it ? `<div class="note">♪</div><div class="ttl">${esc(it.title)}</div><div class="mute">#${it.num}</div>` : '';
 }
 function stopPlayer(leaving = false){
-  clearUpNext();   // leaving: switching profile/folder or signing out — don't ask how it felt
+  clearUpNext(); S.minimized = false; $('#player')?.classList.remove('pmin');   // leaving: switching profile/folder or signing out — don't ask how it felt
   notePos(); qSave(); S.resumed = null; S.startAt = 0;
   endSession(); if (leaving){ S.run = []; $('#reflect').hidden = true; } else { maybeReflect(); focusEnd(); }
   if (!leaving && S.tab === 'playlists' && !S.editing) render();   // show the "Stopped at" note on its row right away

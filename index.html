@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20261222c">
+<link rel="stylesheet" href="css/app.css?v=20261222f">
 </head>
 <body>
 <div id="authbar" hidden role="status"><span>Google sign-in expired.</span><button class="btn" data-act="reauth">Sign in again</button><button class="btn later" data-act="authlater" aria-label="Not now, hide this">Not now</button></div>
@@ -29,7 +29,7 @@
     <div id="subbar" hidden></div>
   <main>
     <section id="player" hidden>
-      <div id="immbar"><button class="iconbtn" data-act="calmexit" aria-label="Leave calm view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span id="immsrc">Calm view</span><button class="iconbtn" data-act="breath" aria-label="Breathing guide on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></button></div>
+      <div id="immbar"><button class="iconbtn" data-act="calmexit" aria-label="Minimise (keeps playing in a small window)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span id="immsrc">Calm view</span><button class="iconbtn" data-act="breath" aria-label="Breathing guide on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></button></div>
       <div id="stage">
         <div id="breath" hidden aria-hidden="true"><div class="ring"></div><span class="w w1">Breathe in</span><span class="w w2">Hold</span><span class="w w3">Breathe out</span><small>4 in · 4 hold · 6 out</small></div>
         <video id="vid" controls playsinline preload="metadata"></video>
@@ -37,6 +37,7 @@
         <div id="audioart" hidden></div>
         <iframe id="drvframe" hidden title="Google Drive player" allow="autoplay; fullscreen" allowfullscreen></iframe>
         <button id="tapplay" class="btn pri" hidden>▶ Tap to play</button>
+        <div id="minictl" hidden><button class="mwbtn mwgo" data-act="minigo" aria-label="Open the player"></button><span class="mwbar"><button class="mwbtn" data-act="mwpip" id="mwpip" hidden aria-label="Picture in picture" title="Picture in picture"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/></svg></button><button class="mwbtn" data-act="minigo" aria-label="Open the player" title="Open the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button class="mwbtn" data-act="mwhide" aria-label="Hide the picture (keeps playing)" title="Hide the picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
       </div>
       <div class="now" id="now"></div>
       <div class="now warn" id="diag" hidden></div>
@@ -54,6 +55,8 @@
         <button class="ptool" id="ratepin" data-act="ratepin" aria-pressed="false" aria-label="Keep this speed for this file only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 15v5"/></svg></button>
         <button class="ptool" data-act="loop" id="loopbtn" aria-pressed="false" aria-label="Loop" title="Loop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg></button>
         <button class="ptool" data-act="calm" aria-label="Calm view" title="Calm view: a quieter, full-screen player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+        <button class="ptool" data-act="minimize" aria-label="Minimise: keep playing in a small window" title="Minimise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="ptool" data-act="pip" id="pipbtn" hidden aria-label="Picture in picture: keep the video floating, even outside the app" title="Picture in picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/></svg></button>
         <button class="ptool" data-act="full" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button class="ptool focusbtn" data-act="focuson" hidden aria-label="Turn Focus on" title="Focus: silence notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ptool focusbtn on" data-act="focusoff" hidden aria-label="Turn Focus off" title="Focus is on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
@@ -206,33 +209,33 @@ const S = { token:null, tokenExp:0, folderId:null, cfg:null, cfgId:null, profile
   queue:[], qi:-1, qLabel:'', loop:false, editing:null, filter:'', quick:'', syncing:false, resumeAt:0 };
 
 </script>
-<script src="js/core.js?v=20261222c"></script>
-<script src="js/google.js?v=20261222c"></script>
-<script src="js/drive.js?v=20261222c"></script>
-<script src="js/player.js?v=20261222c"></script>
-<script src="js/views.js?v=20261222c"></script>
-<script src="js/breathe.js?v=20261222c"></script>
-<script src="js/affirmations.js?v=20261222c"></script>
-<script src="js/voice.js?v=20261222c"></script>
-<script src="js/meditate.js?v=20261222c"></script>
-<script src="js/jap.js?v=20261222c"></script>
-<script src="js/yoga.js?v=20261222c"></script>
-<script src="js/music.js?v=20261222c"></script>
-<script src="js/device.js?v=20261222c"></script>
-<script src="js/journal-store.js?v=20261222c"></script>
-<script src="js/journal.js?v=20261222c"></script>
-<script src="js/translate.js?v=20261222c"></script>
-<script src="js/indictrans.js?v=20261222c"></script>
-<script src="js/settings.js?v=20261222c"></script>
-<script src="js/offline.js?v=20261222c"></script>
-<script src="js/catalog.js?v=20261222c"></script>
-<script src="js/addlist.js?v=20261222c"></script>
-<script src="js/youtube.js?v=20261222c"></script>
-<script src="js/history.js?v=20261222c"></script>
-<script src="js/practice.js?v=20261222c"></script>
-<script src="js/calendar.js?v=20261222c"></script>
-<script src="js/events.js?v=20261222c"></script>
-<script src="js/app.js?v=20261222c"></script>
+<script src="js/core.js?v=20261222f"></script>
+<script src="js/google.js?v=20261222f"></script>
+<script src="js/drive.js?v=20261222f"></script>
+<script src="js/player.js?v=20261222f"></script>
+<script src="js/views.js?v=20261222f"></script>
+<script src="js/breathe.js?v=20261222f"></script>
+<script src="js/affirmations.js?v=20261222f"></script>
+<script src="js/voice.js?v=20261222f"></script>
+<script src="js/meditate.js?v=20261222f"></script>
+<script src="js/jap.js?v=20261222f"></script>
+<script src="js/yoga.js?v=20261222f"></script>
+<script src="js/music.js?v=20261222f"></script>
+<script src="js/device.js?v=20261222f"></script>
+<script src="js/journal-store.js?v=20261222f"></script>
+<script src="js/journal.js?v=20261222f"></script>
+<script src="js/translate.js?v=20261222f"></script>
+<script src="js/indictrans.js?v=20261222f"></script>
+<script src="js/settings.js?v=20261222f"></script>
+<script src="js/offline.js?v=20261222f"></script>
+<script src="js/catalog.js?v=20261222f"></script>
+<script src="js/addlist.js?v=20261222f"></script>
+<script src="js/youtube.js?v=20261222f"></script>
+<script src="js/history.js?v=20261222f"></script>
+<script src="js/practice.js?v=20261222f"></script>
+<script src="js/calendar.js?v=20261222f"></script>
+<script src="js/events.js?v=20261222f"></script>
+<script src="js/app.js?v=20261222f"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="gisLoaded()" onerror="boot({ offline: true })"></script>
 </body>
 </html>

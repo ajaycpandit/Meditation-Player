@@ -317,8 +317,9 @@ S.playerSeen = true;
 if (window.IntersectionObserver) new IntersectionObserver(es => { S.playerSeen = es[0].isIntersecting; updateMini(); }, { threshold: 0.15 }).observe(document.getElementById('player'));
 function updateMini(){
   const m = $('#mini'); if (!m) return;
-  const it = curItem(), show = !!it && !S.calm && !$('#player').hidden && !S.playerSeen;
+  const it = curItem(), show = !!it && !S.calm && !$('#player').hidden && (!S.playerSeen || !!S.minimized);
   m.hidden = !show; document.body.classList.toggle('has-mini', show);
+  miniWin(show);
   if (!show) return;
   m.querySelector('.mini-num').textContent = it.virtual ? '▶' : String(it.num);
   m.querySelector('.mini-t b').textContent = it.title;
@@ -476,4 +477,117 @@ onAct({
     if (btn){ btn.setAttribute('aria-expanded', String(!on)); btn.setAttribute('aria-label', (on ? 'Show' : 'Fold') + ' this card'); }
     store.set('fp_folded', set.size ? JSON.stringify([...set].slice(-200)) : null);
   },
+});
+
+/* ---------- floating mini window: while the mini bar shows, the video itself shrinks into a window you can drag
+   to any corner. The same player is restyled (never moved), so nothing reloads or restarts. Audio has no window.
+   YouTube's window is at least 200×200 px (YouTube's rule for embedded players). ---------- */
+const MW_KEY = 'fp_miniwin';
+S.mwHidden = null;   // ref of the item whose picture you hid (it comes back for the next item)
+function mwHasPicture(){
+  const it = curItem(); if (!it) return false;
+  if (!$('#ytwrap').hidden || !$('#drvframe').hidden) return true;
+  return $('#audioart').hidden && $('#breath').hidden && it.media !== 'audio' && !S.pipOn;
+}
+function miniWin(show){
+  const st = $('#stage'), it = curItem();
+  const on = show && mwHasPicture() && S.mwHidden !== (it && refOf(it));
+  $('#player').classList.toggle('pmin', !!S.minimized && show);   // minimised: the player's page area folds away, only the window/bar stay
+  if (on === st.classList.contains('mwin')){ if (on){ mwHold(); mwPlace(); } return; }
+  if (on){
+    mwHold(); st.classList.add('mwin'); $('#minictl').hidden = false; mwPlace();
+  } else {
+    st.classList.remove('mwin', 'mwyt', 'mwdrag'); st.style.left = st.style.top = st.style.width = st.style.height = ''; $('#minictl').hidden = true;
+    $('#stagehold')?.remove();
+  }
+  mwPipBtn();
+}
+function mwHold(){   // keeps the page from jumping when the stage leaves it (not needed when the whole player is folded away)
+  const st = $('#stage'), h = $('#stagehold');
+  if (S.minimized){ h?.remove(); return; }
+  if (!h){ const d = document.createElement('div'); d.id = 'stagehold'; d.style.height = (st.classList.contains('mwin') ? Math.round(st.parentElement.offsetWidth * 9 / 16) : st.offsetHeight) + 'px'; st.before(d); }
+}
+function mwSize(){
+  const yt = !$('#ytwrap').hidden, w = Math.round(Math.min(Math.max(innerWidth * .56, 220), 360));
+  return { w, h: yt ? Math.max(200, Math.round(w * 9 / 16)) : Math.round(w * 9 / 16), yt };
+}
+function mwBounds(){
+  const top = (document.querySelector('header')?.getBoundingClientRect().bottom || 0) + 8;
+  const m = $('#mini'), mb = m && !m.hidden ? m.getBoundingClientRect().top : innerHeight - 8;
+  return { top, bottom: mb - 8, left: 8, right: innerWidth - 8 };
+}
+function mwPlace(x, y){
+  const st = $('#stage'), { w, h, yt } = mwSize(), b = mwBounds();
+  st.classList.toggle('mwyt', yt); st.style.width = w + 'px'; st.style.height = h + 'px';
+  let corner = store.get(MW_KEY) || 'br';
+  if (x == null){ x = corner[1] === 'l' ? b.left : b.right - w; y = corner[0] === 't' ? b.top : b.bottom - h; }
+  st.style.left = Math.round(Math.min(Math.max(x, b.left), b.right - w)) + 'px';
+  st.style.top = Math.round(Math.min(Math.max(y, b.top), Math.max(b.top, b.bottom - h))) + 'px';
+}
+addEventListener('resize', () => { if ($('#stage').classList.contains('mwin')) mwPlace(); });
+/* drag: anywhere on the window; a tap (no movement) opens the player; let go and it snaps to the nearest corner */
+(() => {
+  const go = document.querySelector('#minictl .mwgo'); if (!go) return;
+  let d = null;
+  go.addEventListener('pointerdown', e => { const st = $('#stage'); d = { x: e.clientX, y: e.clientY, l: st.offsetLeft, t: st.offsetTop, moved: false }; go.setPointerCapture(e.pointerId); });
+  go.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 8) return; d.moved = true; $('#stage').classList.add('mwdrag'); mwPlace(d.l + dx, d.t + dy); });
+  const end = e => { if (!d) return; const moved = d.moved; d = null; const st = $('#stage'); st.classList.remove('mwdrag');
+    if (!moved) return;
+    e.preventDefault(); go.dataset.dragged = '1'; setTimeout(() => delete go.dataset.dragged, 350);
+    const r = st.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    store.set(MW_KEY, (cy < innerHeight / 2 ? 't' : 'b') + (cx < innerWidth / 2 ? 'l' : 'r')); mwPlace(); };
+  go.addEventListener('pointerup', end); go.addEventListener('pointercancel', end);
+  go.addEventListener('click', e => { if (go.dataset.dragged){ e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+/* Picture in picture (your own videos, played by this app's player — not YouTube or Google's player) */
+const pipVid = () => $('#vid');
+const pipOK = () => { const v = pipVid(); return !!(document.pictureInPictureEnabled && v.requestPictureInPicture) || typeof v.webkitSetPresentationMode === 'function'; };
+function mwPipBtn(){
+  const it = curItem(), own = !!it && (it.type === 'drive' || it.type === 'local') && $('#drvframe').hidden && $('#audioart').hidden && it.media !== 'audio';
+  const ok = own && pipOK();
+  const b = $('#pipbtn'); if (b){ b.hidden = !ok; b.setAttribute('aria-pressed', String(!!S.pipOn)); }
+  const m = $('#mwpip'); if (m) m.hidden = !ok;
+}
+async function pipToggle(){
+  const v = pipVid();
+  try {
+    if (S.pipOn){ if (document.pictureInPictureElement) await document.exitPictureInPicture(); else v.webkitSetPresentationMode?.('inline'); return; }
+    if (v.requestPictureInPicture && document.pictureInPictureEnabled) await v.requestPictureInPicture();
+    else v.webkitSetPresentationMode('picture-in-picture');
+  } catch (e){ toast('Picture in picture isn\'t available here' + (e?.message ? ` (${e.message})` : '') + '.', 4000); }
+}
+(() => {
+  const v = pipVid(); if (!v) return;
+  const set = on => { S.pipOn = on; mwPipBtn(); updateMini(); };
+  v.addEventListener('enterpictureinpicture', () => set(true));
+  v.addEventListener('leavepictureinpicture', () => set(false));
+  v.addEventListener('webkitpresentationmodechanged', () => set(v.webkitPresentationMode === 'picture-in-picture'));
+  v.addEventListener('loadedmetadata', mwPipBtn);
+  /* Float by itself when you leave the app (Settings → Playlists). Browsers that support it do this from the
+     attribute alone; otherwise the app asks as it goes to the background. If the phone says no, it just pauses as before. */
+  const autoSet = () => { const on = pipAutoOn(); v.autoPictureInPicture = on; v.toggleAttribute('autopictureinpicture', on); };
+  autoSet(); S.pipAutoSet = autoSet;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'hidden' || !pipAutoOn() || S.pipOn || v.paused || v.ended || !pipOK()) return;
+    const it = curItem(); if (!it || !(it.type === 'drive' || it.type === 'local') || !$('#drvframe').hidden || !$('#audioart').hidden || it.media === 'audio') return;
+    S.pipAutoTried = Date.now();
+    try {
+      if (v.requestPictureInPicture && document.pictureInPictureEnabled) v.requestPictureInPicture().catch(() => {});
+      else v.webkitSetPresentationMode?.('picture-in-picture');
+    } catch {}
+  });
+})();
+function pipAutoOn(){ return store.get('fp_pipauto') !== '0'; }
+onAct({
+  minimize: async () => { S.minimized = true; if (S.calm) setCalm(false); else updateMini(); },
+  pip: async () => pipToggle(),
+  mwpip: async () => pipToggle(),
+  mwhide: async () => { const it = curItem(); S.mwHidden = it ? refOf(it) : null; miniWin(false); toast('Picture hidden — still playing. Tap the bar to open the player.', 3000); },
+});
+onChange(async e => {
+  if (e.target.id !== 'pipautoset') return false;
+  store.set('fp_pipauto', e.target.checked ? null : '0'); S.pipAutoSet?.();
+  toast(e.target.checked ? 'Videos will float when you leave the app (if the phone allows it)' : 'Videos will pause when you leave the app');
+  return true;
 });

@@ -15,7 +15,7 @@ const YT_ITEMS = new Map();   // video id → playable item (no library number)
 
 async function ytApi(path, params){
   const q = new URLSearchParams({ ...params, key: YT_API_KEY });
-  const res = await fetch(YT_API + path + '?' + q);
+  const res = await fetch(YT_API + path + '?' + q, { referrerPolicy: 'no-referrer-when-downgrade' });   // send the full page address, so a key restricted to …/your-app/* matches
   if (!res.ok){
     let reason = '', why = '', msg = '';
     try { const j = (await res.json()).error || {}; reason = j.errors?.[0]?.reason || ''; msg = j.message || '';
@@ -26,8 +26,10 @@ async function ytApi(path, params){
       : /HTTP_REFERRER_BLOCKED|referer/i.test(all) ? `YouTube blocked this site for that key. In the key's Website restrictions, add ${location.origin}/* exactly.`
       : /SERVICE_BLOCKED|API_KEY_SERVICE/i.test(all) ? 'The key isn\'t allowed to use YouTube. In the key\'s API restrictions, tick "YouTube Data API v3" (or choose Don\'t restrict key).'
       : /accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(all) ? 'The YouTube Data API isn\'t turned on in the key\'s Google Cloud project: APIs & Services → Library → YouTube Data API v3 → Enable (it can take a few minutes).'
+      : res.status === 403 ? `YouTube refused this key (403). Most often the key's Website restriction doesn't match: set it to ${location.origin}/* — or, to test, set Application restrictions to None.`
       : res.status === 404 ? 'not found'
       : `YouTube answered ${res.status}${msg ? `: ${msg.replace(/<[^>]+>/g, '').slice(0, 200)}` : ''}${why ? ` (${why})` : ''}`);
+    if (res.status !== 404 && msg && !e.message.includes(msg.slice(0, 40))) e.message += ` (Google says: ${msg.replace(/<[^>]+>/g, '').slice(0, 160)})`;
     e.status = res.status; e.reason = reason || why; throw e;
   }
   return res.json();
@@ -155,7 +157,8 @@ onAct({
       else { const ok = await saveCfg(cfg => { cfg.ytChannels = [...(cfg.ytChannels || []), ch]; });
         if (ok) toast(`Added ${ch.title} — it's on the Play page`, 4000); }
       if (inp) inp.value = '';
-    } catch (e){ toast(e.message || 'Couldn\'t add that channel.', 6000); }
+      S.ytAddErr = '';
+    } catch (e){ S.ytAddErr = e.message || 'Couldn\'t add that channel.'; toast('Couldn\'t add that channel — see the message in the card.', 4000); }
     render();
   },
   ytdel: async b => {
@@ -174,6 +177,7 @@ function ytSettingsCard(){
   return `<div class="card ytset"><h2>YouTube channels</h2>
     <p class="mute" style="font-size:.85rem;margin:.1rem 0 .5rem">Show a channel's latest videos and shorts on the Play page (online only). Paste its link — it usually looks like <i>youtube.com/@name</i>. Shared by everyone using this library.</p>
     ${ytKeyOk() ? '' : '<p class="warn" style="font-size:.85rem">⚠ Needs a YouTube API key in <code>index.html</code> (<code>YT_API_KEY</code>). The README has the steps.</p>'}
+    ${S.ytAddErr ? `<p class="warn yterr" role="alert">⚠ ${esc(S.ytAddErr)}</p>` : ''}
     <div class="row"><input id="ytadd" placeholder="youtube.com/@channel" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn pri" data-act="ytadd">Add</button></div>
     ${chans.length ? `<ul class="ytlist">${chans.map((c, i) => `<li>${c.thumb ? `<img class="ytav" src="${esc(c.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span>${esc(c.title)}${c.handle ? ` <small class="mute">${esc(c.handle)}</small>` : ''}</span>
         <button class="iconbtn" data-act="ytmove" data-ch="${c.id}" data-dir="-1" title="Move up" ${i === 0 ? 'disabled' : ''}>${ICONS.up}</button>

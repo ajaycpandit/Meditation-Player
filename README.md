@@ -295,7 +295,16 @@ Only public channel data is read: nothing about your YouTube account, and your s
 1. Open **console.cloud.google.com** and pick the **same project** as your Client ID.
 2. **APIs & Services → Library** → search **YouTube Data API v3** → **Enable**.
 3. **APIs & Services → Credentials → + Create credentials → API key**.
-4. Click the new key and restrict it: **Application restrictions → Websites** → add `https://YOUR-NAME.github.io/*` (your site's address); **API restrictions → Restrict key → YouTube Data API v3**. **Save**.
+4. Click the new key and restrict it: **Application restrictions → Websites** → add `https://YOUR-NAME.github.io/*` — your site's address up to `.io`, then `/*` (if you get *403 permission denied*, this is the usual cause; for a quick test set Application restrictions to **None**); **API restrictions → Restrict key → YouTube Data API v3**. **Save**.
 5. Paste the key into `index.html`: `const YT_API_KEY = '…';` (next to the Client ID).
 
 The key is visible in the page, which is normal for this kind of key; the website restriction stops other sites using it. YouTube gives each key a free daily allowance (10,000 units); one channel refresh uses about 4, so it won't run out in normal use. Without a key, the rest of the app works as before and the channel sections say a key is needed.
+
+
+## Mini player and Picture in Picture
+
+- **Minimise**: in calm view tap **⌄** (top left), or tap **⌄ Minimise** in the player's tools. The player folds away and the video keeps playing in a **floating window**, with the now-playing bar (⏯ ⏭) at the bottom. The window also appears when you scroll past the player.
+- **Move it**: drag the window anywhere; let go and it snaps to the nearest corner, and stays there next time.
+- **Tap the window** (or ⤢, or the bar) to open the player again. **✕** hides the picture for this file; it keeps playing, and the picture comes back for the next file.
+- Works for your own files, Drive files (including Google's player) and YouTube. YouTube's window is a bit taller (200 px) because YouTube requires its player to be at least 200 × 200 px. Audio files have no window — just the bar. The video isn't reloaded when it shrinks or grows, so it never restarts.
+- **Picture in Picture** (the ⧉ button in the player's tools and on the window): your own and Drive videos played by this app's player can float as the phone's own video window, which stays on screen even outside the app. Not available for YouTube or Google's Drive player. Support depends on the phone and iOS version, especially in the home-screen app. **Float when I leave the app** (Settings → Playlists, on by default, this device): if one of your videos is playing when you go to the home screen or another app, the app asks the phone to keep it floating. Some phones honour this, some don't — if not, it simply pauses as before. Quitting the app (swiping it away) always stops it, as with YouTube.

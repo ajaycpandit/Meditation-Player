@@ -267,7 +267,7 @@ document.addEventListener('click', async e => {
       if (m[ref] != null){ delete m[ref]; toast('Speed is for every file again'); } else { m[ref] = curRate(); toast(`${rateLabel(curRate())} will be used for "${it.title}" every time`, 4000); }
       store.set(fileRateKey(), Object.keys(m).length ? JSON.stringify(m) : null); applyRate(); renderRate(); break; }
     case 'backupdrive': backupToDrive(); break;
-    case 'minigo': if (calmPref()) setCalm(true); else { const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdrh')) || 0; scrollTo({ top: $('#player').getBoundingClientRect().top + scrollY - hdr - 6, behavior: 'smooth' }); } break;
+    case 'minigo': S.minimized = false; $('#player').classList.remove('pmin'); if (calmPref()) setCalm(true); else { updateMini(); const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdrh')) || 0; scrollTo({ top: $('#player').getBoundingClientRect().top + scrollY - hdr - 6, behavior: 'smooth' }); } break;
     case 'pp': if (S.upNext){ next(); break; }   // waiting between files: ▶ means the next one
       isPaused() ? mediaPlay() : mediaPause(); setTimeout(syncImm, 150); break;
     case 'back15': mediaSeekBy(-15); break;
