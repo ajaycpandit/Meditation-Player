@@ -94,13 +94,48 @@ function ytItem(v){
   return it;
 }
 
+/* New videos (per profile): a video is new when it came out after you last opened that channel's section
+   and you haven't played it. Opening = seeing the section expanded on the Play page; the NEW tags stay for that
+   visit and are cleared when you leave the page. A newly added channel starts with nothing new. */
+const ytSeenMap = () => { try { return JSON.parse(store.get(prefKey('ytseen')) || '{}'); } catch { return {}; } };
+function ytSeen(id){ const m = ytSeenMap(); if (!m[id]){ m[id] = new Date().toISOString(); store.set(prefKey('ytseen'), JSON.stringify(m)); } return m[id]; }
+S.ytView = {}; S.ytOpened = new Set();
+function ytPlayedSet(){ const s = new Set(), pr = curProfile(); if (pr) for (const e of allHistory(pr)) if (e.ref?.startsWith('youtube:')) s.add(e.ref.slice(8)); return s; }
+function ytNewList(ch, played = ytPlayedSet()){
+  const c = ytCached(ch.id); if (!c) return [];
+  const since = S.ytView[ch.id] || ytSeen(ch.id);
+  return [...c.videos, ...c.shorts].filter(v => v.at && v.at > since && !played.has(v.id));
+}
+function ytCommitSeen(){   // leaving the Play page: what you saw is no longer new
+  if (!S.ytOpened.size) return;
+  const m = ytSeenMap(), now = new Date().toISOString(); for (const id of S.ytOpened) m[id] = now;
+  store.set(prefKey('ytseen'), JSON.stringify(m)); S.ytOpened.clear(); S.ytView = {}; ytBadge();
+}
+function ytBadge(){   // count on the Play tab
+  const played = ytPlayedSet(), n = S.cfg && curProfile() ? ytChannels().reduce((a, ch) => a + ytNewList(ch, played).length, 0) : 0;
+  document.querySelectorAll('[data-act=tab][data-tab=play]').forEach(b => {
+    let t = b.querySelector('.tabbadge'); if (!n){ t?.remove(); return; }
+    if (!t){ t = document.createElement('span'); t.className = 'tabbadge'; b.appendChild(t); }
+    t.textContent = n > 99 ? '99+' : String(n); t.setAttribute('aria-label', `${n} new YouTube video${n === 1 ? '' : 's'}`);
+  });
+}
+async function ytCheckAll(){   // background check (stale lists only), so the Play tab count is right without opening it
+  if (S.offline || !ytKeyOk() || !S.cfg) return;
+  for (const ch of ytChannels()){ const c = ytCached(ch.id); if ((!c || Date.now() - c.at > YT_TTL) && !S.ytBusy.has(ch.id)) await ytLoad(ch); }
+  ytBadge();
+}
+setTimeout(ytCheckAll, 4000); setInterval(ytCheckAll, 10 * 60e3);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') ytCommitSeen(); else ytCheckAll(); });
+
 /* Play page sections, one per channel (after your own sections) */
 S.ytTab ||= {}; S.ytMore ||= {}; S.ytBusy ||= new Set(); S.ytErr ||= {};
 function ytSections(){
-  const chans = ytChannels(); if (!chans.length) return '';
-  return chans.map(ch => {
+  const chans = ytChannels(), me = ytMeSection(); if (!chans.length) return me;
+  return me + chans.map(ch => {
     const sid = 'yt-' + ch.id, closed = S.collapsed.has(sid) && !S.catQ.trim();
     const c = ytCached(ch.id), tab = S.ytTab[ch.id] || 'videos';
+    if (!closed && c){ if (!(ch.id in S.ytView)) S.ytView[ch.id] = ytSeen(ch.id); S.ytOpened.add(ch.id); }
+    const fresh = new Set(ytNewList(ch).map(v => v.id));
     if (!closed && !S.offline && ytKeyOk() && (!c || Date.now() - c.at > YT_TTL) && !S.ytBusy.has(ch.id) && !S.ytErr[ch.id]) ytLoad(ch);
     const words = S.catQ.toLowerCase().split(/\s+/).filter(Boolean);
     const list = (c?.[tab] || []).filter(v => words.every(w => v.title.toLowerCase().includes(w)));
@@ -114,17 +149,17 @@ function ytSections(){
     const rows = shown.map(v => { const ref = 'youtube:' + v.id;
       return `<li class="ci ytrow ${ref === curRef ? 'now' : ''}" data-ch="${ch.id}" data-v="${esc(v.id)}">
         <img class="ytthumb ${tab === 'shorts' ? 'short' : ''}" src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
-        <div class="ci-text"><div class="ci-title">${esc(v.title)}</div><div class="ci-meta"><span>${[dur(v.dur), v.at ? ytAgo(v.at) : '', S.lastMap?.[ref] ? '✓ ' + relDay(S.lastMap[ref]) : ''].filter(Boolean).join(' · ')}</span></div></div>
+        <div class="ci-text"><div class="ci-title">${fresh.has(v.id) ? '<b class="newtag">NEW</b> ' : ''}${esc(v.title)}</div><div class="ci-meta"><span>${[dur(v.dur), v.at ? ytAgo(v.at) : '', S.lastMap?.[ref] ? '✓ ' + relDay(S.lastMap[ref]) : ''].filter(Boolean).join(' · ')}</span></div></div>
         ${S.offline ? '' : `<button class="qadd" data-act="ytqueue" aria-label="Add to queue" title="Add to queue">＋</button><button class="playbtn" data-act="ytplay" aria-label="Play ${esc(v.title)}" title="Play">${ICONS.play}</button>`}</li>`; }).join('');
     const nv = c?.videos?.length || 0, ns = c?.shorts?.length || 0;
     return `<section class="card catsec ytsec ${closed ? 'closed' : ''}" id="sec-${sid}">
       <header class="sechead"><button class="secbtn" data-act="sectoggle" data-sec="${sid}" aria-expanded="${!closed}">
           <span class="chev">${ICONS.down}</span><span><h2 class="sectitle">${ch.thumb ? `<img class="ytav" src="${esc(ch.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${esc(ch.title)}</h2>
-          <span class="seccount">YouTube channel${c ? ` · ${nv} videos · ${ns} shorts · updated ${ago}` : ''}</span></span></button>
+          <span class="seccount">${fresh.size ? `<b class="ytnew">${fresh.size} new</b> · ` : ''}YouTube channel${c ? ` · ${nv} videos · ${ns} shorts · updated ${ago}` : ''}</span></span></button>
         <div class="row">${closed || !ytKeyOk() || S.offline ? '' : `<button class="iconbtn" data-act="ytrefresh" data-ch="${ch.id}" title="Check for new videos" aria-label="Check for new videos">${S.ytBusy.has(ch.id) ? '…' : '↻'}</button>`}</div></header>
       ${closed ? '' : `${c ? `<div class="yttabs" role="tablist">
-          <button role="tab" aria-selected="${tab === 'videos'}" class="${tab === 'videos' ? 'on' : ''}" data-act="yttab" data-ch="${ch.id}" data-tab="videos">Videos · ${nv}</button>
-          <button role="tab" aria-selected="${tab === 'shorts'}" class="${tab === 'shorts' ? 'on' : ''}" data-act="yttab" data-ch="${ch.id}" data-tab="shorts">Shorts · ${ns}</button></div>` : ''}
+          <button role="tab" aria-selected="${tab === 'videos'}" class="${tab === 'videos' ? 'on' : ''}" data-act="yttab" data-ch="${ch.id}" data-tab="videos">Videos · ${nv}${(c.videos || []).filter(v => fresh.has(v.id)).length ? ` <b class="ytnewdot">${(c.videos || []).filter(v => fresh.has(v.id)).length} new</b>` : ''}</button>
+          <button role="tab" aria-selected="${tab === 'shorts'}" class="${tab === 'shorts' ? 'on' : ''}" data-act="yttab" data-ch="${ch.id}" data-tab="shorts">Shorts · ${ns}${(c.shorts || []).filter(v => fresh.has(v.id)).length ? ` <b class="ytnewdot">${(c.shorts || []).filter(v => fresh.has(v.id)).length} new</b>` : ''}</button></div>` : ''}
         <ol class="cilist">${note}${rows || (c && !note ? `<li class="empty">${words.length ? 'No titles match.' : tab === 'shorts' ? 'No shorts.' : 'No videos.'}</li>` : '')}</ol>
         ${list.length > shown.length ? `<button class="btn sm ytmore" data-act="ytmore" data-ch="${ch.id}">Show more (${list.length - shown.length})</button>` : ''}
         ${S.offline && c ? '<p class="mute ytoff">Offline — these need the internet to play.</p>' : ''}`}
@@ -137,6 +172,7 @@ async function ytLoad(ch, force = false){
   catch (e){ S.ytErr[ch.id] = e.message === 'not found' ? 'This channel wasn\'t found any more.' : e.message || 'Couldn\'t reach YouTube.'; }
   S.ytBusy.delete(ch.id);
   if (document.getElementById('catbody')) rerenderCatalog();
+  ytBadge();
 }
 const ytFind = b => { const li = b.closest('.ytrow'), c = ytCached(li.dataset.ch); return [...(c?.videos || []), ...(c?.shorts || [])].find(v => v.id === li.dataset.v); };
 onAct({
@@ -183,5 +219,140 @@ function ytSettingsCard(){
         <button class="iconbtn" data-act="ytmove" data-ch="${c.id}" data-dir="-1" title="Move up" ${i === 0 ? 'disabled' : ''}>${ICONS.up}</button>
         <button class="iconbtn" data-act="ytmove" data-ch="${c.id}" data-dir="1" title="Move down" ${i === chans.length - 1 ? 'disabled' : ''}>${ICONS.down}</button>
         <button class="iconbtn" data-act="ytdel" data-ch="${c.id}" title="Remove" aria-label="Remove ${esc(c.title)}">✕</button></li>`).join('')}</ul>` : ''}
+    ${ytKeyOk() ? ytMeCard() : ''}
+  </div>`;
+}
+
+/* ---------- My YouTube (optional, per profile): your playlists, liked videos and subscriptions ----------
+   A separate, read-only YouTube sign-in that only happens when you tap Connect. The sign-in lasts about an hour;
+   lists are kept on this device so they still show after that (Reconnect to refresh). Nothing on YouTube changes.
+   Watch Later and watch history aren't available to apps. */
+const YT_SCOPE = 'https://www.googleapis.com/auth/youtube.readonly';
+const ytMeKey = () => prefKey('ytme');
+const ytMeOn = () => !!store.get(prefKey('ytmeon'));
+let ytTokClient = null; S.ytTok = null; S.ytMeTab ||= 'playlists'; S.ytPlOpen ||= null; S.ytPlItems ||= {}; S.ytMeBusy = false; S.ytMeErr = '';
+const ytMeTokOk = () => S.ytTok && S.ytTok.exp > Date.now() + 30e3 && S.ytTok.prof === prefKey('');
+function ytMeToken(prompt = ''){
+  return new Promise((res, rej) => {
+    try {
+      ytTokClient ||= google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID, scope: YT_SCOPE, callback: () => {} });
+      ytTokClient.callback = r => {
+        if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, YT_SCOPE)) return rej(new Error(r.error === 'access_denied' || !r.error ? 'YouTube access wasn\'t allowed.' : 'YouTube sign-in failed (' + r.error + ').'));
+        S.ytTok = { t: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000, prof: prefKey('') }; res(S.ytTok.t);
+      };
+      ytTokClient.error_callback = e => rej(new Error(e?.type === 'popup_closed' ? 'The sign-in window was closed.' : 'YouTube sign-in didn\'t open (' + (e?.type || 'error') + ').'));
+      ytTokClient.requestAccessToken({ prompt });
+    } catch (e){ rej(new Error('Google sign-in isn\'t ready yet — try again in a moment.')); }
+  });
+}
+async function ytMeApi(path, params){
+  const res = await fetch(YT_API + path + '?' + new URLSearchParams(params), { headers: { Authorization: 'Bearer ' + S.ytTok.t } });
+  if (res.status === 401){ S.ytTok = null; const e = new Error('The YouTube sign-in has expired — tap Reconnect.'); e.status = 401; throw e; }
+  if (!res.ok){ let m = ''; try { m = (await res.json()).error?.message || ''; } catch {} throw new Error(`YouTube answered ${res.status}${m ? ': ' + m.replace(/<[^>]+>/g, '').slice(0, 160) : ''}`); }
+  return res.json();
+}
+const ytVid = x => ({ id: x.contentDetails?.videoId || x.snippet?.resourceId?.videoId || (typeof x.id === 'string' ? x.id : ''), title: x.snippet?.title || '', at: x.contentDetails?.videoPublishedAt || x.snippet?.publishedAt || '',
+  thumb: x.snippet?.thumbnails?.medium?.url || x.snippet?.thumbnails?.default?.url || '', ...(x.contentDetails?.duration ? { dur: ytDur(x.contentDetails.duration) } : {}) });
+const ytOkVid = v => v.id && !/^(Private|Deleted) video$/.test(v.title);
+async function ytMeLoad(){
+  S.ytMeBusy = true; S.ytMeErr = ''; ytMeRerender();
+  try {
+    if (!ytMeTokOk()) await ytMeToken('');
+    const [pl, liked, subs] = await Promise.all([
+      ytMeApi('playlists', { part: 'snippet,contentDetails', mine: 'true', maxResults: '50' }),
+      ytMeApi('videos', { part: 'snippet,contentDetails', myRating: 'like', maxResults: '50' }),
+      ytMeApi('subscriptions', { part: 'snippet', mine: 'true', maxResults: '50', order: 'alphabetical' })]);
+    const data = { at: Date.now(),
+      playlists: (pl.items || []).map(p => ({ id: p.id, title: p.snippet?.title || 'Playlist', n: p.contentDetails?.itemCount || 0, thumb: p.snippet?.thumbnails?.medium?.url || p.snippet?.thumbnails?.default?.url || '' })),
+      liked: (liked.items || []).map(ytVid).filter(ytOkVid),
+      subs: (subs.items || []).map(s => ({ id: s.snippet?.resourceId?.channelId, title: s.snippet?.title || '', thumb: s.snippet?.thumbnails?.default?.url || '' })).filter(s => s.id) };
+    store.set(ytMeKey(), JSON.stringify(data)); S.ytPlItems = {};
+  } catch (e){ S.ytMeErr = e.message || 'Couldn\'t reach YouTube.'; }
+  S.ytMeBusy = false; ytMeRerender();
+}
+async function ytPlLoad(id){
+  if (S.ytPlItems[id]?.items) return;
+  S.ytPlItems[id] = { busy: true }; ytMeRerender();
+  try {
+    if (!ytMeTokOk()) await ytMeToken('');
+    const items = []; let pageToken = '';
+    do { const r = await ytMeApi('playlistItems', { part: 'snippet,contentDetails', playlistId: id, maxResults: '50', ...(pageToken ? { pageToken } : {}) });
+      items.push(...(r.items || []).map(ytVid).filter(ytOkVid)); pageToken = r.nextPageToken || ''; } while (pageToken && items.length < 200);
+    S.ytPlItems[id] = { items };
+  } catch (e){ S.ytPlItems[id] = { err: e.message }; }
+  ytMeRerender();
+}
+const ytMeData = () => { try { return JSON.parse(store.get(ytMeKey()) || 'null'); } catch { return null; } };
+const ytMeRerender = () => { if (document.getElementById('catbody')) rerenderCatalog(); if (S.tab === 'settings') render(); };
+function ytVidRow(v, ctx){
+  const ref = 'youtube:' + v.id, cur = curItem() && refOf(curItem()) === ref;
+  const dur = s => s ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '';
+  return `<li class="ci ytrow ${cur ? 'now' : ''}" data-v="${esc(v.id)}" data-ctx="${esc(ctx)}">
+    <img class="ytthumb" src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
+    <div class="ci-text"><div class="ci-title">${esc(v.title)}</div><div class="ci-meta"><span>${[dur(v.dur), S.lastMap?.[ref] ? '✓ ' + relDay(S.lastMap[ref]) : ''].filter(Boolean).join(' · ')}</span></div></div>
+    ${S.offline ? '' : `<button class="qadd" data-act="ytmequeue" aria-label="Add to queue" title="Add to queue">＋</button><button class="playbtn" data-act="ytmeplay" aria-label="Play ${esc(v.title)}" title="Play">${ICONS.play}</button>`}</li>`;
+}
+function ytMeSection(){
+  if (!ytMeOn() || !curProfile()) return '';
+  const sid = 'ytme', closed = S.collapsed.has(sid) && !S.catQ.trim(), d = ytMeData(), tab = S.ytMeTab;
+  const words = S.catQ.toLowerCase().split(/\s+/).filter(Boolean), hit = t => words.every(w => String(t).toLowerCase().includes(w));
+  const stale = !d || Date.now() - d.at > YT_TTL;
+  let body = '';
+  if (!d) body = `<li class="empty">${S.ytMeBusy ? 'Loading your YouTube…' : 'Tap ↻ to load your playlists, liked videos and subscriptions.'}</li>`;
+  else if (tab === 'playlists') body = d.playlists.filter(p => hit(p.title) || (S.ytPlItems[p.id]?.items || []).some(v => hit(v.title))).map(p => {
+      const open = S.ytPlOpen === p.id, st = S.ytPlItems[p.id];
+      return `<li class="ci ytpl" data-pl="${esc(p.id)}"><button class="ytplhead" data-act="ytplopen" aria-expanded="${open}"><img class="ytthumb" src="${esc(p.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
+          <span class="ci-text"><span class="ci-title">${esc(p.title)}</span><span class="ci-meta">${p.n} video${p.n === 1 ? '' : 's'}</span></span><span class="chev">${open ? ICONS.up : ICONS.down}</span></button>
+        ${open ? `<div class="ytplbody">${st?.busy ? '<p class="mute">Loading…</p>' : st?.err ? `<p class="warn">⚠ ${esc(st.err)}</p>` : st?.items ? `${st.items.length > 1 && !S.offline ? `<button class="btn sm" data-act="ytplall">${ICONS.play} Play all ${st.items.length}</button>` : ''}<ol class="cilist">${st.items.filter(v => hit(v.title) || hit(p.title)).map(v => ytVidRow(v, 'pl:' + p.id)).join('') || '<li class="empty">No playable videos.</li>'}</ol>` : ''}</div>` : ''}</li>`;
+    }).join('') || `<li class="empty">${words.length ? 'No matches.' : 'No playlists on this YouTube account.'}</li>`;
+  else if (tab === 'liked') body = d.liked.filter(v => hit(v.title)).map(v => ytVidRow(v, 'liked')).join('') || `<li class="empty">${words.length ? 'No matches.' : 'No liked videos.'}</li>`;
+  else body = d.subs.filter(s => hit(s.title)).map(s => { const added = ytChannels().some(c => c.id === s.id);
+      return `<li class="ci ytsub" data-ch="${esc(s.id)}">${s.thumb ? `<img class="ytav" src="${esc(s.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span class="ci-text"><span class="ci-title">${esc(s.title)}</span></span>
+        ${added ? '<span class="mute">✓ On the Play page</span>' : `<button class="btn sm" data-act="ytsubadd">＋ Show on the Play page</button>`}</li>`; }).join('') || `<li class="empty">${words.length ? 'No matches.' : 'No subscriptions.'}</li>`;
+  if (words.length && d && !/class="ci /.test(body)) return '';
+  return `<section class="card catsec ytsec ytme ${closed ? 'closed' : ''}" id="sec-${sid}">
+    <header class="sechead"><button class="secbtn" data-act="sectoggle" data-sec="${sid}" aria-expanded="${!closed}"><span class="chev">${ICONS.down}</span>
+        <span><h2 class="sectitle">▶ My YouTube</h2><span class="seccount">${d ? `${d.playlists.length} playlists · ${d.liked.length} liked · ${d.subs.length} subscriptions · updated ${ytAgo(new Date(d.at).toISOString())}` : 'Your YouTube account'}</span></span></button>
+      <div class="row">${S.offline ? '' : `<button class="iconbtn" data-act="ytmeload" title="${ytMeTokOk() ? 'Refresh' : 'Reconnect and refresh'}" aria-label="Refresh">${S.ytMeBusy ? '…' : '↻'}</button>`}</div></header>
+    ${closed ? '' : `${S.ytMeErr ? `<p class="warn" style="margin:.2rem 0 .5rem">⚠ ${esc(S.ytMeErr)}</p>` : ''}${d ? `<div class="yttabs" role="tablist">${[['playlists', 'Playlists'], ['liked', 'Liked'], ['subs', 'Subscriptions']].map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-act="ytmetab" data-tab="${k}">${l}</button>`).join('')}</div>` : ''}
+      <ol class="cilist">${body}</ol>${stale && d && !S.ytMeBusy && !S.offline ? '<p class="mute ytoff">Tap ↻ to check for changes.</p>' : ''}`}
+  </section>`;
+}
+function ytMeFind(b){
+  const li = b.closest('.ytrow'), ctx = li.dataset.ctx, d = ytMeData();
+  const list = ctx === 'liked' ? d?.liked || [] : S.ytPlItems[ctx.slice(3)]?.items || [];
+  return { v: list.find(x => x.id === li.dataset.v), list, label: ctx === 'liked' ? 'Liked videos' : (d?.playlists.find(p => p.id === ctx.slice(3))?.title || 'YouTube playlist') };
+}
+onAct({
+  ytmeconnect: async () => {
+    try { await ytMeToken('consent'); store.set(prefKey('ytmeon'), '1'); toast('Connected — your YouTube is on the Play page', 4000); await ytMeLoad(); }
+    catch (e){ S.ytMeErr = e.message; render(); }
+  },
+  ytmeoff: async () => {
+    if (!confirm('Disconnect your YouTube from this app on this device? Nothing on YouTube changes.')) return;
+    try { if (S.ytTok) google.accounts.oauth2.revoke(S.ytTok.t, () => {}); } catch {}
+    S.ytTok = null; store.set(prefKey('ytmeon'), null); store.set(ytMeKey(), null); S.ytPlItems = {}; S.ytMeErr = ''; render();
+  },
+  ytmeload: async () => ytMeLoad(),
+  ytmetab: async b => { S.ytMeTab = b.dataset.tab; rerenderCatalog(); },
+  ytplopen: async b => { const id = b.closest('.ytpl').dataset.pl; S.ytPlOpen = S.ytPlOpen === id ? null : id; rerenderCatalog(); if (S.ytPlOpen) ytPlLoad(id); },
+  ytplall: async b => { const it = S.ytPlItems[b.closest('.ytpl').dataset.pl]?.items || [], d = ytMeData(); if (it.length) startQueue(it.map(ytItem), d?.playlists.find(p => p.id === b.closest('.ytpl').dataset.pl)?.title || 'YouTube playlist'); },
+  ytmeplay: async b => { const { v } = ytMeFind(b); if (v) startQueue([ytItem(v)], v.title); },
+  ytmequeue: async b => { const { v, label } = ytMeFind(b); if (v) enqueueItem(ytItem(v), label); },
+  ytsubadd: async b => {
+    const id = b.closest('.ytsub').dataset.ch, s = ytMeData()?.subs.find(x => x.id === id); if (!s) return;
+    if (!ytChannels().some(c => c.id === id)) await saveCfg(cfg => { cfg.ytChannels = [...(cfg.ytChannels || []), { id, title: s.title, handle: '', thumb: s.thumb }]; });
+    toast(`${s.title} is now on the Play page for everyone`, 3500); rerenderCatalog();
+  },
+});
+function ytMeCard(){
+  const on = ytMeOn(), d = ytMeData();
+  return `<div class="ytme-set"><h3 style="margin:.9rem 0 .2rem;font-size:1rem">My YouTube <span class="mute" style="font-weight:400">(optional, this profile)</span></h3>
+    <p class="mute" style="font-size:.85rem;margin:.1rem 0 .5rem">Show your own playlists, liked videos and subscriptions on the Play page. Read-only: nothing on YouTube changes. Watch Later and watch history aren't available to apps.</p>
+    ${S.ytMeErr && S.tab === 'settings' ? `<p class="warn" style="font-size:.85rem">⚠ ${esc(S.ytMeErr)}</p>` : ''}
+    ${on ? `<p style="margin:.2rem 0">✓ Connected${d ? ` · ${d.playlists.length} playlists, ${d.liked.length} liked, ${d.subs.length} subscriptions` : ''}</p>
+      <div class="row"><button class="btn" data-act="ytmeload">↻ Refresh</button><button class="btn" data-act="ytmeoff">Disconnect</button></div>`
+      : `<button class="btn" data-act="ytmeconnect">Connect my YouTube</button>
+      <details class="mute" style="font-size:.82rem;margin-top:.4rem"><summary>Before you connect</summary>Google will say the app isn't verified (it's your own app) — tap <b>Advanced → Go to …</b> to continue. Only Google accounts added as <b>test users</b> in your Google Cloud project (OAuth consent screen → Test users) can connect. Turn on the YouTube Data API in that project too (you already did for channels).</details>`}
   </div>`;
 }

@@ -70,6 +70,8 @@ function render(){
   else if (S.tab === 'history') v.innerHTML = meSwitch() + viewHistory(p);
   else v.innerHTML = meSwitch() + viewSettings(p);
   if (S.tab === 'history' || S.tab === 'settings') foldCards(v, S.tab);
+  if (!document.getElementById('catbody')) ytCommitSeen();   // left the page with the YouTube channels
+  ytBadge();
   renderPlayer();
   placeSubbar(); setHeaderVar(); markStuck();
 }
@@ -542,7 +544,12 @@ addEventListener('resize', () => { if ($('#stage').classList.contains('mwin')) m
 })();
 /* Picture in picture (your own videos, played by this app's player — not YouTube or Google's player) */
 const pipVid = () => $('#vid');
-const pipOK = () => { const v = pipVid(); return !!(document.pictureInPictureEnabled && v.requestPictureInPicture) || typeof v.webkitSetPresentationMode === 'function'; };
+// iPhone: the element itself says whether PiP is allowed (it isn't in the home-screen app — only in Safari)
+const pipOK = () => { const v = pipVid(); if (!v || S.pipNo) return false;
+  if (typeof v.webkitSupportsPresentationMode === 'function') return v.webkitSupportsPresentationMode('picture-in-picture');
+  return !!(document.pictureInPictureEnabled && v.requestPictureInPicture && !v.disablePictureInPicture); };
+const pipHomeApp = () => !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+const pipWhyNot = () => pipHomeApp() ? 'The iPhone doesn\'t allow Picture in Picture in the home-screen app — open the site in Safari to use it there.' : 'This browser doesn\'t allow Picture in Picture for this video.';
 function mwPipBtn(){
   const it = curItem(), own = !!it && (it.type === 'drive' || it.type === 'local') && $('#drvframe').hidden && $('#audioart').hidden && it.media !== 'audio';
   const ok = own && pipOK();
@@ -555,7 +562,10 @@ async function pipToggle(){
     if (S.pipOn){ if (document.pictureInPictureElement) await document.exitPictureInPicture(); else v.webkitSetPresentationMode?.('inline'); return; }
     if (v.requestPictureInPicture && document.pictureInPictureEnabled) await v.requestPictureInPicture();
     else v.webkitSetPresentationMode('picture-in-picture');
-  } catch (e){ toast('Picture in picture isn\'t available here' + (e?.message ? ` (${e.message})` : '') + '.', 4000); }
+  } catch (e){
+    if (e?.name === 'NotSupportedError' || /does not support/i.test(e?.message || '')){ S.pipNo = true; mwPipBtn(); toast(pipWhyNot(), 6000); }   // don't offer it again this session
+    else toast('Picture in Picture didn\'t start' + (e?.message ? ` (${e.message})` : '') + '.', 4000);
+  }
 }
 (() => {
   const v = pipVid(); if (!v) return;

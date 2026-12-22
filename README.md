@@ -288,6 +288,8 @@ While Google's player is showing, the app's −15 / ▶ / +15, speed and loop bu
 
 **Settings → YouTube channels**: paste a channel's link (`youtube.com/@name`, `youtube.com/channel/UC…`, or any video link from that channel) and tap **Add**. While online, the **Play page** shows a section per channel, after your own sections: **Videos** and **Shorts** tabs, newest first (the latest 50 of each), 10 at a time with **Show more**, each with ▶ and ＋ (queue). They play in the app's YouTube player and show up in History. Search on the Play page searches their titles too. Fold a channel like any section; ↻ checks for new videos (lists are otherwise kept on the device for an hour). Channels are shared by everyone using this library; reorder or remove them in Settings. Offline, the last list shows but can't play.
 
+**New videos**: each profile sees a red count on the **Play** tab and **“3 new”** on the channel's section when videos have come out since they last opened that channel, with a **NEW** tag on each (and on the Videos/Shorts tabs). Playing a video clears it; leaving the Play page after seeing the channel clears the rest. A newly added channel starts with nothing new. The app checks for new uploads in the background about every hour while it's open. Channel *posts* (community posts) can't be shown — YouTube doesn't make them available to apps.
+
 Only public channel data is read: nothing about your YouTube account, and your subscriptions aren't involved. Shorts come from YouTube's own shorts list for the channel; if YouTube doesn't provide it, videos of 3 minutes or less are treated as shorts.
 
 ### One-time setup: a YouTube API key (about 5 minutes, free)
@@ -296,7 +298,7 @@ Only public channel data is read: nothing about your YouTube account, and your s
 2. **APIs & Services → Library** → search **YouTube Data API v3** → **Enable**.
 3. **APIs & Services → Credentials → + Create credentials → API key**.
 4. Click the new key and restrict it: **Application restrictions → Websites** → add `https://YOUR-NAME.github.io/*` — your site's address up to `.io`, then `/*` (if you get *403 permission denied*, this is the usual cause; for a quick test set Application restrictions to **None**); **API restrictions → Restrict key → YouTube Data API v3**. **Save**.
-5. Paste the key into `index.html`: `const YT_API_KEY = '…';` (next to the Client ID).
+5. Paste the key into `index.html`: `const YT_API_KEY = '…';` (next to the Client ID). *(Your key and Client ID are already filled in in the copy you received.)*
 
 The key is visible in the page, which is normal for this kind of key; the website restriction stops other sites using it. YouTube gives each key a free daily allowance (10,000 units); one channel refresh uses about 4, so it won't run out in normal use. Without a key, the rest of the app works as before and the channel sections say a key is needed.
 
@@ -307,4 +309,12 @@ The key is visible in the page, which is normal for this kind of key; the websit
 - **Move it**: drag the window anywhere; let go and it snaps to the nearest corner, and stays there next time.
 - **Tap the window** (or ⤢, or the bar) to open the player again. **✕** hides the picture for this file; it keeps playing, and the picture comes back for the next file.
 - Works for your own files, Drive files (including Google's player) and YouTube. YouTube's window is a bit taller (200 px) because YouTube requires its player to be at least 200 × 200 px. Audio files have no window — just the bar. The video isn't reloaded when it shrinks or grows, so it never restarts.
+- **Picture in Picture — iPhone home-screen app:** iOS doesn't allow Picture in Picture in apps opened from the home-screen icon, only in Safari. The app checks this: in the home-screen app the ⧉ button doesn't appear and Settings explains; open the site in Safari to use it.
 - **Picture in Picture** (the ⧉ button in the player's tools and on the window): your own and Drive videos played by this app's player can float as the phone's own video window, which stays on screen even outside the app. Not available for YouTube or Google's Drive player. Support depends on the phone and iOS version, especially in the home-screen app. **Float when I leave the app** (Settings → Playlists, on by default, this device): if one of your videos is playing when you go to the home screen or another app, the app asks the phone to keep it floating. Some phones honour this, some don't — if not, it simply pauses as before. Quitting the app (swiping it away) always stops it, as with YouTube.
+
+
+### My YouTube (optional, per profile)
+
+Settings → YouTube channels → **Connect my YouTube**. A separate, read-only YouTube sign-in (only asked when you tap Connect; Drive sign-in is unchanged). Then the Play page gets a **My YouTube** section: **Playlists** (open one to see its videos, ▶ Play all, ▶ / ＋ each), **Liked** videos, and **Subscriptions** (＋ Show on the Play page turns one into a channel section for everyone). Lists are kept on the device; the sign-in lasts about an hour and ↻ signs in again when needed. **Disconnect** in Settings removes it from this device. Watch Later and watch history can't be shown — YouTube doesn't give them to apps. Private videos are skipped.
+
+Before connecting: Google will warn that the app isn't verified (it's your own) — **Advanced → Go to …** continues. Only Google accounts listed as **test users** (Google Cloud → OAuth consent screen → Test users) can connect.

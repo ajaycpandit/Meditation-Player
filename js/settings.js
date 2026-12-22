@@ -114,7 +114,7 @@ function viewSettings(p){
     <p class="big">${esc(p.name)}</p>
     <div class="row"><button class="btn" data-act="switchprofile">Switch profile</button><button class="btn" data-act="renameprofile">Rename</button><button class="btn danger" data-act="deleteprofile">Delete profile</button></div>
   </div>
-  <div class="card"><h2>Playlists</h2>${pipOK() ? `<label class="cb"><input type="checkbox" id="pipautoset" ${pipAutoOn() ? 'checked' : ''}> When I leave the app while one of my videos is playing, keep it floating (Picture in Picture) <span class="mute">— this device; not for YouTube or Google's Drive player, and the phone may not allow it</span></label>` : ''}
+  <div class="card"><h2>Playlists</h2>${!pipOK() && pipHomeApp() ? `<p class="mute" style="font-size:.85rem">Picture in Picture: the iPhone doesn't allow it in the home-screen app. Open the site in Safari to use it (the ⧉ button appears there).</p>` : ''}${pipOK() ? `<label class="cb"><input type="checkbox" id="pipautoset" ${pipAutoOn() ? 'checked' : ''}> When I leave the app while one of my videos is playing, keep it floating (Picture in Picture) <span class="mute">— this device; not for YouTube or Google's Drive player, and the phone may not allow it</span></label>` : ''}
     <label>Autoplay <span class="mute">— in a playlist, play the next file by itself (this profile)</span> ${autoNextSelect('autonextset')}</label><label class="cb"><input type="checkbox" id="skipset" ${skipAlways() ? 'checked' : ''}> When a playlist starts, skip what I've already played today without asking <span class="mute">(this profile)</span></label>
     <p class="mute" style="font-size:.82rem;margin:.2rem 0 0">Off: you're asked each time a playlist has files you finished today.</p></div>
   ${ytSettingsCard()}
@@ -145,6 +145,7 @@ function viewSettings(p){
   <div class="card"><h2>Account</h2>
     <p class="mute">Library: ${S.cfg.items.length} videos · ${S.cfg.profiles.length} profiles${S.cfg.updatedAt ? ' · last saved ' + new Date(S.cfg.updatedAt).toLocaleString() : ''}</p>
     <button class="btn danger" data-act="signout">Sign out</button>
+    <p class="mute appver" style="font-size:.8rem;margin-top:.8rem">App version ${esc((document.querySelector('script[src*="js/core.js"]')?.getAttribute('src').match(/v=(\w+)/) || [])[1] || '?')}</p>
   </div>`;
 }
 /* ---------- playback speed ----------
