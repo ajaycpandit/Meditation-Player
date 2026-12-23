@@ -101,7 +101,31 @@ function applyTheme(){
   if (k === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = k;
   const meta = t.meta || (matchMedia('(prefers-color-scheme: light)').matches ? '#fbf7ee' : '#0b0f2a');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', meta);
+  applyHl();
 }
+/* ---------- selected highlight: how the chosen tab, chip or option is marked ----------
+   Bright = the scheme's full accent (the original look). The rest are a soft tint with an outline.
+   d = colour on dark schemes, l = on light ones. Per profile on this device, like the colour scheme. */
+const HLS = [
+  { k: 'soft', name: 'Soft accent' }, { k: 'bright', name: 'Bright accent' },
+  { k: 'indigo', name: 'Indigo', d: '#a3abff', l: '#4650c0' }, { k: 'teal', name: 'Teal', d: '#6fd3c8', l: '#0e7470' },
+  { k: 'sky', name: 'Sky', d: '#93cdf7', l: '#1d679f' }, { k: 'lavender', name: 'Lavender', d: '#c9b0f5', l: '#6b43a0' },
+  { k: 'rose', name: 'Rose', d: '#f4a3b8', l: '#b0385a' }, { k: 'sage', name: 'Sage', d: '#a8d5a0', l: '#3d7339' },
+  { k: 'copper', name: 'Copper', d: '#eeac86', l: '#a34f27' }, { k: 'silver', name: 'Silver', d: '#d4d8ea', l: '#4a5068' }
+];
+const hlKey = () => S.profileId ? `fp_hl_${S.folderId}_${S.profileId}` : 'fp_hl_last';
+const curHl = () => { const k = store.get(hlKey()) || store.get('fp_hl_last') || 'soft'; return HLS.some(h => h.k === k) ? k : 'soft'; };
+const hlLight = () => { const th = curTheme(); return th === 'ivory' || th === 'dawn' || (th === 'auto' && matchMedia('(prefers-color-scheme: light)').matches); };
+function hlColour(h){ return h.k === 'soft' ? 'var(--gold)' : hlLight() ? h.l : h.d; }
+function applyHl(){
+  const r = document.documentElement.style, h = HLS.find(x => x.k === curHl()), props = ['--sel-bg', '--sel-ink', '--sel-bd', '--sel-ring', '--sel-glow'];
+  if (h.k === 'bright'){ props.forEach(x => r.removeProperty(x)); return; }
+  const c = hlColour(h), mix = (n) => CSS.supports?.('color', 'color-mix(in srgb, red 50%, transparent)') ? `color-mix(in srgb, ${c} ${n}%, transparent)` : h.k === 'soft' ? 'var(--gold-soft)' : c + Math.round(n * 2.55).toString(16).padStart(2, '0');
+  const bd = mix(hlLight() ? 45 : 55);
+  r.setProperty('--sel-bg', mix(hlLight() ? 13 : 17)); r.setProperty('--sel-ink', c); r.setProperty('--sel-bd', bd);
+  r.setProperty('--sel-ring', `inset 0 0 0 1px ${bd}`); r.setProperty('--sel-glow', `inset 0 0 0 1px ${bd}`);
+}
+function setHl(k){ if (S.profileId) store.set(hlKey(), k); store.set('fp_hl_last', k); applyHl(); }
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => applyTheme()); } catch {}
 function setTheme(k){
   if (S.profileId) store.set(themeKey(), k);
@@ -134,6 +158,9 @@ function viewSettings(p){
     <div class="seg" role="group" aria-label="Player">${[['standard', 'Standard'], ['calm', 'Calm view (full screen)']].map(([k, l]) => `<button data-act="setpstyle" data-k="${k}" aria-pressed="${(calmPref() ? 'calm' : 'standard') === k}">${l}</button>`).join('')}</div>
     <div class="seglbl">Colours</div>
     <div class="themes" role="group" aria-label="Colour scheme">${THEMES.map(t => `<button data-act="theme" data-k="${t.k}" aria-pressed="${curTheme() === t.k}"><span class="sw" style="background:${t.bg};color:${t.ink}"><b>Aa</b><i style="background:${t.acc}"></i></span>${t.name}</button>`).join('')}</div>
+    <div class="seglbl">Selected highlight</div>
+    <p class="mute" style="font-size:.82rem;margin:0 0 .35rem">How the tab, chip or option you've picked is marked.</p>
+    <div class="hlpick" role="group" aria-label="Selected highlight">${HLS.map(h => `<button data-act="sethl" data-k="${h.k}" aria-pressed="${curHl() === h.k}"><span class="hlsw" style="${h.k === 'bright' ? 'background:var(--pri-bg)' : h.k === 'soft' ? 'background:var(--gold-soft);box-shadow:inset 0 0 0 1.5px var(--gold)' : `background:${hlColour(h)}`}" aria-hidden="true"></span>${h.name}</button>`).join('')}</div>
   </div>
   ${viewFocus()}
   <div class="card"><h2>Backup</h2>
@@ -302,3 +329,8 @@ function renderPlayer(){
   $('#queue').innerHTML = S.queue.map((q, i) => `<li class="${i === S.qi ? 'cur' : ''}${skipped(i) ? ' qskip' : ''}" data-i="${i}"><span class="num">${q.num}</span><span class="t"><span class="qt">${esc(q.title)}</span>${skipped(i) ? `<small class="qskiptag">✓ played today · ${i > S.qi ? 'will be skipped' : 'skipped'}</small>` : ''}</span><button class="btn sm" data-act="jump" data-i="${i}" aria-label="Play ${esc(q.title)}">▶</button>${S.queue.length > 1 ? `<button class="drag" data-drag="queue" data-i="${i}" aria-label="Reorder: drag, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>` : ''}</li>`).join('');
 }
 
+
+/* ---------- selected highlight buttons (registered with events.js) ---------- */
+onAct({
+  sethl: async b => { setHl(b.dataset.k); render(); },
+});

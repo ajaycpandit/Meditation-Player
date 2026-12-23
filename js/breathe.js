@@ -249,39 +249,45 @@ function reminderIcs(time, keys){
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Meditation Player//EN', 'BEGIN:VEVENT', `UID:${uid()}@meditation-player`, `DTSTAMP:${stamp}`, `DTSTART:${loc}`, `DTEND:${locE}`, 'RRULE:FREQ=DAILY',
     'SUMMARY:Breathing practice', `DESCRIPTION:${names}\\nOpen: ${url}`, `URL:${url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Time for your breathing practice', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
-function viewBreathe(p, part = 'all'){
+/* The Practice page (ptabs.js) wraps every part in its row of tabs; brPart draws one practice. */
+function viewBreathe(p, part = 'all'){ return viewPractice(p, part); }
+function brPart(p, part){
   if (part === 'aff'){ setTimeout(fillAff); return '<div id="affcard"></div>'; }
   if (part === 'jap') return viewJap(p);
   if (part === 'yoga') return viewYoga(p);
   if (part === 'pts') return viewPoints(p);
+  if (part === 'med') return viewMeds(p);
+  if (part === 'snd') return viewMusic(p);
   const days = brDays(p), st = brStreak(p), today = localKey(new Date());
   const wk = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
   const open = S.brOpen;
-  const card = key => { const B = BREATHS[key], o = brOpts(key), mins = Math.max(1, Math.round(brTotal(key) / 60));
-    return `<div class="card brcard"><span class="sub">${B.sub}</span><h3>${B.name}</h3><p>${B.desc}</p>
+  const card = key => { const B = BREATHS[key], o = brOpts(key), mins = Math.max(1, Math.round(brTotal(key) / 60)), f = (S.brFold || []).includes(key);
+    return `<div class="card brcard ${f ? 'open' : ''}"><div class="brhead"><button class="brsum" data-act="brfold" data-k="${key}" aria-expanded="${f}"><span class="t"><b>${B.name}</b><span class="mute">${B.sub} · ${mins} min</span></span><span class="chev" aria-hidden="true">${f ? '⌃' : '⌄'}</span></button><button class="btn sm pri" data-act="brstart" data-k="${key}">▶ Start</button></div>
       ${B.caution ? `<p class="caution">⚠ ${B.caution}</p>` : ''}
+      ${!f ? '' : `<p>${B.desc}</p>
       ${B.sound ? `<label class="mute" style="font-size:.85rem;display:flex;gap:.5rem;align-items:center">Sound <select id="brsilentbg" style="width:auto"><option value="" ${store.get(brKey('brsilentbg')) === '' ? 'selected' : ''}>Silence (bells only)</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${(store.get(brKey('brsilentbg')) ?? 'white') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${store.get(brKey('brsilentbg')) === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label>` : ''}
       ${open === key ? `<div class="bropts">${B.defs.map(([k, l, mn, mx]) => `<label>${l}<input type="number" inputmode="decimal" data-br="${key}" data-k="${k}" min="${mn}" max="${mx}" step="${k === 'pace' ? 0.25 : 1}" value="${o[k]}"></label>`).join('')}</div>` : ''}
-      <div class="row"><button class="btn pri" data-act="brstart" data-k="${key}">▶ Start · ${mins} min</button><button class="btn sm" data-act="bradjust" data-k="${key}" aria-expanded="${open === key}">${open === key ? 'Done' : 'Adjust'}</button></div></div>`; };
-  if (part === 'all') setTimeout(fillAff);
-  return `${part === 'all' ? `${ptMini(p)}<div id="affcard"></div>${viewJap(p)}` : ''}${viewMeds(p)}${part === 'all' ? viewYoga(p) : ''}<div class="card"><h2>Daily breathing practice · ${esc(p.name)}</h2>
+      <div class="row"><button class="btn sm" data-act="bradjust" data-k="${key}" aria-expanded="${open === key}">${open === key ? 'Done' : 'Adjust'}</button></div>`}</div>`; };
+  return `<div class="card"><h2>Daily breathing practice · ${esc(p.name)}</h2>
     <div class="weekdots" aria-label="Last 7 days">${wk.map(d => `<span><i class="${days.has(localKey(d)) ? 'on' : ''} ${localKey(d) === today ? 'today' : ''}">${days.has(localKey(d)) ? '✓' : ''}</i>${DAYS[d.getDay()][1].slice(0, 2)}</span>`).join('')}</div>
     <p class="mute" style="margin:.2rem 0 .6rem">${st ? `${st}-day streak` : 'Practise a little every day — even 5 minutes.'}${days.has(today) ? ' · today ✓' : ''}</p>
+    <details class="brset" ${S.brSetOpen ? 'open' : ''}><summary data-act="brsettog">Voice, chimes, background and reminder</summary>
     <div class="togrow"><label><input type="checkbox" data-brflag="brvoice" ${brFlag('brvoice', true) ? 'checked' : ''}> Spoken guidance</label><label>Voice <select id="brlang" style="width:auto" aria-label="Guidance language"><option value="en" ${brLang() === 'en' ? 'selected' : ''}>English</option><option value="hi" ${brLang() === 'hi' ? 'selected' : ''}>हिन्दी</option><option value="mr" ${brLang() === 'mr' ? 'selected' : ''}>मराठी</option></select></label><label><input type="checkbox" data-brflag="brchime" ${brFlag('brchime', true) ? 'checked' : ''}> Chimes</label>
       <label>Background <select id="brbg" style="width:auto"><option value="">None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${store.get(brKey('brbg')) === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${store.get(brKey('brbg')) === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label></div>
     <p class="mute" id="brlangnote" style="font-size:.82rem;margin:.3rem 0 0">${brLangNote()}</p>
     <details style="margin-top:.5rem"><summary>Daily reminder</summary>
       <p class="mute" style="font-size:.9rem">Adds a repeating event to your phone's calendar, with an alert at that time. Tap the link in it to open the practice.</p>
-      <div class="row"><input type="time" id="brtime" value="${esc(store.get(brKey('brtime')) || '07:00')}" style="width:auto"><button class="btn" data-act="brremind">Add to my calendar</button></div></details></div>
+      <div class="row"><input type="time" id="brtime" value="${esc(store.get(brKey('brtime')) || '07:00')}" style="width:auto"><button class="btn" data-act="brremind">Add to my calendar</button></div></details></details></div>
   <div class="brgrid">${Object.keys(BREATHS).map(card).join('')}</div>
-  <p class="mute" style="font-size:.82rem;margin:.9rem .3rem">Breathe gently and never strain. If you have a medical condition, are pregnant, or feel dizzy or unwell, stop and check with your doctor or a qualified teacher.</p>
-  ${viewMusic(p)}`;
+  <p class="mute" style="font-size:.82rem;margin:.9rem .3rem">Breathe gently and never strain. If you have a medical condition, are pregnant, or feel dizzy or unwell, stop and check with your doctor or a qualified teacher.</p>`;
 }
 
 /* ---------- what this feature's buttons and fields do (registered with events.js) ---------- */
 onAct({
   brstart: async (b, { e, a, n, i, p }) => { closeStartSheet(); speakUnlock(); startBreath(b.dataset.k); },
   bradjust: async (b, { e, a, n, i, p }) => { S.brOpen = S.brOpen === b.dataset.k ? null : b.dataset.k; render(); },
+  brfold: async b => { const k = b.dataset.k, f = S.brFold || []; S.brFold = f.includes(k) ? f.filter(x => x !== k) : [...f, k]; if (!S.brFold.includes(k) && S.brOpen === k) S.brOpen = null; const y = scrollY; render(); scrollTo(0, y); },
+  brsettog: async () => { S.brSetOpen = !S.brSetOpen; },
   brpause: async (b, { e, a, n, i, p }) => { brPause(); },
   brstop: async (b, { e, a, n, i, p }) => { if (S.br?.running){ if (S.br.elapsed < 30 || confirm('End this session?')) brEnd(false); } else closeBreath(); },
   brfinish: async (b, { e, a, n, i, p }) => { closeBreath(); },

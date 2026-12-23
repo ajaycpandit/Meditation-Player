@@ -1,6 +1,6 @@
-/* ---------- My points: personal reminders, per profile ----------
+/* ---------- Jeevan Sutra (जीवन सूत्र): personal principles to live by, per profile ----------
    A card with one point comes up when you open the app (★ points come up more often); the whole list is on
-   Practice → My points, laid out in sections, in English and Marathi, and fully editable (add, change, star,
+   Practice → Jeevan Sutra, laid out in sections, in English and Marathi, and fully editable (add, change, star,
    drag to reorder, add sections). Saved with the profile in your Drive config, so it's on every device. */
 
 const PT_LANGS = [['both', 'Both'], ['en', 'English'], ['mr', 'मराठी']];
@@ -29,9 +29,9 @@ function ptDefaults(){
       ['Meditate without getting caught up in society, sect or custom.', 'समाज, पंथ, रूढी न अडकता ध्यान.'],
       ['Don\'t dwell on what people think.', 'लोकांचा विचार न करणे.'],
     ]),
-    sec('The six inner enemies', 'षड्रिपू', [
+    { ...sec('The six inner enemies', 'षड्रिपू', [
       ['Desire', 'काम'], ['Anger', 'क्रोध'], ['Greed', 'लोभ'], ['Attachment', 'मोह'], ['Pride', 'मद'], ['Jealousy', 'मत्सर'],
-    ]),
+    ]), oneCard: true },
     sec('Stop', 'बंद', [
       ['Digging for more information.', 'अधिक माहिती काढणं.'],
       ['Prying / following up on others.', 'माग घेणं.'],
@@ -43,7 +43,7 @@ function ptDefaults(){
 }
 // first run of this version: every existing profile starts with the list (each can edit it, or turn the card off)
 async function ptSeed(){
-  if (!S.cfg || S.ptSeeding || (S.cfg.pointsSeeded && S.cfg.ptRename1)) return;
+  if (!S.cfg || S.ptSeeding || (S.cfg.pointsSeeded && S.cfg.ptRename1 && S.cfg.ptOneCard1)) return;
   S.ptSeeding = true;
   await saveCfg(cfg => {
     if (!cfg.pointsSeeded) for (const pr of cfg.profiles || []) if (!pr.points) pr.points = ptDefaults();
@@ -52,6 +52,7 @@ async function ptSeed(){
       for (const pr of cfg.profiles || []) for (const sec of pr.points?.sections || []) if (sec.en === 'Tips for the 11:11 Portal'){ sec.en = 'Things to remember'; if (sec.mr === '११:११ पोर्टलसाठी सूचना') sec.mr = 'लक्षात ठेवण्याच्या गोष्टी'; }
       cfg.ptRename1 = true;
     }
+    if (!cfg.ptOneCard1){ for (const pr of cfg.profiles || []) for (const sec of pr.points?.sections || []) if (sec.mr === 'षड्रिपू' || sec.en === 'The six inner enemies') sec.oneCard = true; cfg.ptOneCard1 = true; }
   });
   S.ptSeeding = false;
 }
@@ -63,8 +64,10 @@ const ptText = (x, big) => { const L = ptLang(), en = esc(x.en || ''), mr = esc(
 const ptSecTitle = sec => { const L = ptLang(); return esc(L === 'mr' ? sec.mr || sec.en : L === 'en' ? sec.en || sec.mr : [sec.en, sec.mr].filter(Boolean).join(' · ')); };
 
 /* ---- the card ---- */
+function ptCardsOf(sec){ return sec.oneCard ? (sec.items.length ? [{ it: { id: 'all:' + sec.id, group: true, star: sec.items.some(i => i.star) }, sec }] : []) : sec.items.map(it => ({ it, sec })); }
+const ptAllCards = (d, onlyCard) => d.sections.filter(s => !onlyCard || s.card !== false).flatMap(ptCardsOf);
 function ptCycle(d){   // the order cards come up in: each point once, with ★ points slotted in about every third card
-  const all = d.sections.filter(s => s.card !== false).flatMap(s => s.items.map(it => ({ it, sec: s })));
+  const all = ptAllCards(d, true);
   const star = all.filter(x => x.it.star), rest = all.filter(x => !x.it.star);
   if (!rest.length) return star;
   const out = []; let k = 0;
@@ -75,7 +78,7 @@ function ptCycle(d){   // the order cards come up in: each point once, with ★ 
 /* the opening card draws from a shuffled deck: every point once per round, ★ points twice; reshuffled each round */
 function ptShuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function ptDeck(d, fresh = false){
-  const elig = d.sections.filter(s => s.card !== false).flatMap(s => s.items.map(it => ({ it, sec: s })));
+  const elig = ptAllCards(d, true);
   if (!elig.length) return null;
   const byId = new Map(elig.map(x => [x.it.id, x]));
   let st = null; try { st = JSON.parse(store.get(prefKey('ptdeck')) || 'null'); } catch {}
@@ -91,7 +94,7 @@ function ptDeck(d, fresh = false){
 }
 function ptShow(start, all = false, list = null){
   const d = ptData(); if (!d) return;
-  const deck = list || (all ? d.sections.flatMap(s => s.items.map(it => ({ it, sec: s }))) : ptCycle(d)); if (!deck.length) return;
+  const deck = list || (all ? ptAllCards(d) : ptCycle(d)); if (!deck.length) return;
   S.ptDeck = deck; S.ptAt = ((start ?? 0) % deck.length + deck.length) % deck.length; S.ptAll = all || !!list; S.ptOpening = false;
   let g = $('#ptcard'); if (!g){ g = document.createElement('dialog'); g.id = 'ptcard'; g.setAttribute('aria-label', 'Reminder'); document.body.appendChild(g);
     g.addEventListener('click', e => { if (e.target === g) ptClose(); });
@@ -106,7 +109,7 @@ function ptPaint(){
   g.innerHTML = `<div class="ptc ${x.it.star ? 'star' : ''}">
     <button class="iconbtn ptx" data-act="ptclose" aria-label="Close">✕</button>
     <div class="ptc-sec">${x.it.star ? '<span class="ptstar" aria-label="Important">★</span> ' : ''}${ptSecTitle(x.sec)}</div>
-    <div class="ptc-text" aria-live="polite">${ptText(x.it, true)}</div>
+    <div class="ptc-text ${x.it.group ? 'group' : ''}" aria-live="polite">${x.it.group ? `<ol class="ptgroup">${x.sec.items.map(i => `<li class="${i.star ? 'star' : ''}">${ptText(i)}</li>`).join('')}</ol>` : ptText(x.it, true)}</div>
     <div class="ptc-nav"><button class="iconbtn" data-act="ptprev" aria-label="Previous">‹</button>
       <span class="mute">${S.ptAll ? `${S.ptAt + 1} of ${S.ptDeck.length}` : `${n} point${n === 1 ? '' : 's'}`}</span>
       <button class="iconbtn" data-act="ptnext" aria-label="Next">›</button></div>
@@ -131,15 +134,15 @@ document.addEventListener('visibilitychange', () => {
   else if (ptHiddenAt && Date.now() - ptHiddenAt > 20 * 60e3) setTimeout(ptMaybeShow, 500);
 });
 
-/* ---- the full page (Practice → My points) ---- */
+/* ---- the full page (Practice → Jeevan Sutra) ---- */
 S.ptEdit = null;
 function viewPoints(p){
   const d = ptData(p);
-  if (!d) return `<div class="card"><h2>My points</h2><p class="mute">Loading…</p></div>`;
+  if (!d) return `<div class="card"><h2>Jeevan Sutra</h2><p class="mute">Loading…</p></div>`;
   if (S.ptEdit) return viewPointsEdit();
   const n = d.sections.reduce((a, s) => a + s.items.length, 0);
   return `<div class="card pthead"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
-      <h2 style="margin:0">My points <span class="mute" style="font-weight:400;font-size:.9rem">· ${esc(p.name)}</span></h2>
+      <h2 style="margin:0">Jeevan Sutra <span class="mute" style="font-weight:400;font-size:.9rem">जीवन सूत्र · ${esc(p.name)}</span></h2>
       <div class="row" style="gap:.4rem"><button class="btn sm" data-act="ptcards" ${n ? '' : 'disabled'}>▶ As cards</button><button class="btn sm" data-act="ptshuf" ${n ? '' : 'disabled'} title="All the points as cards, in a random order">🔀 Shuffle</button><button class="btn sm" data-act="ptedit">✎ Edit</button></div></div>
     <div class="ptlang" role="radiogroup" aria-label="Language">${PT_LANGS.map(([k, l]) => `<button role="radio" aria-checked="${ptLang() === k}" class="${ptLang() === k ? 'on' : ''}" data-act="ptlang" data-l="${k}">${l}</button>`).join('')}</div>
     <label class="cb" style="margin-top:.6rem"><input type="checkbox" id="ptcardset" ${d.card !== false ? 'checked' : ''}> A card with one point when I open the app</label>
@@ -163,6 +166,7 @@ function viewPointsEdit(){
         <span class="pted-mr"><input data-pted="sec-mr" data-s="${si}" value="${esc(sec.mr || '')}" placeholder="शीर्षक (मराठी)" aria-label="Section title in Marathi" lang="mr" class="${S.ptAuto?.has(sec.id) ? 'auto' : ''}">
           <button class="iconbtn pttr" data-act="pttr" data-s="${si}" title="Translate the English title into Marathi" aria-label="Translate into Marathi">↻</button></span></div>
       <div class="row pted-secrow"><label class="cb"><input type="checkbox" data-pted="sec-card" data-s="${si}" ${sec.card !== false ? 'checked' : ''}> On the opening card</label>
+        <label class="cb"><input type="checkbox" data-pted="sec-one" data-s="${si}" ${sec.oneCard ? 'checked' : ''}> All on one card</label>
         <button class="btn sm danger" data-act="ptsecdel" data-s="${si}">Delete section</button></div>
       <ol class="ptlist edit">${sec.items.map((it, i) => `<li>
           ${sec.items.length > 1 ? gripBtn('pt', i, sec.id) : ''}
@@ -183,8 +187,9 @@ onAct({
   ptprev: async () => ptStep(-1),
   ptall: async () => { ptClose(); setView('breathe:pts'); render(); scrollTo(0, 0); },
   ptcards: async () => ptShow(0, true),
-  ptshuf: async () => { const d = ptData(); ptShow(0, true, ptShuffle(d.sections.flatMap(s => s.items.map(it => ({ it, sec: s }))))); },
-  ptone: async b => { const d = ptData(); let k = 0; for (const s of d.sections){ if (s.id === b.dataset.sec){ k += +b.dataset.i; break; } k += s.items.length; } ptShow(k, true); },
+  ptshuf: async () => { const d = ptData(); ptShow(0, true, ptShuffle(ptAllCards(d))); },
+  ptone: async b => { const d = ptData(), cards = ptAllCards(d), sec = d.sections.find(s => s.id === b.dataset.sec);
+    const k = cards.findIndex(c => c.sec.id === b.dataset.sec && (c.it.group || c.it.id === sec.items[+b.dataset.i]?.id)); ptShow(Math.max(0, k), true); },
   ptlang: async b => { store.set('fp_ptlang', b.dataset.l === 'both' ? null : b.dataset.l); render(); },
   ptedit: async () => { S.ptEdit = JSON.parse(JSON.stringify(ptData())); S.ptOrig = JSON.parse(JSON.stringify(ptData())); S.ptMrTouched = new Set(); S.ptAuto = new Set(); ptEditRender(); },
   pttr: async b => { const s = S.ptEdit?.sections[+b.dataset.s]; if (!s) return; const x = b.dataset.i != null ? s.items[+b.dataset.i] : s;
@@ -222,6 +227,7 @@ onChange(async e => {
   if (t.id === 'ptcardset'){ const on = t.checked; await saveCfg(cfg => { const pr = curProfile(cfg); if (pr?.points) pr.points.card = on; });
     toast(on ? 'A card will come up when you open the app' : 'No card when you open the app'); return true; }
   if (t.dataset?.pted === 'sec-card' && S.ptEdit){ S.ptEdit.sections[+t.dataset.s].card = t.checked; return true; }
+  if (t.dataset?.pted === 'sec-one' && S.ptEdit){ const sc = S.ptEdit.sections[+t.dataset.s]; if (t.checked) sc.oneCard = true; else delete sc.oneCard; return true; }
   return false;
 });
 // typing in the editor updates the draft (no re-render, so the keyboard stays put)
@@ -268,6 +274,6 @@ function ptMini(p){
   const d = ptData(p); if (!d) return '';
   const dk = ptDeck(d); if (!dk) return '';
   const x = dk.deck[Math.max(0, dk.st.i - 1)] || dk.deck[0];
-  return `<div class="card ptmini"><div class="row" style="justify-content:space-between;align-items:center"><span class="sub">My points</span><button class="btn sm" data-act="ptall">See all</button></div>
+  return `<div class="card ptmini"><div class="row" style="justify-content:space-between;align-items:center"><span class="sub">Jeevan Sutra · जीवन सूत्र</span><button class="btn sm" data-act="ptall">See all</button></div>
     <div class="ptmini-t">${x.it.star ? '★ ' : ''}${ptText(x.it)}</div></div>`;
 }

@@ -98,19 +98,19 @@ function ytItem(v){
    and you haven't played it. Opening = seeing the section expanded on the Play page; the NEW tags stay for that
    visit and are cleared when you leave the page. A newly added channel starts with nothing new. */
 const ytSeenMap = () => { try { return JSON.parse(store.get(prefKey('ytseen')) || '{}'); } catch { return {}; } };
-function ytSeen(id){ const m = ytSeenMap(); if (!m[id]){ m[id] = new Date().toISOString(); store.set(prefKey('ytseen'), JSON.stringify(m)); } return m[id]; }
+// first time for a channel: uploads from the last 2 days count as new
+function ytSeen(id){ const m = ytSeenMap(); if (!m[id]){ m[id] = new Date(Date.now() - 2 * 864e5).toISOString(); store.set(prefKey('ytseen'), JSON.stringify(m)); } return m[id]; }
 S.ytView = {}; S.ytOpened = new Set();
 function ytPlayedSet(){ const s = new Set(), pr = curProfile(); if (pr) for (const e of allHistory(pr)) if (e.ref?.startsWith('youtube:')) s.add(e.ref.slice(8)); return s; }
+/* new = came out after you last marked the channel seen, within 14 days, and not played on this profile.
+   It stays new until you play it or tap ✓ Mark as seen (just scrolling past doesn't count). */
 function ytNewList(ch, played = ytPlayedSet()){
   const c = ytCached(ch.id); if (!c) return [];
-  const since = S.ytView[ch.id] || ytSeen(ch.id);
-  return [...c.videos, ...c.shorts].filter(v => v.at && v.at > since && !played.has(v.id));
+  const since = ytSeen(ch.id), cut = new Date(Date.now() - 14 * 864e5).toISOString();
+  return [...c.videos, ...c.shorts].filter(v => v.at && v.at > since && v.at > cut && !played.has(v.id));
 }
-function ytCommitSeen(){   // leaving the Play page: what you saw is no longer new
-  if (!S.ytOpened.size) return;
-  const m = ytSeenMap(), now = new Date().toISOString(); for (const id of S.ytOpened) m[id] = now;
-  store.set(prefKey('ytseen'), JSON.stringify(m)); S.ytOpened.clear(); S.ytView = {}; ytBadge();
-}
+function ytMarkSeen(id){ const m = ytSeenMap(); m[id] = new Date().toISOString(); store.set(prefKey('ytseen'), JSON.stringify(m)); ytBadge(); }
+function ytCommitSeen(){}   // (kept for callers; seeing a section no longer clears NEW)
 function ytBadge(){   // count on the Play tab
   const played = ytPlayedSet(), n = S.cfg && curProfile() ? ytChannels().reduce((a, ch) => a + ytNewList(ch, played).length, 0) : 0;
   document.querySelectorAll('[data-act=tab][data-tab=play]').forEach(b => {
@@ -119,13 +119,33 @@ function ytBadge(){   // count on the Play tab
     t.textContent = n > 99 ? '99+' : String(n); t.setAttribute('aria-label', `${n} new YouTube video${n === 1 ? '' : 's'}`);
   });
 }
+/* 🔔 a banner when the app finds uploads you haven't been told about yet (phones can't get real notifications
+   from a home-screen app without a server, so this shows when the app is open) */
+function ytAlert(){
+  if (!S.cfg || !curProfile() || S.calm || document.querySelector('dialog[open]')) return;
+  let told; try { told = new Set(JSON.parse(store.get(prefKey('yttold')) || '[]')); } catch { told = new Set(); }
+  const played = ytPlayedSet(), fresh = ytChannels().flatMap(ch => ytNewList(ch, played).map(v => ({ v, ch }))).filter(x => !told.has(x.v.id)).sort((a, b) => b.v.at.localeCompare(a.v.at));
+  if (!fresh.length) return;
+  fresh.forEach(x => told.add(x.v.id)); store.set(prefKey('yttold'), JSON.stringify([...told].slice(-400)));
+  const x = fresh[0]; S.ytAlertV = x;
+  let n = $('#ytnote'); if (!n){ n = document.createElement('div'); n.id = 'ytnote'; n.setAttribute('role', 'status'); document.body.appendChild(n); }
+  n.innerHTML = `<div class="ytn-t"><b>🔔 New on YouTube</b><span>“${esc(x.v.title)}” · ${esc(x.ch.title)}${fresh.length > 1 ? ` <span class="mute">+ ${fresh.length - 1} more</span>` : ''}</span></div>
+    <div class="row ytn-b"><button class="btn pri sm" data-act="ytnplay">▶ Watch</button><button class="btn sm" data-act="ytnsee">See all</button><button class="iconbtn" data-act="ytnx" aria-label="Close">✕</button></div>`;
+  n.hidden = false; clearTimeout(S.ytAlertT); S.ytAlertT = setTimeout(() => { n.hidden = true; }, 20000);
+}
 async function ytCheckAll(){   // background check (stale lists only), so the Play tab count is right without opening it
   if (S.offline || !ytKeyOk() || !S.cfg) return;
   for (const ch of ytChannels()){ const c = ytCached(ch.id); if ((!c || Date.now() - c.at > YT_TTL) && !S.ytBusy.has(ch.id)) await ytLoad(ch); }
-  ytBadge();
+  ytBadge(); ytAlert();
 }
 setTimeout(ytCheckAll, 4000); setInterval(ytCheckAll, 10 * 60e3);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') ytCommitSeen(); else ytCheckAll(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ytCheckAll(); });
+onAct({
+  ytnplay: async () => { $('#ytnote').hidden = true; const x = S.ytAlertV; if (x) startQueue([ytItem(x.v)], x.v.title); },
+  ytnsee: async () => { $('#ytnote').hidden = true; S.tab = 'play'; S.psub = null; render(); setTimeout(() => document.querySelector(`#sec-yt-${CSS.escape(S.ytAlertV?.ch.id || '')}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); },
+  ytnx: async () => { $('#ytnote').hidden = true; },
+  ytseenall: async b => { ytMarkSeen(b.dataset.ch); rerenderCatalog(); toast('Marked as seen'); },
+});
 
 /* Play page sections, one per channel (after your own sections) */
 S.ytTab ||= {}; S.ytMore ||= {}; S.ytBusy ||= new Set(); S.ytErr ||= {};
@@ -134,7 +154,6 @@ function ytSections(){
   return me + chans.map(ch => {
     const sid = 'yt-' + ch.id, closed = S.collapsed.has(sid) && !S.catQ.trim();
     const c = ytCached(ch.id), tab = S.ytTab[ch.id] || 'videos';
-    if (!closed && c){ if (!(ch.id in S.ytView)) S.ytView[ch.id] = ytSeen(ch.id); S.ytOpened.add(ch.id); }
     const fresh = new Set(ytNewList(ch).map(v => v.id));
     if (!closed && !S.offline && ytKeyOk() && (!c || Date.now() - c.at > YT_TTL) && !S.ytBusy.has(ch.id) && !S.ytErr[ch.id]) ytLoad(ch);
     const words = S.catQ.toLowerCase().split(/\s+/).filter(Boolean);
@@ -156,7 +175,7 @@ function ytSections(){
       <header class="sechead"><button class="secbtn" data-act="sectoggle" data-sec="${sid}" aria-expanded="${!closed}">
           <span class="chev">${ICONS.down}</span><span><h2 class="sectitle">${ch.thumb ? `<img class="ytav" src="${esc(ch.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${esc(ch.title)}</h2>
           <span class="seccount">${fresh.size ? `<b class="ytnew">${fresh.size} new</b> · ` : ''}YouTube channel${c ? ` · ${nv} videos · ${ns} shorts · updated ${ago}` : ''}</span></span></button>
-        <div class="row">${closed || !ytKeyOk() || S.offline ? '' : `<button class="iconbtn" data-act="ytrefresh" data-ch="${ch.id}" title="Check for new videos" aria-label="Check for new videos">${S.ytBusy.has(ch.id) ? '…' : '↻'}</button>`}</div></header>
+        <div class="row">${fresh.size && !closed ? `<button class="btn sm" data-act="ytseenall" data-ch="${ch.id}" title="Clear the NEW marks for this channel">✓ Mark as seen</button>` : ''}${closed || !ytKeyOk() || S.offline ? '' : `<button class="iconbtn" data-act="ytrefresh" data-ch="${ch.id}" title="Check for new videos" aria-label="Check for new videos">${S.ytBusy.has(ch.id) ? '…' : '↻'}</button>`}</div></header>
       ${closed ? '' : `${c ? `<div class="yttabs" role="tablist">
           <button role="tab" aria-selected="${tab === 'videos'}" class="${tab === 'videos' ? 'on' : ''}" data-act="yttab" data-ch="${ch.id}" data-tab="videos">Videos · ${nv}${(c.videos || []).filter(v => fresh.has(v.id)).length ? ` <b class="ytnewdot">${(c.videos || []).filter(v => fresh.has(v.id)).length} new</b>` : ''}</button>
           <button role="tab" aria-selected="${tab === 'shorts'}" class="${tab === 'shorts' ? 'on' : ''}" data-act="yttab" data-ch="${ch.id}" data-tab="shorts">Shorts · ${ns}${(c.shorts || []).filter(v => fresh.has(v.id)).length ? ` <b class="ytnewdot">${(c.shorts || []).filter(v => fresh.has(v.id)).length} new</b>` : ''}</button></div>` : ''}
@@ -172,7 +191,7 @@ async function ytLoad(ch, force = false){
   catch (e){ S.ytErr[ch.id] = e.message === 'not found' ? 'This channel wasn\'t found any more.' : e.message || 'Couldn\'t reach YouTube.'; }
   S.ytBusy.delete(ch.id);
   if (document.getElementById('catbody')) rerenderCatalog();
-  ytBadge();
+  ytBadge(); ytAlert();   // whoever started the load, a new upload gets its banner
 }
 const ytFind = b => { const li = b.closest('.ytrow'), c = ytCached(li.dataset.ch); return [...(c?.videos || []), ...(c?.shorts || [])].find(v => v.id === li.dataset.v); };
 onAct({

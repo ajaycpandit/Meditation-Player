@@ -216,13 +216,14 @@ The app used to be one 620 KB `index.html`. It is now split by feature so each p
 | `js/drive.js` | Drive API calls, reading the folder, `player-config.json`, item lookups |
 | `js/player.js` | The video/audio player, queue, and keeping Drive streams moving |
 | `js/views.js` | Drawing the screens: tabs, navigation styles, layouts, Today, Shelves, mini player |
-| `js/breathe.js` | Breathing practices (incl. Hindi/Marathi voice) |
+| `js/breathe.js` | Breathing practices (incl. Hindi/Marathi voice); `brPart` draws one Practice tab |
 | `js/affirmations.js` | Affirmation sets and sessions |
 | `js/voice.js` | Your recordings: pitch, speed, echo, clean-up, saving as audio files (.wav / .zip) |
 | `js/meditate.js` | Guided meditations: Anapana and Chakra, bija chant, bowls |
 | `js/yoga.js` | Yoga: pose drawings, Surya Namaskar, sessions, the guided screen, your own sequences |
 | `js/jap.js` | Jap Mala: all five counting ways, lifetime totals |
 | `js/music.js` | Background music, Indian music made by the app, online sounds |
+| `js/ptabs.js` | The Practice page: tabs (Today, Jeevan Sutra, Affirmations, Jap Mala, Meditate, Yoga, Breathe, Sounds), Today's status and quick starts, swipe between tabs |
 | `js/device.js` | Do Not Disturb and Focus reminders, lock-screen artwork, long-press menu |
 | `js/journal-store.js` | Journal **security**: encryption, on-device storage, Face ID lock, private Google sync, copies |
 | `js/journal.js` | Journal screens: the guided daily page, calendar, past entries |
@@ -288,7 +289,7 @@ While Google's player is showing, the app's −15 / ▶ / +15, speed and loop bu
 
 **Settings → YouTube channels**: paste a channel's link (`youtube.com/@name`, `youtube.com/channel/UC…`, or any video link from that channel) and tap **Add**. While online, the **Play page** shows a section per channel, after your own sections: **Videos** and **Shorts** tabs, newest first (the latest 50 of each), 10 at a time with **Show more**, each with ▶ and ＋ (queue). They play in the app's YouTube player and show up in History. Search on the Play page searches their titles too. Fold a channel like any section; ↻ checks for new videos (lists are otherwise kept on the device for an hour). Channels are shared by everyone using this library; reorder or remove them in Settings. Offline, the last list shows but can't play.
 
-**New videos**: each profile sees a red count on the **Play** tab and **“3 new”** on the channel's section when videos have come out since they last opened that channel, with a **NEW** tag on each (and on the Videos/Shorts tabs). Playing a video clears it; leaving the Play page after seeing the channel clears the rest. A newly added channel starts with nothing new. The app checks for new uploads in the background about every hour while it's open. Channel *posts* (community posts) can't be shown — YouTube doesn't make them available to apps.
+**New videos**: each profile sees a red count on the **Play** tab, **“3 new”** on the channel's section and a **NEW** tag on each video that came out since you last marked the channel seen (uploads from the last 2 days count when a channel is first added; nothing older than 14 days). A video stays new until you **play** it or tap **✓ Mark as seen** on the channel — scrolling past doesn't clear it. When the app opens (and about every 10 minutes while it's open) it checks for uploads; anything you haven't been told about yet brings up a **🔔 New on YouTube** banner with **▶ Watch** and **See all**. A home-screen web app can't put notifications on the lock screen without a server, so the banner shows when the app is open. Channel *posts* (community posts) can't be shown — YouTube doesn't make them available to apps.
 
 Only public channel data is read: nothing about your YouTube account, and your subscriptions aren't involved. Shorts come from YouTube's own shorts list for the channel; if YouTube doesn't provide it, videos of 3 minutes or less are treated as shorts.
 
@@ -325,13 +326,13 @@ Before connecting: Google will warn that the app isn't verified (it's your own) 
 Everything you can reorder uses the **⠿ grip**: press and drag it up or down (touch or mouse); on a keyboard, focus the grip and use ↑ / ↓. Where it appears: playlist editor and the queue (as before), the Play page in **Edit catalog** — whole sections (fold them first to drag them easily; the grip stays on folded sections) and the entries inside a section — **YouTube channels** in Settings, and the steps of a custom **yoga** sequence. While a search or filter is active on the Play page, the grips are hidden (the order would be ambiguous).
 
 
-## My points (reminders)
+## Jeevan Sutra · जीवन सूत्र (principles to live by)
 
-**Practice → My points** (or the small card at the top of the Breathe page, or **See all** on the card). Your own list of points in sections, in **English and Marathi** — switch between *Both · English · मराठी*. It starts with your 11:11 list: *Things to remember*, *Remember*, *The six inner enemies (षड्रिपू)* and *Stop (बंद)*.
+**Practice → Jeevan Sutra** (or the small card at the top of the Breathe page, or **See all** on the card). Your own list of points in sections, in **English and Marathi** — switch between *Both · English · मराठी*. It starts with your 11:11 list: *Things to remember*, *Remember*, *The six inner enemies (षड्रिपू)* and *Stop (बंद)*.
 
-- **When you open the app** (and when you come back after 20+ minutes away) a card shows one point from a **shuffled deck** — every point once per round (★ points twice), reshuffled each round. Swipe or ‹ › for more, **See all** for the whole list, **Got it** to close. It doesn't pop up while something is playing. Turn it off with the switch at the top of My points.
+- **When you open the app** (and when you come back after 20+ minutes away) a card shows one point from a **shuffled deck** — every point once per round (★ points twice), reshuffled each round. Swipe or ‹ › for more, **See all** for the whole list, **Got it** to close. It doesn't pop up while something is playing. Turn it off with the switch at the top of Jeevan Sutra.
 - **▶ As cards** steps through every point in order, **🔀 Shuffle** in a random order; tap any point in the list to open it as a card.
-- **✎ Edit**: change any line (English and Marathi each optional), ☆ to star, ⠿ to drag, ✕ to delete, **＋ Add a point**, **＋ Add a section**, rename sections, choose which sections can appear on the opening card. Nothing changes until **Save**; **Cancel** discards. **Marathi**: when you change an English heading or point, its Marathi is filled in by the translator on this phone (IndicTrans2 — the journal's translator; nothing is sent anywhere), marked *check* so you can read it over; ↻ translates a line again, and a Marathi line you type yourself is never overwritten. The translator is a one-time download (about 300 MB) — the editor offers it if it isn't on the phone yet. *Start again from my original list* restores the 11:11 list.
+- **✎ Edit**: change any line (English and Marathi each optional), ☆ to star, ⠿ to drag, ✕ to delete, **＋ Add a point**, **＋ Add a section**, rename sections, choose which sections can appear on the opening card, and **All on one card** to show a whole section together on one card (the six inner enemies start that way). Nothing changes until **Save**; **Cancel** discards. **Marathi**: when you change an English heading or point, its Marathi is filled in by the translator on this phone (IndicTrans2 — the journal's translator; nothing is sent anywhere), marked *check* so you can read it over; ↻ translates a line again, and a Marathi line you type yourself is never overwritten. The translator is a one-time download (about 300 MB) — the editor offers it if it isn't on the phone yet. *Start again from my original list* restores the 11:11 list.
 - Each profile has its own list (every existing profile starts with the 11:11 list). It's saved with the profile in your Drive, so it's the same on every device.
 
 

@@ -19,7 +19,7 @@ function showGate(kind, msg){
   const h = H[kind]; g.innerHTML = typeof h === 'function' ? h() : h;
 }
 function showApp(){ $('#gate').hidden = true; $('#app').hidden = false; render();
-  const pid = S.profileId; if (S.ptOpenedFor !== pid){ S.ptOpenedFor = pid; setTimeout(async () => { await ptSeed(); if (S.profileId === pid) ptMaybeShow(); }, 900); } }   // My points: a card when the app opens
+  const pid = S.profileId; if (S.ptOpenedFor !== pid){ S.ptOpenedFor = pid; setTimeout(async () => { await ptSeed(); if (S.profileId === pid) ptMaybeShow(); }, 900); } }   // Jeevan Sutra: a card when the app opens
 
 function srcLabel(it){
   if (it.type === 'youtube') return 'YouTube';
@@ -38,9 +38,10 @@ function setHeaderVar(){ const h = document.querySelector('header.top'), sb = $(
 // a page's top tabs (the first .mesw in the view, or a ‹ back button) move into the sticky strip under the header
 function placeSubbar(){
   const sb = $('#subbar'), v = $('#view'); if (!sb || !v) return;
-  const first = v.firstElementChild, take = first && ((first.classList.contains('mesw') && !first.classList.contains('jmode')) || first.classList.contains('backbtn'));
+  const first = v.firstElementChild, take = first && ((first.classList.contains('mesw') && !first.classList.contains('jmode')) || first.classList.contains('backbtn') || first.classList.contains('pxbar'));
   sb.innerHTML = ''; if (take) sb.appendChild(first);
   sb.hidden = !take || (first.classList.contains('mesw') && getComputedStyle(first).display === 'none');
+  pxCenter();
 }
 function markStuck(){
   const t = document.querySelector('.cattools'); if (!t) return;
@@ -66,7 +67,7 @@ function render(){
   if (S.tab === 'play') v.innerHTML = viewPlay(p);
   else if (S.tab === 'library') v.innerHTML = viewLibrary();
   else if (S.tab === 'playlists') v.innerHTML = S.editing ? viewEditor() : viewPlaylists(p);
-  else if (S.tab === 'breathe') v.innerHTML = viewBreathe(p, S.psub === 'pts' ? 'pts' : 'all');
+  else if (S.tab === 'breathe') v.innerHTML = viewBreathe(p, S.psub || 'all');
   else if (S.tab === 'journal') v.innerHTML = meSwitch() + viewJournal(p);
   else if (S.tab === 'history') v.innerHTML = meSwitch() + viewHistory(p);
   else v.innerHTML = meSwitch() + viewSettings(p);
@@ -95,7 +96,7 @@ const NAVS = {
   A: { name: 'A · By activity', tabs: [['today', 'Today'], ['listen', 'Listen'], ['practice', 'Practice'], ['journal', 'Journal'], ['me', 'Me']] },
   B: { name: 'B · Three tabs', tabs: [['today', 'Today'], ['explore', 'Explore'], ['me', 'Me']] },
   C: { name: 'C · Start button', tabs: [['today', 'Today'], ['listen', 'Listen'], ['start', 'Start'], ['journal', 'Journal'], ['me', 'Me']] },
-  D: { name: 'D · Progress', tabs: [['practice', 'Practice', 'phome'], ['listen', 'Listen'], ['progress', 'Progress'], ['me', 'Me']] },
+  D: { name: 'D · Progress', tabs: [['practice', 'Practice', 'breathe:all'], ['listen', 'Listen'], ['progress', 'Progress'], ['me', 'Me']] },
   E: { name: 'E · Day rhythm', tabs: [['today', 'Now', 'now'], ['listen', 'Listen'], ['practice', 'Practice'], ['me', 'Me']] }
 };
 let CLASSIC_TABS = '';
@@ -104,11 +105,12 @@ const navStyle = () => { const v = store.get(prefKey('nav')); return v === 'simp
 // the pages inside each bottom tab (sub-switch along the top)
 function navSubs(nav, tab){
   if (tab === 'listen') return [['play', 'Catalog'], ['playlists', 'Playlists'], ['library', 'Files']];
-  if (tab === 'practice' && nav !== 'D') return [['breathe:pts', 'My points'], ['breathe:aff', 'Affirmations'], ['breathe:jap', 'Jap Mala'], ['breathe:yoga', 'Yoga'], ['breathe:br', 'Breathe']];
+  if (tab === 'practice') return [['breathe:all', 'Practice']];   // one entry: the Practice page draws its own row of tabs
   if (tab === 'me') return { A: [['history', 'History'], ['settings', 'Settings']], B: [['history', 'History'], ['library', 'Files'], ['settings', 'Settings']], C: [['history', 'History'], ['breathe:all', 'Practice'], ['settings', 'Settings']], D: [['settings', 'Settings']], E: [['history', 'History'], ['journal', 'Journal'], ['settings', 'Settings']] }[nav];
   return null;
 }
 const viewKey = () => S.tab === 'breathe' ? 'breathe:' + (S.psub || 'all') : S.tab;
+const navNorm = k => String(k).startsWith('breathe:') ? 'breathe:all' : k;   // every Practice tab counts as the Practice page
 function setView(k){ const [t, sub] = k.split(':'); S.tab = t; S.psub = sub || null; S.editing = null; }
 function navHome(nav, tab){ const def = NAVS[nav].tabs.find(x => x[0] === tab); const subs = navSubs(nav, tab); return (S.nlast || {})[nav + tab] || def?.[2] || (subs ? subs[0][0] : tab); }
 function renderNav(p){
@@ -117,12 +119,12 @@ function renderNav(p){
   if (nav === 'simple'){ $('nav.tabs').innerHTML = ''; S.tab = 'simple'; v.innerHTML = viewSimpleNav(p); return; }
   const tabs = NAVS[nav].tabs;
   // keep the highlighted tab in step when something else changed the view (e.g. "Write in journal")
-  const owns = (t, k) => { const subs = navSubs(nav, t); const home = tabs.find(x => x[0] === t)?.[2] || t; return k === home || (subs || []).some(x => x[0] === k) || (S.drill && S.drillFrom === t); };
+  const owns = (t, k) => { const subs = navSubs(nav, t); const home = tabs.find(x => x[0] === t)?.[2] || t; return navNorm(k) === navNorm(home) || (subs || []).some(x => navNorm(x[0]) === navNorm(k)) || (S.drill && S.drillFrom === t); };
   if (!S.navBooted){ S.navBooted = true; S.ntab = tabs[0][0]; S.drill = null; setView(navHome(nav, S.ntab)); }   // the app opens on the first tab
   if (!S.ntab || !tabs.some(x => x[0] === S.ntab) || !owns(S.ntab, viewKey())){
     const hit = tabs.find(([t]) => t !== 'start' && owns(t, viewKey()));
     // not on any tab (e.g. Journal in layout B): open it inside Explore / the Practice home instead
-    const dt = !hit && tabs.find(([t, , home]) => (DRILL_KEYS[home || t] || []).includes(viewKey()));
+    const dt = !hit && tabs.find(([t, , home]) => (DRILL_KEYS[home || t] || []).map(navNorm).includes(navNorm(viewKey())));
     if (hit){ S.ntab = hit[0]; S.drill = null; }
     else if (dt){ S.ntab = dt[0]; S.drillFrom = dt[0]; S.drill = dt[0] === 'explore' ? 'Explore' : 'Practice'; }
     else { S.ntab = tabs[0][0]; S.drill = null; setView(navHome(nav, S.ntab)); } }
@@ -130,7 +132,7 @@ function renderNav(p){
     : `<button data-act="ntab" data-tab="${k}" class="${S.ntab === k ? 'on' : ''}" ${S.ntab === k ? 'aria-current="page"' : ''}><svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[k]}</svg><span>${l}</span></button>`).join('');
   const subs = navSubs(nav, S.ntab), k = viewKey();
   const head = S.drill ? `<button class="btn sm backbtn" data-act="ndrillback">‹ ${esc(S.drill)}</button>`
-    : subs && subs.length > 1 ? `<div class="mesw nsw" role="tablist" aria-label="${esc(tabs.find(x => x[0] === S.ntab)?.[1] || '')}">${subs.map(([sk, l]) => `<button role="tab" data-act="nsub" data-k="${sk}" class="${sk === k ? 'on' : ''}" aria-selected="${sk === k}">${l}</button>`).join('')}</div>` : '';
+    : subs && subs.length > 1 ? `<div class="mesw nsw" role="tablist" aria-label="${esc(tabs.find(x => x[0] === S.ntab)?.[1] || '')}">${subs.map(([sk, l]) => `<button role="tab" data-act="nsub" data-k="${sk}" class="${navNorm(sk) === navNorm(k) ? 'on' : ''}" aria-selected="${navNorm(sk) === navNorm(k)}">${l}</button>`).join('')}</div>` : '';
   v.innerHTML = head + viewFor(p, k);
 }
 function viewFor(p, k){
@@ -151,7 +153,7 @@ function viewFor(p, k){
   }
   return '';
 }
-const DRILL_KEYS = { explore: ['play', 'playlists', 'breathe:pts', 'breathe:aff', 'breathe:jap', 'breathe:yoga', 'breathe:br', 'journal'], phome: ['play', 'breathe:pts', 'breathe:aff', 'breathe:jap', 'breathe:yoga', 'breathe:br', 'journal'] };
+const DRILL_KEYS = { explore: ['play', 'playlists', 'breathe:pts', 'breathe:aff', 'breathe:jap', 'breathe:med', 'breathe:yoga', 'breathe:br', 'breathe:snd', 'journal'], phome: ['play', 'breathe:pts', 'breathe:aff', 'breathe:jap', 'breathe:yoga', 'breathe:br', 'journal'] };
 const greet = () => { const h = new Date().getHours(); return h < 4 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 const lastBreath = p => { const e = [...profileHistory(p)].reverse().find(x => String(x.ref).startsWith('breath:')); const k = e && e.ref.slice(7); return BREATHS[k] ? k : 'anulom'; };
 function todayStatus(p){
@@ -178,7 +180,7 @@ function viewDay(p, rhythm){
     <div class="card"><h2>${rhythm ? 'Suggested now' : 'Your day'}</h2><ul class="list tlist">${order.map(k => rows[k]).join('')}</ul></div>
     ${rhythm && done.length ? `<div class="card"><h2>Done today</h2><p style="margin:0">${done.join(' · ')}</p></div>` : ''}`;
 }
-const NTILE = { 'breathe:pts': ['🪷', 'My points', 'Your reminders'], 'breathe:yoga': ['🧘', 'Yoga', 'Guided sessions'], play: ['🎧', 'Meditate', 'Catalog · play by number'], playlists: ['🎵', 'Playlists', 'Your playlists & calendar'], 'breathe:aff': ['✨', 'Affirmations', ''], 'breathe:jap': ['📿', 'Jap Mala', ''], 'breathe:br': ['🌬', 'Breathe', ''], journal: ['📖', 'Journal', 'Today\'s page'] };
+const NTILE = { 'breathe:pts': ['🪷', 'Jeevan Sutra', 'Principles to live by'], 'breathe:yoga': ['🧘', 'Yoga', 'Guided sessions'], play: ['🎧', 'Catalog', 'Play by number'], 'breathe:med': ['🕉', 'Meditate', 'Silent sitting, Ānāpānasati, Chakra'], 'breathe:snd': ['🎶', 'Sounds', 'Drones, Indian music, rain'], playlists: ['🎵', 'Playlists', 'Your playlists & calendar'], 'breathe:aff': ['✨', 'Affirmations', ''], 'breathe:jap': ['📿', 'Jap Mala', ''], 'breathe:br': ['🌬', 'Breathe', ''], journal: ['📖', 'Journal', 'Today\'s page'] };
 function viewTiles(p, title, keys){
   const st = todayStatus(p), sub = { 'breathe:aff': st.aff ? 'Done today ✓' : 'Today\'s affirmations', 'breathe:jap': `${st.jt} of ${st.jg}`, 'breathe:br': brStreak(p) ? `${brStreak(p)}-day streak` : 'Daily breathing', play: st.plans[0] ? 'Today: ' + st.plans[0].pl.name : NTILE.play[2] };
   return `<h2 class="serif thead">${title}</h2><div class="ntiles">${keys.map(k => `<button class="ntile" data-act="ndrill" data-k="${k}"><span class="ic" aria-hidden="true">${NTILE[k][0]}</span><b>${NTILE[k][1]}</b><span class="mute">${esc(sub[k] ?? NTILE[k][2])}</span></button>`).join('')}</div>`;

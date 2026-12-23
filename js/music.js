@@ -213,6 +213,7 @@ function netAudio(x, el){ el.src = netUrl(x, 'hq'); el.onerror = () => { if (el.
 const NET_CATS = [['bowl', 'Singing bowls'], ['chant', 'Chanting'], ['drone', 'Tanpura'], ['nature', 'Nature']];
 function startMusic(k, withBreath = false){
   stopMusic(true);
+  if (!withBreath) store.set('fp_lastsnd', k);
   if (!ac()) return toast('This browser can\'t play generated sound', 4000);
   if (k.startsWith('net:')){
     const x = netDef(k); if (!x) return;

@@ -8,7 +8,7 @@ function readHashFolder(){
   const p = h.match(/play=([\dDd,\s-]+)/), t = h.match(/\b(breathe)\b/);
   if (m) store.set('fp_folder', m[1]);
   if (p) S.pendingPlay = p[1];
-  if (t){ S.tab = 'breathe'; if (S.cfg && curProfile()) render(); }
+  if (t){ S.tab = 'breathe'; S.psub = 'br'; if (S.cfg && curProfile()) render(); }
   if (m || p || t) history.replaceState(null, '', location.pathname + location.search);
 }
 function runPendingPlay(){
