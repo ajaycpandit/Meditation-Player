@@ -18,7 +18,8 @@ function showGate(kind, msg){
   };
   const h = H[kind]; g.innerHTML = typeof h === 'function' ? h() : h;
 }
-function showApp(){ $('#gate').hidden = true; $('#app').hidden = false; render(); }
+function showApp(){ $('#gate').hidden = true; $('#app').hidden = false; render();
+  const pid = S.profileId; if (S.ptOpenedFor !== pid){ S.ptOpenedFor = pid; setTimeout(async () => { await ptSeed(); if (S.profileId === pid) ptMaybeShow(); }, 900); } }   // My points: a card when the app opens
 
 function srcLabel(it){
   if (it.type === 'youtube') return 'YouTube';
@@ -65,7 +66,7 @@ function render(){
   if (S.tab === 'play') v.innerHTML = viewPlay(p);
   else if (S.tab === 'library') v.innerHTML = viewLibrary();
   else if (S.tab === 'playlists') v.innerHTML = S.editing ? viewEditor() : viewPlaylists(p);
-  else if (S.tab === 'breathe') v.innerHTML = viewBreathe(p);
+  else if (S.tab === 'breathe') v.innerHTML = viewBreathe(p, S.psub === 'pts' ? 'pts' : 'all');
   else if (S.tab === 'journal') v.innerHTML = meSwitch() + viewJournal(p);
   else if (S.tab === 'history') v.innerHTML = meSwitch() + viewHistory(p);
   else v.innerHTML = meSwitch() + viewSettings(p);
@@ -103,7 +104,7 @@ const navStyle = () => { const v = store.get(prefKey('nav')); return v === 'simp
 // the pages inside each bottom tab (sub-switch along the top)
 function navSubs(nav, tab){
   if (tab === 'listen') return [['play', 'Catalog'], ['playlists', 'Playlists'], ['library', 'Files']];
-  if (tab === 'practice' && nav !== 'D') return [['breathe:aff', 'Affirmations'], ['breathe:jap', 'Jap Mala'], ['breathe:yoga', 'Yoga'], ['breathe:br', 'Breathe']];
+  if (tab === 'practice' && nav !== 'D') return [['breathe:pts', 'My points'], ['breathe:aff', 'Affirmations'], ['breathe:jap', 'Jap Mala'], ['breathe:yoga', 'Yoga'], ['breathe:br', 'Breathe']];
   if (tab === 'me') return { A: [['history', 'History'], ['settings', 'Settings']], B: [['history', 'History'], ['library', 'Files'], ['settings', 'Settings']], C: [['history', 'History'], ['breathe:all', 'Practice'], ['settings', 'Settings']], D: [['settings', 'Settings']], E: [['history', 'History'], ['journal', 'Journal'], ['settings', 'Settings']] }[nav];
   return null;
 }
@@ -150,7 +151,7 @@ function viewFor(p, k){
   }
   return '';
 }
-const DRILL_KEYS = { explore: ['play', 'playlists', 'breathe:aff', 'breathe:jap', 'breathe:yoga', 'breathe:br', 'journal'], phome: ['play', 'breathe:aff', 'breathe:jap', 'breathe:yoga', 'breathe:br', 'journal'] };
+const DRILL_KEYS = { explore: ['play', 'playlists', 'breathe:pts', 'breathe:aff', 'breathe:jap', 'breathe:yoga', 'breathe:br', 'journal'], phome: ['play', 'breathe:pts', 'breathe:aff', 'breathe:jap', 'breathe:yoga', 'breathe:br', 'journal'] };
 const greet = () => { const h = new Date().getHours(); return h < 4 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 const lastBreath = p => { const e = [...profileHistory(p)].reverse().find(x => String(x.ref).startsWith('breath:')); const k = e && e.ref.slice(7); return BREATHS[k] ? k : 'anulom'; };
 function todayStatus(p){
@@ -177,7 +178,7 @@ function viewDay(p, rhythm){
     <div class="card"><h2>${rhythm ? 'Suggested now' : 'Your day'}</h2><ul class="list tlist">${order.map(k => rows[k]).join('')}</ul></div>
     ${rhythm && done.length ? `<div class="card"><h2>Done today</h2><p style="margin:0">${done.join(' · ')}</p></div>` : ''}`;
 }
-const NTILE = { 'breathe:yoga': ['🧘', 'Yoga', 'Guided sessions'], play: ['🎧', 'Meditate', 'Catalog · play by number'], playlists: ['🎵', 'Playlists', 'Your playlists & calendar'], 'breathe:aff': ['✨', 'Affirmations', ''], 'breathe:jap': ['📿', 'Jap Mala', ''], 'breathe:br': ['🌬', 'Breathe', ''], journal: ['📖', 'Journal', 'Today\'s page'] };
+const NTILE = { 'breathe:pts': ['🪷', 'My points', 'Your reminders'], 'breathe:yoga': ['🧘', 'Yoga', 'Guided sessions'], play: ['🎧', 'Meditate', 'Catalog · play by number'], playlists: ['🎵', 'Playlists', 'Your playlists & calendar'], 'breathe:aff': ['✨', 'Affirmations', ''], 'breathe:jap': ['📿', 'Jap Mala', ''], 'breathe:br': ['🌬', 'Breathe', ''], journal: ['📖', 'Journal', 'Today\'s page'] };
 function viewTiles(p, title, keys){
   const st = todayStatus(p), sub = { 'breathe:aff': st.aff ? 'Done today ✓' : 'Today\'s affirmations', 'breathe:jap': `${st.jt} of ${st.jg}`, 'breathe:br': brStreak(p) ? `${brStreak(p)}-day streak` : 'Daily breathing', play: st.plans[0] ? 'Today: ' + st.plans[0].pl.name : NTILE.play[2] };
   return `<h2 class="serif thead">${title}</h2><div class="ntiles">${keys.map(k => `<button class="ntile" data-act="ndrill" data-k="${k}"><span class="ic" aria-hidden="true">${NTILE[k][0]}</span><b>${NTILE[k][1]}</b><span class="mute">${esc(sub[k] ?? NTILE[k][2])}</span></button>`).join('')}</div>`;

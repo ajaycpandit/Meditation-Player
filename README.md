@@ -323,3 +323,13 @@ Before connecting: Google will warn that the app isn't verified (it's your own) 
 ## Reordering: drag and drop
 
 Everything you can reorder uses the **⠿ grip**: press and drag it up or down (touch or mouse); on a keyboard, focus the grip and use ↑ / ↓. Where it appears: playlist editor and the queue (as before), the Play page in **Edit catalog** — whole sections (fold them first to drag them easily; the grip stays on folded sections) and the entries inside a section — **YouTube channels** in Settings, and the steps of a custom **yoga** sequence. While a search or filter is active on the Play page, the grips are hidden (the order would be ambiguous).
+
+
+## My points (reminders)
+
+**Practice → My points** (or the small card at the top of the Breathe page, or **See all** on the card). Your own list of points in sections, in **English and Marathi** — switch between *Both · English · मराठी*. It starts with your 11:11 list: *Tips for the 11:11 Portal*, *Remember*, *The six inner enemies (षड्रिपू)* and *Stop (बंद)*.
+
+- **When you open the app** (and when you come back after 20+ minutes away) a card shows one point, the next one each time; **★ points come up more often**. Swipe or ‹ › for more, **See all** for the whole list, **Got it** to close. It doesn't pop up while something is playing. Turn it off with the switch at the top of My points.
+- **▶ As cards** steps through every point; tap any point in the list to open it as a card.
+- **✎ Edit**: change any line (English and Marathi each optional), ☆ to star, ⠿ to drag, ✕ to delete, **＋ Add a point**, **＋ Add a section**, rename sections, choose which sections can appear on the opening card. Nothing changes until **Save**; **Cancel** discards. *Start again from my original list* restores the 11:11 list.
+- Each profile has its own list (every existing profile starts with the 11:11 list). It's saved with the profile in your Drive, so it's the same on every device.

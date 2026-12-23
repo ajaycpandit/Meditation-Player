@@ -67,7 +67,7 @@ document.addEventListener('click', async e => {
     case 'simpleexit': S.tab = 'settings'; store.set(prefKey('nav'), null); render(); toast('Back to the Classic layout. Pick another under Appearance → Navigation.', 4500); break;
     case 'simplelisten': store.set(prefKey('nav'), null); S.tab = 'play'; render(); break;
     case 'setnav': { const k = b.dataset.k; S.navBooted = true; store.set(prefKey('nav'), k === 'classic' ? null : k); S.ntab = null; S.drill = null; if (k === 'classic') S.tab = 'settings'; else if (k !== 'simple'){ S.ntab = 'me'; setView('settings'); if (!navSubs(k, 'me')?.some(x => x[0] === 'settings')) S.ntab = null; } render(); toast(k === 'classic' ? 'Classic navigation' : k === 'simple' ? 'Simple: one screen of big buttons. Tap "Change how the app looks" at the bottom to switch back.' : NAVS[k].name + ' navigation', 4000); break; }
-    case 'tab': S.tab = b.dataset.tab === 'me' ? (store.get('fp_metab') || 'history') : b.dataset.tab; S.editing = null; if (['history', 'journal', 'settings'].includes(S.tab)) store.set('fp_metab', S.tab); render(); scrollTo(0, 0); break;
+    case 'tab': S.psub = null; S.tab = b.dataset.tab === 'me' ? (store.get('fp_metab') || 'history') : b.dataset.tab; S.editing = null; if (['history', 'journal', 'settings'].includes(S.tab)) store.set('fp_metab', S.tab); render(); scrollTo(0, 0); break;
     /* catalog */
     /* right now */
     /* programs */
