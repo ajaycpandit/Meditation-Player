@@ -114,11 +114,11 @@ function viewHistory(p){
   const show = S.histDays || 14;
   const ms = moodStats(p), titles = {}; for (const e of H) titles[e.ref] ||= e.title;
   const feel = Object.entries(ms).sort((a, b) => b[1].avg - a[1].avg || b[1].n - a[1].n).slice(0, 6);
-  return `<div class="card"><h2>History · ${esc(p.name)} · last 7 days</h2>
-    <div class="hstats"><div><b>${week.length}</b>sessions</div><div><b>${mins}</b>minutes listened</div><div><b>${daysActive}</b>day${daysActive === 1 ? '' : 's'} active</div></div></div>
+  return `${goalsCards(p, H)}<div class="card"><h2>Last 7 days</h2>
+    <div class="hstats"><div><b>${week.length}</b>sessions</div><div><b>${mins}</b>minutes</div><div><b>${daysActive}</b>day${daysActive === 1 ? '' : 's'} active</div></div></div>
   ${feel.length ? `<div class="card"><h2>How they feel</h2><ul class="list">${feel.map(([ref, m]) => `<li><span class="feelface">${moodFace(Math.round(m.avg))}</span>
       <span class="t"><b>${esc(titles[ref] || 'Meditation')}</b><span class="hs">average ${m.avg} of 5 · ${m.n} rating${m.n === 1 ? '' : 's'}</span></span></li>`).join('')}</ul></div>` : ''}
-  ${groups.slice(0, show).map(g => `<div class="card"><h2>${dayLabel(g.key)}</h2><ul class="list">${g.list.map(e => histRow(e)).join('')}</ul></div>`).join('')}
+  ${groups.slice(0, show).map(g => `<div class="card hday" id="hday-${g.key}"><h2>${dayLabel(g.key)}</h2><ul class="list">${g.list.map(e => histRow(e)).join('')}</ul></div>`).join('')}
   <div class="row" style="margin:1rem 0">${groups.length > show ? `<button class="btn" data-act="histmore">Show older days</button>` : ''}<span class="sp"></span>
     <button class="btn danger" data-act="histclear">Clear ${esc(p.name)}'s history</button></div>`;
 }

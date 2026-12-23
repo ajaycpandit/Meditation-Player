@@ -31,7 +31,19 @@ const MEDS = {
       { k: 'close', t: 'Returning', g: 'Let your attention travel slowly back down to the base of the spine. Feel the body, the breath, the room. Open your eyes when you are ready.', fixed: 60 }
     ] }
 };
+// Silent sitting: no guidance — a bowl to start, optional interval bells, three bowls to end
+MEDS.silent = { name: 'Silent sitting', sub: 'A timer with bowls · no guidance', icon: '🪷', lens: [5, 10, 15, 20, 30, 45, 60], def: 20, hue: ['#3a3f7a', '#c9b8f0'],
+  note: 'A bowl starts the sitting and three bowls end it. Interval bells ring softly in between, if you choose them. Counted in History like any session.',
+  steps: [
+    { k: 'settle', t: 'Settling', g: 'Sit comfortably, spine upright. Let the eyes close. Nothing to do — just sit.', fixed: 20 },
+    { k: 'silence', t: 'Silence', g: 'Rest in awareness. If the mind wanders, notice it kindly and come back.' },
+    { k: 'close', t: 'Returning', g: 'Slowly come back. Feel the body, the breath, the room. Open your eyes when you are ready.', fixed: 20 }
+  ] };
 const MED_HI = {
+  silent: { name: 'मौन बैठक', sub: 'घंटियों के साथ टाइमर',
+    settle: ['स्थिर होना', 'आराम से बैठिए, रीढ़ सीधी। आँखें बंद कीजिए। कुछ करना नहीं है — बस बैठिए।'],
+    silence: ['मौन', 'सजगता में विश्राम कीजिए। मन भटके तो प्यार से देखिए और वापस आ जाइए।'],
+    close: ['वापस लौटना', 'धीरे-धीरे वापस आइए। शरीर, सांस और कमरे को महसूस कीजिए। जब तैयार हों, आँखें खोलिए।'] },
   anapana: { name: 'आनापानसति', sub: 'सांस की सजगता',
     settle: ['स्थिर होना', 'आराम से बैठिए, रीढ़ सीधी, हाथ ढीले। धीरे से आँखें बंद कीजिए। यहीं, इसी क्षण में आ जाइए।'],
     know: ['आती-जाती सांस', 'सांस को वहाँ महसूस कीजिए जहाँ वह सबसे साफ़ लगे, नासिका पर या ऊपरी होंठ पर। उसे बदलिए मत। बस जानिए: सांस अंदर आ रही है, सांस बाहर जा रही है। मन भटके तो एक से दस तक सांसें गिनिए, फिर से शुरू कीजिए।'],
@@ -49,6 +61,12 @@ const medStepText = (key, st) => { const h = medLang(key) === 'hi' && MED_HI[key
 const medOpt = (k, def) => store.get(`fp_med${k}_${S.profileId}`) ?? def;
 const medSetOpt = (k, v) => store.set(`fp_med${k}_${S.profileId}`, String(v));
 function medPlan(key, mins){
+  if (key === 'silent'){   // settle · silence split by the interval bell · close
+    const [a, , c] = MEDS.silent.steps, body = Math.max(30, mins * 60 - a.fixed - c.fixed), ivl = Number(medOpt('ivl_silent', '0')) * 60;
+    // bells exactly every interval; whatever is left over goes into the last stretch (merged if under 30 s)
+    const parts = []; if (ivl){ let left = body; while (left > 0){ parts.push(Math.min(ivl, left)); left -= ivl; } if (parts.length > 1 && parts.at(-1) < 30) parts[parts.length - 2] += parts.pop(); } else parts.push(body);
+    return [{ ...a, secs: a.fixed }, ...parts.map((secs, i) => ({ ...MEDS.silent.steps[1], secs: Math.round(secs), ivl: i > 0 })), { ...c, secs: c.fixed }];
+  }
   const M = MEDS[key], total = mins * 60, fixed = M.steps.reduce((a, x) => a + (x.fixed || 0), 0), w = M.steps.reduce((a, x) => a + (x.w || 0), 0);
   return M.steps.map(x => ({ ...x, secs: Math.round(x.fixed || Math.max(30, (total - fixed) * x.w / w)) }));
 }
@@ -82,7 +100,15 @@ function viewMeds(p){
         <div class="medbowl"><span class="mute" style="font-size:.8rem">Or your own bowl file:</span><button class="btn sm" data-act="medbowlpick">${S.medBowlBuf ? 'Change' : 'Use a recording…'}</button>${S.medBowlBuf ? '<button class="btn sm" data-act="medbowltest">▶</button><button class="btn sm danger" data-act="medbowldel">Built-in</button>' : ''}<input type="file" accept="audio/*" id="medbowlfile" hidden></div>
         <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--mute);margin-top:.5rem">Background<select id="medbg_${key}" data-medbg="${key}">${[{ k: '', name: 'Silence (bowls only)' }, ...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${medOpt('bg_' + key, '') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label>
         <p class="mute" style="font-size:.82rem;margin:.5rem 0 0">${M.note}</p>`}</details></div>`; };
-  return `<div class="card"><h2>Guided meditations</h2>${card('anapana')}${card('chakra')}</div>`;
+  const silent = () => { const M = MEDS.silent, mins = Number(medOpt('len_silent', M.def)), ivl = medOpt('ivl_silent', '0');
+    return `<div class="medcard" style="--m1:${M.hue[0]};--m2:${M.hue[1]}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b class="medt">${M.icon} ${M.name}</b><div class="mute" style="font-size:.85rem">${M.sub}</div></div><button class="btn pri" data-act="medstart" data-k="silent">▶ Begin</button></div>
+      <div class="medlens" role="group" aria-label="Length">${M.lens.map(n => `<button data-act="medlen" data-k="silent" data-n="${n}" aria-pressed="${n === mins}">${n} min</button>`).join('')}</div>
+      <label class="medsel" style="margin-top:.5rem">Interval bell<select id="medivl">${[['0', 'None — only at the start and end'], ['1', 'Every minute'], ['2', 'Every 2 minutes'], ['5', 'Every 5 minutes'], ['10', 'Every 10 minutes'], ['15', 'Every 15 minutes']].map(([v, l]) => `<option value="${v}" ${v === ivl ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <details class="medset" ${S.medOpen === 'silent' ? 'open' : ''}><summary data-act="medsettog" data-k="silent">Bowl and background</summary>
+        <label class="medsel" style="margin-top:.4rem">Bowl sound<select id="medbowlnet2"><option value="">${S.medBowlBuf ? 'Your recording: ' + esc(S.medBowlName) : 'Built-in (works offline)'}</option>${NETSOUNDS.filter(x => x.cat === 'bowl').map(x => `<option value="${x.k}" ${store.get('fp_medbowlnet') === x.k ? 'selected' : ''}>${esc(x.name)} (online)</option>`).join('')}</select></label>
+        <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--mute);margin-top:.5rem">Background<select data-medbg="silent">${[{ k: '', name: 'Silence (bowls only)' }, ...SOUNDS].map(x => `<option value="${x.k}" ${medOpt('bg_silent', '') === x.k ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+        <p class="mute" style="font-size:.82rem;margin:.5rem 0 0">${M.note}</p></details></div>`; };
+  return `<div class="card"><h2>Meditations</h2>${silent()}${card('anapana')}${card('chakra')}</div>`;
 }
 /* ---------- chakra lotus: petals, inner shape and bija letter, drawn as SVG ---------- */
 const CHAKRA_ART = {
@@ -229,7 +255,7 @@ function medNext(){
   const box = $('#mds-step'); box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
   const tx = medStepText(md.key, st); $('#mds-st').textContent = tx.t; $('#mds-g').textContent = tx.g; $('#mds-step').lang = medLang(md.key);
   $('#mds-bija').textContent = st.bija ? (st.bija === 'silence' ? 'silence' : st.bija + (CHAKRA_ART[st.k]?.deva ? ' ' + CHAKRA_ART[st.k].deva : '')) + ' · ' + st.where : '';
-  $('#mds-dots').innerHTML = md.plan.map((x, j) => `<i class="${j < md.i ? 'done' : j === md.i ? 'cur' : ''}" style="${x.col ? `--c:${x.col}` : ''}"></i>`).join('');
+  $('#mds-dots').innerHTML = md.plan.length > 16 ? '' : md.plan.map((x, j) => `<i class="${j < md.i ? 'done' : j === md.i ? 'cur' : ''}" style="${x.col ? `--c:${x.col}` : ''}"></i>`).join('');
   medStepAudio(st);
 }
 function medTick(){
@@ -317,4 +343,10 @@ onChange(async e => {
 });
 onChange(async e => {
   if (e.target.id === 'medhum'){ medSetOpt('hum', e.target.checked ? '1' : '0'); return true; }
+});
+
+onChange(async e => {
+  if (e.target.id === 'medivl'){ medSetOpt('ivl_silent', e.target.value); return true; }
+  if (e.target.id === 'medbowlnet2'){ store.set('fp_medbowlnet', e.target.value || null); if (e.target.value) bowl(196, 0.2); return true; }
+  return false;
 });

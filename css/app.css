@@ -1231,3 +1231,86 @@ section[data-dragrow].dragging .sechead .drag{color:var(--gold);cursor:grabbing}
 .ptmini .ptmini-t{display:flex;flex-direction:column;gap:.2rem;margin-top:.4rem}
 .ptmini .pt-en{font-family:var(--serif,Georgia,serif);font-size:1.1rem}
 .ptmini .pt-mr{opacity:.8}
+
+.pted-mr{position:relative;display:block}
+.pted-mr > input, .pted-mr > textarea{width:100%;padding-right:2.6rem}
+.pted-mr .pttr{position:absolute;right:.2rem;top:50%;transform:translateY(-50%);width:2rem;height:2rem;font-size:1rem;opacity:.7}
+.pted-mr > .auto{border-style:dashed;border-color:var(--gold)}
+.pted-mr:has(> .auto)::after{content:'check';position:absolute;right:2.4rem;top:-.55rem;font-size:.68rem;background:var(--card-solid);color:var(--gold);padding:0 .3rem;border-radius:4px}
+.pted-mr > .busy{opacity:.55}
+.ptnote{font-size:.85rem;margin:.5rem 0 0;padding:.6rem .7rem;border:1px dashed var(--line);border-radius:10px;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+
+/* sleep timer */
+#sleepbtn{position:relative}
+#sleepbtn.on{color:var(--gold)}
+#sleepbtn .sleeptxt{font-size:.68rem;font-weight:700;margin-left:.15rem}
+#sleepbtn .sleeptxt:empty{display:none}
+#sleepdlg{width:min(24rem,calc(100vw - 1.5rem));border:1px solid var(--line);border-radius:var(--r);background:var(--card-solid);color:var(--ink);padding:1.1rem 1.2rem 1rem;box-shadow:var(--shadow),var(--glow)}
+#sleepdlg::backdrop{background:rgba(5,8,25,.55)}
+.sleepgrid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.sleepgrid .btn{justify-content:center}
+/* mantra meaning in Jap Mala */
+.jms-mean{margin-top:.5rem;display:flex;flex-direction:column;gap:.15rem;font-size:.9rem;opacity:.85;max-width:32rem;margin-left:auto;margin-right:auto}
+.jms-mean .mr{opacity:.8;font-size:.85rem}
+/* words panel in the player */
+#wordsbtn.has{color:var(--gold)}
+.wordsbox{display:block}
+.wordsbox .wtext{font-size:calc(1.15rem * var(--wsz,1));line-height:1.7;text-align:center;white-space:normal;max-height:46vh;overflow:auto;padding:.4rem .2rem;font-family:var(--serif,Georgia,serif)}
+.wordsbox .wtools{gap:.4rem;margin-top:.5rem;align-items:center}
+#wordsdlg{width:min(30rem,calc(100vw - 1.5rem));border:1px solid var(--line);border-radius:var(--r);background:var(--card-solid);color:var(--ink);padding:1.1rem 1.2rem 1rem;box-shadow:var(--shadow),var(--glow)}
+#wordsdlg::backdrop{background:rgba(5,8,25,.55)}
+body.imm .wordsbox .wtext{max-height:32vh}
+
+/* goals + month view (History) */
+.goals .grow{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.gring{width:76px;height:76px;flex:none}
+.gring circle{fill:none;stroke-width:7}
+.gring .gbg{stroke:var(--line)}
+.gring .gfg{stroke:var(--gold);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .6s}
+.gring text{fill:var(--ink);font-size:15px;font-weight:700}
+.gtxt{display:flex;flex-direction:column;gap:.1rem;flex:1;min-width:9rem}
+.gtxt b{font-size:1.1rem}
+.gstreak{display:flex;flex-direction:column;align-items:center;min-width:5.5rem;text-align:center}
+.gstreak b{font-size:1.9rem;line-height:1;color:var(--gold)}
+.gstreak span{font-size:.78rem}
+.gweek{display:flex;justify-content:space-between;margin:.9rem 0 .4rem}
+.gweek span{display:flex;flex-direction:column;align-items:center;gap:.2rem;font-size:.72rem;opacity:.8}
+.gweek i{width:1.9rem;height:1.9rem;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.85rem}
+.gweek .on i{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:700}
+.gweek .today i{box-shadow:0 0 0 2px var(--card-solid),0 0 0 3.5px var(--gold)}
+.gset{margin-top:.5rem}
+.gm-head{justify-content:space-between;align-items:center}
+.gm-head h2{margin:0}
+.gm-sum{margin:.1rem 0 .6rem;font-size:.88rem;text-align:center}
+.gm-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem}
+.gm-grid > b{font-size:.7rem;text-align:center;opacity:.6;font-weight:600}
+.gm-d{aspect-ratio:1;border:0;border-radius:10px;background:var(--chip);color:inherit;font:inherit;font-size:.8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;padding:0;cursor:pointer}
+.gm-d em{display:flex;gap:2px}
+.gm-d em i{width:5px;height:5px;border-radius:50%}
+.gm-d.l1, .gm-key .l1{background:rgba(212,175,95,.18)}
+.gm-d.l2, .gm-key .l2{background:rgba(212,175,95,.34)}
+.gm-d.l3, .gm-key .l3{background:rgba(212,175,95,.52)}
+.gm-d.l4, .gm-key .l4{background:rgba(212,175,95,.72);color:#1a1405;font-weight:700}
+.gm-d.today{box-shadow:inset 0 0 0 2px var(--gold)}
+.gm-legend{display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin-top:.8rem;font-size:.8rem}
+.gm-legend i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.3rem;vertical-align:.05em}
+.gm-key{font-size:.72rem;margin:.6rem 0 0;display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.gm-key span{display:inline-block;width:.8rem;height:.8rem;border-radius:3px}
+.hday.flash{box-shadow:0 0 0 2px var(--gold),var(--shadow);transition:box-shadow .3s}
+
+/* Hindu calendar days */
+.calcell .pjic{position:absolute;top:.12rem;right:.15rem;font-size:.62rem;line-height:1}
+.calcell{position:relative}
+.calcell .pjtag{display:block;font-size:.55rem;line-height:1.1;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pjmr{opacity:.75;font-size:.92em}
+.pjbig{font-size:1.05rem;width:1.6rem;text-align:center;flex:none}
+.pjday{margin:.2rem 0 .6rem}
+.pjday li, .pjmonth li{display:flex;align-items:center;gap:.4rem}
+.pjmonth{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.6rem}
+.pjmonth > summary{cursor:pointer;font-weight:600}
+.pjmonth li.past{opacity:.55}
+.pjmonth li.today .upday{color:var(--gold);font-weight:700}
+.pjset{margin-top:.6rem}
+.pjset > summary{cursor:pointer;font-size:.88rem;color:var(--gold)}
+.pjtypes{display:grid;gap:.15rem;margin:.4rem 0}
+.pjup{display:inline-flex;gap:.3rem;align-items:center;margin-right:.6rem}

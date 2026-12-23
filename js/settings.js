@@ -286,6 +286,7 @@ function startOver(){
   renderPlayer();
 }
 function renderPlayer(){
+  setTimeout(() => { try { wordsPaint(); } catch {} }, 0);   // the Words panel follows the current file
   const it = curItem();
   markNowPlaying();
   if (!it){ $('#player').hidden = true; updateMediaSession(); return; }

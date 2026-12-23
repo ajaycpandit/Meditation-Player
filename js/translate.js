@@ -149,7 +149,8 @@ document.addEventListener('submit', async e => {
     return; }
   if (f.id === 'japaddform'){ e.preventDefault(); const name = $('#japaddname').value.trim(), deva = $('#japadddeva').value.trim(); if (!name && !deva) return;
     const id = 'c' + uid(); S.japSet = true; japSetOpt('m', id);
-    await saveCfg(cfg => { const pr = curProfile(cfg); pr.jap ||= {}; pr.jap.custom = [...(pr.jap.custom || []), { id, name: name || deva.slice(0, 30), deva: deva || name, tr: name || deva }]; }); return; }
+    const mean = ($('#japaddmean')?.value || '').trim();
+    await saveCfg(cfg => { const pr = curProfile(cfg); pr.jap ||= {}; pr.jap.custom = [...(pr.jap.custom || []), { id, name: name || deva.slice(0, 30), deva: deva || name, tr: name || deva, ...(mean ? { mean: [mean, ''] } : {}) }]; }); return; }
   if (f.id === 'affaddform'){ e.preventDefault(); const t = $('#affaddtext').value.trim(), a = S.aff; if (!t || !a) return;
     a.items.push({ id: 'u' + uid(), area: S.affArea || 'health', kind: $('#affaddkind').value, text: t, on: true, fav: false }); try { await affSave(a); } catch (err){ toast('Not saved: ' + err.message); } fillAff(); return; }
   if (f.id === 'jextraform'){ e.preventDefault(); const t = $('#jxt').value.trim(), m = Number($('#jxm').value) || null; if (!t) return; const d = S.jDate || localKey(new Date());

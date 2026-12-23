@@ -51,9 +51,9 @@ function viewCalendar(p){
   for (let i = 0; i < startDow; i++) cells.push('<span class="calcell blank" aria-hidden="true"></span>');
   for (let d = 1; d <= nDays; d++){
     const key = localKey(new Date(y, mo, d)), plans = plansFor(p, key);
-    const label = `${keyToDate(key).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}: ${plans.length ? plans.map(x => x.pl.name).join(', ') : 'nothing planned'}${played[key] ? `, ${played[key]} played` : ''}`;
+    const label = `${keyToDate(key).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}: ${plans.length ? plans.map(x => x.pl.name).join(', ') : 'nothing planned'}${played[key] ? `, ${played[key]} played` : ''}${pjLabel(key) ? ' · ' + pjLabel(key) : ''}`;
     cells.push(`<button class="calcell ${key === today ? 'today' : ''} ${key < today ? 'past' : ''} ${key === S.calDay ? 'sel' : ''}" data-act="calday" data-key="${key}" aria-label="${esc(label)}" aria-pressed="${key === S.calDay}">
-      <span class="dnum">${d}</span>
+      <span class="dnum">${d}</span>${pjCell(key)}
       ${plans.slice(0, 3).map(x => plChip(x.pl, x.kind)).join('')}${plans.length > 3 ? `<span class="pmore">+${plans.length - 3}</span>` : ''}
       ${played[key] ? `<span class="played">✓ ${played[key]}</span>` : ''}</button>`);
   }
@@ -65,6 +65,7 @@ function viewCalendar(p){
     <div class="calgrid">${DAYS.map(([, n]) => `<span class="caldow">${n.slice(0, 3)}</span>`).join('')}${cells.join('')}</div>
     <p class="mute" style="font-size:.8rem;margin:.6rem 0 0">Solid = that date only · dashed = repeats · ✓ = played that day. Tap a day to plan it.</p>
     ${calLegend(p, y, mo, nDays)}
+    ${pjMonth(y, mo)}
     ${calUpcoming(p)}
     ${dayPanel(p, S.calDay)}</div>`;
 }
@@ -82,7 +83,7 @@ function calAddForm(p, key){
 function dayPanel(p, key){
   const d = keyToDate(key), [dk, dn] = DAYS[d.getDay()], plans = plansFor(p, key);
   const playedThatDay = allHistory(p).filter(e => localKey(new Date(e.at)) === key).reverse();
-  return `<div class="daypanel"><h3>${d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</h3>
+  return `<div class="daypanel"><h3>${d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</h3>${pjDay(key)}
     <ul class="list">${plans.map(({ pl, kind, r }) => `<li class="calplan"><span class="t"><b>${esc(pl.name)}</b> <span class="mute">· ${kind === 'repeat' ? esc(repLabel(r)) : kind === 'weekly' ? `every ${dn}` : 'this day only'} · ${pl.items.length} item${pl.items.length === 1 ? '' : 's'}</span></span>
       <button class="btn sm" data-act="playpl" data-id="${pl.id}" aria-label="Play ${esc(pl.name)}">▶</button>
       <button class="btn sm danger" data-act="calrm" data-kind="${kind}" data-id="${pl.id}" data-rid="${r?.id || ''}" aria-label="Remove ${esc(pl.name)}">✕</button>
@@ -141,9 +142,9 @@ function calLegend(p, y, mo, nDays){
 function calUpcoming(p){
   const rows = [], t0 = new Date(); t0.setHours(0, 0, 0, 0);
   for (let i = 0; i < 7; i++){
-    const d = new Date(t0); d.setDate(t0.getDate() + i); const key = localKey(d), plans = plansFor(p, key); if (!plans.length) continue;
+    const d = new Date(t0); d.setDate(t0.getDate() + i); const key = localKey(d), plans = plansFor(p, key), pj = pjUpcoming(i, key); if (!plans.length && !pj) continue;
     rows.push(`<li><span class="upday">${i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })}</span>
-      <span class="t">${plans.map(x => `<span class="upl">${plChip(x.pl, x.kind, 'short')}<span class="upn">${esc(x.pl.name)}</span>${i === 0 ? `<button class="iconbtn upplay" data-act="playpl" data-id="${x.pl.id}" aria-label="Play ${esc(x.pl.name)}">▶</button>` : ''}</span>`).join('')}</span></li>`);
+      <span class="t">${pj}${plans.map(x => `<span class="upl">${plChip(x.pl, x.kind, 'short')}<span class="upn">${esc(x.pl.name)}</span>${i === 0 ? `<button class="iconbtn upplay" data-act="playpl" data-id="${x.pl.id}" aria-label="Play ${esc(x.pl.name)}">▶</button>` : ''}</span>`).join('')}</span></li>`);
   }
   return rows.length ? `<div class="calup"><h3>Upcoming</h3><ul class="list">${rows.join('')}</ul></div>` : '';
 }

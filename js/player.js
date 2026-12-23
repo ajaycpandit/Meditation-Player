@@ -251,7 +251,7 @@ function next(){
   if (S.qRun?.skip && !S.loop){ while (n < S.queue.length && playedToday(S.queue[n])) n++; }   // finished elsewhere since the playlist started
   if (n >= S.queue.length){
     if (S.loop) S.qi = 0;
-    else { endSession(); maybeReflect(); toast('Finished'); renderPlayer(); focusEnd(); qClear(); return; }
+    else { endSession(); maybeReflect(); toast(S.sleep?.mode === 'list' ? 'Finished — sleep timer done. Good night 🌙' : 'Finished'); sleepClear(); renderPlayer(); focusEnd(); qClear(); return; }
   } else S.qi = n;
   playCurrent();
 }
@@ -289,7 +289,7 @@ function showAudioArt(it){
   a.innerHTML = it ? `<div class="note">♪</div><div class="ttl">${esc(it.title)}</div><div class="mute">#${it.num}</div>` : '';
 }
 function stopPlayer(leaving = false){
-  clearUpNext(); S.minimized = false; $('#player')?.classList.remove('pmin');   // leaving: switching profile/folder or signing out — don't ask how it felt
+  clearUpNext(); sleepClear(); S.minimized = false; $('#player')?.classList.remove('pmin');   // leaving: switching profile/folder or signing out — don't ask how it felt
   notePos(); qSave(); S.resumed = null; S.startAt = 0;
   endSession(); if (leaving){ S.run = []; $('#reflect').hidden = true; } else { maybeReflect(); focusEnd(); }
   if (!leaving && S.tab === 'playlists' && !S.editing) render();   // show the "Stopped at" note on its row right away
@@ -479,6 +479,7 @@ const AUTONEXT_OPTS = [['0', 'On — next file starts right away'], ['10', 'On �
 const autoNextMode = () => { const v = store.get(prefKey('autonext')); return AUTONEXT_OPTS.some(o => o[0] === v) ? v : '0'; };
 const autoNextSelect = id => `<select id="${id}" aria-label="Autoplay">${AUTONEXT_OPTS.map(([v, l]) => `<option value="${v}" ${v === autoNextMode() ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
 function afterEnd(){
+  if (S.sleep?.mode === 'file'){ sleepDone('end of the file'); return; }   // sleep timer: stop after this file
   const n = upNextIdx(), mode = autoNextMode();
   if (n < 0 || mode === '0') return next();
   S.upNext = { n, at: mode === 'off' ? 0 : Date.now() + Number(mode) * 1000, t: null };
@@ -509,4 +510,59 @@ onChange(async e => {
     if (v === '0') return next(), true;
     S.upNext.at = v === 'off' ? 0 : Date.now() + Number(v) * 1000; if (S.upNext.at) S.upNext.t = setInterval(() => { if (!S.upNext) return; if (Date.now() >= S.upNext.at){ next(); return; } renderUpNext(); }, 500); renderUpNext(); }
   return true;
+});
+
+/* ---------- Sleep timer: stop after N minutes, at the end of this file, or at the end of the playlist.
+   The sound fades over the last 30 seconds where the phone allows it (iPhones don't let pages change a video's
+   volume, so there it simply pauses). Works for your files, Drive and YouTube. ---------- */
+const SLEEP_OPTS = [[10, '10 minutes'], [20, '20 minutes'], [30, '30 minutes'], [45, '45 minutes'], [60, '1 hour'], [90, '1½ hours'], ['file', 'End of this file'], ['list', 'End of the playlist']];
+function sleepSet(v){
+  sleepClear(false);
+  if (!v) { toast('Sleep timer off'); return; }
+  S.sleep = typeof v === 'number' ? { mode: 'min', end: Date.now() + v * 60e3 } : { mode: v };
+  S.sleep.t = setInterval(sleepTick, 1000); sleepTick();
+  toast(typeof v === 'number' ? `Sleep timer: stops in ${v >= 60 ? (v / 60 + ' h').replace('1.5 h', '1½ h') : v + ' min'}` : v === 'file' ? 'Sleep timer: stops when this file ends' : 'Sleep timer: stops when the playlist ends');
+}
+function sleepClear(restore = true){
+  if (!S.sleep) { sleepPaint(); return; }
+  clearInterval(S.sleep.t); if (restore && S.sleep.faded) sleepVol(1); S.sleep = null; sleepPaint();
+}
+function sleepVol(f){
+  const it = curItem(); f = Math.max(0, Math.min(1, f));
+  try { if (it?.type === 'youtube') ytPlayer?.setVolume?.(Math.round(f * 100)); else $('#vid').volume = f; } catch {}
+}
+function sleepTick(){
+  const z = S.sleep; if (!z) return;
+  if (z.mode === 'list' && !curItem()) return sleepClear();
+  if (z.mode === 'min'){
+    const left = z.end - Date.now();
+    if (left <= 30e3 && left > 0 && !isPaused()){ sleepVol(left / 30e3); z.faded = true; }
+    if (left <= 0) return sleepDone();
+  }
+  sleepPaint();
+}
+function sleepDone(why){
+  if (S.sleep?.mode === 'list' && why === 'end of the file') return;   // (only the 'file' mode stops at a file's end)
+  mediaPause(); const faded = S.sleep?.faded; sleepClear(false); if (faded) setTimeout(() => sleepVol(1), 400);
+  renderPlayer(); toast('Sleep timer — paused. Good night 🌙', 5000);
+}
+function sleepPaint(){
+  const t = $('#sleeptxt'), b = $('#sleepbtn'); if (!t || !b) return;
+  const z = S.sleep;
+  t.textContent = !z ? '' : z.mode === 'file' ? 'file' : z.mode === 'list' ? 'list' : Math.max(1, Math.ceil((z.end - Date.now()) / 60e3)) + 'm';
+  b.classList.toggle('on', !!z); b.setAttribute('aria-label', z ? `Sleep timer on: ${t.textContent}` : 'Sleep timer');
+}
+$('#vid')?.addEventListener('timeupdate', () => { if (S.sleep?.mode === 'min') sleepTick(); });   // keeps counting when the phone slows timers in the background
+onAct({
+  sleepmenu: async () => {
+    let d = $('#sleepdlg'); if (!d){ d = document.createElement('dialog'); d.id = 'sleepdlg'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
+    const z = S.sleep, cur = !z ? null : z.mode === 'min' ? null : z.mode;
+    d.innerHTML = `<h3 style="margin:0 0 .3rem">🌙 Sleep timer</h3>
+      <p class="mute" style="font-size:.85rem;margin:0 0 .7rem">${z ? (z.mode === 'min' ? `Stops in ${Math.max(1, Math.ceil((z.end - Date.now()) / 60e3))} min.` : z.mode === 'file' ? 'Stops when this file ends.' : 'Stops when the playlist ends.') : 'Pause playback after:'}</p>
+      <div class="sleepgrid">${SLEEP_OPTS.map(([v, l]) => `<button class="btn ${cur === v ? 'pri' : ''}" data-act="sleepset" data-v="${v}">${l}</button>`).join('')}</div>
+      <div class="row" style="justify-content:flex-end;gap:.5rem;margin-top:.8rem">${z ? '<button class="btn" data-act="sleepset" data-v="0">Turn off</button>' : ''}<button class="btn" data-act="sleepx">Close</button></div>`;
+    d.showModal();
+  },
+  sleepset: async b => { const v = b.dataset.v; $('#sleepdlg')?.close(); sleepSet(v === '0' ? null : /^\d+$/.test(v) ? Number(v) : v); },
+  sleepx: async () => $('#sleepdlg')?.close(),
 });

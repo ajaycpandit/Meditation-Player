@@ -3,15 +3,15 @@
    tap anywhere, or let it count by itself. Lifetime totals live in player-config (synced); custom
    mantras too. Settings are per profile on this device. A session in progress survives closing the app. */
 const JAP_MANTRAS = [
-  { id: 'shiva', name: 'Om Namah Shivaya', deva: 'ॐ नमः शिवाय', tr: 'Om Namah Shivāya' },
-  { id: 'om', name: 'Om', deva: 'ॐ', tr: 'Om' },
-  { id: 'ganesh', name: 'Om Gam Ganapataye Namah', deva: 'ॐ गं गणपतये नमः', tr: 'Om Gam Gaṇapataye Namaḥ' },
-  { id: 'ram', name: 'Shri Ram Jai Ram', deva: 'श्री राम जय राम जय जय राम', tr: 'Shrī Rām Jay Rām Jay Jay Rām' },
-  { id: 'krishna', name: 'Hare Krishna mahamantra', deva: 'हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे\nहरे राम हरे राम राम राम हरे हरे', tr: 'Hare Kṛṣṇa Hare Kṛṣṇa Kṛṣṇa Kṛṣṇa Hare Hare · Hare Rāma Hare Rāma Rāma Rāma Hare Hare' },
-  { id: 'gayatri', name: 'Gayatri mantra', deva: 'ॐ भूर्भुवः स्वः\nतत्सवितुर्वरेण्यं\nभर्गो देवस्य धीमहि\nधियो यो नः प्रचोदयात्', tr: 'Om Bhūr Bhuvaḥ Svaḥ · Tat Savitur Vareṇyaṃ · Bhargo Devasya Dhīmahi · Dhiyo Yo Naḥ Prachodayāt' },
-  { id: 'vasudev', name: 'Om Namo Bhagavate Vasudevaya', deva: 'ॐ नमो भगवते वासुदेवाय', tr: 'Om Namo Bhagavate Vāsudevāya' },
-  { id: 'swami', name: 'Shri Swami Samarth', deva: 'श्री स्वामी समर्थ', tr: 'Shrī Swāmī Samartha' },
-  { id: 'hoopo', name: 'Ho\'oponopono', deva: 'I\'m sorry · Please forgive me\nThank you · I love you', tr: 'Ho\'oponopono' }
+  { id: 'shiva', name: 'Om Namah Shivaya', deva: 'ॐ नमः शिवाय', tr: 'Om Namah Shivāya', mean: ['I bow to Shiva — the auspicious one, the Self within.', 'मी शिवाला — मंगलमय, अंतरात्म्याला — नमस्कार करतो.'] },
+  { id: 'om', name: 'Om', deva: 'ॐ', tr: 'Om', mean: ['The first sound — the whole of existence in one syllable.', 'आदि नाद — एका अक्षरात संपूर्ण अस्तित्व.'] },
+  { id: 'ganesh', name: 'Om Gam Ganapataye Namah', deva: 'ॐ गं गणपतये नमः', tr: 'Om Gam Gaṇapataye Namaḥ', mean: ['Om, I bow to Ganapati, remover of obstacles (Gam is his seed sound).', 'ॐ, विघ्नहर्त्या गणपतीला नमस्कार (गं हे त्याचे बीज).'] },
+  { id: 'ram', name: 'Shri Ram Jai Ram', deva: 'श्री राम जय राम जय जय राम', tr: 'Shrī Rām Jay Rām Jay Jay Rām', mean: ['Glory to Shri Rama — victory, victory to Rama.', 'श्रीरामाचा जयजयकार — रामाचा विजय असो.'] },
+  { id: 'krishna', name: 'Hare Krishna mahamantra', deva: 'हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे\nहरे राम हरे राम राम राम हरे हरे', tr: 'Hare Kṛṣṇa Hare Kṛṣṇa Kṛṣṇa Kṛṣṇa Hare Hare · Hare Rāma Hare Rāma Rāma Rāma Hare Hare', mean: ['O divine energy (Hare), O Krishna, O Rama — calling the Lord with love.', 'हे हरी (दैवी शक्ती), हे कृष्ण, हे राम — प्रेमाने परमेश्वराचे स्मरण.'] },
+  { id: 'gayatri', name: 'Gayatri mantra', deva: 'ॐ भूर्भुवः स्वः\nतत्सवितुर्वरेण्यं\nभर्गो देवस्य धीमहि\nधियो यो नः प्रचोदयात्', tr: 'Om Bhūr Bhuvaḥ Svaḥ · Tat Savitur Vareṇyaṃ · Bhargo Devasya Dhīmahi · Dhiyo Yo Naḥ Prachodayāt', mean: ['We meditate on the adorable light of the divine Sun (Savitr); may it inspire our understanding.', 'आम्ही सवित्याच्या (सूर्याच्या) वंदनीय तेजाचे ध्यान करतो; ते आमच्या बुद्धीला प्रेरणा देवो.'] },
+  { id: 'vasudev', name: 'Om Namo Bhagavate Vasudevaya', deva: 'ॐ नमो भगवते वासुदेवाय', tr: 'Om Namo Bhagavate Vāsudevāya', mean: ['I bow to Lord Vasudeva (Krishna), who dwells in all beings.', 'सर्व प्राण्यांमध्ये वास करणाऱ्या भगवान वासुदेवाला नमस्कार.'] },
+  { id: 'swami', name: 'Shri Swami Samarth', deva: 'श्री स्वामी समर्थ', tr: 'Shrī Swāmī Samartha', mean: ['Honour to Shri Swami Samarth — the all-capable master of Akkalkot.', 'अक्कलकोटचे सर्वसमर्थ श्री स्वामी समर्थ — त्यांना नमन.'] },
+  { id: 'hoopo', name: 'Ho\'oponopono', deva: 'I\'m sorry · Please forgive me\nThank you · I love you', tr: 'Ho\'oponopono', mean: ['A Hawaiian practice of forgiveness and making peace.', 'क्षमा आणि सलोख्याची हवाईयन साधना.'] }
 ];
 const JAP_BEADS = { rudraksha: 'Rudraksha', sandal: 'Sandalwood', tulsi: 'Tulsi', crystal: 'Crystal (sphatik)' };
 const japOpt = (k, def) => store.get(`fp_jap${k}_${S.profileId}`) ?? def;
@@ -73,11 +73,13 @@ function viewJap(p){
         <label>Music<select id="japbg"><option value="">None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${japOpt('bg', '') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label></div>
       <label class="cb"><input type="checkbox" id="japclick" ${japOpt('click', '1') === '1' ? 'checked' : ''}> Bead click sound</label>
       <label class="medsel" style="margin:.2rem 0 .5rem">🎧 Count along with (for ${esc(m.name)})<select id="japalong"><option value="">Choose a recording…</option>${japAlongSources().map(x => `<option value="${esc(x.v)}" ${japAlongSrc(m.id) === x.v ? 'selected' : ''}>${esc(x.l)}</option>`).join('')}</select></label>
+      <label class="cb"><input type="checkbox" id="japmean" ${japOpt('mean', '1') === '1' ? 'checked' : ''}> Show the meaning while chanting</label>
       <label class="cb"><input type="checkbox" id="japspeak" ${japOpt('speak', '0') === '1' ? 'checked' : ''}> Speak the mantra with each bead (phone's Hindi voice; Slide, Tap and Auto)</label>
       <div class="row" style="gap:.5rem;margin:.2rem 0 .1rem"><button class="btn sm" data-act="japspeaktest">🔊 Test the voice</button><span class="mute" style="font-size:.8rem" id="japvoiceinfo">${'speechSynthesis' in window ? (pickVoice(/^hi/i) ? 'Hindi voice: ' + esc(pickVoice(/^hi/i).name) : 'No Hindi voice found; it will read the English spelling.') : 'This browser can\'t speak.'}</span></div>
       ${japRecUI(m)}
       <form id="japaddform" style="margin-top:.7rem"><p class="mute" style="font-size:.85rem;margin:.2rem 0 .4rem">Add your own mantra</p>
         <input id="japaddname" placeholder="Name, e.g. Om Shanti" aria-label="Mantra name" style="margin-bottom:.4rem"><textarea id="japadddeva" rows="2" placeholder="The words, in Devanagari or English" aria-label="Mantra words" style="width:100%;box-sizing:border-box"></textarea>
+        <input id="japaddmean" placeholder="Meaning (optional)" aria-label="Meaning" style="margin-top:.4rem">
         <button class="btn sm" style="margin-top:.4rem">Add mantra</button></form>
       ${(japData(p).custom || []).length ? `<ul class="list" style="margin-top:.5rem">${japData(p).custom.map(x => `<li><span class="t">${esc(x.name)}</span><button class="iconbtn" data-act="japdel" data-k="${x.id}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join('')}</ul>` : ''}
     </details></div>`;
@@ -96,6 +98,7 @@ function japStart(resume){
   const o = $('#jms'); o.hidden = false; o.dataset.beads = S.jm.beads; document.body.style.overflow = 'hidden'; $('#jms-done').hidden = true; $('.jms-main').hidden = false;
   $('#jms-deva').innerHTML = esc(m.deva).replace(/\n/g, '<br>'); $('#jms-deva').classList.toggle('long', m.deva.length > 30);
   $('#jms-tr').textContent = m.tr !== m.deva && m.tr !== m.name ? m.tr : '';
+  { const mn = japOpt('mean', '1') === '1' && m.mean, el = $('#jms-mean'); if (el){ el.innerHTML = mn ? [mn[0], mn[1]].filter(Boolean).map((t, k) => `<span class="${k ? 'mr' : ''}">${esc(t)}</span>`).join('') : ''; el.hidden = !mn; } }
   $('#jms-ring').toggleAttribute('hidden', S.jm.mode !== 'tap' && S.jm.mode !== 'along'); $('#jms-cv').hidden = S.jm.mode === 'tap' || S.jm.mode === 'along';
   if (S.jm.mode !== 'along') $('#jms-hint').textContent = S.jm.mode === 'slide' ? 'Pull the beads down with your thumb' : S.jm.mode === 'tap' ? 'Tap anywhere to count' : S.jm.mode === 'chant' ? 'Chant along · each repetition moves one bead' : 'Counting by itself · tap ⏸ to pause';
   $('#jms-pause').hidden = !['auto', 'chant', 'along'].includes(S.jm.mode); $('#jms-pause').textContent = '⏸';

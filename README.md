@@ -327,9 +327,38 @@ Everything you can reorder uses the **⠿ grip**: press and drag it up or down (
 
 ## My points (reminders)
 
-**Practice → My points** (or the small card at the top of the Breathe page, or **See all** on the card). Your own list of points in sections, in **English and Marathi** — switch between *Both · English · मराठी*. It starts with your 11:11 list: *Tips for the 11:11 Portal*, *Remember*, *The six inner enemies (षड्रिपू)* and *Stop (बंद)*.
+**Practice → My points** (or the small card at the top of the Breathe page, or **See all** on the card). Your own list of points in sections, in **English and Marathi** — switch between *Both · English · मराठी*. It starts with your 11:11 list: *Things to remember*, *Remember*, *The six inner enemies (षड्रिपू)* and *Stop (बंद)*.
 
-- **When you open the app** (and when you come back after 20+ minutes away) a card shows one point, the next one each time; **★ points come up more often**. Swipe or ‹ › for more, **See all** for the whole list, **Got it** to close. It doesn't pop up while something is playing. Turn it off with the switch at the top of My points.
-- **▶ As cards** steps through every point; tap any point in the list to open it as a card.
-- **✎ Edit**: change any line (English and Marathi each optional), ☆ to star, ⠿ to drag, ✕ to delete, **＋ Add a point**, **＋ Add a section**, rename sections, choose which sections can appear on the opening card. Nothing changes until **Save**; **Cancel** discards. *Start again from my original list* restores the 11:11 list.
+- **When you open the app** (and when you come back after 20+ minutes away) a card shows one point from a **shuffled deck** — every point once per round (★ points twice), reshuffled each round. Swipe or ‹ › for more, **See all** for the whole list, **Got it** to close. It doesn't pop up while something is playing. Turn it off with the switch at the top of My points.
+- **▶ As cards** steps through every point in order, **🔀 Shuffle** in a random order; tap any point in the list to open it as a card.
+- **✎ Edit**: change any line (English and Marathi each optional), ☆ to star, ⠿ to drag, ✕ to delete, **＋ Add a point**, **＋ Add a section**, rename sections, choose which sections can appear on the opening card. Nothing changes until **Save**; **Cancel** discards. **Marathi**: when you change an English heading or point, its Marathi is filled in by the translator on this phone (IndicTrans2 — the journal's translator; nothing is sent anywhere), marked *check* so you can read it over; ↻ translates a line again, and a Marathi line you type yourself is never overwritten. The translator is a one-time download (about 300 MB) — the editor offers it if it isn't on the phone yet. *Start again from my original list* restores the 11:11 list.
 - Each profile has its own list (every existing profile starts with the 11:11 list). It's saved with the profile in your Drive, so it's the same on every device.
+
+
+## Sleep timer
+
+The 🌙 button in the player's tools: stop after **10 / 20 / 30 / 45 min, 1 h, 1½ h**, at the **end of this file**, or at the **end of the playlist**. The button shows what's left (e.g. *18m*). With minutes, the sound fades over the last 30 seconds where the phone allows it (iPhones don't let pages change a video's volume, so there it simply pauses). Stopping playback clears the timer. Works for your files, Drive and YouTube.
+
+## Silent sitting
+
+Practice → **Meditations → 🪷 Silent sitting**: a meditation timer with no guidance. Choose **5–60 min** and an **interval bell** (none, or every 1 / 2 / 5 / 10 / 15 minutes — exactly on time, with any leftover in the last stretch). A bowl starts it, the interval bells ring softly, and three bowls end it. Bowl sound and background are under *Bowl and background*. Uses the same full-screen view as the guided meditations (pause / end), keeps the screen on, and counts in History and your breathing streak.
+
+
+## Mantra words
+
+- **Jap Mala** now shows each built-in mantra's **meaning** (English and Marathi) under the Devanagari and English letters. Turn it off with *Show the meaning while chanting* in Jap settings. Your own mantras can have a meaning too (the new field when adding one).
+- **📜 Words** in the player's tools: a panel under the video (also in calm view) with the words of whatever is playing. **✎ Add the words** — type or paste anything (Devanagari, English letters, meaning), or *Fill from a mantra*. **A− / A+** change the size. Words are saved per file (by its link) for everyone using this library, on every device; each file shows its own.
+
+
+## Goals and the month view (History)
+
+The top of **History** now has:
+- **This week**: a **weekly goal** (*practise on N days a week*, per profile, synced) with a progress ring, the days of this week ticked (Sunday to Saturday, like the Calendar), minutes this week, and **one streak across every practice** — listening, meditation, breathing, yoga, jap and affirmations — with your best streak. If you haven't practised yet today, it reminds you to keep the streak.
+- **Month**: a calendar of the month (‹ › to go back), each day shaded by how long you practised (under 10 min, 10–30, 30–60, an hour or more) with a colour dot for each kind of practice, totals per kind, and the month's days and time. Tap a day to jump to it in the list below.
+
+
+## Hindu calendar days (Calendar)
+
+The Calendar shows Hindu calendar days: a small icon on each day (festival names in gold), the full names in the day panel and in **Upcoming**, and a **🪔 Hindu calendar · month** list under the calendar. **Choose what to show**: Ekadashi (with each one's name), Purnima & Amavasya, Sankashti & Vinayaki Chaturthi, Pradosh & Shivratri, Festivals (Gudi Padwa, Ram Navami, Hanuman Jayanti, Akshaya Tritiya, Vat Purnima, Guru Purnima, Nag Panchami, Narali Purnima, Janmashtami/Gopalkala, Ganesh Chaturthi, Anant Chaturdashi, Ghatasthapana, Dasara, Kojagiri, the Diwali days, Tulsi Vivah, Tripuri Purnima, Datta Jayanti, Makar Sankranti, Vasant Panchami, Mahashivratri, Holi/Dhulivandan, Rang Panchami), Shri Swami Samarth days (Prakat Din, Punyatithi) and Sankranti; names in English, मराठी or both; and the place the dates are calculated for (**Mumbai — like Kalnirnay**, Pune, Delhi, US East/Central/West, London). Per profile.
+
+**How**: Kalnirnay doesn't publish its dates for apps, so the app calculates them on the phone — sun and moon positions (accurate to a few minutes for tithi times), Lahiri ayanamsa, the Marathi amānta months (adhik months included, no festivals in them), and the traditional time for each day: sunrise for most, midday for Ganesh Chaturthi and Ram Navami, afternoon for Dasara and Bhau Beej, evening for Diwali, Holi and Pradosh, midnight for Janmashtami, Kojagiri and Shivratri, moonrise for Sankashti. No internet, nothing sent anywhere; each year is calculated once and kept on the phone. Checked against 32 known Mumbai dates for 2025–26: 30 match; the other two (Lakshmi Pujan 2025, Holi 2026) are years when almanacs themselves disagreed. When a tithi is borderline, a day can differ from Kalnirnay, which follows its own conventions.
