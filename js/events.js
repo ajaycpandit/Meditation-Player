@@ -363,9 +363,11 @@ document.addEventListener('input', e => {
       }, 600);
     }
   }
-  else if (e.target.dataset?.afft || e.target.dataset?.afff){
+  else if (e.target.dataset?.afft || e.target.dataset?.afff || e.target.dataset?.affmr){
     const a = S.aff, t = e.target; if (!a) return;
-    if (t.dataset.afft){ const it = a.items.find(x => x.id === t.dataset.afft); if (it) it.text = t.value; } else a.fields[t.dataset.afff] = t.value;
+    if (t.dataset.afft){ const it = a.items.find(x => x.id === t.dataset.afft); if (it) it.text = t.value; }
+    else if (t.dataset.affmr){ const it = a.items.find(x => x.id === t.dataset.affmr); if (it) it.mr = t.value; }
+    else a.fields[t.dataset.afff] = t.value;
     clearTimeout(S.affT); S.affT = setTimeout(async () => { try { await affSave(a); } catch (err){ toast('Not saved: ' + err.message); } if (t.dataset.afff) fillAff(); }, 700);
   }
   else if (e.target.id === 'jq'){ S.jq = e.target.value; fillJList(); }

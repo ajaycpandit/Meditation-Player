@@ -119,11 +119,17 @@ const hlLight = () => { const th = curTheme(); return th === 'ivory' || th === '
 function hlColour(h){ return h.k === 'soft' ? 'var(--gold)' : hlLight() ? h.l : h.d; }
 function applyHl(){
   const r = document.documentElement.style, h = HLS.find(x => x.k === curHl()), props = ['--sel-bg', '--sel-ink', '--sel-bd', '--sel-ring', '--sel-glow'];
-  if (h.k === 'bright'){ props.forEach(x => r.removeProperty(x)); return; }
+  if (h.k === 'bright'){ props.forEach(x => r.removeProperty(x)); ['--act-bg', '--act-ink'].forEach(x => r.removeProperty(x)); delete document.documentElement.dataset.hlx; return; }
+  document.documentElement.dataset.hlx = h.k;   // turns on the button and link rules in app.css
   const c = hlColour(h), mix = (n) => CSS.supports?.('color', 'color-mix(in srgb, red 50%, transparent)') ? `color-mix(in srgb, ${c} ${n}%, transparent)` : h.k === 'soft' ? 'var(--gold-soft)' : c + Math.round(n * 2.55).toString(16).padStart(2, '0');
   const bd = mix(hlLight() ? 45 : 55);
   r.setProperty('--sel-bg', mix(hlLight() ? 13 : 17)); r.setProperty('--sel-ink', c); r.setProperty('--sel-bd', bd);
   r.setProperty('--sel-ring', `inset 0 0 0 1px ${bd}`); r.setProperty('--sel-glow', `inset 0 0 0 1px ${bd}`);
+  // main buttons (▶ Start, Save…): a solid button in the chosen colour, a little quieter than the original gold
+  const cm = CSS.supports?.('color', 'color-mix(in srgb, red 50%, transparent)'), m = (x, n, w) => cm ? `color-mix(in srgb, ${x} ${n}%, ${w})` : x;
+  if (hlLight()){ r.setProperty('--act-bg', `linear-gradient(135deg, ${c}, ${m(c, 80, 'black')})`); r.setProperty('--act-ink', '#fff'); }
+  else if (h.k === 'soft'){ r.setProperty('--act-bg', `linear-gradient(135deg, ${m(c, 86, 'var(--bg)')}, ${m(c, 70, 'var(--bg)')})`); r.setProperty('--act-ink', 'var(--acc-ink)'); }
+  else { r.setProperty('--act-bg', `linear-gradient(135deg, ${m(c, 90, 'white')}, ${m(c, 80, 'var(--bg)')})`); r.setProperty('--act-ink', '#14162b'); }
 }
 function setHl(k){ if (S.profileId) store.set(hlKey(), k); store.set('fp_hl_last', k); applyHl(); }
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => applyTheme()); } catch {}
@@ -159,7 +165,8 @@ function viewSettings(p){
     <div class="seglbl">Colours</div>
     <div class="themes" role="group" aria-label="Colour scheme">${THEMES.map(t => `<button data-act="theme" data-k="${t.k}" aria-pressed="${curTheme() === t.k}"><span class="sw" style="background:${t.bg};color:${t.ink}"><b>Aa</b><i style="background:${t.acc}"></i></span>${t.name}</button>`).join('')}</div>
     <div class="seglbl">Selected highlight</div>
-    <p class="mute" style="font-size:.82rem;margin:0 0 .35rem">How the tab, chip or option you've picked is marked.</p>
+    <p class="mute" style="font-size:.82rem;margin:0 0 .35rem">Colours the tab or option you've picked, the main buttons and links. Bright accent keeps the original look.</p>
+    <p class="row" style="gap:.5rem;margin:0 0 .5rem" aria-hidden="true"><button class="btn sm pri" tabindex="-1">▶ Start</button><button class="linkbtn" tabindex="-1">A link</button></p>
     <div class="hlpick" role="group" aria-label="Selected highlight">${HLS.map(h => `<button data-act="sethl" data-k="${h.k}" aria-pressed="${curHl() === h.k}"><span class="hlsw" style="${h.k === 'bright' ? 'background:var(--pri-bg)' : h.k === 'soft' ? 'background:var(--gold-soft);box-shadow:inset 0 0 0 1.5px var(--gold)' : `background:${hlColour(h)}`}" aria-hidden="true"></span>${h.name}</button>`).join('')}</div>
   </div>
   ${viewFocus()}

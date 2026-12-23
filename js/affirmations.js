@@ -3,6 +3,7 @@
    as if it's already done, and loving the action that gets you there. Kept inside the journal record
    (key "_aff"), so a passphrase-protected journal encrypts and syncs them too. */
 const AFF_AREAS = [
+  { k: 'mine', name: 'My affirmations', icon: '🙏', c1: '#6a4fc2', c2: '#c3b1f7' },
   { k: 'health', name: 'Health', icon: '🌿', c1: '#2f8f6b', c2: '#7fd1a6' },
   { k: 'rel', name: 'Relationships', icon: '💗', c1: '#b8436a', c2: '#f2a0b8' },
   { k: 'career', name: 'Work & purpose', icon: '✨', c1: '#b27a12', c2: '#f3cf6b' },
@@ -36,6 +37,42 @@ const AFF_STARTER = [
   ['money', 'act', 'I love creating value. Money follows the value I give.'],
   ['money', 'act', 'I manage money calmly and wisely, and I enjoy watching it grow.']
 ];
+/* Ajay's set, from a BK Shivani video (his own transcription, grammar tidied), English and Marathi.
+   Added per profile with one tap (affaddbks), into the "My affirmations" area. Marathi is worded so it
+   suits anyone (mostly "… आहे" forms), since every profile can add the set. */
+const AFF_BKS = [
+  ['I am a powerful soul.', 'मी एक शक्तिशाली आत्मा आहे.'],
+  ['I am always calm and stable, no matter what.', 'काहीही झाले तरी मी नेहमी शांत आणि स्थिर आहे.'],
+  ['I am always happy, healthy and energetic.', 'मी नेहमी आनंदी, निरोगी आणि उत्साही आहे.'],
+  ['I am fearless.', 'मी निर्भय आहे.'],
+  ['I am confident.', 'मी आत्मविश्वासपूर्ण आहे.'],
+  ['I always make quick and accurate decisions.', 'माझे निर्णय नेहमी जलद आणि अचूक असतात.'],
+  ['I say no respectfully and with dignity.', 'आदराने आणि सन्मानाने \'नाही\' म्हणणे मला सहज जमते.'],
+  ['I am always early, at work and wherever I go.', 'कामावर आणि जिथे जाईन तिथे, मी नेहमी वेळेआधी पोहोचणारी व्यक्ती आहे.'],
+  ['I am successful in every area of my life.', 'माझ्या आयुष्याच्या प्रत्येक क्षेत्रात मी यशस्वी आहे.'],
+  ['My mind and body are always perfect and healthy.', 'माझे मन आणि शरीर नेहमी परिपूर्ण आणि निरोगी आहे.'],
+  ['I accept people, and people accept me.', 'मी आणि लोक एकमेकांना मनापासून स्वीकारतो.'],
+  ['My family is always united.', 'माझे कुटुंब नेहमी एकसंध आहे.'],
+  ['I have plenty of time, energy, money, focus, clarity and guidance.', 'माझ्याकडे भरपूर वेळ, ऊर्जा, पैसा, एकाग्रता, स्पष्टता आणि मार्गदर्शन आहे.'],
+  ["I am my family's first conscious multi-millionaire.", 'मी माझ्या कुटुंबातील पहिली जाणीवपूर्वक कोट्यधीश झालेली व्यक्ती आहे.'],
+  ['The past is past; it is over and finished.', 'भूतकाळ हा भूतकाळ आहे; तो संपला, पूर्ण झाला.'],
+  ['From now on, only the best of the best happens for me and my family.', 'आतापासून माझ्यासाठी आणि माझ्या कुटुंबासाठी फक्त सर्वोत्तमातील सर्वोत्तमच घडते.'],
+  ['I am successful in my career.', 'मी माझ्या करिअरमध्ये यशस्वी आहे.'],
+  ['Success is certain for me.', 'माझे यश निश्चित आहे.'],
+  ['I prosper wherever I turn.', 'मी जिकडे वळेन तिकडे माझी भरभराट होते.'],
+  ['I am the most fortunate person in the whole world.', 'मी या संपूर्ण जगातील सर्वात भाग्यवान व्यक्ती आहे.'],
+  ['The whole universe is my well-wisher.', 'संपूर्ण विश्व माझे हितचिंतक आहे.'],
+  ['Everything always works out for me.', 'माझ्यासाठी सगळे नेहमी चांगलेच घडते.'],
+  ['Day by day, in every way, I am becoming better and better.', 'दिवसेंदिवस, प्रत्येक बाबतीत, मी अधिकाधिक चांगली व्यक्ती बनत आहे.'],
+  ['The rest of my life is the best of my life.', 'माझे उरलेले आयुष्य हा माझ्या आयुष्यातील सर्वोत्तम काळ आहे.'],
+  ["God's peace and power surround me and my family like a circle of light.", 'परमात्म्याची शांती आणि शक्ती प्रकाशाच्या वर्तुळासारखी माझ्याभोवती आणि माझ्या कुटुंबाभोवती आहे.']
+];
+const affHasBks = a => a.items.some(x => x.set === 'bks');
+function affAddBks(a){ AFF_BKS.forEach(([text, mr], i) => { if (!a.items.some(x => x.id === 'b' + i)) a.items.push({ id: 'b' + i, area: 'mine', kind: 'done', text, mr, on: true, fav: false, set: 'bks' }); }); }
+/* language: en, mr (Marathi where there is one), or both (English with Marathi underneath) */
+const affLang = () => { const l = affOpt('lang', 'en'); return ['en', 'mr', 'both'].includes(l) ? l : 'en'; };
+const affMain = (it, f) => affLang() === 'mr' && it.mr?.trim() ? it.mr.trim() : affFill(it, f);
+const affSub = it => affLang() === 'both' && it.mr?.trim() ? it.mr.trim() : '';
 const affSeed = () => ({ items: AFF_STARTER.map(([area, kind, text], i) => ({ id: 's' + i, area, kind, text, on: true, fav: false })), fields: {}, at: 0 });
 async function affLoad(){ const d = await jLoad(), a = d.days._aff; return a && !a.del && a.items ? a : affSeed(); }
 async function affSave(a){ await jLoad(); a.at = Date.now(); S.jData.days._aff = a; await jSave(); S.aff = a; }
@@ -59,7 +96,9 @@ async function fillAff(){
   box.innerHTML = `<div class="card affhero" ${ar ? `style="--a1:${ar.c1};--a2:${ar.c2}"` : ''}>
     <div class="affglow" aria-hidden="true"></div>
     <div class="row" style="justify-content:space-between;align-items:center;position:relative"><h2 style="margin:0">✨ Affirmations</h2><span class="mute" style="font-size:.85rem">${st ? `🔥 ${st}-day streak` : ''}${days.has(today) ? ' · today ✓' : ''}</span></div>
-    ${spot ? `<figure class="affspot"><figcaption>${ar.icon} ${ar.name} · today's affirmation</figcaption><blockquote>${esc(affFill(spot, a.fields))}</blockquote></figure>` : `<p class="mute" style="position:relative">Turn on a few affirmations and fill in your details to begin.</p>`}
+    ${spot ? `<figure class="affspot"><figcaption>${ar.icon} ${ar.name} · today's affirmation</figcaption><blockquote>${esc(affMain(spot, a.fields))}${affSub(spot) ? `<small class="affmr">${esc(affSub(spot))}</small>` : ''}</blockquote></figure>` : `<p class="mute" style="position:relative">Turn on a few affirmations and fill in your details to begin.</p>`}
+    ${!affHasBks(a) && affOpt('bksno', '0') !== '1' ? `<div class="affoffer"><p>🙏 Add the 25 affirmations from BK Shivani's video, in English and Marathi?</p><div class="row"><button class="btn sm pri" data-act="affaddbks">Add them</button><button class="btn sm" data-act="affbksno">Not now</button></div></div>` : ''}
+    ${a.items.some(x => x.mr?.trim()) ? `<div class="seg afflang" role="group" aria-label="Language">${[['en', 'English'], ['mr', 'मराठी'], ['both', 'Both']].map(([k, l]) => `<button data-act="afflang" data-k="${k}" aria-pressed="${affLang() === k}">${l}</button>`).join('')}</div>` : ''}
     <div class="weekdots" aria-label="Last 7 days" style="position:relative">${wk.map(d => `<span><i class="${days.has(localKey(d)) ? 'on' : ''} ${localKey(d) === today ? 'today' : ''}">${days.has(localKey(d)) ? '✓' : ''}</i>${DAYS[d.getDay()][1].slice(0, 2)}</span>`).join('')}</div>
     <div class="row affgo">
       <button class="btn pri" data-act="affstart" data-k="quick" ${r.length ? '' : 'disabled'}>▶ Quick · one per area</button>
@@ -72,7 +111,7 @@ async function fillAff(){
   if (focus && $('#' + focus)){ const el = $('#' + focus); el.focus(); try { el.setSelectionRange(...sel); } catch {} }
 }
 function affEditor(a){
-  const area = S.affArea || 'health';
+  const area = S.affArea || (a.items.some(x => x.area === 'mine') ? 'mine' : 'health');
   const items = a.items.filter(x => x.area === area);
   const bg = affOpt('bg', 'in:auto');
   return `<div class="affedit">
@@ -85,7 +124,9 @@ function affEditor(a){
       return `<li class="${it.on ? '' : 'off'}"><div class="affrowtop"><select data-affkind="${it.id}" aria-label="Kind">${Object.entries(AFF_KINDS).map(([k, l]) => `<option value="${k}" ${it.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <span class="row" style="gap:.2rem"><button class="iconbtn" data-act="afffav" data-id="${it.id}" aria-pressed="${!!it.fav}" aria-label="Favourite">${it.fav ? '♥' : '♡'}</button><label class="affon"><input type="checkbox" data-affon="${it.id}" ${it.on ? 'checked' : ''}> On</label><button class="iconbtn" data-act="affdel" data-id="${it.id}" aria-label="Delete">✕</button></span></div>
         <textarea id="aff-t-${it.id}" data-afft="${it.id}" rows="2" aria-label="Affirmation">${esc(it.text)}</textarea>
+        ${it.mr != null || it.area === 'mine' ? `<textarea id="aff-m-${it.id}" data-affmr="${it.id}" rows="2" lang="mr" aria-label="Affirmation in Marathi" placeholder="मराठी (optional)">${esc(it.mr || '')}</textarea>` : ''}
         ${miss.length ? `<p class="affmiss">Fill in ${miss.map(k => AFF_FIELDS.find(f => f[0] === k)?.[1] || k).join(', ')} under <b>Your details</b> to include this one.</p>` : ''}</li>`; }).join('')}</ul>
+    ${area === 'mine' && !affHasBks(a) ? `<p><button class="btn sm" data-act="affaddbks">🙏 Add the 25 from BK Shivani's video</button></p>` : ''}
     <form class="row" id="affaddform"><select id="affaddkind" aria-label="Kind">${Object.entries(AFF_KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><input id="affaddtext" placeholder="Write your own…" aria-label="New affirmation" style="flex:1;min-width:12rem"><button class="btn sm">Add</button></form>
     <details class="afftips"><summary>How to write a strong affirmation</summary><ul class="steps">
       <li><b>Start with thanks</b> for what you already have. Gratitude is the warm-up.</li>
@@ -128,9 +169,9 @@ function affNext(dir = 1){
   const show = () => {
     $('#afs-intro').hidden = true; $('.afs-card').hidden = false;
     $('#afs-area').textContent = `${ar.icon} ${ar.name}`;
-    $('#afs-kind').textContent = AFF_KINDS[it.kind];
-    const text = affFill(it, S.aff.fields);
-    $('#afs-text').innerHTML = text.split(/\s+/).map((w, j) => `<span style="animation-delay:${(0.15 + j * 0.11).toFixed(2)}s">${esc(w)}</span>`).join(' ');
+    $('#afs-kind').textContent = it.area === 'mine' ? '' : AFF_KINDS[it.kind];
+    const text = affMain(it, S.aff.fields), sub = affSub(it);
+    $('#afs-text').innerHTML = text.split(/\s+/).map((w, j) => `<span style="animation-delay:${(0.15 + j * 0.11).toFixed(2)}s">${esc(w)}</span>`).join(' ') + (sub ? `<small class="afs-mr">${esc(sub)}</small>` : '');
     $('#afs-text').setAttribute('aria-label', text);
     $('#afs-fav').textContent = it.fav ? '♥' : '♡'; $('#afs-fav').setAttribute('aria-pressed', !!it.fav);
     affReps();
@@ -155,7 +196,8 @@ function affSaid(){
   chime([432, 486, 528][Math.min(2, f.rep - 1)], 2.2, 0.13);
   if (f.rep >= f.reps){ clearTimeout(S.afT); S.afT = setTimeout(() => { if (S.af === f && f.rep >= f.reps) affNext(1); }, f.auto ? 1800 : 1400); }
 }
-function affSay(t){ if (!('speechSynthesis' in window)) return; try { const u = new SpeechSynthesisUtterance(t); u.rate = 0.9; u.pitch = 1; const v = speechSynthesis.getVoices().find(v => /en-(IN|GB)/.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/.test(v.lang)); if (v) u.voice = v; speakNow(u); } catch {} }
+function affSay(t){ if (!('speechSynthesis' in window)) return; try { const u = new SpeechSynthesisUtterance(t), mr = /[\u0900-\u097F]/.test(t); u.rate = mr ? 0.85 : 0.9; u.pitch = 1;
+  const v = mr ? brVoiceFor('mr') : speechSynthesis.getVoices().find(v => /en-(IN|GB)/.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/.test(v.lang)); if (v){ u.voice = v; u.lang = v.lang; } else if (mr) u.lang = 'mr-IN'; speakNow(u); } catch {} }
 function affEnd(completed){
   const f = S.af; if (!f) return; focusEnd(); clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {}
   const secs = Math.round((Date.now() - f.start) / 1000), n = completed ? f.list.length : f.seen;
@@ -184,6 +226,9 @@ onAct({
   affedit: async (b, { e, a, n, i, p }) => { S.affEdit = !S.affEdit; fillAff(); },
   affarea: async (b, { e, a, n, i, p }) => { S.affArea = b.dataset.k; fillAff(); },
   affstart: async (b, { e, a, n, i, p }) => { affStart(b.dataset.k); },
+  affaddbks: async () => { const a = S.aff; if (!a) return; affAddBks(a); S.affArea = 'mine'; try { await affSave(a); toast('Added 25 affirmations to My affirmations'); } catch (err){ toast('Not saved: ' + err.message); } fillAff(); },
+  affbksno: async () => { affSetOpt('bksno', '1'); fillAff(); },
+  afflang: async b => { affSetOpt('lang', b.dataset.k); fillAff(); },
   afffav: (...x) => ACTS['affreset'](...x),
   affdel: (...x) => ACTS['affreset'](...x),
   affreset: async (b, { e, a, n, i, p }) => { { const a = S.aff; if (!a) return;

@@ -1367,3 +1367,17 @@ nav.tabs button.on,.fchip.on,.selbtn.on{background:var(--sel-bg);color:var(--sel
 .brcard .caution{margin:.5rem 0 0}
 .brcard.open{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
 .brset summary{cursor:pointer;color:var(--mute);font-size:.9rem;padding:.3rem 0}
+/* affirmations: BK Shivani set offer, language switch, Marathi line */
+.affoffer{position:relative;margin:.6rem 0;padding:.7rem .8rem;border-radius:14px;border:1px dashed color-mix(in srgb,var(--gold) 50%,transparent);background:var(--gold-soft)}
+.affoffer p{margin:0 0 .45rem}
+.afflang{position:relative;margin:.5rem 0 .2rem}
+.affspot .affmr{display:block;margin-top:.35rem;font-size:.82em;opacity:.85;font-style:normal}
+.afs-text .afs-mr{display:block;margin-top:.8rem;font-size:.62em;opacity:.85;animation:none}
+.affitems textarea[lang=mr]{margin-top:.35rem}
+.afs-kind:empty{display:none}
+/* when a highlight other than Bright accent is chosen, main buttons and links follow it too */
+:root[data-hlx] button.pri,:root[data-hlx] .playbtn,:root[data-hlx] nav.tabs button.fab,:root[data-hlx] #immctl #immpp,:root[data-hlx] .jnext .jdot{background:var(--act-bg);color:var(--act-ink)}
+:root[data-hlx] button.pri:disabled{opacity:.5}
+:root[data-hlx] a,:root[data-hlx] .linkbtn,:root[data-hlx] .netcredits a{color:var(--sel-ink)}
+:root[data-hlx] .pxq{border-color:var(--sel-bd);color:var(--sel-ink);background:var(--sel-bg)}
+:root[data-hlx] .affoffer{border-color:var(--sel-bd);background:var(--sel-bg)}
