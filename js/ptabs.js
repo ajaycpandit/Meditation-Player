@@ -3,7 +3,7 @@
    Meditate, Yoga, Breathe, Sounds). Today shows each practice's status with a quick start; the others show just
    that practice. Swipe left or right to move between tabs. The last tab used is remembered per profile. */
 const PX_TABS = [
-  ['today', 'Today', '☀'], ['pts', 'Jeevan Sutra', '🪷'], ['aff', 'Affirmations', '✨'], ['jap', 'Jap Mala', '📿'],
+  ['today', 'Today', '☀'], ['pts', 'Jeevan Sutra', '🪷'], ['gita', 'Gita', '📖'], ['aff', 'Affirmations', '✨'], ['jap', 'Jap Mala', '📿'],
   ['med', 'Meditate', '🕉'], ['yoga', 'Yoga', '🧘'], ['br', 'Breathe', '🌬'], ['snd', 'Sounds', '🎶']
 ];
 const pxIs = k => PX_TABS.some(x => x[0] === k);
@@ -54,6 +54,7 @@ function pxToday(p){
     <p class="mute pxgreet">${greet()}, ${esc(p.name)}${sk ? ` · ${sk}-day streak` : ''}<span class="pxkey"> · <i class="pxdot" aria-hidden="true"></i> waiting today</span></p>
     <ul class="list pxlist">
       ${row('pts', sutra, '▶ Cards', 'ptcards')}
+      ${row('gita', (() => { if (!S.gita){ gtLoad(); return 'Bhagavad Gita · your cards and all 18 chapters'; } const v = gtToday(); return v ? `Today · ${v[0]}.${v[1]}: ${esc(v[4])}` : 'Bhagavad Gita'; })(), '▶ Cards', 'gtcards')}
       ${row('aff', st.aff ? 'Done today ✓' : 'Quick · one per area, about 2 min', st.aff ? 'Again' : '▶ Today', 'affstartq')}
       ${row('jap', `${esc(japMantra(p).name)} · ${st.jt.toLocaleString()} of ${st.jg.toLocaleString()} today`, japCur() ? '▶ Continue' : '▶ Start', 'japgo')}
       ${row('med', `${mdays.has(t) ? 'Done today ✓ · ' : ''}${esc(MEDS[mkey].name)} · ${medOpt('len_' + mkey, MEDS[mkey].def)} min`, '▶ Begin', 'medstart', `data-k="${mkey}"`)}

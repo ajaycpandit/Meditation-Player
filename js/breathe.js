@@ -256,6 +256,7 @@ function brPart(p, part){
   if (part === 'jap') return viewJap(p);
   if (part === 'yoga') return viewYoga(p);
   if (part === 'pts') return viewPoints(p);
+  if (part === 'gita') return viewGita(p);
   if (part === 'med') return viewMeds(p);
   if (part === 'snd') return viewMusic(p);
   const days = brDays(p), st = brStreak(p), today = localKey(new Date());

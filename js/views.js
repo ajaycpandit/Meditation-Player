@@ -153,7 +153,7 @@ function viewFor(p, k){
   }
   return '';
 }
-const DRILL_KEYS = { explore: ['play', 'playlists', 'breathe:pts', 'breathe:aff', 'breathe:jap', 'breathe:med', 'breathe:yoga', 'breathe:br', 'breathe:snd', 'journal'], phome: ['play', 'breathe:pts', 'breathe:aff', 'breathe:jap', 'breathe:yoga', 'breathe:br', 'journal'] };
+const DRILL_KEYS = { explore: ['play', 'playlists', 'breathe:pts', 'breathe:gita', 'breathe:aff', 'breathe:jap', 'breathe:med', 'breathe:yoga', 'breathe:br', 'breathe:snd', 'journal'], phome: ['play', 'breathe:pts', 'breathe:aff', 'breathe:jap', 'breathe:yoga', 'breathe:br', 'journal'] };
 const greet = () => { const h = new Date().getHours(); return h < 4 ? 'Good evening' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 const lastBreath = p => { const e = [...profileHistory(p)].reverse().find(x => String(x.ref).startsWith('breath:')); const k = e && e.ref.slice(7); return BREATHS[k] ? k : 'anulom'; };
 function todayStatus(p){
@@ -180,7 +180,7 @@ function viewDay(p, rhythm){
     <div class="card"><h2>${rhythm ? 'Suggested now' : 'Your day'}</h2><ul class="list tlist">${order.map(k => rows[k]).join('')}</ul></div>
     ${rhythm && done.length ? `<div class="card"><h2>Done today</h2><p style="margin:0">${done.join(' · ')}</p></div>` : ''}`;
 }
-const NTILE = { 'breathe:pts': ['🪷', 'Jeevan Sutra', 'Principles to live by'], 'breathe:yoga': ['🧘', 'Yoga', 'Guided sessions'], play: ['🎧', 'Catalog', 'Play by number'], 'breathe:med': ['🕉', 'Meditate', 'Silent sitting, Ānāpānasati, Chakra'], 'breathe:snd': ['🎶', 'Sounds', 'Drones, Indian music, rain'], playlists: ['🎵', 'Playlists', 'Your playlists & calendar'], 'breathe:aff': ['✨', 'Affirmations', ''], 'breathe:jap': ['📿', 'Jap Mala', ''], 'breathe:br': ['🌬', 'Breathe', ''], journal: ['📖', 'Journal', 'Today\'s page'] };
+const NTILE = { 'breathe:pts': ['🪷', 'Jeevan Sutra', 'Principles to live by'], 'breathe:yoga': ['🧘', 'Yoga', 'Guided sessions'], play: ['🎧', 'Catalog', 'Play by number'], 'breathe:gita': ['📖', 'Gita', 'Cards and all 18 chapters'], 'breathe:med': ['🕉', 'Meditate', 'Silent sitting, Ānāpānasati, Chakra'], 'breathe:snd': ['🎶', 'Sounds', 'Drones, Indian music, rain'], playlists: ['🎵', 'Playlists', 'Your playlists & calendar'], 'breathe:aff': ['✨', 'Affirmations', ''], 'breathe:jap': ['📿', 'Jap Mala', ''], 'breathe:br': ['🌬', 'Breathe', ''], journal: ['📖', 'Journal', 'Today\'s page'] };
 function viewTiles(p, title, keys){
   const st = todayStatus(p), sub = { 'breathe:aff': st.aff ? 'Done today ✓' : 'Today\'s affirmations', 'breathe:jap': `${st.jt} of ${st.jg}`, 'breathe:br': brStreak(p) ? `${brStreak(p)}-day streak` : 'Daily breathing', play: st.plans[0] ? 'Today: ' + st.plans[0].pl.name : NTILE.play[2] };
   return `<h2 class="serif thead">${title}</h2><div class="ntiles">${keys.map(k => `<button class="ntile" data-act="ndrill" data-k="${k}"><span class="ic" aria-hidden="true">${NTILE[k][0]}</span><b>${NTILE[k][1]}</b><span class="mute">${esc(sub[k] ?? NTILE[k][2])}</span></button>`).join('')}</div>`;

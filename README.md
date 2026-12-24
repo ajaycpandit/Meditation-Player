@@ -223,6 +223,7 @@ The app used to be one 620 KB `index.html`. It is now split by feature so each p
 | `js/yoga.js` | Yoga: pose drawings, Surya Namaskar, sessions, the guided screen, your own sequences |
 | `js/jap.js` | Jap Mala: all five counting ways, lifetime totals |
 | `js/music.js` | Background music, Indian music made by the app, online sounds |
+| `js/gita.js` | Bhagavad Gita tab: flashcards, chapter reader (Sanskrit, transliteration, English, Marathi), bookmarks, verse of the day, read aloud. Text in `gita/gita.json`, fetched when first opened and kept offline |
 | `js/ptabs.js` | The Practice page: tabs (Today, Jeevan Sutra, Affirmations, Jap Mala, Meditate, Yoga, Breathe, Sounds), Today's status and quick starts, swipe between tabs |
 | `js/device.js` | Do Not Disturb and Focus reminders, lock-screen artwork, long-press menu |
 | `js/journal-store.js` | Journal **security**: encryption, on-device storage, Face ID lock, private Google sync, copies |
