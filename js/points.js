@@ -124,9 +124,21 @@ function ptMaybeShow(){
   const p = curProfile(), d = ptData(p);
   if (window.PT_NO_CARD || !p || !d || d.card === false || S.calm || $('#ptcard')?.open || document.querySelector('dialog[open]')) return;
   if (S.pendingPlay || (curItem() && !$('#vid').paused)) return;   // don't interrupt something already playing
-  const x = ptDeck(d); if (!x) return;
-  const i = x.st.i; x.st.i++; store.set(prefKey('ptdeck'), JSON.stringify(x.st)); S.ptShownAt = Date.now();
-  ptShow(i, false, x.deck); S.ptOpening = true;
+  // what the opening card shows (Practice → Jeevan Sutra or Gita): a sutra, a Gita verse, or both taking turns
+  const src = ptOpenSrc(d); let gita = src === 'gita';
+  if (src === 'both'){ gita = store.get(prefKey('opennext')) === 'gita'; store.set(prefKey('opennext'), gita ? 'sutra' : 'gita'); }
+  const sutra = () => { const x = ptDeck(d); if (!x) return;
+    const i = x.st.i; x.st.i++; store.set(prefKey('ptdeck'), JSON.stringify(x.st)); S.ptShownAt = Date.now();
+    ptShow(i, false, x.deck); S.ptOpening = true; };
+  if (gita){ S.ptShownAt = Date.now(); gtOpenCard().then(ok => { if (!ok && src === 'both') sutra(); }); return; }
+  sutra();
+}
+const ptOpenSrc = d => d?.card === false ? 'off' : ['sutra', 'gita', 'both'].includes(d?.cardSrc) ? d.cardSrc : 'sutra';
+/* one control, used on the Jeevan Sutra page and the Gita page */
+function ptOpenSel(){
+  const v = ptOpenSrc(ptData(curProfile()));
+  return `<label class="opensel">When I open the app, show
+    <select data-opensrc="1">${[['off', 'Nothing'], ['sutra', 'A Jeevan Sutra card'], ['gita', 'A Gita verse with its meaning'], ['both', 'Both, taking turns']].map(([k, l]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
 }
 let ptHiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
@@ -145,7 +157,7 @@ function viewPoints(p){
       <h2 style="margin:0">Jeevan Sutra <span class="mute" style="font-weight:400;font-size:.9rem">जीवन सूत्र · ${esc(p.name)}</span></h2>
       <div class="row" style="gap:.4rem"><button class="btn sm" data-act="ptcards" ${n ? '' : 'disabled'}>▶ As cards</button><button class="btn sm" data-act="ptshuf" ${n ? '' : 'disabled'} title="All the points as cards, in a random order">🔀 Shuffle</button><button class="btn sm" data-act="ptedit">✎ Edit</button></div></div>
     <div class="ptlang" role="radiogroup" aria-label="Language">${PT_LANGS.map(([k, l]) => `<button role="radio" aria-checked="${ptLang() === k}" class="${ptLang() === k ? 'on' : ''}" data-act="ptlang" data-l="${k}">${l}</button>`).join('')}</div>
-    <label class="cb" style="margin-top:.6rem"><input type="checkbox" id="ptcardset" ${d.card !== false ? 'checked' : ''}> A card with one point when I open the app</label>
+    ${ptOpenSel()}
     <p class="mute" style="font-size:.82rem;margin:.35rem 0 0">★ points come up more often. Tap any point to see it as a card.</p>
   </div>
   ${d.sections.map(sec => `<section class="card ptsec">
@@ -224,8 +236,9 @@ onAct({
 });
 onChange(async e => {
   const t = e.target;
-  if (t.id === 'ptcardset'){ const on = t.checked; await saveCfg(cfg => { const pr = curProfile(cfg); if (pr?.points) pr.points.card = on; });
-    toast(on ? 'A card will come up when you open the app' : 'No card when you open the app'); return true; }
+  if (t.dataset?.opensrc){ const v = t.value; await saveCfg(cfg => { const pr = curProfile(cfg); if (pr?.points){ pr.points.card = v !== 'off'; if (v !== 'off') pr.points.cardSrc = v; } });
+    toast({ off: 'No card when you open the app', sutra: 'A Jeevan Sutra card will come up when you open the app', gita: 'A Gita verse will come up when you open the app', both: 'A Jeevan Sutra card and a Gita verse will take turns when you open the app' }[v]);
+    if (v !== 'off' && v !== 'sutra') gtLoad(); return true; }
   if (t.dataset?.pted === 'sec-card' && S.ptEdit){ S.ptEdit.sections[+t.dataset.s].card = t.checked; return true; }
   if (t.dataset?.pted === 'sec-one' && S.ptEdit){ const sc = S.ptEdit.sections[+t.dataset.s]; if (t.checked) sc.oneCard = true; else delete sc.oneCard; return true; }
   return false;

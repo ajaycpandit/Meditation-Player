@@ -54,7 +54,7 @@ function viewGita(p){
   const last = o.last && gtV(o.last.k);
   return `<div class="card gthome"><span class="sub">श्रीमद्भगवद्गीता</span><h2>Bhagavad Gita</h2>
       <div class="row gtgo"><button class="btn pri" data-act="gtcards">▶ My cards · ${o.cards.length}</button><button class="btn" data-act="gtcards" data-shuffle="1">🔀 Shuffle</button>${last ? `<button class="btn" data-act="gtopen" data-c="${last[0]}" data-v="${last[1]}">Continue · ${o.last.k} ›</button>` : ''}</div>
-      ${gtDisplayHTML(o)}</div>
+      ${gtDisplayHTML(o)}${ptData(p) ? ptOpenSel() : ''}</div>
     ${vt ? `<div class="card gtvotd"><span class="sub">Verse of the day</span>${gtVerseHTML(vt, o)}<div class="row"><button class="btn sm" data-act="gtopen" data-c="${vt[0]}" data-v="${vt[1]}">Read in chapter ${vt[0]} ›</button></div></div>` : ''}
     ${o.bm.length ? `<div class="card"><h3>🔖 Bookmarks</h3><ul class="list gtbms">${o.bm.map(k => { const x = gtV(k); return x ? `<li><button class="pxgo" data-act="gtopen" data-c="${x[0]}" data-v="${x[1]}"><span class="t"><b>${k}</b><span class="mute">${esc((x[4] || x[3]).slice(0, 90))}${(x[4] || x[3]).length > 90 ? '…' : ''}</span></span></button></li>` : ''; }).join('')}</ul></div>` : ''}
     <div class="card"><h3>Chapters</h3>
@@ -84,27 +84,48 @@ function gtTrack(){
 }
 addEventListener('scroll', gtTrack, { passive: true });
 /* ---------- flashcards ---------- */
-function gtCardsOpen(shuffle){
-  const o = gtPrefs(); let list = o.cards.filter(k => gtV(k));
-  if (!list.length) return toast('No cards yet: tap ☆ on any verse to add it');
-  if (shuffle) list = list.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  S.gtc = { list, i: 0, show: false };
+function gtCardsOpen(shuffle, preset){
+  if (preset) S.gtc = preset;
+  else { const o = gtPrefs(); let list = o.cards.filter(k => gtV(k));
+    if (!list.length) return toast('No cards yet: tap ☆ on any verse to add it');
+    if (shuffle) list = list.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    S.gtc = { list, i: 0, show: false }; }
   let d = document.getElementById('gtcard');
   if (!d){ d = document.createElement('div'); d.id = 'gtcard'; d.className = 'gtcard'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Gita cards'); document.body.appendChild(d);
     let sx = null; d.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
     d.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 60) gtCardGo(dx < 0 ? 1 : -1); }, { passive: true }); }
   d.hidden = false; document.body.classList.add('gtcardopen'); gtCardPaint();
 }
+/* the card when the app opens: the next of your Gita cards (shuffled, each once before repeating), meaning shown */
+async function gtOpenCard(){
+  try { if (!S.gita) await gtLoad(); } catch {}
+  if (!S.gita || document.querySelector('dialog[open]') || S.gtc) return false;
+  const cards = gtPrefs().cards.filter(k => gtV(k)); if (!cards.length) return false;
+  let st = {}; try { st = JSON.parse(store.get(prefKey('gtdeck')) || '{}'); } catch {}
+  if (!Array.isArray(st.list) || st.i >= st.list.length || st.list.length !== cards.length || st.list.some(k => !cards.includes(k))){
+    const last = st.list?.[st.i - 1]; st = { list: cards.map(k => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(x => x[1]), i: 0 };
+    if (st.list.length > 1 && st.list[0] === last) st.list.push(st.list.shift()); }
+  const k = st.list[st.i++]; store.set(prefKey('gtdeck'), JSON.stringify(st));
+  gtCardsOpen(false, { list: [k], i: 0, show: true, opening: true }); return true;
+}
 function gtCardPaint(){
   const d = document.getElementById('gtcard'), c = S.gtc; if (!d || !c) return;
   const k = c.list[c.i], x = gtV(k), o = gtPrefs(), ch = S.gita.ch[x[0] - 1];
+  if (c.opening){
+    d.innerHTML = `<div class="gtcbox"><div class="gtctop"><span class="mute">🪔 A verse for you</span><button class="iconbtn" data-act="gtcclose" aria-label="Close">✕</button></div>
+      <span class="sub">Gita ${k} · ${esc(ch.en)}</span>
+      <p class="gtsa big" lang="sa">${esc(x[2]).replace(/\n/g, '<br>')}</p>${o.tr ? `<p class="gttr">${esc(x[3]).replace(/\n/g, '<br>')}</p>` : ''}
+      <div class="gtcm">${gtMeaning(x, o.lang)}</div>
+      <div class="gtcnav"><button class="iconbtn" data-act="gtsay" data-k="${k}" aria-label="Read aloud">🔊</button><button class="btn sm" data-act="gtcread" data-c="${x[0]}" data-v="${x[1]}">Read in chapter ${x[0]} ›</button><button class="btn pri" data-act="gtcclose">Close</button></div></div>`;
+    return;
+  }
   d.innerHTML = `<div class="gtcbox"><div class="gtctop"><span class="mute">${c.i + 1} of ${c.list.length}</span><button class="iconbtn" data-act="gtcclose" aria-label="Close">✕</button></div>
     <span class="sub">Gita ${k} · ${esc(ch.en)}</span>
     <p class="gtsa big" lang="sa">${esc(x[2]).replace(/\n/g, '<br>')}</p>${o.tr ? `<p class="gttr">${esc(x[3]).replace(/\n/g, '<br>')}</p>` : ''}
     ${c.show ? `<div class="gtcm">${gtMeaning(x, o.lang)}</div>` : `<button class="btn pri gtreveal" data-act="gtcshow">Show meaning</button>`}
     <div class="gtcnav"><button class="btn" data-act="gtcgo" data-d="-1" ${c.i ? '' : 'disabled'} aria-label="Previous card">‹</button><button class="iconbtn" data-act="gtsay" data-k="${k}" aria-label="Read aloud">🔊</button><button class="iconbtn" data-act="gtcard" data-k="${k}" aria-pressed="${o.cards.includes(k)}" aria-label="Keep in my cards">${o.cards.includes(k) ? '★' : '☆'}</button><button class="btn" data-act="gtcgo" data-d="1" aria-label="Next card">${c.i < c.list.length - 1 ? '›' : 'Done'}</button></div></div>`;
 }
-function gtCardGo(dir){ const c = S.gtc; if (!c) return; const j = c.i + dir; if (j >= c.list.length) return gtCardClose(); if (j < 0) return; c.i = j; c.show = false; try { speechSynthesis.cancel(); } catch {} gtCardPaint(); }
+function gtCardGo(dir){ const c = S.gtc; if (!c || c.opening) return; const j = c.i + dir; if (j >= c.list.length) return gtCardClose(); if (j < 0) return; c.i = j; c.show = false; try { speechSynthesis.cancel(); } catch {} gtCardPaint(); }
 function gtCardClose(){ const d = document.getElementById('gtcard'); if (d) d.hidden = true; document.body.classList.remove('gtcardopen'); S.gtc = null; try { speechSynthesis.cancel(); } catch {} render(); }
 /* ---------- reading aloud: Sanskrit with a Hindi voice, then the meaning ---------- */
 function gtSay(k){
@@ -130,6 +151,8 @@ onAct({
   gtcshow: async () => { if (S.gtc){ S.gtc.show = true; gtCardPaint(); } },
   gtcgo: async b => gtCardGo(Number(b.dataset.d)),
   gtcclose: async () => gtCardClose(),
+  gtcread: async b => { gtCardClose(); store.set(prefKey('pxtab'), 'gita'); if (navStyle() === 'classic'){ S.tab = 'breathe'; S.psub = 'gita'; } else setView('breathe:gita');
+    await ACTS.gtopen(b); },
   gtsay: async b => gtSay(b.dataset.k),
 });
 onChange(async e => {
