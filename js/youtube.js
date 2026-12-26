@@ -111,9 +111,17 @@ function ytNewList(ch, played = ytPlayedSet()){
 }
 function ytMarkSeen(id){ const m = ytSeenMap(); m[id] = new Date().toISOString(); store.set(prefKey('ytseen'), JSON.stringify(m)); ytBadge(); }
 function ytCommitSeen(){}   // (kept for callers; seeing a section no longer clears NEW)
-function ytBadge(){   // count on the Play tab
+/* which bottom tab holds the catalog (where the channels are): Play in Classic, Listen in D, Explore in B, … */
+function ytCatalogTabs(){
+  const nav = navStyle(); if (nav === 'classic' || !NAVS[nav]) return '[data-act=tab][data-tab=play]';
+  const t = NAVS[nav].tabs.find(([k, , home]) => home === 'play' || (navSubs(nav, k) || []).some(x => x[0] === 'play'))
+    || NAVS[nav].tabs.find(([k, , home]) => (DRILL_KEYS[home || k] || []).includes('play'));
+  return t ? `[data-act=ntab][data-tab="${t[0]}"]` : '[data-act=tab][data-tab=play]';
+}
+function ytBadge(){   // count on the tab that holds the catalog
   const played = ytPlayedSet(), n = S.cfg && curProfile() ? ytChannels().reduce((a, ch) => a + ytNewList(ch, played).length, 0) : 0;
-  document.querySelectorAll('[data-act=tab][data-tab=play]').forEach(b => {
+  const sel = ytCatalogTabs(); document.querySelectorAll('.tabbadge').forEach(t => { if (!t.parentElement.matches(sel)) t.remove(); });
+  document.querySelectorAll(sel).forEach(b => {
     let t = b.querySelector('.tabbadge'); if (!n){ t?.remove(); return; }
     if (!t){ t = document.createElement('span'); t.className = 'tabbadge'; b.appendChild(t); }
     t.textContent = n > 99 ? '99+' : String(n); t.setAttribute('aria-label', `${n} new YouTube video${n === 1 ? '' : 's'}`);
@@ -121,8 +129,15 @@ function ytBadge(){   // count on the Play tab
 }
 /* 🔔 a banner when the app finds uploads you haven't been told about yet (phones can't get real notifications
    from a home-screen app without a server, so this shows when the app is open) */
+/* The banner waits while an opening card (Jeevan Sutra or Gita) is up or about to come up, and shows after you
+   close it. If a card opens over a banner, the banner steps aside and comes back when the card closes. */
+const ytCardUp = () => !!document.querySelector('dialog[open]') || (!!document.getElementById('gtcard') && !document.getElementById('gtcard').hidden);
+const ytCardSoon = () => S.ptShownAt && Date.now() - S.ptShownAt < 4000 && !ytCardUp() && !S.ptCardSeen;
+function ytCardOpened(){ const n = $('#ytnote'); if (n && !n.hidden){ n.hidden = true; S.ytNoteBack = true; } }
+function ytCardClosed(){ S.ptCardSeen = true; setTimeout(() => { if (ytCardUp()) return; const n = $('#ytnote'); if (S.ytNoteBack && n){ S.ytNoteBack = false; n.hidden = false; } else if (S.ytAlertWait){ S.ytAlertWait = false; ytAlert(); } }, 700); }
 function ytAlert(){
-  if (!S.cfg || !curProfile() || S.calm || document.querySelector('dialog[open]')) return;
+  if (!S.cfg || !curProfile() || S.calm) return;
+  if (ytCardUp() || ytCardSoon()){ S.ytAlertWait = true; if (ytCardSoon()){ clearTimeout(S.ytAlertRetry); S.ytAlertRetry = setTimeout(ytAlert, 4200); } return; }
   let told; try { told = new Set(JSON.parse(store.get(prefKey('yttold')) || '[]')); } catch { told = new Set(); }
   const played = ytPlayedSet(), fresh = ytChannels().flatMap(ch => ytNewList(ch, played).map(v => ({ v, ch }))).filter(x => !told.has(x.v.id)).sort((a, b) => b.v.at.localeCompare(a.v.at));
   if (!fresh.length) return;
@@ -131,7 +146,7 @@ function ytAlert(){
   let n = $('#ytnote'); if (!n){ n = document.createElement('div'); n.id = 'ytnote'; n.setAttribute('role', 'status'); document.body.appendChild(n); }
   n.innerHTML = `<div class="ytn-t"><b>🔔 New on YouTube</b><span>“${esc(x.v.title)}” · ${esc(x.ch.title)}${fresh.length > 1 ? ` <span class="mute">+ ${fresh.length - 1} more</span>` : ''}</span></div>
     <div class="row ytn-b"><button class="btn pri sm" data-act="ytnplay">▶ Watch</button><button class="btn sm" data-act="ytnsee">See all</button><button class="iconbtn" data-act="ytnx" aria-label="Close">✕</button></div>`;
-  n.hidden = false; clearTimeout(S.ytAlertT); S.ytAlertT = setTimeout(() => { n.hidden = true; }, 20000);
+  n.hidden = false;   // stays until you choose Watch, See all or ✕
 }
 async function ytCheckAll(){   // background check (stale lists only), so the Play tab count is right without opening it
   if (S.offline || !ytKeyOk() || !S.cfg) return;
@@ -142,7 +157,7 @@ setTimeout(ytCheckAll, 4000); setInterval(ytCheckAll, 10 * 60e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ytCheckAll(); });
 onAct({
   ytnplay: async () => { $('#ytnote').hidden = true; const x = S.ytAlertV; if (x) startQueue([ytItem(x.v)], x.v.title); },
-  ytnsee: async () => { $('#ytnote').hidden = true; S.tab = 'play'; S.psub = null; render(); setTimeout(() => document.querySelector(`#sec-yt-${CSS.escape(S.ytAlertV?.ch.id || '')}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); },
+  ytnsee: async () => { $('#ytnote').hidden = true; if (navStyle() === 'classic'){ S.tab = 'play'; S.psub = null; } else setView('play'); render(); setTimeout(() => document.querySelector(`#sec-yt-${CSS.escape(S.ytAlertV?.ch.id || '')}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); },
   ytnx: async () => { $('#ytnote').hidden = true; },
   ytseenall: async b => { ytMarkSeen(b.dataset.ch); rerenderCatalog(); toast('Marked as seen'); },
 });

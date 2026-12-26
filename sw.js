@@ -15,7 +15,7 @@ const ASSETS = ['manifest.webmanifest', 'icons/icon.svg', 'icons/icon-32.png', '
   .map(p => new URL(p, self.registration.scope).href);
 // The app's code. Keep this list in step with the <script>/<link> tags in index.html (see README → Code structure).
 const CODE = ['css/app.css', ...['core', 'google', 'drive', 'player', 'views', 'breathe', 'affirmations', 'voice', 'meditate', 'jap', 'yoga', 'points', 'words', 'music', 'gita', 'ptabs', 'device',
-  'journal-store', 'journal', 'translate', 'indictrans', 'settings', 'offline', 'catalog', 'addlist', 'youtube', 'history', 'goals', 'practice', 'panchang', 'calendar', 'events', 'app'].map(n => `js/${n}.js`)]
+  'journal-store', 'journal', 'translate', 'indictrans', 'settings', 'offline', 'catalog', 'addlist', 'youtube', 'history', 'goals', 'practice', 'panchang', 'pjday', 'calendar', 'calview', 'calsearch', 'events', 'app'].map(n => `js/${n}.js`)]
   .map(p => new URL(p, self.registration.scope).href);
 
 self.addEventListener('install', e => {
@@ -55,6 +55,8 @@ self.addEventListener('fetch', e => {
   if (url.href.startsWith('https://cdn.jsdelivr.net/npm/@huggingface/transformers@') || url.href.startsWith('https://cdn.jsdelivr.net/npm/onnxruntime-web@')){ e.respondWith(caches.open('fp-tr-lib').then(async c => { const hit = await c.match(e.request.url); if (hit) return hit; const r = await fetch(e.request); if (r.ok) c.put(e.request.url, r.clone()); return r; })); return; }
   if (url.origin !== self.location.origin) return;
   // Only the player page itself (scope/ or scope/index.html) is kept for offline use.
+  // the astronomy library (planets, eclipses): fetched the first time the Calendar needs it, then kept
+  if (url.origin === self.location.origin && url.pathname.includes('/vendor/')){ e.respondWith(caches.open('fp-vendor').then(async c => { const hit = await c.match(e.request.url); if (hit) return hit; const r = await fetch(e.request); if (r.ok) c.put(e.request.url, r.clone()); return r; })); return; }
   // the Gita text: fetched once when first opened, then kept (a new ?v= in gita.js fetches the updated file)
   if (url.origin === self.location.origin && url.pathname.endsWith('/gita/gita.json')){ e.respondWith(caches.open('fp-gita').then(async c => { const hit = await c.match(e.request.url); if (hit) return hit; const r = await fetch(e.request); if (r.ok){ (await c.keys()).forEach(k => c.delete(k)); c.put(e.request.url, r.clone()); } return r; })); return; }
   if (ASSETS.includes(url.href.split(/[?#]/)[0])) { e.respondWith(asset(e.request)); return; }

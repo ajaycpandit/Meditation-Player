@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20261225b">
+<link rel="stylesheet" href="css/app.css?v=20261226c">
 </head>
 <body>
 <div id="authbar" hidden role="status"><span>Google sign-in expired.</span><button class="btn" data-act="reauth">Sign in again</button><button class="btn later" data-act="authlater" aria-label="Not now, hide this">Not now</button></div>
@@ -136,8 +136,8 @@
     </div>
     <nav class="tabs" aria-label="Sections" id="tabbar">
       <button data-act="tab" data-tab="play"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>Play</span></button>
-      <button data-act="tab" data-tab="library"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="4" cy="5" r=".6"/></svg><span>Library</span></button>
       <button data-act="tab" data-tab="playlists"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Playlists</span></button>
+      <button data-act="tab" data-tab="calendar"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendar</span></button>
       <button data-act="tab" data-tab="breathe"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c-4 0-8-2-9-6 3-1 6 0 9 3 3-3 6-4 9-3-1 4-5 6-9 6z"/><path d="M12 17c-2-3-2-7 0-11 2 4 2 8 0 11z"/></svg><span>Practice</span></button>
       <button data-act="tab" data-tab="history" class="wide"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>History</span></button>
       <button data-act="tab" data-tab="journal" class="wide"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/><path d="M9 8h7M9 12h7"/></svg><span>Journal</span></button>
@@ -212,39 +212,42 @@ const S = { token:null, tokenExp:0, folderId:null, cfg:null, cfgId:null, profile
   queue:[], qi:-1, qLabel:'', loop:false, editing:null, filter:'', quick:'', syncing:false, resumeAt:0 };
 
 </script>
-<script src="js/core.js?v=20261225b"></script>
-<script src="js/google.js?v=20261225b"></script>
-<script src="js/drive.js?v=20261225b"></script>
-<script src="js/player.js?v=20261225b"></script>
-<script src="js/views.js?v=20261225b"></script>
-<script src="js/breathe.js?v=20261225b"></script>
-<script src="js/affirmations.js?v=20261225b"></script>
-<script src="js/voice.js?v=20261225b"></script>
-<script src="js/meditate.js?v=20261225b"></script>
-<script src="js/jap.js?v=20261225b"></script>
-<script src="js/yoga.js?v=20261225b"></script>
-<script src="js/points.js?v=20261225b"></script>
-<script src="js/words.js?v=20261225b"></script>
-<script src="js/music.js?v=20261225b"></script>
-<script src="js/gita.js?v=20261225b"></script>
-<script src="js/ptabs.js?v=20261225b"></script>
-<script src="js/device.js?v=20261225b"></script>
-<script src="js/journal-store.js?v=20261225b"></script>
-<script src="js/journal.js?v=20261225b"></script>
-<script src="js/translate.js?v=20261225b"></script>
-<script src="js/indictrans.js?v=20261225b"></script>
-<script src="js/settings.js?v=20261225b"></script>
-<script src="js/offline.js?v=20261225b"></script>
-<script src="js/catalog.js?v=20261225b"></script>
-<script src="js/addlist.js?v=20261225b"></script>
-<script src="js/youtube.js?v=20261225b"></script>
-<script src="js/history.js?v=20261225b"></script>
-<script src="js/goals.js?v=20261225b"></script>
-<script src="js/practice.js?v=20261225b"></script>
-<script src="js/panchang.js?v=20261225b"></script>
-<script src="js/calendar.js?v=20261225b"></script>
-<script src="js/events.js?v=20261225b"></script>
-<script src="js/app.js?v=20261225b"></script>
+<script src="js/core.js?v=20261226c"></script>
+<script src="js/google.js?v=20261226c"></script>
+<script src="js/drive.js?v=20261226c"></script>
+<script src="js/player.js?v=20261226c"></script>
+<script src="js/views.js?v=20261226c"></script>
+<script src="js/breathe.js?v=20261226c"></script>
+<script src="js/affirmations.js?v=20261226c"></script>
+<script src="js/voice.js?v=20261226c"></script>
+<script src="js/meditate.js?v=20261226c"></script>
+<script src="js/jap.js?v=20261226c"></script>
+<script src="js/yoga.js?v=20261226c"></script>
+<script src="js/points.js?v=20261226c"></script>
+<script src="js/words.js?v=20261226c"></script>
+<script src="js/music.js?v=20261226c"></script>
+<script src="js/gita.js?v=20261226c"></script>
+<script src="js/ptabs.js?v=20261226c"></script>
+<script src="js/device.js?v=20261226c"></script>
+<script src="js/journal-store.js?v=20261226c"></script>
+<script src="js/journal.js?v=20261226c"></script>
+<script src="js/translate.js?v=20261226c"></script>
+<script src="js/indictrans.js?v=20261226c"></script>
+<script src="js/settings.js?v=20261226c"></script>
+<script src="js/offline.js?v=20261226c"></script>
+<script src="js/catalog.js?v=20261226c"></script>
+<script src="js/addlist.js?v=20261226c"></script>
+<script src="js/youtube.js?v=20261226c"></script>
+<script src="js/history.js?v=20261226c"></script>
+<script src="js/goals.js?v=20261226c"></script>
+<script src="js/practice.js?v=20261226c"></script>
+<script src="js/panchang.js?v=20261226c"></script>
+<script src="js/pjday.js?v=20261226c"></script>
+<script src="js/calendar.js?v=20261226c"></script>
+<script src="js/calview.js?v=20261226c"></script>
+<script src="js/calsearch.js?v=20261226c"></script>
+<script src="js/events.js?v=20261226c"></script>
+<script src="js/app.js?v=20261226c"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="gisLoaded()" onerror="boot({ offline: true })"></script>
 </body>
 </html>

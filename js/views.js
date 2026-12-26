@@ -58,15 +58,17 @@ function render(){
   $('#profchip').textContent = p ? '👤 ' + p.name : 'Profile';
   $('#offchip').hidden = !S.offline;
   document.body.classList.toggle('newnav', navStyle() !== 'classic' && navStyle() !== 'simple');
-  if (navStyle() !== 'classic'){ renderNav(p); placeSubbar(); renderPlayer(); setHeaderVar(); markStuck(); return; }
+  if (navStyle() !== 'classic'){ renderNav(p); const vk = viewKey(); if (vk === 'history' || vk === 'settings') foldCards($('#view'), vk); ytBadge(); placeSubbar(); renderPlayer(); setHeaderVar(); markStuck(); return; }
   if (!$('nav.tabs [data-tab=play]')) $('nav.tabs').innerHTML = CLASSIC_TABS;
   document.body.classList.remove('simplemode');
-  document.querySelectorAll('nav.tabs button').forEach(b => { const on = b.dataset.tab === S.tab || (b.dataset.tab === 'me' && ['history', 'journal', 'settings'].includes(S.tab)); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  document.querySelectorAll('nav.tabs button').forEach(b => { const on = b.dataset.tab === S.tab || (b.dataset.tab === 'play' && S.tab === 'library') || (b.dataset.tab === 'me' && ['history', 'journal', 'settings'].includes(S.tab)); b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   const v = $('#view');
   if (S.tab !== 'play') document.body.classList.remove('has-sel');
-  if (S.tab === 'play') v.innerHTML = viewPlay(p);
-  else if (S.tab === 'library') v.innerHTML = viewLibrary();
+  const filesw = () => `<div class="mesw" role="group" aria-label="Play">${[['play', 'Catalog'], ['library', 'Files']].map(([k, l]) => `<button data-act="tab" data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (S.tab === 'play') v.innerHTML = filesw() + viewPlay(p);
+  else if (S.tab === 'library') v.innerHTML = filesw() + viewLibrary();
   else if (S.tab === 'playlists') v.innerHTML = S.editing ? viewEditor() : viewPlaylists(p);
+  else if (S.tab === 'calendar') v.innerHTML = viewCalendar(p);
   else if (S.tab === 'breathe') v.innerHTML = viewBreathe(p, S.psub || 'all');
   else if (S.tab === 'journal') v.innerHTML = meSwitch() + viewJournal(p);
   else if (S.tab === 'history') v.innerHTML = meSwitch() + viewHistory(p);
@@ -90,14 +92,15 @@ const NAV_ICON = {
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   explore: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
   progress: '<path d="M4 20V11M10 20V5M16 20v-7M21.5 20h-19"/>',
-  start: '<path d="M8 5.5v13l11-6.5z"/>'
+  start: '<path d="M8 5.5v13l11-6.5z"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
 };
 const NAVS = {
-  A: { name: 'A · By activity', tabs: [['today', 'Today'], ['listen', 'Listen'], ['practice', 'Practice'], ['journal', 'Journal'], ['me', 'Me']] },
-  B: { name: 'B · Three tabs', tabs: [['today', 'Today'], ['explore', 'Explore'], ['me', 'Me']] },
-  C: { name: 'C · Start button', tabs: [['today', 'Today'], ['listen', 'Listen'], ['start', 'Start'], ['journal', 'Journal'], ['me', 'Me']] },
-  D: { name: 'D · Progress', tabs: [['practice', 'Practice', 'breathe:all'], ['listen', 'Listen'], ['progress', 'Progress'], ['me', 'Me']] },
-  E: { name: 'E · Day rhythm', tabs: [['today', 'Now', 'now'], ['listen', 'Listen'], ['practice', 'Practice'], ['me', 'Me']] }
+  A: { name: 'A · By activity', tabs: [['today', 'Today'], ['listen', 'Listen'], ['practice', 'Practice'], ['calendar', 'Calendar'], ['me', 'Me']] },
+  B: { name: 'B · Four tabs', tabs: [['today', 'Today'], ['explore', 'Explore'], ['calendar', 'Calendar'], ['me', 'Me']] },
+  C: { name: 'C · Start button', tabs: [['today', 'Today'], ['listen', 'Listen'], ['start', 'Start'], ['calendar', 'Calendar'], ['me', 'Me']] },
+  D: { name: 'D · Progress', tabs: [['practice', 'Practice', 'breathe:all'], ['listen', 'Listen'], ['calendar', 'Calendar'], ['progress', 'Progress'], ['me', 'Me']] },
+  E: { name: 'E · Day rhythm', tabs: [['today', 'Now', 'now'], ['listen', 'Listen'], ['practice', 'Practice'], ['calendar', 'Calendar'], ['me', 'Me']] }
 };
 let CLASSIC_TABS = '';
 addEventListener('DOMContentLoaded', () => { CLASSIC_TABS = $('nav.tabs')?.innerHTML || ''; });
@@ -106,7 +109,7 @@ const navStyle = () => { const v = store.get(prefKey('nav')); return v === 'simp
 function navSubs(nav, tab){
   if (tab === 'listen') return [['play', 'Catalog'], ['playlists', 'Playlists'], ['library', 'Files']];
   if (tab === 'practice') return [['breathe:all', 'Practice']];   // one entry: the Practice page draws its own row of tabs
-  if (tab === 'me') return { A: [['history', 'History'], ['settings', 'Settings']], B: [['history', 'History'], ['library', 'Files'], ['settings', 'Settings']], C: [['history', 'History'], ['breathe:all', 'Practice'], ['settings', 'Settings']], D: [['settings', 'Settings']], E: [['history', 'History'], ['journal', 'Journal'], ['settings', 'Settings']] }[nav];
+  if (tab === 'me') return { A: [['history', 'History'], ['journal', 'Journal'], ['settings', 'Settings']], B: [['history', 'History'], ['library', 'Files'], ['settings', 'Settings']], C: [['history', 'History'], ['journal', 'Journal'], ['breathe:all', 'Practice'], ['settings', 'Settings']], D: [['settings', 'Settings']], E: [['history', 'History'], ['journal', 'Journal'], ['settings', 'Settings']] }[nav];
   return null;
 }
 const viewKey = () => S.tab === 'breathe' ? 'breathe:' + (S.psub || 'all') : S.tab;
@@ -141,6 +144,7 @@ function viewFor(p, k){
     case 'play': return viewPlay(p);
     case 'library': return viewLibrary();
     case 'playlists': return S.editing ? viewEditor() : viewPlaylists(p);
+    case 'calendar': return viewCalendar(p);
     case 'breathe': return viewBreathe(p, sub || 'all');
     case 'journal': return viewJournal(p);
     case 'history': return viewHistory(p);
@@ -462,13 +466,17 @@ async function backupToDrive(){
 
 /* Foldable cards (History, Settings): tap a card's title to fold it to just the title. Remembered on this device. */
 const foldSet = () => { try { return new Set(JSON.parse(store.get('fp_folded') || '[]')); } catch { return new Set(); } };
+/* Settings: every section starts folded (a list of headings) and stays as you left it; History: cards start open. */
+const sOpenSet = () => { try { return new Set(JSON.parse(store.get('fp_sopen') || '[]')); } catch { return new Set(); } };
+function settingsOpenCard(key, open = true){ const s = sOpenSet(), f = foldSet(); open ? (s.add(key), f.delete(key)) : (s.delete(key), f.add(key));
+  store.set('fp_sopen', s.size ? JSON.stringify([...s]) : null); store.set('fp_folded', f.size ? JSON.stringify([...f].slice(-200)) : null); }
+const isFolded = (scope, key) => scope !== 'settings' ? foldSet().has(key) : sOpenSet().has(key) ? false : foldSet().has(key) ? true : !window.PT_SOPEN;   // never touched: folded (PT_SOPEN: set only by the test suite)
 function foldCards(v, scope){
-  const set = foldSet();
   v.querySelectorAll('.card').forEach(c => {
     if (c.parentElement.closest('.card')) return;
     const h = c.querySelector(':scope > h2, :scope > * > h2'); if (!h) return;
     const head = h.parentElement === c ? h : h.parentElement;
-    const key = scope + ':' + h.textContent.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().slice(0, 60), folded = set.has(key);
+    const key = scope + ':' + h.textContent.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().slice(0, 60), folded = isFolded(scope, key);
     head.classList.add('foldhead'); h.classList.add('foldh'); h.dataset.act = 'cardfold'; c.dataset.fold = key;
     h.insertAdjacentHTML('beforeend', `<button class="foldbtn" data-act="cardfold" aria-expanded="${!folded}" aria-label="${folded ? 'Show' : 'Fold'} this card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`);
     c.classList.toggle('folded', folded);
@@ -477,11 +485,15 @@ function foldCards(v, scope){
 onAct({
   cardfold: async b => {
     const c = b.closest('.card'); if (!c?.dataset.fold) return;
-    const set = foldSet(), on = !c.classList.contains('folded'), btn = c.querySelector('.foldbtn');
-    c.classList.toggle('folded', on); on ? set.add(c.dataset.fold) : set.delete(c.dataset.fold);
+    const on = !c.classList.contains('folded'), btn = c.querySelector('.foldbtn');
+    c.classList.toggle('folded', on);
     if (btn){ btn.setAttribute('aria-expanded', String(!on)); btn.setAttribute('aria-label', (on ? 'Show' : 'Fold') + ' this card'); }
-    store.set('fp_folded', set.size ? JSON.stringify([...set].slice(-200)) : null);
+    if (c.dataset.fold.startsWith('settings:')) settingsOpenCard(c.dataset.fold, !on);
+    else { const set = foldSet(); on ? set.add(c.dataset.fold) : set.delete(c.dataset.fold); store.set('fp_folded', set.size ? JSON.stringify([...set].slice(-200)) : null); }
   },
+  foldall: async b => { const open = b.dataset.open === '1';
+    document.querySelectorAll('#view .card[data-fold^="settings:"]').forEach(c => { c.classList.toggle('folded', !open); settingsOpenCard(c.dataset.fold, open);
+      const btn = c.querySelector('.foldbtn'); if (btn){ btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', (open ? 'Fold' : 'Show') + ' this card'); } }); },
 });
 
 /* ---------- floating mini window: while the mini bar shows, the video itself shrinks into a window you can drag

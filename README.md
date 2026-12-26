@@ -223,6 +223,10 @@ The app used to be one 620 KB `index.html`. It is now split by feature so each p
 | `js/yoga.js` | Yoga: pose drawings, Surya Namaskar, sessions, the guided screen, your own sequences |
 | `js/jap.js` | Jap Mala: all five counting ways, lifetime totals |
 | `js/music.js` | Background music, Indian music made by the app, online sounds |
+| `js/pjday.js` | Panchang for one day (tithi, nakshatra, yoga, karana, moon rashi, sun/moon times, Rahu kaal etc., Choghadiya, Bhadra, Panchak), where-I-live vs India, amānta month, samvat, family dates by tithi, planets and eclipses |
+| `js/calview.js` | The Calendar tab: month with tithis, day panel, reminders (.ics), family dates, Upcoming with eclipses |
+| `js/calsearch.js` | Calendar search: festivals and kinds of days (with spellings), tithi, nakshatra and yogas, eclipses, family dates, playlists, dates; muhurta days for griha pravesh, vehicle, travel, new work, property, naming |
+| `vendor/astronomy.min.js` | Astronomy Engine by Don Cross (MIT licence, see the file's header): planets and eclipses. Fetched the first time the Calendar needs it, then kept offline |
 | `js/gita.js` | Bhagavad Gita tab: flashcards, chapter reader (Sanskrit, transliteration, English, Marathi), bookmarks, verse of the day, read aloud. Text in `gita/gita.json`, fetched when first opened and kept offline |
 | `js/ptabs.js` | The Practice page: tabs (Today, Jeevan Sutra, Affirmations, Jap Mala, Meditate, Yoga, Breathe, Sounds), Today's status and quick starts, swipe between tabs |
 | `js/device.js` | Do Not Disturb and Focus reminders, lock-screen artwork, long-press menu |

@@ -43,32 +43,7 @@ function plansFor(p, key){
   for (const id of p.schedule?.[dk] || []){ const pl = p.playlists.find(x => x.id === id); if (pl && !out.some(o => o.pl.id === id)) out.push({ pl, kind: 'weekly' }); }
   return out;
 }
-function viewCalendar(p){
-  const m = S.calMonth, y = m.getFullYear(), mo = m.getMonth();
-  const startDow = new Date(y, mo, 1).getDay(), nDays = new Date(y, mo + 1, 0).getDate(), today = localKey(new Date());
-  const played = {}; for (const e of allHistory(p)){ const k = localKey(new Date(e.at)); played[k] = (played[k] || 0) + 1; }
-  const cells = [];
-  for (let i = 0; i < startDow; i++) cells.push('<span class="calcell blank" aria-hidden="true"></span>');
-  for (let d = 1; d <= nDays; d++){
-    const key = localKey(new Date(y, mo, d)), plans = plansFor(p, key);
-    const label = `${keyToDate(key).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}: ${plans.length ? plans.map(x => x.pl.name).join(', ') : 'nothing planned'}${played[key] ? `, ${played[key]} played` : ''}${pjLabel(key) ? ' · ' + pjLabel(key) : ''}`;
-    cells.push(`<button class="calcell ${key === today ? 'today' : ''} ${key < today ? 'past' : ''} ${key === S.calDay ? 'sel' : ''}" data-act="calday" data-key="${key}" aria-label="${esc(label)}" aria-pressed="${key === S.calDay}">
-      <span class="dnum">${d}</span>${pjCell(key)}
-      ${plans.slice(0, 3).map(x => plChip(x.pl, x.kind)).join('')}${plans.length > 3 ? `<span class="pmore">+${plans.length - 3}</span>` : ''}
-      ${played[key] ? `<span class="played">✓ ${played[key]}</span>` : ''}</button>`);
-  }
-  return `<div class="card"><h2>Calendar · ${esc(p.name)}</h2>
-    <div class="calhead"><button class="iconbtn" data-act="calnav" data-dir="-1" aria-label="Previous month" style="transform:rotate(90deg)">${ICONS.down}</button>
-      <span class="mname">${m.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span>
-      <button class="btn sm" data-act="calnav" data-dir="0">Today</button>
-      <button class="iconbtn" data-act="calnav" data-dir="1" aria-label="Next month" style="transform:rotate(-90deg)">${ICONS.down}</button></div>
-    <div class="calgrid">${DAYS.map(([, n]) => `<span class="caldow">${n.slice(0, 3)}</span>`).join('')}${cells.join('')}</div>
-    <p class="mute" style="font-size:.8rem;margin:.6rem 0 0">Solid = that date only · dashed = repeats · ✓ = played that day. Tap a day to plan it.</p>
-    ${calLegend(p, y, mo, nDays)}
-    ${pjMonth(y, mo)}
-    ${calUpcoming(p)}
-    ${dayPanel(p, S.calDay)}</div>`;
-}
+/* viewCalendar (the Calendar tab) is in calview.js; this file keeps the playlist planning it uses */
 function calAddForm(p, key){
   const f = S.calF ||= { freq: 'once' }, d = keyToDate(key), dow = d.getDay();
   const days = f.days && f.forKey === key ? f.days : [dow];
@@ -83,12 +58,12 @@ function calAddForm(p, key){
 function dayPanel(p, key){
   const d = keyToDate(key), [dk, dn] = DAYS[d.getDay()], plans = plansFor(p, key);
   const playedThatDay = allHistory(p).filter(e => localKey(new Date(e.at)) === key).reverse();
-  return `<div class="daypanel"><h3>${d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</h3>${pjDay(key)}
+  return `<div class="daypanel"><h3 class="cxplh">Playlists on this day</h3>
     <ul class="list">${plans.map(({ pl, kind, r }) => `<li class="calplan"><span class="t"><b>${esc(pl.name)}</b> <span class="mute">· ${kind === 'repeat' ? esc(repLabel(r)) : kind === 'weekly' ? `every ${dn}` : 'this day only'} · ${pl.items.length} item${pl.items.length === 1 ? '' : 's'}</span></span>
       <button class="btn sm" data-act="playpl" data-id="${pl.id}" aria-label="Play ${esc(pl.name)}">▶</button>
       <button class="btn sm danger" data-act="calrm" data-kind="${kind}" data-id="${pl.id}" data-rid="${r?.id || ''}" aria-label="Remove ${esc(pl.name)}">✕</button>
       ${kind === 'repeat' && S.calRm === r.id ? `<div class="calrmopts" role="group" aria-label="Remove how"><button class="btn sm" data-act="calrmdo" data-how="skip" data-rid="${r.id}">Skip just this day</button><button class="btn sm" data-act="calrmdo" data-how="end" data-rid="${r.id}">End it before this day</button><button class="btn sm danger" data-act="calrmdo" data-how="all" data-rid="${r.id}">Remove the whole repeat</button><button class="btn sm" data-act="calrmdo" data-how="cancel">Cancel</button></div>` : ''}</li>`).join('') || '<li class="mute">Nothing planned.</li>'}</ul>
-    ${p.playlists.length ? calAddForm(p, key) : `<p class="mute">Make a playlist first (above), then add it to days here.</p>`}
+    ${p.playlists.length ? calAddForm(p, key) : `<p class="mute">Make a playlist on the Playlists tab first, then add it to days here.</p>`}
     ${playedThatDay.length ? `<h2 style="margin-top:1rem">Played</h2><ul class="list">${playedThatDay.map(e => histRow(e)).join('')}</ul>` : ''}</div>`;
 }
 

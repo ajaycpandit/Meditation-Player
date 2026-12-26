@@ -271,7 +271,7 @@ function viewPlaylists(p){
       <button class="btn sm" data-act="editpl" data-id="${pl.id}">Edit</button></li>`; }).join('') || '<li class="mute">No playlists yet.</li>'}</ul>
     <p><button class="btn pri" data-act="newpl">＋ New playlist</button></p>
   </div>
-  ${viewCalendar(p)}`;
+  <div class="card"><h2>📅 Calendar</h2><p class="mute">Scheduling playlists by day, Hindu calendar days and the panchang are on the Calendar tab now.</p><p><button class="btn pri" data-act="gocal">Open the Calendar</button></p></div>`;
 }
 function edListHtml(){
   const e = S.editing;

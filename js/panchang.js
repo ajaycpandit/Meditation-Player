@@ -183,7 +183,7 @@ function pjYearCached(year, place){
 }
 function pjOn(key){   // this profile's chosen kinds of days on a date
   const pr = pjPrefs(); if (!pr.on) return [];
-  return pjYearCached(+key.slice(0, 4), pr.place).filter(e => e.date === key && pr.types.includes(e.type));
+  return pjYearCached(+key.slice(0, 4), pjPlace()).filter(e => e.date === key && pr.types.includes(e.type));
 }
 const pjIcon = t => (PJ_TYPES.find(x => x[0] === t) || [])[3] || '•';
 const pjName = e => { const L = pjPrefs().lang; return L === 'en' ? esc(e.en) : L === 'mr' ? esc(e.mr) : `${esc(e.en)} <span class="pjmr">${esc(e.mr)}</span>`; };
@@ -194,7 +194,7 @@ const pjLabel = key => pjOn(key).map(e => e.en).join(', ');
 function pjDay(key){ const ev = pjOn(key); return ev.length ? `<ul class="list pjday">${ev.map(e => `<li><span class="pjbig" aria-hidden="true">${pjIcon(e.type)}</span><span class="t">${pjName(e)}</span></li>`).join('')}</ul>` : ''; }
 function pjMonth(y, mo){
   const pr = pjPrefs();
-  const pre = `${y}-${String(mo + 1).padStart(2, '0')}`, ev = pr.on ? pjYearCached(y, pr.place).filter(e => e.date.startsWith(pre) && pr.types.includes(e.type)) : [];
+  const pre = `${y}-${String(mo + 1).padStart(2, '0')}`, ev = pr.on ? pjYearCached(y, pjPlace()).filter(e => e.date.startsWith(pre) && pr.types.includes(e.type)) : [];
   const today = localKey(new Date());
   return `<details class="pjmonth" ${S.pjOpen ? 'open' : ''}><summary data-act="pjtog">🪔 Hindu calendar · ${pr.on ? `${new Date(y, mo, 1).toLocaleDateString(undefined, { month: 'long' })} <span class="mute">(${ev.length})</span>` : '<span class="mute">off</span>'}</summary>
     ${!pr.on ? '' : ev.length ? `<ul class="list">${ev.map(e => `<li class="${e.date < today ? 'past' : ''} ${e.date === today ? 'today' : ''}"><span class="upday">${keyToDate(e.date).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })}</span><span class="pjbig" aria-hidden="true">${pjIcon(e.type)}</span><span class="t">${pjName(e)}</span></li>`).join('')}</ul>` : '<p class="mute">None of the kinds you chose this month.</p>'}

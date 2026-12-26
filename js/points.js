@@ -100,8 +100,9 @@ function ptShow(start, all = false, list = null){
     g.addEventListener('click', e => { if (e.target === g) ptClose(); });
     let sx = null; g.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
     g.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) ptStep(dx < 0 ? 1 : -1); });
-    g.addEventListener('cancel', e => { e.preventDefault(); ptClose(); }); }
-  ptPaint(); if (!g.open) g.showModal();
+    g.addEventListener('cancel', e => { e.preventDefault(); ptClose(); });
+    g.addEventListener('close', () => ytCardClosed()); }
+  ptPaint(); if (!g.open){ ytCardOpened(); g.showModal(); }
 }
 function ptPaint(){
   const g = $('#ptcard'), x = S.ptDeck?.[S.ptAt]; if (!g || !x) return;
@@ -128,16 +129,20 @@ function ptMaybeShow(){
   const src = ptOpenSrc(d); let gita = src === 'gita';
   if (src === 'both'){ gita = store.get(prefKey('opennext')) === 'gita'; store.set(prefKey('opennext'), gita ? 'sutra' : 'gita'); }
   const sutra = () => { const x = ptDeck(d); if (!x) return;
-    const i = x.st.i; x.st.i++; store.set(prefKey('ptdeck'), JSON.stringify(x.st)); S.ptShownAt = Date.now();
+    const i = x.st.i; x.st.i++; store.set(prefKey('ptdeck'), JSON.stringify(x.st)); S.ptShownAt = Date.now(); S.ptCardSeen = false;
     ptShow(i, false, x.deck); S.ptOpening = true; };
-  if (gita){ S.ptShownAt = Date.now(); gtOpenCard().then(ok => { if (!ok && src === 'both') sutra(); }); return; }
+  if (gita){ S.ptShownAt = Date.now(); S.ptCardSeen = false; gtOpenCard().then(ok => { if (!ok && src === 'both') sutra(); }); return; }
   sutra();
 }
 const ptOpenSrc = d => d?.card === false ? 'off' : ['sutra', 'gita', 'both'].includes(d?.cardSrc) ? d.cardSrc : 'sutra';
-/* one control, used on the Jeevan Sutra page and the Gita page */
+/* the control lives in Settings → Opening card; the Jeevan Sutra and Gita pages show a line linking to it */
+function ptOpenLine(){ const v = ptOpenSrc(ptData(curProfile()));
+  return `<p class="mute openline">Opening card: ${{ off: 'off', sutra: 'a Jeevan Sutra card', gita: 'a Gita verse', both: 'Jeevan Sutra and Gita, taking turns' }[v]} · <button class="linkbtn" data-act="goopencard">change in Settings</button></p>`; }
+function ptOpenCardHTML(p){ if (!ptData(p)) return '';
+  return `<div class="card"><h2>Opening card</h2><p class="mute">A card that comes up when you open the app (and when you come back after 20 minutes away). It waits while something is playing.</p>${ptOpenSel()}</div>`; }
 function ptOpenSel(){
   const v = ptOpenSrc(ptData(curProfile()));
-  return `<label class="opensel">When I open the app, show
+  return `<label class="opensel" id="opensel">When I open the app, show
     <select data-opensrc="1">${[['off', 'Nothing'], ['sutra', 'A Jeevan Sutra card'], ['gita', 'A Gita verse with its meaning'], ['both', 'Both, taking turns']].map(([k, l]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
 }
 let ptHiddenAt = 0;
@@ -157,7 +162,7 @@ function viewPoints(p){
       <h2 style="margin:0">Jeevan Sutra <span class="mute" style="font-weight:400;font-size:.9rem">जीवन सूत्र · ${esc(p.name)}</span></h2>
       <div class="row" style="gap:.4rem"><button class="btn sm" data-act="ptcards" ${n ? '' : 'disabled'}>▶ As cards</button><button class="btn sm" data-act="ptshuf" ${n ? '' : 'disabled'} title="All the points as cards, in a random order">🔀 Shuffle</button><button class="btn sm" data-act="ptedit">✎ Edit</button></div></div>
     <div class="ptlang" role="radiogroup" aria-label="Language">${PT_LANGS.map(([k, l]) => `<button role="radio" aria-checked="${ptLang() === k}" class="${ptLang() === k ? 'on' : ''}" data-act="ptlang" data-l="${k}">${l}</button>`).join('')}</div>
-    ${ptOpenSel()}
+    ${ptOpenLine()}
     <p class="mute" style="font-size:.82rem;margin:.35rem 0 0">★ points come up more often. Tap any point to see it as a card.</p>
   </div>
   ${d.sections.map(sec => `<section class="card ptsec">
@@ -195,6 +200,9 @@ const ptFit = () => setTimeout(() => document.querySelectorAll('.pted textarea')
 function ptEditRender(){ const y = scrollY; render(); scrollTo(0, y); ptFit(); }
 onAct({
   ptclose: async () => ptClose(),
+  goopencard: async () => { const key = 'settings:Opening card'; settingsOpenCard(key);
+    if (navStyle() === 'classic') S.tab = 'settings'; else setView('settings'); render();
+    requestAnimationFrame(() => { const el = document.getElementById('opensel')?.closest('.card'); if (el){ el.scrollIntoView({ block: 'start' }); scrollBy(0, -80); el.classList.add('flash'); } }); },
   ptnext: async () => ptStep(1),
   ptprev: async () => ptStep(-1),
   ptall: async () => { ptClose(); setView('breathe:pts'); render(); scrollTo(0, 0); },

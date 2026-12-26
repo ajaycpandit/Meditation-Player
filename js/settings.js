@@ -139,7 +139,7 @@ function setTheme(k){
   applyTheme();
 }
 function viewSettings(p){
-  return `
+  return `<div class="row foldallbar"><span class="mute">Tap a section to open it</span><span style="flex:1"></span><button class="linkbtn" data-act="foldall" data-open="1">Open all</button><button class="linkbtn" data-act="foldall" data-open="0">Fold all</button></div>
   <div class="card"><h2>Profile</h2>
     <p class="big">${esc(p.name)}</p>
     <div class="row"><button class="btn" data-act="switchprofile">Switch profile</button><button class="btn" data-act="renameprofile">Rename</button><button class="btn danger" data-act="deleteprofile">Delete profile</button></div>
@@ -169,6 +169,7 @@ function viewSettings(p){
     <p class="row" style="gap:.5rem;margin:0 0 .5rem" aria-hidden="true"><button class="btn sm pri" tabindex="-1">▶ Start</button><button class="linkbtn" tabindex="-1">A link</button></p>
     <div class="hlpick" role="group" aria-label="Selected highlight">${HLS.map(h => `<button data-act="sethl" data-k="${h.k}" aria-pressed="${curHl() === h.k}"><span class="hlsw" style="${h.k === 'bright' ? 'background:var(--pri-bg)' : h.k === 'soft' ? 'background:var(--gold-soft);box-shadow:inset 0 0 0 1.5px var(--gold)' : `background:${hlColour(h)}`}" aria-hidden="true"></span>${h.name}</button>`).join('')}</div>
   </div>
+  ${ptOpenCardHTML(p)}
   ${viewFocus()}
   <div class="card"><h2>Backup</h2>
     <p class="mute">Download everything — catalog with links, notes and icons, the numbered library, every profile's playlists, programs and history — as one file you keep anywhere (email it to yourself, save it in iCloud or Drive). It opens in any web browser, even without this website, with clickable links to every meditation.</p>
