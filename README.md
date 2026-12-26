@@ -225,6 +225,9 @@ The app used to be one 620 KB `index.html`. It is now split by feature so each p
 | `js/music.js` | Background music, Indian music made by the app, online sounds |
 | `js/pjday.js` | Panchang for one day (tithi, nakshatra, yoga, karana, moon rashi, sun/moon times, Rahu kaal etc., Choghadiya, Bhadra, Panchak), where-I-live vs India, amānta month, samvat, family dates by tithi, planets and eclipses |
 | `js/calview.js` | The Calendar tab: month with tithis, day panel, reminders (.ics), family dates, Upcoming with eclipses |
+| `js/subliminal.js` | Practice › Subliminal: the five-step maker (words, guided recorder or uploaded voice, sound bed and tones, mix with timeline and preview, make), saved tracks, streak |
+| `js/sbaudio.js` | Subliminal audio engine: generated beds, your music looped, binaural/isochronic tones, voice layers (cleaned, sped up with pitch kept, deeper), envelopes, limiter; renders in 2-second blocks to AAC/Opus .m4a (WebCodecs + mp4-muxer) or WAV |
+| `vendor/mp4-muxer.min.js` | mp4-muxer 5.2.2 (MIT, Vanilagy), loaded only when a track is made |
 | `js/kundali.js` | Birth chart and daily reading: birth details (this phone only, per profile), lagna, grahas, nakshatra and pada, North Indian chart, Vimshottari dasha, Sade Sati and dhaiyya, Jupiter transit; the day panel's “Your day” from moon's house, tara, dasha and Saturn |
 | `js/calsearch.js` | Calendar search: festivals and kinds of days (with spellings), tithi, nakshatra and yogas, eclipses, family dates, playlists, dates; muhurta days for griha pravesh, vehicle, travel, new work, property, naming |
 | `vendor/astronomy.min.js` | Astronomy Engine by Don Cross (MIT licence, see the file's header): planets and eclipses. Fetched the first time the Calendar needs it, then kept offline |

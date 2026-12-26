@@ -3,7 +3,7 @@
    Meditate, Yoga, Breathe, Sounds). Today shows each practice's status with a quick start; the others show just
    that practice. Swipe left or right to move between tabs. The last tab used is remembered per profile. */
 const PX_TABS = [
-  ['today', 'Today', '☀'], ['pts', 'Jeevan Sutra', '🪷'], ['gita', 'Gita', '📖'], ['aff', 'Affirmations', '✨'], ['jap', 'Jap Mala', '📿'],
+  ['today', 'Today', '☀'], ['pts', 'Jeevan Sutra', '🪷'], ['gita', 'Gita', '📖'], ['aff', 'Affirmations', '✨'], ['sub', 'Subliminal', '🎧'], ['jap', 'Jap Mala', '📿'],
   ['med', 'Meditate', '🕉'], ['yoga', 'Yoga', '🧘'], ['br', 'Breathe', '🌬'], ['snd', 'Sounds', '🎶']
 ];
 const pxIs = k => PX_TABS.some(x => x[0] === k);

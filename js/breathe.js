@@ -259,6 +259,7 @@ function brPart(p, part){
   if (part === 'gita') return viewGita(p);
   if (part === 'med') return viewMeds(p);
   if (part === 'snd') return viewMusic(p);
+  if (part === 'sub') return viewSubliminal(p);
   const days = brDays(p), st = brStreak(p), today = localKey(new Date());
   const wk = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
   const open = S.brOpen;
