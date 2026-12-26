@@ -15,7 +15,7 @@ const ASSETS = ['manifest.webmanifest', 'icons/icon.svg', 'icons/icon-32.png', '
   .map(p => new URL(p, self.registration.scope).href);
 // The app's code. Keep this list in step with the <script>/<link> tags in index.html (see README → Code structure).
 const CODE = ['css/app.css', ...['core', 'google', 'drive', 'player', 'views', 'breathe', 'affirmations', 'voice', 'meditate', 'jap', 'yoga', 'points', 'words', 'music', 'gita', 'ptabs', 'device',
-  'journal-store', 'journal', 'translate', 'indictrans', 'settings', 'offline', 'catalog', 'addlist', 'youtube', 'history', 'goals', 'practice', 'panchang', 'pjday', 'calendar', 'calview', 'calsearch', 'events', 'app'].map(n => `js/${n}.js`)]
+  'journal-store', 'journal', 'translate', 'indictrans', 'settings', 'offline', 'catalog', 'addlist', 'youtube', 'history', 'goals', 'practice', 'panchang', 'pjday', 'calendar', 'calview', 'kundali', 'calsearch', 'events', 'app'].map(n => `js/${n}.js`)]
   .map(p => new URL(p, self.registration.scope).href);
 
 self.addEventListener('install', e => {

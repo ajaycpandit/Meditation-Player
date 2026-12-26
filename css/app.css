@@ -1541,3 +1541,39 @@ body.gtcardopen{overflow:hidden}
 .cxsugg .cxchip{opacity:1}
 #calres:not(:empty){margin-top:.5rem;padding:.6rem .7rem;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
 .cxrt{margin:0 0 .2rem;font-size:1rem}
+/* birth chart and daily reading (kundali.js) */
+.knchart{margin:.6rem 0;padding:.3rem .7rem;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.knbody{padding:.3rem 0 .6rem}
+.knbody h4{margin:.9rem 0 .35rem;font-size:.86rem}
+.knbody p{font-size:.86rem;margin:.3rem 0}
+.knsvg{display:block;width:100%;max-width:330px;margin:.3rem auto}
+.knsvg rect,.knsvg path{fill:none;stroke:var(--mute);stroke-width:1.2}
+.knsvg text{text-anchor:middle;dominant-baseline:middle;fill:var(--ink)}
+.knsvg .knnum{font-size:11px;fill:var(--mute)}
+.knsvg .knpl{font-size:13px;font-weight:600}
+.knsvg .knlag{fill:var(--gold)}
+.kntbl{overflow-x:auto}
+.kntbl table{width:100%;border-collapse:collapse;font-size:.8rem}
+.kntbl th,.kntbl td{padding:.3rem .35rem;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.kntbl thead th{color:var(--mute);font-weight:500}
+.kntbl tbody th .mute{font-size:.72rem;font-weight:400}
+.kndasha{list-style:none;margin:0;padding:0;font-size:.84rem}
+.kndasha > li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem;padding:.35rem 0;border-bottom:1px solid var(--line)}
+.kndasha > li.cur > b{color:var(--gold)}
+.kndasha ul{list-style:none;padding:.2rem 0 0 .8rem;margin:0;width:100%;font-size:.78rem}
+.kndasha ul li{display:flex;justify-content:space-between;padding:.15rem 0;color:var(--mute)}
+.kndasha ul li.cur{color:var(--ink);font-weight:600}
+.knbirth{display:grid;gap:.45rem;padding:.55rem .6rem;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.knbirth p{margin:0}
+.knbirth .row{display:flex;flex-wrap:wrap;gap:.5rem}
+.knbirth label{display:flex;flex-direction:column;gap:.2rem;font-size:.8rem;flex:1;min-width:8.5rem}
+.knbirth input{min-height:2.5rem}
+.knday .knhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem}
+.knverdict{font-size:.76rem;padding:.2rem .55rem;border-radius:999px;border:1px solid var(--line)}
+.knverdict.good{border-color:rgba(95,200,189,.5);color:#8fe0d6}
+.knverdict.bad{border-color:rgba(242,155,178,.5);color:#f6bfcd}
+.knline{margin:.5rem 0}
+.knline .k{display:block;font-size:.72rem;letter-spacing:.03em;color:var(--mute)}
+.knline p{margin:.15rem 0;font-size:.86rem}
+.knline .knmr{color:var(--mute)}
+.knday .cxacts{margin-left:0}

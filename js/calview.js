@@ -65,6 +65,7 @@ function viewCalendar(p){
     ${S.calSet ? calSettings(p) : ''}
     <div class="cxtoday"><b>Today · ${keyToDate(today).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</b> · ${pjTithiLong(ti)} · ${PJ_NK[ti.nak][1]} नक्षत्र<br>
       <span>ब्राह्म मुहूर्त ${ti.brahma[0]} – ${ti.brahma[1]}</span><br><span>Rahu kaal · राहुकाळ ${ti.rahu[0]} – ${ti.rahu[1]}</span>${soonLine ? `<br><span>${soonLine}</span>` : ''}</div>
+    ${knChartCard()}
     ${calSearchHTML()}
     <div class="seg cxview" role="group" aria-label="View"><button data-act="calview" data-k="month" aria-pressed="${S.calView !== 'up'}">Month</button><button data-act="calview" data-k="up" aria-pressed="${S.calView === 'up'}">Upcoming</button></div>
     <div class="cxchips">${chip('lists', 'Playlists', '#8f98ef', !pr.nolists)}${PJ_TYPES.map(([k, en]) => chip(k, esc(en.split(' &')[0].split(' ·')[0]), CAL_COL[k] || '#ccc', pr.types.includes(k))).join('')}${chip('family', 'Family', '#c9b0f5', !pr.nofam)}</div>
@@ -87,8 +88,9 @@ function calSettings(p){
   return `<div class="cxset">
     <label class="medsel">Where I live<select id="pjhome">${PJ_PLACES.map(([k, l]) => `<option value="${k}" ${pjHome() === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
     <label class="medsel">Names<select id="pjlang">${[['both', 'English and मराठी'], ['en', 'English'], ['mr', 'मराठी']].map(([k, l]) => `<option value="${k}" ${pr.lang === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-    <label class="medsel">My rashi<select id="pjmyr"><option value="">Not set</option>${PJ_RS.map(([en, mr], i) => `<option value="${i}" ${pr.myr === i ? 'selected' : ''}>${mr} · ${en}</option>`).join('')}</select></label>
-    <label class="medsel">My nakshatra<select id="pjmyn"><option value="">Not set</option>${PJ_NK.map(([en, mr], i) => `<option value="${i}" ${pr.myn === i ? 'selected' : ''}>${mr} · ${en}</option>`).join('')}</select></label>
+    ${knBirthForm()}
+    ${knBirth() ? '' : `<label class="medsel">My rashi<select id="pjmyr"><option value="">Not set</option>${PJ_RS.map(([en, mr], i) => `<option value="${i}" ${pr.myr === i ? 'selected' : ''}>${mr} · ${en}</option>`).join('')}</select></label>
+    <label class="medsel">My nakshatra<select id="pjmyn"><option value="">Not set</option>${PJ_NK.map(([en, mr], i) => `<option value="${i}" ${pr.myn === i ? 'selected' : ''}>${mr} · ${en}</option>`).join('')}</select></label>`}
     <label class="cb"><input type="checkbox" id="pjon" ${pr.on !== false ? 'checked' : ''}> Show Hindu calendar days</label>
     <p class="mute" style="font-size:.8rem;margin:.3rem 0 0">Calculated on this phone from the sun and moon (no internet). Each observance follows the traditional time for it (sunrise for most, midday, evening, midnight or moonrise for some), so close calls can differ by a day from a printed almanac.</p></div>`;
 }
@@ -117,7 +119,7 @@ function calDayPanel(p, key){
     ${fam.length ? `<ul class="list cxfam">${fam.map(f => `<li><i style="background:#c9b0f5"></i><span class="t"><b>${esc(f.name)}</b><span class="mute">${f.by === 'date' ? 'Every year on this date' : `${(PJ_MONTHS[f.m] || [])[1]} ${f.t <= 15 ? 'शु.' : 'कृ.'} ${pjMrNum(f.t <= 15 ? f.t : f.t - 15)} · repeats by tithi`}</span></span><button class="btn sm" data-act="calfamics" data-id="${f.id}" aria-label="Reminder for ${esc(f.name)}">🔔</button><button class="btn sm danger" data-act="calfamrm" data-id="${f.id}" aria-label="Remove ${esc(f.name)}">✕</button></li>`).join('')}</ul>` : ''}
     ${calPanchangHTML(info)}
     ${calSkyHTML(info)}
-    ${calRashiHTML(info)}
+    ${knDayHTML(info)}
     <div class="row cxadd"><button class="btn sm" data-act="calfam" aria-expanded="${!!S.calFam}">＋ Family date</button></div>
     ${S.calFam ? calFamForm(info) : ''}
     ${dayPanel(p, key)}</div>`;
@@ -144,16 +146,6 @@ function calSkyHTML(i){
   if (!pl){ pjAstro().then(() => { if (document.querySelector('.cxsky.wait')) render(); }).catch(() => {}); return `<div class="cxsky wait"><b>Sky today · ग्रहस्थिती</b><p class="mute">Loading…</p></div>`; }
   const PN = [['Sun', 'रवि'], ['Moon', 'चंद्र'], ['Mars', 'मंगळ'], ['Mercury', 'बुध'], ['Jupiter', 'गुरु'], ['Venus', 'शुक्र'], ['Saturn', 'शनि'], ['Rahu', 'राहू'], ['Ketu', 'केतू']];
   return `<div class="cxsky"><b>Sky today · ग्रहस्थिती</b><div class="cxplanets">${PN.map(([k, mr]) => `<span><b>${mr}</b> ${PJ_RS[pl[k]][1]}</span>`).join('')}</div><p class="mute cxsmall">Sidereal signs (Lahiri) at sunrise</p></div>`;
-}
-function calRashiHTML(i){
-  const pr = calPr(), link = `<a class="cxlink" href="https://www.kalnirnay.com/" target="_blank" rel="noopener">Read rashi bhavishya on Kalnirnay ↗</a>`;
-  if (pr.myr == null && pr.myn == null) return `<div class="cxrashi"><b>For your rashi</b><p class="mute">Set your rashi and nakshatra in ⚙ to see Chandrabal and Tarabal for each day.</p>${link}</div>`;
-  const rows = [];
-  if (pr.myr != null){ const c = ((i.rashi - pr.myr + 12) % 12) + 1, g = [1, 3, 6, 7, 10, 11].includes(c);
-    rows.push([`Chandrabal · चंद्रबळ <span class="mute">(moon ${c}${c === 1 ? 'st' : c === 2 ? 'nd' : c === 3 ? 'rd' : 'th'} from your rashi)</span>`, c === 8 ? 'Chandrashtama: take care' : g ? 'Good' : 'Not favourable', g ? 'good' : 'bad']); }
-  if (pr.myn != null){ const t = ((i.nak - pr.myn + 27) % 27) % 9 + 1, TB = ['', 'Janma', 'Sampat', 'Vipat', 'Kshema', 'Pratyak', 'Sadhana', 'Naidhana', 'Mitra', 'Parama Mitra'], g = [2, 4, 6, 8, 9].includes(t);
-    rows.push([`Tarabal · ताराबळ <span class="mute">(${TB[t]} tara)</span>`, g ? 'Good' : t === 1 ? 'Mixed' : 'Not favourable', g ? 'good' : t === 1 ? '' : 'bad']); }
-  return `<div class="cxrashi"><b>For your rashi${pr.myr != null ? ' · ' + PJ_RS[pr.myr][1] : ''}</b><dl class="cxkaal">${rows.map(([k, v, c]) => `<div class="${c}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="mute cxsmall">Traditional rules for choosing a good day, not predictions.</p>${link}</div>`;
 }
 function calRemForm(e){
   const w = S.calRemWhen ||= { eve: true, morn: false }, all = S.calRemAll;
