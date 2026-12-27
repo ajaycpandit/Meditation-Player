@@ -1796,3 +1796,53 @@ body.look-modern.m-compact .mgrid{gap:.55rem}
 :root[data-theme=contrast] .mmotif{stroke:#fff}
 :root[data-theme=contrast] .mhero,:root[data-theme=contrast] .mplhero{background:#000;border:2px solid #fff}
 :root[data-theme=contrast] .mwhen{background:#ffd400;color:#000}
+/* Modern: Practice, Me, Calendar */
+.mring .bg{stroke:color-mix(in srgb,var(--ink) 14%,transparent)}.mring .fg{stroke:var(--teal)}
+.mring .n{fill:var(--ink);font-size:20px;font-weight:700}.mring .s{fill:var(--mute);font-size:10px}
+.mpxhero{display:flex;gap:1rem;align-items:center;background:linear-gradient(150deg,color-mix(in srgb,var(--teal) 34%,var(--card-solid)),var(--card-solid) 75%)}
+.mpxhero > div{display:flex;flex-direction:column;gap:.15rem;flex:1;min-width:0}
+.mgoal{display:flex;align-items:center;gap:.55rem;background:none;border:0;color:var(--ink);font:inherit;font-size:.9rem;padding:.25rem 0;text-align:left;cursor:pointer;min-height:2rem}
+.mgoal i{width:1.25rem;height:1.25rem;border-radius:999px;border:2px solid color-mix(in srgb,var(--ink) 40%,transparent);font-style:normal;font-size:.72rem;display:flex;align-items:center;justify-content:center;flex:none}
+.mgoal.ok i{background:var(--teal);border-color:var(--teal);color:var(--card-solid)}
+.mpxgrid .mtilego .mart{height:5.4rem}
+.mclamp{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mq{width:2.4rem;height:2.4rem;flex:none;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--gold);font-size:.8rem;cursor:pointer}
+.mpage .sbmakebar{margin-top:1rem}
+.mme{margin-bottom:.4rem}
+.mmetop{display:flex;align-items:center;gap:.9rem;margin:.6rem 0 .9rem}
+.mmetop > div{flex:1;min-width:0}.mmetop h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.9rem;font-weight:600;line-height:1.1}.mmetop .mute{font-size:.82rem}
+.mav{width:3.8rem;height:3.8rem;border-radius:999px;background:linear-gradient(135deg,#f3d78f,#c98b3a);color:#1a1530;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.8rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.mstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.mstats > div{border-radius:16px;border:1px solid var(--line);background:var(--card);padding:.7rem .7rem}
+.mstats b{display:block;font-size:1.4rem;line-height:1.2}.mstats b.g{color:var(--gold)}.mstats b.t{color:var(--teal)}.mstats b.v{color:color-mix(in srgb,var(--ink) 75%,#a9b0ff)}
+.mstats span{font-size:.74rem;color:var(--mute)}
+.mheat{margin-top:.8rem}
+.mhgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:15rem}
+.mh{aspect-ratio:1;border-radius:5px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.mh.e{background:transparent}.mh.l1{background:color-mix(in srgb,var(--teal) 35%,transparent)}.mh.l2{background:color-mix(in srgb,var(--teal) 65%,transparent)}.mh.l3{background:var(--teal)}
+.mh.t{outline:2px solid var(--gold);outline-offset:1px}
+.mheat .mute{font-size:.76rem;margin:.5rem 0 0}
+.mjournal{margin:.6rem 0 0;background:linear-gradient(150deg,color-mix(in srgb,#8f6fd6 30%,var(--card-solid)),var(--card-solid) 80%)}
+/* Calendar in Modern: the today box as a hero card, softer cells */
+body.look-modern .cxtoday{border-radius:22px;padding:1rem 1.05rem;border:1px solid var(--line);background:linear-gradient(150deg,color-mix(in srgb,#5a6fd6 30%,var(--card-solid)),var(--card-solid) 75%);box-shadow:var(--shadow)}
+body.look-modern .cxcell{border-radius:12px}
+body.look-modern .cxsearch input{border-radius:999px}
+body.look-modern .knchart,body.look-modern .cxrashi,body.look-modern .cxpan{border-radius:18px}
+body.look-modern .pxbar button{font-weight:700}
+:root[data-theme=contrast] .mpxhero,:root[data-theme=contrast] .mjournal,:root[data-theme=contrast] body.look-modern .cxtoday{background:#000;border:2px solid #fff}
+:root[data-theme=contrast] .mh.l1{background:#555}:root[data-theme=contrast] .mh.l2{background:#999}:root[data-theme=contrast] .mh.l3{background:#fff}
+/* thumbnails at the start of Library and catalog rows (modern.js rowThumb) */
+.lthumb{flex:none;width:3.6rem;display:block;align-self:center}
+.lthumb .mart{height:2.05rem;border-radius:8px}
+.lthumb .mmotif{width:40%;right:10%;top:10%;stroke-width:3}
+.ci-main .lthumb{margin-right:.15rem}
+body.m-compact .lthumb{width:3rem}body.m-compact .lthumb .mart{height:1.7rem}
+:root[data-theme=contrast] .lthumb .mart{outline-width:1px}
+/* a YouTube recording guiding a meditation: the same player, restyled into a corner window above the session screen
+   (YouTube requires the video to stay visible, at least 200×200) */
+body.mds-yt #stage{position:fixed!important;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));left:auto!important;top:auto!important;width:220px!important;height:200px!important;z-index:70;border-radius:14px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+body.mds-yt #stage #ytwrap,body.mds-yt #stage iframe{width:100%!important;height:100%!important}
+body.mds-yt #player,body.mds-yt #player.pmin{display:block!important;visibility:visible!important}
+body.mds-yt #mini{display:none!important}
+.medrecopt{margin:.35rem 0;font-size:.88rem}
+body.mds-yt .mds-main{padding-bottom:220px}body.mds-yt .mds-fig{transform:scale(.8)}

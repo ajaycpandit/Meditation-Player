@@ -296,7 +296,7 @@ function ciRow(sec, ci, idx, curRef){
   const pref = r?.kind === 'item' ? playRef(r.item) : '';
   const isNow = !!pref && pref === curRef;
   return `<li class="ci ${!r ? 'unlinked' : ''} ${isNow ? 'now' : ''} ${selIdx >= 0 ? 'sel' : ''}" data-sec="${sec.id}" data-ci="${ci.id}" data-ref="${esc(pref)}">
-    <div class="ci-main" ${S.catSel && selectable ? 'data-act="cisel"' : ''}><span class="part">${esc(ci.part || '•')}</span>
+    <div class="ci-main" ${S.catSel && selectable ? 'data-act="cisel"' : ''}>${rowThumb(r?.kind === 'item' ? r.item : null, ci.title)}<span class="part">${esc(ci.part || '•')}</span>
       <div class="ci-text"><div class="ci-title">${esc(ci.title)}</div><div class="ci-meta">${tags}<span>${status}</span>${introChip}${pref && S.lastMap?.[pref] ? `<span class="lastp">· ${relDay(S.lastMap[pref])}</span>` : ''}${pref && S.moodMap?.[pref] ? `<span class="lastp" title="Average of ${S.moodMap[pref].n} rating(s)">· ${moodFace(Math.round(S.moodMap[pref].avg))} ${S.moodMap[pref].avg}</span>` : ''}</div></div>
       ${noteBtn}${action}</div>${intro}
     ${ci.note && noteOpen ? `<div class="ci-note">${esc(ci.note)}</div>` : ''}</li>`;

@@ -154,10 +154,15 @@ document.addEventListener('pointerdown', e => {
   const el = e.target.closest(LP_SEL); if (!el || e.target.closest('input,textarea,select,#ctx,.drag') || S.catEdit || S.catSel) return;
   lpCancel(); lpEl = el; lpStart = [e.clientX, e.clientY];
   setTimeout(() => lpEl === el && el.classList.add('lp-hold'), 180);
-  lpT = setTimeout(() => { S.lpFired = Date.now(); openCtx(el); lpCancel(); }, 520);
+  const twin = () => {   // the screen may have been redrawn during the hold: find the same row again
+    if (el.isConnected) return el;
+    const keys = ['i', 'n', 'ci', 'plid', 'sec'].filter(k => el.dataset[k] != null);
+    return [...document.querySelectorAll(LP_SEL)].find(x => keys.every(k => x.dataset[k] === el.dataset[k]) && x.parentElement?.id === el.parentElement?.id) || null; };
+  lpT = setTimeout(() => { const t = twin(); S.lpFired = Date.now(); if (t) openCtx(t); lpCancel(); }, 520);
 }, { passive: true });
 document.addEventListener('pointermove', e => { if (lpT && lpStart && Math.hypot(e.clientX - lpStart[0], e.clientY - lpStart[1]) > 10) lpCancel(); }, { passive: true });
-['pointerup', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, lpCancel, { passive: true, capture: true }));
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, lpCancel, { passive: true, capture: true }));
+document.addEventListener('scroll', () => { if (performance.now() - (S.scrollRestoredAt || 0) > 250) lpCancel(); }, { passive: true, capture: true });   // not the scroll a redraw puts back
 document.addEventListener('contextmenu', e => { const el = e.target.closest(LP_SEL); if (!el || S.catEdit || S.catSel || e.target.closest('input,textarea')) return; e.preventDefault(); if (Date.now() - (S.lpFired || 0) > 800) openCtx(el); });
 document.addEventListener('click', e => { if (S.lpFired && Date.now() - S.lpFired < 700 && !e.target.closest('#ctx')){ e.preventDefault(); e.stopPropagation(); S.lpFired = 0; } }, true);
 function ctxItemBtns(it, extra = ''){

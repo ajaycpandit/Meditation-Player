@@ -219,7 +219,7 @@ function renderRate(){
   const pin = $('#ratepin'); if (pin){ const on = !!fileRate(curItem()); pin.setAttribute('aria-pressed', on); pin.classList.toggle('on', on); pin.title = on ? 'This file keeps its own speed — tap to use the usual speed' : 'Keep this speed for this file only'; }
 }
 function meSwitch(){
-  return `<div class="mesw" role="group" aria-label="Me">${[['history', 'History'], ['journal', 'Journal'], ['settings', 'Settings']].map(([k, l]) => `<button data-act="tab" data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  return `<div class="mesw" role="group" aria-label="Me">${[['history', 'History'], ['journal', 'Journal'], ['settings', 'Settings']].map(([k, l]) => `<button data-act="tab" data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>${curLook() === 'modern' && S.tab === 'history' ? mMeHeader() : ''}`;
 }
 /* ---------- lock screen, Control Center, headphones and car buttons (Media Session) ----------
    Works for files this app plays itself (Drive streams, offline copies, device files).

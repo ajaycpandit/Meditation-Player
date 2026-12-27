@@ -39,7 +39,8 @@ function pxLast(p, test){ const e = [...profileHistory(p)].reverse().find(x => t
 const pxSndName = k => [...SOUNDS, ...INDIAN, ...NETSOUNDS].find(x => x.k === k)?.name || (k === 'in:auto' ? 'Indian · this time of day' : k === 'in:any' ? 'Indian · surprise me' : '');
 function pxToday(p){
   const t = localKey(new Date()), st = todayStatus(p), sk = streakDays(p);
-  const row = (k, status, q, act, more = '') => { const [, name, ic] = PX_TABS.find(x => x[0] === k), w = pxWaiting(k);
+  const R = [];   // the same rows, for the Modern look's tiles
+  const row = (k, status, q, act, more = '') => { R.push({ k, status, q, act, more }); const [, name, ic] = PX_TABS.find(x => x[0] === k), w = pxWaiting(k);
     return `<li class="pxrow"><button class="pxgo" data-act="pxtab" data-k="${k}"><span class="ic" aria-hidden="true">${ic}</span><span class="t"><b>${name}${w ? ' <i class="pxdot" aria-label="waiting today"></i>' : ''}</b><span class="mute">${status}</span></span></button>${q ? `<button class="btn sm pxq" data-act="${act}" ${more}>${q}</button>` : ''}</li>`; };
   // Jeevan Sutra: the card you'll see next
   let sutra = 'Principles to live by';
@@ -50,7 +51,7 @@ function pxToday(p){
   const bk = (pxLast(p, PX_TEST.br) || '').slice(7), bkey = BREATHS[bk] ? bk : 'anulom', bdays = pxDays(p, PX_TEST.br), bs = brStreak(p);
   const snd = S.music?.k, lastSnd = store.get('fp_lastsnd') || 'in:auto';
   const ymins = (() => { try { return Math.max(1, Math.round(yPlanSecs(ykey) / 60)); } catch { return 0; } })();
-  return `${continueCard() || ''}
+  const html = `${continueCard() || ''}
     <p class="mute pxgreet">${greet()}, ${esc(p.name)}${sk ? ` · ${sk}-day streak` : ''}<span class="pxkey"> · <i class="pxdot" aria-hidden="true"></i> waiting today</span></p>
     <ul class="list pxlist">
       ${row('pts', sutra, '▶ Cards', 'ptcards')}
@@ -63,6 +64,7 @@ function pxToday(p){
       ${row('snd', snd ? '♪ Playing: ' + esc(S.music.name || pxSndName(snd)) : esc(pxSndName(lastSnd) || 'Drones, Indian music, rain and bowls'), snd ? '■ Stop' : '▶ Play', snd ? 'musicstop' : 'snd', snd ? '' : `data-k="${esc(lastSnd)}"`)}
     </ul>
     <p class="mute pxhint">Tap a practice for everything in it · swipe left or right to move between tabs</p>`;
+  return curLook() === 'modern' ? mPxToday(p, R, st, sk) : html;
 }
 /* keep the selected tab in view (centred) */
 function pxCenter(){

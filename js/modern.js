@@ -9,6 +9,8 @@ const lookGet = (k, d) => store.get(lookKey(k)) || store.get(`fp_${k}_last`) || 
 function lookSet(k, v){ if (S.profileId) store.set(lookKey(k), v); store.set(`fp_${k}_last`, v); applyLook(); }
 const curLook = () => (window.PT_LOOK || lookGet('look', 'classic')) === 'modern' ? 'modern' : 'classic';   // PT_LOOK: tests only
 const mPics = () => lookGet('mtiles', 'pics') !== 'colors';
+const listThumbs = () => lookGet('lthumb', 'on') !== 'off';   // small pictures at the start of Library and catalog rows (both looks)
+const rowThumb = (it, label) => listThumbs() ? `<span class="lthumb" aria-hidden="true">${mArt(it, label)}</span>` : '';
 function applyLook(){
   const b = document.body; if (!b) return;
   b.classList.toggle('look-modern', curLook() === 'modern');
@@ -133,14 +135,60 @@ function viewPlaylistsModern(p){
       <span><b>Calendar</b><span class="mute">Schedule playlists, festivals and the panchang</span></span><span aria-hidden="true">›</span></button></div>`;
 }
 
+/* ---------- Practice · Today ---------- */
+const M_PX = { pts: ['linear-gradient(135deg,#f7d9a8,#b9804a)', 'lotus'], gita: ['linear-gradient(135deg,#f3d78f,#c98b3a)', 'sun'], aff: ['linear-gradient(135deg,#f2b8c8,#8f4a68)', 'lotus'],
+  sub: ['linear-gradient(135deg,#c3b5f5,#5a4aa8)', 'wave'], jap: ['linear-gradient(135deg,#c7a583,#5c3f2a)', 'om'], med: ['linear-gradient(135deg,#3a4068,#151a38)', 'moon'],
+  yoga: ['linear-gradient(160deg,#9fe0c2,#2f7f6a)', 'sun'], br: ['linear-gradient(180deg,#7fd3d0,#1f6f8b)', 'wave'], snd: ['linear-gradient(160deg,#9fb6d9,#3d5f8f)', 'note'] };
+function mRing(done, total, size, label){
+  const r = size / 2 - 7, C = 2 * Math.PI * r;
+  return `<svg class="mring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${label}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="9" class="bg"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="9" stroke-linecap="round" class="fg" stroke-dasharray="${(C * done / total).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="50%" y="48%" text-anchor="middle" class="n">${done}/${total}</text><text x="50%" y="66%" text-anchor="middle" class="s">today</text></svg>`;
+}
+function mPxToday(p, R, st, sk){
+  const goals = [['aff', 'Affirmations', st.aff], ['jap', `Jap · ${st.jt.toLocaleString()} of ${st.jg.toLocaleString()}`, st.jt >= st.jg], ['br', BREATHS[st.bk]?.name || 'Breathing', st.br]];
+  const done = goals.filter(g => g[2]).length;
+  const rows = [...R]; if (!rows.some(r => r.k === 'sub')) rows.splice(Math.max(0, rows.findIndex(r => r.k === 'aff') + 1), 0, { k: 'sub', status: (() => { try { const n = sbTracks().length; return n ? `${n} track${n > 1 ? 's' : ''} · make another` : 'Make your own track'; } catch { return 'Make your own track'; } })(), q: 'Open', act: 'pxtab', more: 'data-k="sub"' });
+  const next = R.find(r => pxWaiting(r.k)) || R.find(r => (r.k === 'aff' && !st.aff) || (r.k === 'jap' && st.jt < st.jg) || (r.k === 'br' && !st.br)) || R.find(r => r.k === 'med');
+  const nm = k => PX_TABS.find(x => x[0] === k)?.[1] || k;
+  return `<div class="mpage">${continueCard() || ''}
+    <section class="mhero mpxhero">${mRing(done, 3, 96, `${done} of 3 daily practices done`)}
+      <div><span class="mkick">Your day</span>${goals.map(([k, l, ok]) => `<button class="mgoal ${ok ? 'ok' : ''}" data-act="pxtab" data-k="${k}"><i aria-hidden="true">${ok ? '✓' : ''}</i>${esc(l)}<span class="vh">${ok ? ', done' : ', not yet'}</span></button>`).join('')}
+      ${sk ? `<span class="mute">${sk}-day streak</span>` : ''}</div></section>
+    ${programCard(p) || ''}
+    <div class="mhead"><h2>Practices</h2><span class="mute">tap for everything in it</span></div>
+    <ul class="mgrid mpxgrid">${rows.map(r => { const [g, mo] = M_PX[r.k] || M_PX.med, ok = /Done today/.test(r.status), w = pxWaiting(r.k);
+      return `<li class="mtile"><button class="mtilego" data-act="pxtab" data-k="${r.k}" aria-label="${esc(nm(r.k))}"><span class="mart" style="background:${g}"><svg class="mmotif" viewBox="0 0 56 56" aria-hidden="true">${M_MOTIFS[mo]}</svg>${ok ? '<em class="mwhen">done ✓</em>' : w ? '<em class="mwhen">today</em>' : ''}</span></button>
+        <div class="mplrow"><span><b>${esc(nm(r.k))}</b><span class="mute mclamp">${r.status.replace(/<[^>]+>/g, '')}</span></span>
+        <button class="mq" data-act="${r.act}" ${r.more} aria-label="${esc(r.q.replace(/[▶■]/g, '').trim() || 'Start')} ${esc(nm(r.k))}">${/■/.test(r.q) ? '■' : '▶'}</button></div></li>`; }).join('')}</ul>
+    ${next ? `<div class="sbmakebar"><button class="sbbig" data-act="${next.act}" ${next.more}><span>▶ ${/Continue/.test(next.q) ? 'Continue' : 'Start'} ${esc(nm(next.k))}</span></button></div>` : ''}</div>`;
+}
+
+/* ---------- Me (above History) ---------- */
+function mMeHeader(){
+  const p = curProfile(); if (!p) return '';
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), days = new Date(y, m + 1, 0).getDate(), per = new Array(days + 1).fill(0);
+  let mins = 0, sessions = 0;
+  for (const e of profileHistory(p)){ const d = new Date(e.at); if (d.getFullYear() !== y || d.getMonth() !== m) continue; const s = Math.max(0, +e.heard || 0); per[d.getDate()] += s / 60; mins += s / 60; if (s >= 60 || e.done) sessions++; }
+  const lvl = v => v <= 0 ? 0 : v < 10 ? 1 : v < 25 ? 2 : 3, first = (new Date(y, m, 1).getDay() + 6) % 7;
+  const cells = [...Array(first).fill('<span class="mh e"></span>'), ...per.slice(1).map((v, i) => `<span class="mh l${lvl(v)}${i + 1 === now.getDate() ? ' t' : ''}" title="${i + 1}: ${Math.round(v)} min"></span>`)].join('');
+  const profs = (S.cfg?.profiles || []).length, sk = (() => { try { return streakDays(p); } catch { return 0; } })();
+  return `<div class="mpage mme"><div class="mmetop"><span class="mav" aria-hidden="true">${esc((p.name || '?').slice(0, 1).toUpperCase())}</span><div><h1>${esc(p.name)}</h1><span class="mute">${profs > 1 ? `${profs} people on this player` : 'Your practice'}</span></div>
+      ${profs > 1 ? '<button class="btn sm" data-act="switchprofile">Switch</button>' : ''}</div>
+    <div class="mstats"><div><b class="g">${Math.round(mins).toLocaleString()}</b><span>minutes in ${now.toLocaleDateString(undefined, { month: 'long' })}</span></div><div><b class="t">${sk}</b><span>day streak</span></div><div><b class="v">${sessions}</b><span>sessions</span></div></div>
+    <section class="card mheat"><h2>${now.toLocaleDateString(undefined, { month: 'long' })}</h2><div class="mhgrid" role="img" aria-label="Minutes practised each day this month">${cells}</div>
+      <p class="mute">Darker squares mean more minutes. Today has a ring.</p></section>
+    <button class="mcalcard mjournal" data-act="tab" data-tab="journal"><span class="mcal" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+      <span><b>Journal</b><span class="mute">Private and locked · write today's page</span></span><span aria-hidden="true">›</span></button></div>`;
+}
+
 /* ---------- settings block ---------- */
 function lookSettingsHTML(){
   const m = curLook() === 'modern', secs = mSecs(), seg = (act, list, cur, label) => `<div class="seg" role="group" aria-label="${label}">${list.map(([k, l]) => `<button data-act="${act}" data-k="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
   return `<div class="seglbl">Look</div>
     ${seg('setlook', [['classic', 'Classic'], ['modern', 'Modern']], curLook(), 'Look')}
     <p class="mute" style="font-size:.82rem;margin:-.4rem 0 .5rem">Modern: picture tiles, a big card for what you'll most likely want, rings and one main button. Everything you can do stays; switch back any time.</p>
-    ${m ? `<div class="seglbl">Tiles</div>${seg('setmtiles', [['pics', 'Pictures'], ['colors', 'Colours only']], mPics() ? 'pics' : 'colors', 'Tiles')}
-      <div class="seglbl">Spacing</div>${seg('setmdens', [['roomy', 'Roomy'], ['compact', 'Compact']], lookGet('mdens', 'roomy'), 'Spacing')}
+    <div class="seglbl">Pictures</div>${seg('setmtiles', [['pics', 'Pictures'], ['colors', 'Colours only']], mPics() ? 'pics' : 'colors', 'Pictures')}
+    <div class="seglbl">Thumbnails in lists</div>${seg('setlthumb', [['on', 'On'], ['off', 'Off']], listThumbs() ? 'on' : 'off', 'Thumbnails in lists')}
+    ${m ? `<div class="seglbl">Spacing</div>${seg('setmdens', [['roomy', 'Roomy'], ['compact', 'Compact']], lookGet('mdens', 'roomy'), 'Spacing')}
       <div class="seglbl">Play screen sections</div>
       <ul class="list msecs">${secs.map(([k, on], i) => `<li><label class="cb msecon"><input type="checkbox" data-msec="${k}" ${on ? 'checked' : ''}> ${M_SECS.find(x => x[0] === k)[1]}</label>
         <button class="btn sm" data-act="msecmv" data-k="${k}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Move ${M_SECS.find(x => x[0] === k)[1]} up">↑</button><button class="btn sm" data-act="msecmv" data-k="${k}" data-d="1" ${i < secs.length - 1 ? '' : 'disabled'} aria-label="Move ${M_SECS.find(x => x[0] === k)[1]} down">↓</button></li>`).join('')}</ul>
@@ -164,6 +212,7 @@ async function mShrink(f){   // keep pictures small: 600 px on the long side, JP
 onAct({
   setlook: async b => { lookSet('look', b.dataset.k); render(); },
   setmtiles: async b => { lookSet('mtiles', b.dataset.k); render(); },
+  setlthumb: async b => { lookSet('lthumb', b.dataset.k); render(); },
   setmdens: async b => { lookSet('mdens', b.dataset.k); render(); },
   msecmv: async b => { const s = mSecs(), i = s.findIndex(x => x[0] === b.dataset.k), j = i + Number(b.dataset.d); if (j < 0 || j >= s.length) return; [s[i], s[j]] = [s[j], s[i]]; mSecSave(s); render(); },
   mcatsec: async b => { S.mSec = Number(b.dataset.k); S.mCatAll = false; render(); },

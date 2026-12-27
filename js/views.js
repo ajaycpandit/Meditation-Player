@@ -28,7 +28,7 @@ function srcLabel(it){
 }
 function itemRow(it, actions){
   const localNote = it.type !== 'local' ? '' : !S.localIds.has(it.id) ? ` <span class="warn">(copy cleared by the browser)</span> <button class="btn sm" data-act="localre" data-id="${esc(it.id)}">Add it again</button>` : '';
-  return `<li data-n="${esc(String(it.num))}"><span class="num">${it.num}</span><span class="src ${it.type === 'youtube' ? 'yt' : ''}">${srcLabel(it)}</span>
+  return `<li data-n="${esc(String(it.num))}">${rowThumb(it)}<span class="num">${it.num}</span><span class="src ${it.type === 'youtube' ? 'yt' : ''}">${srcLabel(it)}</span>
     <span class="t" title="${esc(it.title)}">${esc(it.title)}${localNote}${it.missing ? ' <span class="warn">(missing from Drive)</span>' : ''}${hasCopy(it) ? (copyOld(it) ? ' <span class="src offl old" title="The file in Drive has changed since this copy was saved">offline · older copy</span>' : ' <span class="src offl" title="Kept on this device — plays without internet">offline ✓</span>') : ''}${it.noDownload ? ' <span class="src" title="Downloads are turned off for this file; it plays in Google Drive\'s own viewer">view-only</span>' : ''}</span><span class="acts">${actions}</span></li>`;
 }
 /* Keep the floating catalog bar just under the header (its height changes with font size and wrapping). */
@@ -51,7 +51,22 @@ function markStuck(){
 { let raf = 0; window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; markStuck(); }); }, { passive: true }); }
 window.addEventListener('resize', () => { setHeaderVar(); markStuck(); });
 if (window.ResizeObserver) new ResizeObserver(setHeaderVar).observe(document.querySelector('header.top'));
-function render(){
+/* Every redraw rebuilds the screen, so lists that were scrolled (sideways rows of tiles, chips, inner lists) would jump
+   back to the start whenever something finished in the background (sync, a channel check, pictures loading).
+   Remember each scrolled element by its id or class and position among its twins, and put it back after. */
+function scrollSnap(){
+  const v = $('#view'); if (!v) return null; const seen = {}, out = [];
+  for (const el of v.querySelectorAll('*')){ const sig = el.id ? '#' + el.id : el.tagName + '.' + (el.getAttribute('class') || ''), i = seen[sig] = (seen[sig] ?? -1) + 1;
+    if (el.scrollLeft || el.scrollTop) out.push([sig, i, el.scrollLeft, el.scrollTop]); }
+  return out;
+}
+function scrollRestore(snap){
+  if (!snap?.length) return; const v = $('#view'); if (!v) return; const want = new Map(snap.map(([s, i, x, y]) => [s + '|' + i, [x, y]])), seen = {};
+  for (const el of v.querySelectorAll('*')){ const sig = el.id ? '#' + el.id : el.tagName + '.' + (el.getAttribute('class') || ''), i = seen[sig] = (seen[sig] ?? -1) + 1, w = want.get(sig + '|' + i);
+    if (w){ el.scrollLeft = w[0]; el.scrollTop = w[1]; S.scrollRestoredAt = performance.now(); } }
+}
+function render(){ const snap = scrollSnap(); renderView(); scrollRestore(snap); }
+function renderView(){
   applyTheme();
   if (!S.cfg || $('#app').hidden) return;
   const p = curProfile();

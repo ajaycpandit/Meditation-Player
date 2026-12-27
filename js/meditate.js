@@ -85,7 +85,11 @@ function viewMeds(p){
       ${tr ? `<p class="medtrack">▶ Plays <b>${esc(numLabel(tr.num))} · ${esc(tr.title)}</b> from your library</p>` : `<div class="medlens" role="group" aria-label="Length">${M.lens.map(n => `<button data-act="medlen" data-k="${key}" data-n="${n}" aria-pressed="${n === mins}">${n} min</button>`).join('')}</div>`}
       <details class="medset" ${S.medOpen === key ? 'open' : ''}><summary data-act="medsettog" data-k="${key}">${tr ? 'Settings' : 'Voice: '}${tr ? '' : voice === 'off' ? 'bells and words on screen' : voice === 'phone' ? 'phone voice, slow and soft' : `your own voice (${recN} of ${M.steps.length} steps recorded)`}</summary>
         <label class="medsel">Session<select data-medtrack="${key}"><option value="">Built-in: bowls and words (${M.lens[0]}–${M.lens.at(-1)} min)</option>${items.map(it => `<option value="${esc(String(it.num))}" ${tr && String(tr.num) === String(it.num) ? 'selected' : ''}>Recording: ${esc(numLabel(it.num))} · ${esc(it.title)}</option>`).join('')}</select></label>
-        <p class="mute" style="font-size:.8rem;margin:.25rem 0 .6rem">Add a guided recording (for example a downloaded Ānāpānasati session) to your Drive folder or the device, then pick it here. It plays in the normal player and counts toward your breathing streak.</p>
+        <p class="mute" style="font-size:.8rem;margin:.25rem 0 .6rem">Add a guided recording (for example a downloaded Ānāpānasati session, or a YouTube video added in Library) to your Drive folder, the device or Library, then pick it here. It counts toward your breathing streak.</p>
+        ${tr ? `<label class="cb medrecopt"><input type="checkbox" data-medopt="recscreen_${key}" ${medOpt('recscreen_' + key, '1') === '1' ? 'checked' : ''}> Show the meditation screen while it plays</label>
+          <label class="cb medrecopt"><input type="checkbox" data-medopt="recbowl_${key}" ${medOpt('recbowl_' + key, '1') === '1' ? 'checked' : ''}> A bowl at the start and the end</label>
+        <label style="display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;color:var(--mute);margin-top:.3rem">Background<select id="medbg_${key}" data-medbg="${key}">${[{ k: '', name: 'Silence (bowls only)' }, ...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${medOpt('bg_' + key, '') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}</select></label>
+          <p class="mute" style="font-size:.8rem;margin:.4rem 0 0">${tr.type === 'youtube' ? 'A YouTube recording shows as a small window in the corner: YouTube requires its video to stay visible. It needs internet, and the screen has to stay on.' : 'The recording plays under the meditation screen, offline too if it\'s saved on this phone.'}</p>` : ''}
         ${!tr && MED_HI[key] ? `<div class="medlang" role="group" aria-label="Language">${[['en', 'English'], ['hi', 'हिन्दी']].map(([k, l]) => `<button data-act="medlang" data-k="${key}" data-l="${k}" aria-pressed="${medLang(key) === k}">${l}</button>`).join('')}<span class="mute">words on screen and the phone voice</span></div>` : ''}
         ${tr ? '' : `<div class="medvoice" role="radiogroup" aria-label="Voice">${[['off', 'Bells and words on screen', 'Quietest. A bowl rings at each step; read the words if you like.'], ['phone', 'Phone voice, slow and soft', 'Reads each step aloud. Still sounds synthetic.'], ['own', 'Your own voice', 'Record each step once; it plays back at that step.']].map(([k, l, d]) => `<label class="${voice === k ? 'on' : ''}"><input type="radio" name="medvoice_${key}" data-medvoice="${key}" value="${k}" ${voice === k ? 'checked' : ''}><b>${l}</b><span>${d}</span></label>`).join('')}</div>
         ${voice === 'own' ? `<ul class="list medrecs">${M.steps.map(x => { const id = key + '_' + x.k, has = S.medRecs.has(id), rec = S.medRecording?.id === id;
@@ -219,7 +223,8 @@ function humStop(fade = 2){ const h = S.hum; if (!h) return; S.hum = null; const
 /* ---------- the session ---------- */
 async function medStart(key){
   focusStart('meditate');
-  const tr = medTrack(key); if (tr){ playQueue([tr.num], MEDS[key].name); return; }   // a guided recording from the library plays in the normal player
+  const tr = medTrack(key);
+  if (tr){ if (medOpt('recscreen_' + key, '1') === '1') return medStartRec(key, tr); playQueue([tr.num], MEDS[key].name); return; }   // a guided recording: the meditation screen over it, or the normal player
   const M = MEDS[key], mins = Number(medOpt('len_' + key, M.def)), voice = medOpt('voice_' + key, 'off');
   ac(); if (voice === 'phone') speakUnlock();
   const plan = medPlan(key, mins), audio = S.medAudio ||= new Audio();
@@ -236,6 +241,38 @@ async function medStart(key){
   wakeOn(); const bg = medOpt('bg_' + key, ''); if (bg && !S.music) startMusic(bg, true);
   bowl(196, 0.24); setTimeout(() => bowl(196, 0.18), 2600); setTimeout(() => { if (S.md?.key === key) medNext(); }, 4200);
   S.mdT = setInterval(medTick, 250);
+}
+/* a recording from the library guides the session: it plays in the normal player (YouTube as a small corner window, as
+   YouTube requires), the meditation screen shows the breathing orb, the time left and your background music */
+function medStartRec(key, tr){
+  const M = MEDS[key];
+  playQueue([tr.num], M.name);   // first, while we're still inside the tap
+  ac();
+  S.md = { key, M, plan: [], i: 0, t0: Date.now(), stepT0: Date.now(), paused: false, voice: 'off', done: false, rec: tr, recRef: refOf(tr) };
+  const o = $('#mds'); o.hidden = false; o.dataset.k = key; o.style.setProperty('--m1', M.hue[0]); o.style.setProperty('--m2', M.hue[1]); document.body.style.overflow = 'hidden';
+  $('#mds-done').hidden = true; $('.mds-main').hidden = false; $('#mds-title').textContent = medLang(key) === 'hi' ? MED_HI[key].name : M.name; $('#mds-pause').textContent = '⏸'; $('#mds-left').textContent = '';
+  $('#mds-fig').innerHTML = '<div class="orb" aria-hidden="true"></div>';
+  $('#mds-st').textContent = tr.title; $('#mds-bija').textContent = '';
+  $('#mds-g').textContent = medLang(key) === 'hi' ? 'साँस पर ध्यान रखें। रिकॉर्डिंग आपका मार्गदर्शन करेगी।' : 'Rest your attention on the breath. The recording guides you.';
+  $('#mds-dots').innerHTML = '';
+  document.body.classList.toggle('mds-yt', tr.type === 'youtube');
+  wakeOn(); const bg = medOpt('bg_' + key, ''); if (bg && !S.music) startMusic(bg, true);
+  if (medOpt('recbowl_' + key, '1') === '1') bowl(196, 0.2);
+  S.mdT = setInterval(medTickRec, 500);
+}
+function medRecPos(){
+  const it = curItem(); if (!it) return null;
+  try { if (it.type === 'youtube') return { t: ytPlayer?.getCurrentTime?.() || 0, d: ytPlayer?.getDuration?.() || 0, ended: ytPlayer?.getPlayerState?.() === 0 }; } catch { return null; }
+  const v = $('#vid'); return { t: v.currentTime || 0, d: isFinite(v.duration) ? v.duration : 0, ended: v.ended };
+}
+function medTickRec(){
+  const md = S.md; if (!md || md.done || !md.rec) return;
+  const it = curItem();
+  if ((!it || refOf(it) !== md.recRef) && Date.now() - md.t0 > 8000) return medEnd(true);   // it finished, or something else is playing now
+  const p = medRecPos(); if (!p) return;
+  $('#mds-left').textContent = p.d ? fmtClock(Math.max(0, Math.round(p.d - p.t))) : p.t ? fmtClock(Math.round(p.t)) : '';
+  const paused = isPaused() && !p.ended; if (paused !== md.paused && Date.now() - md.t0 > 3000){ md.paused = paused; $('#mds-pause').textContent = paused ? '▶' : '⏸'; $('#mds-pause').setAttribute('aria-label', paused ? 'Resume' : 'Pause'); }
+  if (p.ended) medEnd(true);
 }
 function medStepAudio(st){
   const md = S.md; if (!md) return;
@@ -265,22 +302,25 @@ function medTick(){
   $('#mds-left').textContent = fmtClock(Math.max(0, Math.round(left)));
   if (el >= st.secs) medNext();
 }
-function medPause(){ const md = S.md; if (!md) return; md.paused = !md.paused; $('#mds-pause').textContent = md.paused ? '▶' : '⏸'; $('#mds-pause').setAttribute('aria-label', md.paused ? 'Resume' : 'Pause');
+function medPause(){ const md = S.md; if (!md) return;
+  if (md.rec){ const was = isPaused(); was ? mediaPlay() : mediaPause(); md.paused = !was; $('#mds-pause').textContent = md.paused ? '▶' : '⏸'; $('#mds-pause').setAttribute('aria-label', md.paused ? 'Resume' : 'Pause'); return; }
+  md.paused = !md.paused; $('#mds-pause').textContent = md.paused ? '▶' : '⏸'; $('#mds-pause').setAttribute('aria-label', md.paused ? 'Resume' : 'Pause');
   if (md.paused){ md.pausedAt = Date.now(); S.medAudio?.pause(); S.bijaAudio?.pause(); try { speechSynthesis.pause?.(); } catch {} if (S.hum) S.hum.out.gain.setTargetAtTime(0, ac().currentTime, 0.6); }
   else { md.stepPaused = (md.stepPaused || 0) + (Date.now() - md.pausedAt); try { speechSynthesis.resume?.(); } catch {} if (S.hum) S.hum.out.gain.setTargetAtTime(0.05, ac().currentTime, 1); } }
 function medEnd(completed){
   const md = S.md; if (!md || md.done) return; md.done = true; focusEnd(); clearInterval(S.mdT); humStop(4); clearTimeout(S.bijaT); clearInterval(S.bijaI); S.bijaAudio?.pause(); S.medAudio?.pause(); try { speechSynthesis.cancel(); } catch {}
   const secs = Math.round((Date.now() - md.t0) / 1000);
+  if (md.rec){ document.body.classList.remove('mds-yt'); if (!completed) mediaPause(); md.noBowl = medOpt('recbowl_' + md.key, '1') !== '1'; }
   if (secs >= 30){ const e = { id: uid(), at: new Date(md.t0).toISOString(), ref: 'breath:med-' + md.key, title: md.M.name, num: null, heard: secs, dur: secs, done: completed };
     const key = pendKey(); store.set(key, JSON.stringify([...readPending(key), e].slice(-500))); scheduleHistFlush(); noteRunEntry(e); }
-  if (completed){ bowl(196, 0.22); setTimeout(() => bowl(196, 0.18), 2400); setTimeout(() => bowl(196, 0.14), 4800); }
+  if (completed && !md.noBowl){ bowl(196, 0.22); setTimeout(() => bowl(196, 0.18), 2400); setTimeout(() => bowl(196, 0.14), 4800); }
   if (S.music?.withBreath) setTimeout(() => { if (S.music?.withBreath) stopMusic(); }, completed ? 7000 : 0);
   wakeOff();
   if (!completed && secs < 30) return medClose();
   $('.mds-main').hidden = true; $('#mds-done').hidden = false;
   $('#mds-sum').innerHTML = `${esc(md.M.name)} · <b>${fmtClock(secs)}</b>${completed ? '' : ' (ended early)'}<br><span style="opacity:.75">Counted in History and your breathing streak.</span>`;
 }
-function medClose(){ clearInterval(S.mdT); humStop(1); clearTimeout(S.bijaT); clearInterval(S.bijaI); S.bijaAudio?.pause(); S.medAudio?.pause(); $('#mds').hidden = true; document.body.style.overflow = ''; S.md = null; wakeOff(); if (S.music?.withBreath) stopMusic(); render(); }
+function medClose(){ document.body.classList.remove('mds-yt'); if (S.md?.rec && !S.md.done) mediaPause(); clearInterval(S.mdT); humStop(1); clearTimeout(S.bijaT); clearInterval(S.bijaI); S.bijaAudio?.pause(); S.medAudio?.pause(); $('#mds').hidden = true; document.body.style.overflow = ''; S.md = null; wakeOff(); if (S.music?.withBreath) stopMusic(); render(); }
 /* recording one step in your own voice */
 async function medRecStart(id){
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ toast('This browser can\'t record audio.'); return; }
@@ -334,6 +374,7 @@ onChange(async e => {
 });
 onChange(async e => {
   if (e.target.dataset?.medbg){ medSetOpt('bg_' + e.target.dataset.medbg, e.target.value); return true; }
+  if (e.target.dataset?.medopt){ medSetOpt(e.target.dataset.medopt, e.target.checked ? '1' : '0'); render(); return true; }
 });
 onChange(async e => {
   if (e.target.id === 'medbowlnet'){ store.set('fp_medbowlnet', e.target.value || null); if (e.target.value) bowl(261.63, 0.2); return true; }
