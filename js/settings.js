@@ -102,6 +102,7 @@ function applyTheme(){
   const meta = t.meta || (matchMedia('(prefers-color-scheme: light)').matches ? '#fbf7ee' : '#0b0f2a');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', meta);
   applyHl();
+  if (typeof applyLook === 'function') applyLook();
 }
 /* ---------- selected highlight: how the chosen tab, chip or option is marked ----------
    Bright = the scheme's full accent (the original look). The rest are a soft tint with an outline.
@@ -155,6 +156,7 @@ function viewSettings(p){
   </div>
   <div class="card"><h2>Appearance</h2>
     <p class="mute">How the app looks for ${esc(p.name)} on this device. Colours: Auto follows the device's light or dark setting.</p>
+    ${lookSettingsHTML()}
     <div class="seglbl">Navigation</div>
     <div class="navpick" role="group" aria-label="Navigation">${[['classic', 'Classic', 'Play · Library · Playlists · Breathe · Me'], ...Object.entries(NAVS).map(([k, v]) => [k, v.name, v.tabs.map(t => t[1]).join(' · ')]), ['simple', 'Simple', 'One screen of big buttons, no tabs']].map(([k, l, d]) => `<button data-act="setnav" data-k="${k}" aria-pressed="${navStyle() === k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>
     <p class="mute" style="font-size:.82rem;margin:.3rem 0 .2rem">Chosen per person on this device, so Aai can have Simple while you keep another.</p>

@@ -7,7 +7,7 @@
    playlists, sleep timer, lock-screen controls). Recordings and tracks never leave the phone.
    Settings per profile (this device): store prefKey('subl') = { d: draft, tracks: [...] }.
    Recordings: IndexedDB meta 'subrec_<hash of the line>' (shared by every track that uses that line). */
-const SB_DEF = { step: 1, name: '', src: 'mine', off: {}, paste: '', you: false, lang: 'en', voice: 'rec', speed: 1, layers: 1, gap: 2, lr: true, deep: 0,
+const SB_DEF = { mode: 'quick', from: '', repl: true, step: 1, name: '', src: 'mine', off: {}, paste: '', you: false, lang: 'en', voice: 'rec', speed: 1, layers: 1, gap: 2, lr: true, deep: 0,
   bed: 'tanpura', tone: 'off', wave: 'theta', tdb: -12, level: 'whisper', vdb: -14, mvol: 70, len: 30, min: 1, mout: 3, vstart: 2, vout: 5, sleep: true };
 const SB_LEVELS = [['clear', 'Clear', 'easy to hear', 2], ['whisper', 'Whisper', 'just audible', -14], ['subl', 'Subliminal', 'masked', -30]];
 const SB_STEPS = ['Words', 'Voice', 'Sound', 'Mix', 'Make'];
@@ -47,10 +47,10 @@ function viewSubliminal(p){
   if (S.sbFor !== S.profileId){ S.sbFor = S.profileId; S.sbRecs = new Set(); S.sbI = 0; sbScan(); }
   const d = sbD();
   if (d.src === 'mine' && !S.aff && !S.sbAffP) S.sbAffP = affLoad().then(a => { S.aff = a; render(); }).catch(() => {}).finally(() => { S.sbAffP = null; });
-  const tracks = sbTracks(), st = sbStreak(p);
-  const body = [sbWords, sbVoiceStep, sbSound, sbMix, sbMakeStep][d.step - 1](d);
-  return `<div class="card sbx">
-    <h2>Subliminal maker</h2>
+  const tracks = sbTracks(), st = sbStreak(p), quick = d.mode !== 'adv';
+  const body = quick ? '' : [sbWords, sbVoiceStep, sbSound, sbMix, sbMakeStep][d.step - 1](d);
+  return `<div class="card sbx${quick ? ' sbq' : ''}">
+    <div class="sbtop"><h2>Subliminal</h2><div class="sbmode" role="group" aria-label="Mode"><button data-act="sbmode" data-k="quick" aria-pressed="${quick}">Quick</button><button data-act="sbmode" data-k="adv" aria-pressed="${!quick}">Advanced</button></div></div>
     <p class="mute sbintro">Your affirmations, in your voice, under music. Made on this phone; nothing is uploaded.</p>
     <div class="sbtracks">${tracks.map(t => { const dv = S.dev.find(x => x.id === t.dev);
       return `<div class="sbtrack"><button class="sbtplay" data-act="sbplay" data-k="${t.id}" aria-label="Play ${esc(t.name)}"><b>▶ ${esc(t.name)}</b><span class="mute">${t.mins} min · ${esc(t.sum || '')} · ${esc(dv.num)}</span></button>
@@ -58,11 +58,11 @@ function viewSubliminal(p){
         ${S.sbMore === t.id ? `<div class="row sbtmore"><button class="btn sm" data-act="sbedit" data-k="${t.id}">Edit and remake</button><button class="btn sm" data-act="sbexport" data-k="${t.id}">⬇ Save as file</button><button class="btn sm danger" data-act="sbrm" data-k="${t.id}">Remove</button></div>` : ''}</div>`; }).join('')}
       <button class="btn sm sbnew" data-act="sbnew">＋ New</button></div>
     ${tracks.length ? `<p class="mute sbsmall">${st ? `Listened ${st} day${st > 1 ? 's' : ''} in a row` : 'Listen once a day, at bedtime or first thing in the morning'}</p>` : ''}
-    <div class="sbsteps" role="group" aria-label="Steps">${SB_STEPS.map((l, i) => { const on = d.step === i + 1, done = d.step > i + 1;
+    ${quick ? sbQuick(d) : `<div class="sbsteps" role="group" aria-label="Steps">${SB_STEPS.map((l, i) => { const on = d.step === i + 1, done = d.step > i + 1;
       return `<button data-act="sbstep" data-k="${i + 1}" aria-pressed="${on}" class="${done ? 'done' : ''}"><span>${done ? '✓' : i + 1}</span>${l}</button>`; }).join('')}</div>
     <div class="sbbody">${body}</div>
     <div class="row sbnav"><button class="btn" data-act="sbstep" data-k="${Math.max(1, d.step - 1)}" ${d.step === 1 ? 'disabled' : ''}>Back</button>
-      ${d.step < 5 ? `<button class="btn pri" data-act="sbstep" data-k="${d.step + 1}">Next: ${SB_STEPS[d.step]}</button>` : ''}</div></div>`;
+      ${d.step < 5 ? `<button class="btn pri" data-act="sbstep" data-k="${d.step + 1}">Next: ${SB_STEPS[d.step]}</button>` : ''}</div>`}</div>`;
 }
 const sbSeg = (act, list, cur, label) => `<div class="seg sbseg" role="group" aria-label="${label}">${list.map(([k, l]) => `<button data-act="${act}" data-k="${k}" aria-pressed="${String(cur) === String(k)}">${l}</button>`).join('')}</div>`;
 
@@ -169,6 +169,7 @@ function sbMakeStep(d){
   return `<h3>Make</h3>
     <label class="sbname">Name<input id="sbname" maxlength="60" value="${esc(d.name || 'My subliminal')}"></label>
     <dl class="sbsum">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    ${sbReplHTML(d)}
     ${warn ? `<p class="cxwarn">${warn}</p>` : ''}
     ${m ? `<div class="sbprog" role="progressbar" aria-label="Making your track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(m.pct * 100)}"><i id="sbbar" style="width:${(m.pct * 100).toFixed(1)}%"></i></div>
       <p class="mute sbsmall" id="sbprogt">${m.stage}</p><button class="btn sm" data-act="sbcancel">Cancel</button>`
@@ -188,7 +189,7 @@ function sbStreak(p){
 async function sbRecStart(key){
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast('This browser can\'t record audio. Upload a recording instead.');
   sbStopSounds();
-  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); } catch { return toast('Microphone permission was not given.'); }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); } catch { S.sbChain = false; render(); return toast('Microphone permission was not given.'); }
   const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
   const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined), chunks = [];
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
@@ -204,8 +205,9 @@ function sbRecStop(save){
       await idbPut('meta', 'subrec_' + r.key, { blob: new Blob(r.chunks, { type: r.rec.mimeType || 'audio/mp4' }), secs, at: Date.now(), text: line?.text || '' });
       (S.sbRecs ||= new Set()).add(r.key); for (const k in S.sbClips || {}) if (k.startsWith(r.key)) delete S.sbClips[k];
       const lines = sbLines(sbD()), i = lines.findIndex(l => l.key === r.key), next = lines.findIndex((l, j) => j > i && !S.sbRecs.has(l.key));
-      S.sbI = next >= 0 ? next : Math.min(lines.length - 1, i + 1); }
-    render(); };
+      S.sbI = next >= 0 ? next : Math.min(lines.length - 1, i + 1);
+      if (S.sbChain && next >= 0){ render(); setTimeout(() => { if (S.sbChain && !S.sbRec) sbRecStart(lines[next].key); }, 700); return; } }
+    S.sbChain = false; render(); };
   try { r.rec.stop(); } catch { r.stream.getTracks().forEach(t => t.stop()); render(); }
 }
 function sbStopSounds(){ try { S.sbAud?.pause(); } catch {} S.sbAud = null; try { S.sbSrc?.stop(); } catch {} S.sbSrc = null; if (S.sbPrev){ S.sbPrev = null; render(); } }
@@ -247,8 +249,10 @@ async function sbMake(asWav){
     S.sbMaking.stage = 'Saving on this phone…'; paint();
     await addLocalFiles([file]);
     const dv = S.dev.find(x => x.file === file.name && x.size === file.size && isHere(x)); if (!dv) throw new Error('it couldn\'t be saved on this phone (storage may be full)');
-    const a = sbAll(), id = uid(); (a.tracks ||= []).push({ id, name, dev: dv.id, mins: d.len, sum: sbSummary(d), fmt: sink.codec || 'wav', at: Date.now(), d: { ...d, step: 4 } });
-    a.d = { ...d, name }; sbPut(a); S.sbDone = id;
+    const a = sbAll(), id = uid(), old = d.from && d.repl && (a.tracks || []).find(x => x.id === d.from);
+    if (old){ await idbDel('files', old.dev).catch(() => {}); S.localIds.delete(old.dev); S.dev = S.dev.filter(x => x.id !== old.dev); await saveDev(); a.tracks = a.tracks.filter(x => x.id !== old.id); }
+    (a.tracks ||= []).push({ id, name, dev: dv.id, mins: d.len, sum: sbSummary(d), fmt: sink.codec || 'wav', at: Date.now(), d: { ...d, step: 4 } });
+    a.d = { ...d, name, from: '' }; sbPut(a); S.sbDone = id;
     toast(`Ready: ${name} (${dv.num})${sink.ext === 'wav' ? ' · saved as WAV, since this browser can\'t make AAC' : ''}`, 5000);
   } catch (e){ if (e.message !== 'cancelled') toast('Couldn\'t make it: ' + e.message, 6000); }
   finally { S.sbMaking = null; render(); }
@@ -273,9 +277,75 @@ async function sbPreview(which){
   finally { S.sbPrevBusy = false; render(); }
 }
 
+/* ---------- Quick mode: one screen ---------- */
+const SB_TILES = [['tanpura', 'calm', 'linear-gradient(135deg,#f3d78f,#c98b3a)'], ['rain', 'nature', 'linear-gradient(160deg,#9fb6d9,#3d5f8f)'], ['ocean', 'nature', 'linear-gradient(180deg,#7fd3d0,#1f6f8b)'],
+  ['bowls', 'calm', 'radial-gradient(circle at 50% 40%,#f6e3b4,#a7794a)'], ['om', 'deep', 'linear-gradient(135deg,#c3b5f5,#5a4aa8)'], ['bells', 'calm', 'linear-gradient(135deg,#f7d9a8,#b9804a)'],
+  ['drone', 'soft', 'linear-gradient(135deg,#a9c7f0,#4a5fa8)'], ['river', 'nature', 'linear-gradient(160deg,#9fe0c2,#2f7f6a)'], ['brown', 'sleep', 'linear-gradient(135deg,#c7a583,#5c3f2a)'],
+  ['pink', 'focus', 'linear-gradient(135deg,#f2b8c8,#8f4a68)'], ['white', 'focus', 'linear-gradient(135deg,#e8ecf5,#8a93ad)'], ['none', 'voice only', 'linear-gradient(135deg,#3a4068,#252a48)']];
+function sbQuick(d){
+  const items = sbItems(d), lines = sbLines(d), recs = S.sbRecs || new Set(), nRec = lines.filter(l => recs.has(l.key)).length, r = S.sbRec;
+  const C = 2 * Math.PI * 19, ringOn = lines.length ? C * nRec / lines.length : 0, next = lines.find(l => !recs.has(l.key));
+  const lineRows = d.src === 'mine' && !items ? '<li class="mute">Loading your affirmations…</li>' : lines.length ? lines.map(l => { const on = r?.key === l.key, has = recs.has(l.key);
+    return `<li class="${on ? 'rec' : ''}"><span class="sbqmark" aria-hidden="true">${on ? '●' : has ? '✓' : '○'}</span>
+      ${has && !on ? `<button class="sbqtext" data-act="sbhear" data-k="${l.key}" aria-label="Hear: ${esc(l.text)}">${esc(l.text)}</button>` : `<span class="sbqtext">${esc(l.text)}</span>`}
+      <button class="sbqrec ${on ? 'on' : ''}" data-act="${on ? 'sbrecstop' : 'sbrecgo'}" data-k="${l.key}" aria-label="${on ? 'Stop recording' : has ? 'Record again' : 'Record this line'}"><i></i></button></li>`; }).join('')
+    : `<li class="mute">${d.src === 'mine' ? 'No affirmations switched on yet: add some on the Affirmations tab, or choose Pasted lines.' : 'Paste one affirmation per line above.'}</li>`;
+  const mine = musicTracks().filter(t => t.type === 'local' ? isHere(t) : hasCopy(t));
+  const tiles = [...SB_TILES.map(([k, tag, art]) => [k, (SB_BEDS.find(b => b[0] === k) || [])[1], tag, art]),
+    ...mine.slice(0, 3).map(t => ['lib:' + refOf(t), t.title, 'yours', 'repeating-linear-gradient(45deg,#2a3156 0 8px,#323a66 8px 16px)']),
+    ['up', S.sbMusicName || 'Upload music', S.sbMusicName ? 'yours' : '＋', 'repeating-linear-gradient(45deg,#2a3156 0 8px,#323a66 8px 16px)']];
+  const extra = [d.speed !== 1 && `${d.speed}×`, d.layers > 1 && `${d.layers} layers`, d.tone !== 'off' && SB_WAVES[d.wave][1].split(' ·')[0], d.deep && 'deeper voice', !d.lr && 'both ears'].filter(Boolean);
+  const m = S.sbMaking, done = S.sbDone && sbTracks().find(t => t.id === S.sbDone), dv = done && S.dev.find(x => x.id === done.dev);
+  const bedName = d.bed === 'up' ? (S.sbMusicName || 'my music') : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(b => b[0] === d.bed) || [, 'music'])[1];
+  const lvName = SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`, can = d.voice === 'file' ? !!S.sbVoice : nRec > 0;
+  return `<section class="sbqsec"><div class="sbqh"><span class="sbqn" aria-hidden="true">1</span><h3>Your words</h3>
+      <select id="sbqsrc" aria-label="Where the words come from"><option value="mine" ${d.src === 'mine' ? 'selected' : ''}>My affirmations${items && d.src === 'mine' ? ` · ${lines.length}` : ''}</option><option value="paste" ${d.src === 'paste' ? 'selected' : ''}>Pasted lines</option></select></div>
+    ${d.src === 'paste' ? `<label class="sbpaste"><span class="vh">One affirmation per line</span><textarea id="sbpaste" rows="4" placeholder="One affirmation per line">${esc(d.paste)}</textarea></label>` : ''}
+    ${d.voice === 'file' ? `<p class="sbsmall">Using your uploaded recording <b>${esc(S.sbVoice || '')}</b>. <button class="linkbtn" data-act="sbvoice" data-k="rec">Record line by line instead</button></p>` : `
+    <div class="sbqprog"><svg width="46" height="46" viewBox="0 0 46 46" role="img" aria-label="${nRec} of ${lines.length} recorded"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="23" cy="23" r="19" fill="none" stroke="#a9b0ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${ringOn.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 23 23)"/><text x="23" y="27" text-anchor="middle">${nRec}/${lines.length}</text></svg>
+      <span class="sbsmall">${!lines.length ? '' : S.sbChain ? 'Recording each line in turn. Tap Finish when you want to stop.' : next ? `${lines.length - nRec} line${lines.length - nRec > 1 ? 's' : ''} left. Record all walks you through them, one after another.` : 'All lines recorded. Tap a line to hear it, or its button to record again.'}</span>
+      ${lines.length ? `<button class="sbqall ${S.sbChain ? 'on' : ''}" data-act="sbqall">${S.sbChain ? '■ Finish' : next ? '● Record all' : '✓ Done'}</button>` : ''}</div>
+    <ul class="sbqlines">${lineRows}</ul>`}
+    <div class="row sbopts"><button class="btn sm" data-act="sbyou" aria-pressed="${d.you}">I am ↔ You are</button>${sbSeg('sblang', [['en', 'English'], ['mr', 'मराठी'], ['both', 'Both']], d.lang, 'Language')}</div></section>
+  <section class="sbqsec sbqsnd"><div class="sbqh"><span class="sbqn" aria-hidden="true">2</span><h3>Sound</h3><span class="mute sbsmall">tap again to hear</span></div>
+    <div class="sbtiles">${tiles.map(([k, n, tag, art]) => { const on = d.bed === k, playing = on && S.sbPrev === 'bed';
+      return `<button class="sbtile" data-act="sbqtile" data-k="${esc(k)}" aria-pressed="${on}" aria-label="${esc(n)}${on ? playing ? ', playing; tap to stop' : ', chosen; tap to hear' : ''}"><span class="art" style="background:${art}"><em>${playing ? '■' : on ? '▶' : esc(tag)}</em></span><span class="nm">${esc(n)}</span></button>`; }).join('')}</div>
+    <input type="file" id="sbmfile" accept="audio/*" hidden></section>
+  <section class="sbqsec"><div class="sbqh"><span class="sbqn" aria-hidden="true">3</span><h3>How it sounds</h3></div>
+    <div class="sbqlv" role="group" aria-label="How loud the words are">${SB_LEVELS.map(([k, t], i) => `<button data-act="sblevel" data-k="${k}" aria-pressed="${d.level === k}"><span class="bars" aria-hidden="true"><i></i><i style="height:${[20, 11, 4][i]}px"></i></span><b>${t}</b></button>`).join('')}</div>
+    <p class="mute sbsmall">${d.vdb > -6 ? 'Every word easy to hear: the best-supported way to use affirmations.' : d.vdb > -24 ? 'Words just under the music; you catch them if you listen.' : 'Words masked by the music. Research hasn\'t shown this changes beliefs; many like it as a background.'}</p>
+    <div class="sbqlen" role="group" aria-label="Length">${[10, 20, 30, 45, 60].map(n => `<button data-act="sbqlen" data-k="${n}" aria-pressed="${d.len === n}">${n} min</button>`).join('')}</div>
+    <label class="cb sbsleep"><input type="checkbox" id="sbsleep" ${d.sleep ? 'checked' : ''}> Fade into sleep at the end</label>
+    <button class="btn sbprevbtn" data-act="sbprev" data-k="mix">${S.sbPrev === 'mix' ? '■ Stop preview' : S.sbPrevBusy ? 'Preparing…' : '▶ Preview 20 seconds'}</button>
+    <p class="mute sbsmall">${extra.length ? `Also using your Advanced settings: ${extra.join(' · ')}. ` : ''}Speed, layers, tones, fades and the name are in <button class="linkbtn" data-act="sbmode" data-k="adv">Advanced</button>.</p></section>
+  ${sbReplHTML(d)}
+  ${dv ? `<section class="sbready"><b>Ready · ${esc(done.name)} · ${done.mins} min · ${esc(dv.num)}</b>
+    <div class="row"><button class="btn pri" data-act="sbplay" data-k="${done.id}">▶ Play</button><button class="btn sm" data-act="sbexport" data-k="${done.id}">⬇ Save as file</button><button class="btn sm" data-act="sbedit" data-k="${done.id}">Change in Advanced</button></div>
+    <p class="mute sbsmall">Also on the Play screen and in Library as ${esc(dv.num)}, for playlists and the sleep timer.</p></section>` : ''}
+  <div class="sbmakebar"><button class="sbbig ${m ? 'busy' : ''}" data-act="${m ? 'sbcancel' : 'sbmake'}" ${m || can ? '' : 'disabled'} aria-label="${m ? 'Making, tap to cancel' : 'Make'}">
+    <i id="sbbar" style="width:${m ? (m.pct * 100).toFixed(1) : 0}%"></i><span id="sbprogt">${m ? m.stage : can ? `Make · ${d.len} min · ${esc(bedName)} · ${lvName}` : d.voice === 'file' ? 'Choose a recording first' : 'Record at least one line first'}</span></button></div>`;
+}
+function sbReplHTML(d){
+  const t = d.from && sbTracks().find(x => x.id === d.from); if (!t) return '';
+  return `<div class="sbrepl"><span>Remaking <b>${esc(t.name)}</b>:</span>${sbSeg('sbrepl', [['1', 'Replace it'], ['0', 'Keep both']], d.repl ? '1' : '0', 'When the new version is made')}</div>`;
+}
+/* the shelf on Play and Library */
+function sbShelf(){
+  const t = (sbAll().tracks || []).filter(x => S.dev.some(v => v.id === x.dev && isHere(v))); if (!t.length) return '';
+  return `<div class="card sbshelf"><div class="sbshelfh"><h2>Subliminals</h2><button class="btn sm" data-act="sbopen">＋ Make one</button></div>
+    <div class="sbshelfrow">${t.slice().reverse().map(x => { const dv = S.dev.find(v => v.id === x.dev), tile = SB_TILES.find(z => z[0] === x.d?.bed);
+      return `<button class="sbshelfi" data-act="sbplay" data-k="${x.id}" aria-label="Play ${esc(x.name)}, ${x.mins} minutes"><span class="art" style="background:${tile ? tile[2] : 'repeating-linear-gradient(45deg,#2a3156 0 8px,#323a66 8px 16px)'}"><em>▶</em></span><b>${esc(x.name)}</b><span class="mute">${x.mins} min · ${esc(dv.num)}</span></button>`; }).join('')}</div></div>`;
+}
+
 onAct({
+  sbmode: async b => { sbStopSounds(); sbSave({ mode: b.dataset.k }); },
+  sbrepl: async b => sbSave({ repl: b.dataset.k === '1' }),
+  sbqall: async () => { if (S.sbChain || S.sbRec){ S.sbChain = false; sbRecStop(true); return; } const d = sbD(), l = sbLines(d).find(x => !S.sbRecs?.has(x.key)); if (!l) return toast('Every line is recorded. Tap a line\'s button to record it again.'); S.sbChain = true; sbRecStart(l.key); },
+  sbqtile: async b => { const k = b.dataset.k, d = sbD(); if (k === 'up' && !S.sbMusicName){ $('#sbmfile')?.click(); return; } if (d.bed === k) return sbPreview('bed'); sbStopSounds(); sbSave({ bed: k }); },
+  sbqlen: async b => sbSave({ len: Number(b.dataset.k) }),
+  sbopen: async () => { S.tab = 'breathe'; store.set(prefKey('pxtab'), 'sub'); render(); scrollTo(0, 0); },
   sbstep: async b => { sbStopSounds(); sbSave({ step: Number(b.dataset.k) }); document.querySelector('.sbx')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
-  sbnew: async () => { const a = sbAll(); a.d = { ...SB_DEF, paste: sbD().paste, src: sbD().src }; sbPut(a); S.sbDone = null; render(); },
+  sbnew: async () => { const o = sbD(), a = sbAll(); a.d = { ...SB_DEF, paste: o.paste, src: o.src, mode: o.mode }; sbPut(a); S.sbDone = null; render(); },
   sbsrc: async b => sbSave({ src: b.dataset.k }),
   sblang: async b => sbSave({ lang: b.dataset.k }),
   sbyou: async () => sbSave({ you: !sbD().you }),
@@ -283,7 +353,7 @@ onAct({
   sbvoice: async b => sbSave({ voice: b.dataset.k }),
   sbspeed: async b => sbSave({ speed: Number(b.dataset.k) }),
   sblayers: async b => sbSave({ layers: Number(b.dataset.k) }),
-  sbgo: async b => { if (S.sbRec) sbRecStop(false); S.sbI = Math.max(0, Number(b.dataset.k)); render(); },
+  sbgo: async b => { S.sbChain = false; if (S.sbRec) sbRecStop(false); S.sbI = Math.max(0, Number(b.dataset.k)); render(); },
   sbrecgo: async b => sbRecStart(b.dataset.k),
   sbrecstop: async () => sbRecStop(true),
   sbhear: async b => { sbStopSounds(); const r = await idbGet('meta', 'subrec_' + b.dataset.k).catch(() => null); if (!r?.blob) return; const el = S.sbAud = new Audio(URL.createObjectURL(r.blob)); el.play().catch(() => {}); },
@@ -298,7 +368,7 @@ onAct({
   sbcancel: async () => { if (S.sbMaking) S.sbMaking.cancel = true; },
   sbplay: async b => { const t = sbTracks().find(x => x.id === b.dataset.k), dv = t && S.dev.find(x => x.id === t.dev); if (dv){ sbStopSounds(); playQueue([dv.num], ''); } },
   sbmore: async b => { S.sbMore = S.sbMore === b.dataset.k ? null : b.dataset.k; render(); },
-  sbedit: async b => { const t = sbTracks().find(x => x.id === b.dataset.k); if (!t) return; const a = sbAll(); a.d = { ...SB_DEF, ...t.d, name: t.name, step: 4 }; sbPut(a); S.sbMore = null; render(); toast('Change anything, then Make again'); },
+  sbedit: async b => { const t = sbTracks().find(x => x.id === b.dataset.k); if (!t) return; const a = sbAll(); a.d = { ...SB_DEF, ...t.d, name: t.name, step: 4, mode: 'adv', from: t.id, repl: true }; sbPut(a); S.sbMore = null; S.sbDone = null; render(); toast('Change anything, then Make again'); },
   sbexport: async b => { const t = sbTracks().find(x => x.id === b.dataset.k), dv = t && S.dev.find(x => x.id === t.dev); const f = dv && await idbGet('files', dv.id).catch(() => null); if (!f) return toast('That file isn\'t on this phone'); saveBlob(f, dv.file || `${fileSafe(t.name)}.m4a`); },
   sbrm: async b => { const a = sbAll(), t = (a.tracks || []).find(x => x.id === b.dataset.k); if (!t || !confirm(`Remove "${t.name}" from this phone? Your recordings stay.`)) return;
     await idbDel('files', t.dev).catch(() => {}); S.localIds.delete(t.dev); S.dev = S.dev.filter(x => x.id !== t.dev); await saveDev();
@@ -311,6 +381,7 @@ onChange(async e => {
   if (num){ sbSave({ [num]: Number(t.value) }); return true; }
   if (id === 'sbvdb'){ const v = Number(t.value), l = SB_LEVELS.find(x => x[3] === v); sbSave({ vdb: v, level: l ? l[0] : 'custom' }); return true; }
   if (id === 'sblr' || id === 'sbsleep'){ sbSave({ [id === 'sblr' ? 'lr' : 'sleep']: t.checked }); return true; }
+  if (id === 'sbqsrc'){ sbSave({ src: t.value }); return true; }
   if (id === 'sbname'){ sbSave({ name: t.value.trim() }, false); return true; }
   if (id === 'sbpaste'){ sbSave({ paste: t.value }); return true; }
   if (id === 'sbtxt'){ const f = t.files?.[0]; t.value = ''; if (!f) return true; if (f.size > 200000) { toast('That file is too big for a list of affirmations'); return true; } sbSave({ paste: await f.text(), src: 'paste' }); toast('Lines loaded'); return true; }

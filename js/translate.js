@@ -189,6 +189,7 @@ document.addEventListener('submit', async e => {
 });
 function viewPlay(p){
   const lay = homeLayout();
+  if (lay === 'classic' && curLook() === 'modern') return viewPlayModern(p);
   if (lay === 'simple') return viewSimple(p);
   if (lay === 'journey') return viewJourney(p);
   if (lay === 'today') return viewToday(p);
@@ -197,6 +198,7 @@ function viewPlay(p){
   return `
   ${continueCard()}
   ${rightNowCard(p)}
+  ${sbShelf()}
   ${programCard(p)}
   ${plans.length ? `<div class="card today"><h2>Today · ${dn}</h2>
     ${plans.map(({ pl }) => `<div class="row todayrow"><span class="big serif" style="flex:1;font-size:1.45rem">${esc(pl.name)} <span class="mute" style="font-family:inherit;font-size:.9rem">· ${pl.items.length} item${pl.items.length === 1 ? '' : 's'}</span></span>
@@ -223,6 +225,7 @@ function libRows(device = false){
       ${mi('enqueue', '＋ Add to queue', playable(it) ? '' : 'disabled')}
       ${it.type === 'drive' && !it.missing ? mi('offl', hasCopy(it) ? '✓ Kept offline · manage' : '⬇ Keep offline on this device') : ''}
       ${it.type === 'drive' || it.type === 'local' ? mi('musictoggle', it.music ? '♪ Not background music' : '♪ Use as background music') : ''}
+      ${curLook() === 'modern' ? mi('mpic', S.mPic?.[refOf(it)] ? '🖼 Change picture' : '🖼 Add a picture') : ''}
       ${mi('renumber', '# Change number')}
       ${mi('rename', '✎ Rename')}
       ${it.type === 'youtube' || it.type === 'local' || it.missing || it.linked ? `<hr>${mi('remove', '✕ Remove', 'style="color:var(--bad)"')}` : ''}</div>` : ''}</span>`); }).join('')
@@ -233,6 +236,7 @@ function viewLibrary(){
   const online = S.cfg.items.filter(i => i.type !== 'local').length;
   return `
   <div class="row" style="margin:1rem 0 .2rem"><input id="filter" placeholder="Search by name or number (12, D3)" value="${esc(S.filter)}"></div>
+  ${sbShelf()}
   <div class="card libsec ${S.libClosed.has('on') ? 'closed' : ''}"><h2><button class="libhead" data-act="libsec" data-k="on" aria-expanded="${!S.libClosed.has('on')}">Online · Google Drive & YouTube · ${online}<span class="chev" aria-hidden="true">⌄</span></button></h2>
     <p class="mute libnote">Shared with the family. Numbers 1, 2, 3… Tap ⋯ → Keep offline to save a Drive file on this ${/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'} under the same number: it then plays without internet and even when Drive has paused downloads of it.</p>
     <div class="row" style="margin:.3rem 0 .7rem"><button class="btn pri" data-act="alopen">＋ Add videos from your list</button><button class="btn sm" data-act="alcopy" title="Copy every online video as a list: number, name and link">Copy as a list</button></div>
@@ -263,6 +267,7 @@ function scanInfo(){
   return `<p class="mute" style="font-size:.85rem"><b>Last Drive scan (${when}):</b> Drive returned ${s.total} item${s.total === 1 ? '' : 's'} → ${parts.join(' · ')} · ${folderLink}</p>`;
 }
 function viewPlaylists(p){
+  if (curLook() === 'modern') return viewPlaylistsModern(p);
   return `
   <div class="card"><h2>${esc(p.name)}'s playlists</h2>
     <ul class="list">${p.playlists.map(pl => { const o = plOffline(pl); return `<li class="plrow" data-plid="${pl.id}"><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length} · ${pl.items.slice(0, 8).map(numLabel).join(' ')}${pl.items.length > 8 ? ' …' : ''}</span>${offStat(pl)}${plResumeNote(pl)}</span>
