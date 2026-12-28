@@ -2,14 +2,21 @@
    A Practice tab with flashcards and the whole Gita to read. The text lives in gita/gita.json (about 350 KB),
    fetched only when the Gita is first opened, then kept offline by sw.js.
    Sanskrit + transliteration: github.com/gita/gita (public domain dedication). English and Marathi
-   meanings are plain-language meanings written for this app; chapters without them yet show the Sanskrit only.
+   meanings are plain-language meanings written for this app; every verse of all 18 chapters has them.
    Per profile on this device: cards, starred, bookmarks, last place read, language and display options. */
-const GITA_V = 1;   // bump when gita.json changes, so phones fetch the new file
+const GITA_V = 10;   // bump when gita.json changes, so phones fetch the new file
 const GITA_CARDS = ['2.14', '2.20', '2.22', '2.23', '2.47', '2.48', '2.50', '2.56', '2.62', '2.63', '2.70', '3.8', '3.19', '3.21', '3.35',
-  '4.7', '4.8', '6.5', '6.6', '6.26', '6.35', '9.22', '12.13', '12.15', '18.66'];
+  '4.7', '4.8', '6.5', '6.6', '6.26', '6.35', '9.22', '12.13', '12.15', '18.66',
+  /* set 2: more of the most quoted verses */
+  '2.7', '2.11', '2.13', '2.19', '2.27', '2.38', '2.40', '2.41', '2.55', '2.58', '2.69', '2.71', '3.5', '3.9', '3.27', '3.30', '3.37',
+  '4.11', '4.18', '4.34', '4.38', '4.39', '5.10', '5.18', '5.22', '6.17', '6.19', '6.34', '7.7', '7.19', '8.5', '8.7', '9.26', '9.27', '9.34',
+  '10.8', '10.20', '11.32', '12.8', '14.26', '15.7', '15.15', '16.21', '17.20', '18.46', '18.65', '18.78'];
+const GITA_CARDS_SET = 2;   // profiles that saved their cards before a new set get its verses added once (ones they removed stay removed)
 function gtPrefs(){
   const d = store.get(prefKey('gita')); let o = {}; try { o = d ? JSON.parse(d) : {}; } catch {}
-  return { cards: o.cards || GITA_CARDS.slice(), bm: o.bm || [], last: o.last || null, lang: ['en', 'mr', 'both'].includes(o.lang) ? o.lang : 'both', sa: o.sa !== false, tr: !!o.tr };
+  if (o.cards && (o.cset || 1) < GITA_CARDS_SET){ const had = new Set(o.cards), removed = new Set(o.rm || []);
+    o.cards = [...o.cards, ...GITA_CARDS.slice(25).filter(k => !had.has(k) && !removed.has(k))]; o.cset = GITA_CARDS_SET; try { store.set(prefKey('gita'), JSON.stringify(o)); } catch {} }
+  return { cards: o.cards || GITA_CARDS.slice(), cset: o.cards ? o.cset || 1 : GITA_CARDS_SET, rm: o.rm || [], bm: o.bm || [], last: o.last || null, lang: ['en', 'mr', 'both'].includes(o.lang) ? o.lang : 'both', sa: o.sa !== false, tr: !!o.tr };
 }
 function gtSave(fn){ const o = gtPrefs(); fn(o); store.set(prefKey('gita'), JSON.stringify(o)); }
 /* ---------- the text ---------- */
@@ -145,7 +152,7 @@ onAct({
   gtretry: async () => { S.gitaErr = null; gtLoad(); render(); },
   gtlang: async b => { gtSave(o => { o.lang = b.dataset.k; }); if (S.gtc) gtCardPaint(); const y = scrollY; render(); scrollTo(0, y); },
   gtbm: async b => { const k = b.dataset.k; gtSave(o => { o.bm = o.bm.includes(k) ? o.bm.filter(x => x !== k) : [...o.bm, k]; }); const y = scrollY; render(); scrollTo(0, y); },
-  gtcard: async b => { const k = b.dataset.k; let added; gtSave(o => { added = !o.cards.includes(k); o.cards = added ? [...o.cards, k] : o.cards.filter(x => x !== k); });
+  gtcard: async b => { const k = b.dataset.k; let added; gtSave(o => { added = !o.cards.includes(k); o.cards = added ? [...o.cards, k] : o.cards.filter(x => x !== k); o.rm = added ? o.rm.filter(x => x !== k) : [...new Set([...o.rm, k])]; });
     toast(added ? `Added ${k} to your cards` : `Removed ${k} from your cards`); if (S.gtc) gtCardPaint(); else { const y = scrollY; render(); scrollTo(0, y); } },
   gtcards: async b => { if (!S.gita){ await gtLoad(); } if (S.gita) gtCardsOpen(!!b.dataset.shuffle); },
   gtcshow: async () => { if (S.gtc){ S.gtc.show = true; gtCardPaint(); } },

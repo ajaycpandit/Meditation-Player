@@ -105,6 +105,7 @@ function dragApply(kind, order, h){
   if (kind === 'ytch'){ const ids = order.map(i => (S.cfg.ytChannels || [])[i]?.id); saveCfg(cfg => { byIds(cfg.ytChannels || [], ids); }).then(() => render()); return; }
   if (kind === 'pt'){ const s = S.ptEdit?.sections.find(x => x.id === h?.dataset.ctx); if (!s) return; s.items = order.map(i => s.items[i]); ptEditRender(); return; }
   if (kind === 'yed'){ const e = S.yoEd; if (!e) return; const nm = $('#yed-name'); if (nm) e.name = nm.value; e.steps = order.map(i => e.steps[i]); render(); return; }
+  if (kind === 'sbm'){ const d = sbD(), l = d.mlist || []; sbStopSounds(); sbSave({ mlist: order.map(i => l[i]).filter(Boolean) }); return; }
   if (kind === 'queue'){ const cur = S.queue[S.qi]; S.queue = order.map(i => S.queue[i]); S.qi = Math.max(0, S.queue.indexOf(cur)); renderPlayer(); }
   else if (kind === 'ed'){ const nm = $('#ed-name'); if (nm) S.editing.name = nm.value; S.editing.items = order.map(i => S.editing.items[i]); refreshEditor(); }
 }

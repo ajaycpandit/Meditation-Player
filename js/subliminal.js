@@ -12,7 +12,9 @@ const SB_DEF = { mode: 'quick', from: '', repl: true, step: 1, name: '', src: 'm
 const SB_LEVELS = [['clear', 'Clear', 'easy to hear', 2], ['whisper', 'Whisper', 'just audible', -14], ['subl', 'Subliminal', 'masked', -30]];
 const SB_STEPS = ['Words', 'Voice', 'Sound', 'Mix', 'Make'];
 /* the settings a track is made with: Quick mode always uses one layer (one line at a time) */
-const sbEff = d => d.mode === 'adv' ? d : { ...d, layers: 1 };
+const sbEff = d => { const q = d.mode !== 'adv', o = q ? { ...d, layers: 1 } : { ...d };
+  if (d.bmode === 'list' && (d.mlist || []).length){ o.bed = 'seq'; if (q){ o.xfade = SB_XF_DEF; o.mend = 'rep'; } }   // a music list plays instead of the single sound
+  return o; };
 function sbAll(){ try { return JSON.parse(store.get(prefKey('subl')) || '{}'); } catch { return {}; } }
 function sbPut(a){ store.set(prefKey('subl'), JSON.stringify(a)); }
 const sbD = () => ({ ...SB_DEF, ...(sbAll().d || {}) });
@@ -41,6 +43,7 @@ async function sbScan(){
   try { const keys = await idbReq('meta', 'readonly', o => o.getAllKeys()); S.sbRecs = new Set(keys.filter(k => String(k).startsWith('subrec_')).map(k => String(k).slice(7))); } catch { S.sbRecs = new Set(); }
   try { S.sbVoice = (await idbGet('meta', 'subvoice_' + S.profileId))?.name || ''; } catch {}
   try { S.sbMusicName = (await idbGet('meta', 'submusic_' + S.profileId))?.name || ''; } catch {}
+  await sbUxScan?.();
   try { const keys = await idbReq('meta', 'readonly', o => o.getAllKeys()); S.gmHave = new Set(keys.filter(k => String(k).startsWith('gmusic_')).map(k => String(k).slice(7))); } catch { S.gmHave = new Set(); }
   render();
 }
@@ -104,7 +107,7 @@ function sbVoiceStep(d){
         <details class="sball"><summary>All lines · ${done} of ${lines.length} recorded</summary><ul class="sblines">${lines.map((x, j) => `<li><button class="sbjump" data-act="sbgo" data-k="${j}"><span aria-hidden="true">${recs.has(x.key) ? '✓' : '○'}</span> ${esc(x.text)}<span class="vh">${recs.has(x.key) ? ', recorded' : ', not recorded'}</span></button></li>`).join('')}</ul></details>
         <p class="mute sbsmall">Speak calmly, a hand's width from the phone. Silence at the start and end is trimmed. Each line is kept once and reused in every track.</p>`; }
   } else if (d.voice === 'file') panel = `<div class="sbrec"><p>${S.sbVoice ? `Using <b>${esc(S.sbVoice)}</b>` : 'No recording chosen yet'}</p>
-      <div class="row" style="justify-content:center"><label class="btn sm sbfile">${S.sbVoice ? 'Choose another' : 'Choose an audio file'}<input type="file" id="sbvfile" accept="audio/*" hidden></label></div>
+      <div class="row" style="justify-content:center"><label class="btn sm sbfile">${S.sbVoice ? 'Choose another' : 'Choose an audio file'}<input type="file" id="sbvfile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.caf,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav" hidden></label></div>
       <p class="mute sbsmall">A recording of all your affirmations. It repeats through the track. Kept only on this phone.</p></div>`;
   else panel = lines.length ? ttsPanelHTML(d, lines) : `<p class="mute">Choose some affirmations in step 1 first.</p>`;
   return `<h3>Voice</h3>
@@ -126,10 +129,12 @@ function sbSound(d){
   groups['My music'] = [...mine.map(t => ['lib:' + refOf(t), t.title]), ...(S.sbMusicName ? [['up', S.sbMusicName]] : [])];
   groups['Free music'] = GM_TRACKS.filter(g => S.gmHave?.has(g.id)).map(g => ['gm:' + g.id, g.t]);
   const chip = ([k, n]) => `<button class="sbchip" data-act="sbbed" data-k="${esc(k)}" aria-pressed="${d.bed === k}">${esc(n)}</button>`;
+  const listMode = d.bmode === 'list';
   return `<h3>Sound bed</h3>
-    ${['Built in', 'Healing tones', 'Nature', 'Noise', 'Free music', 'My music', 'None'].map(g => `<p class="sbgl">${g}</p><div class="sbchips">${(groups[g] || []).map(chip).join('')}${g === 'My music' ? `<label class="sbchip sbfile">＋ Upload music<input type="file" id="sbmfile" accept="audio/*" hidden></label>` : ''}${g === 'Free music' ? `<button class="sbchip" data-act="gmopen">⬇ Get music…</button>` : ''}</div>`).join('')}
+    ${sbSeg('sbbmode', [['one', 'One sound'], ['list', 'Music list']], listMode ? 'list' : 'one', 'One sound or a music list')}
+    ${listMode ? sbSeqHTML(d, false) : `${['Built in', 'Healing tones', 'Nature', 'Noise', 'Free music', 'My music', 'None'].map(g => `<p class="sbgl">${g}</p><div class="sbchips">${(groups[g] || []).map(chip).join('')}${g === 'My music' ? `<label class="sbchip sbfile">＋ Upload music<input type="file" id="sbmfile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.caf,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav" hidden></label>` : ''}${g === 'Free music' ? `<button class="sbchip" data-act="gmopen">⬇ Get music…</button>` : ''}</div>`).join('')}
     <p class="mute sbsmall">Your own music loops for the whole track (songs up to about 10 minutes work best). Library files you've saved on this phone appear here.</p>
-    <div class="row"><button class="btn sm" data-act="sbprev" data-k="bed" ${d.bed === 'none' ? 'disabled' : ''}>${S.sbPrev === 'bed' ? '■ Stop' : '▶ Hear 10 seconds'}</button></div>
+    <div class="row"><button class="btn sm" data-act="sbprev" data-k="bed" ${d.bed === 'none' ? 'disabled' : ''}>${S.sbPrev === 'bed' ? '■ Stop' : '▶ Hear 10 seconds'}</button></div>`}
     <h3>Brainwave tones</h3>
     ${sbSeg('sbtone', [['off', 'Off'], ['bin', 'Binaural'], ['iso', 'Isochronic']], d.tone, 'Tones')}
     ${d.tone === 'off' ? '' : `<div class="sbvopts">${Object.entries(SB_WAVES).map(([k, [, t, s]]) => `<button data-act="sbwave" data-k="${k}" aria-pressed="${d.wave === k}"><b>${t}</b><span class="mute">${s}</span></button>`).join('')}</div>
@@ -160,7 +165,7 @@ function sbMix(d){
     <button class="btn sbprevbtn" data-act="sbprev" data-k="mix">${S.sbPrev === 'mix' ? '■ Stop preview' : S.sbPrevBusy ? 'Preparing…' : '▶ Preview the mix'}</button>
     <p class="mute sbsmall">Affirmations are measured against the music${d.bed === 'none' ? ' (no music: against a normal level)' : ''}${lv ? '' : ' · custom level'}.</p>`;
 }
-const sbSummary = d => `${SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`} · ${d.bed.startsWith('gm:') ? gmName(d.bed) : d.bed === 'up' ? S.sbMusicName || 'my music' : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(x => x[0] === d.bed) || [, 'music'])[1]}${d.tone !== 'off' ? ' · ' + SB_WAVES[d.wave][1].split(' ·')[0] : ''}`;
+const sbSummary = d => `${SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`} · ${d.bed === 'seq' ? `music list (${(d.mlist || []).length})` : d.bed.startsWith('gm:') ? gmName(d.bed) : d.bed === 'up' ? S.sbMusicName || 'my music' : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(x => x[0] === d.bed) || [, 'music'])[1]}${d.tone !== 'off' ? ' · ' + SB_WAVES[d.wave][1].split(' ·')[0] : ''}`;
 /* lines the downloadable voice can speak: their voice is on this phone */
 const sbTtsLines = (d, lines) => { if (!S.ttsHave){ S.ttsHave = new Set(); ttsScan(); } return lines.filter(l => { const v = ttsVoiceFor(d, l.text); return v && S.ttsHave.has(v); }); };
 function sbMakeStep(d){
@@ -232,6 +237,7 @@ async function sbClipsFor(d, onLine, max = Infinity){
   return out;
 }
 async function sbMusicFor(d, sr){
+  if (d.bed === 'seq') return sbSeqMusic(d, sr);
   let blob = null;
   if (d.bed === 'up') blob = (await idbGet('meta', 'submusic_' + S.profileId).catch(() => null))?.blob;
   else if (d.bed.startsWith('gm:')) blob = (await idbGet('meta', 'gmusic_' + d.bed.slice(3)).catch(() => null))?.blob;
@@ -281,9 +287,11 @@ async function sbPreview(which){
     const music = await sbMusicFor(d, sr);
     /* the mix preview starts with your first line, at full level, and lasts long enough to hear every line once
        (12 s to a minute; a long uploaded recording plays its first minute) */
-    const cycle = clips.reduce((a, c) => a + c.length / SB_VSR + d.gap, 0), secs = which === 'bed' ? 10 : Math.round(Math.min(60, Math.max(12, cycle + 2.5)));
-    const t0 = which === 'bed' ? Math.min(T - secs, 60) : 0;
-    const o = which === 'bed' ? { ...d, sleep: false, min: 0, tone: 'off' } : { ...d, vstart: 1 / 60, vramp: 0.5, min: 0.02, sleep: false, len: Math.max(d.len, 5) };
+    const xf = which.startsWith('xf:') && music?.seq ? music.plan[Number(which.slice(3))] : null;   // hear one join of the music list
+    if (which.startsWith('xf:') && !xf) throw new Error('that crossfade is past the end of the track');
+    const cycle = clips.reduce((a, c) => a + c.length / SB_VSR + d.gap, 0), secs = xf ? Math.round(xf.xin + 8) : which === 'bed' ? 10 : Math.round(Math.min(60, Math.max(12, cycle + 2.5)));
+    const t0 = xf ? Math.max(0, xf.a - 4) : which === 'bed' ? Math.max(0, Math.min(T - secs, 60)) : 0;
+    const o = which === 'bed' || xf ? { ...d, sleep: false, min: 0, tone: 'off' } : { ...d, vstart: 1 / 60, vramp: 0.5, min: 0.02, sleep: false, len: Math.max(d.len, 5) };
     const out = await sbRender(o, clips, music, sbSinkBuf(sr, secs), { t0, dur: secs });
     if (a.state === 'suspended') await a.resume();
     const buf = a.createBuffer(2, out.L.length, sr); buf.getChannelData(0).set(out.L); buf.getChannelData(1).set(out.R);
@@ -313,7 +321,7 @@ function sbQuick(d){
     ['up', S.sbMusicName || 'Upload music', S.sbMusicName ? 'yours' : '＋', 'repeating-linear-gradient(45deg,#2a3156 0 8px,#323a66 8px 16px)']];
   const extra = [d.speed !== 1 && `${d.speed}×`, d.tone !== 'off' && SB_WAVES[d.wave][1].split(' ·')[0], d.deep && 'deeper voice', !d.lr && 'both ears'].filter(Boolean);
   const m = S.sbMaking, done = S.sbDone && sbTracks().find(t => t.id === S.sbDone), dv = done && S.dev.find(x => x.id === done.dev);
-  const bedName = d.bed.startsWith('gm:') ? gmName(d.bed) : d.bed === 'up' ? (S.sbMusicName || 'my music') : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(b => b[0] === d.bed) || [, 'music'])[1];
+  const bedName = d.bmode === 'list' && (d.mlist || []).length ? `music list (${d.mlist.length})` : d.bed.startsWith('gm:') ? gmName(d.bed) : d.bed === 'up' ? (S.sbMusicName || 'my music') : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(b => b[0] === d.bed) || [, 'music'])[1];
   const lvName = SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`, can = d.voice === 'file' ? !!S.sbVoice : d.voice === 'tts' ? sbTtsLines(d, lines).length > 0 : nRec > 0;
   return `<section class="sbqsec"><div class="sbqh"><span class="sbqn" aria-hidden="true">1</span><h3>Your words</h3>
       <select id="sbqsrc" aria-label="Where the words come from"><option value="mine" ${d.src === 'mine' ? 'selected' : ''}>My affirmations${items && d.src === 'mine' ? ` · ${lines.length}` : ''}</option><option value="paste" ${d.src === 'paste' ? 'selected' : ''}>Pasted lines</option></select></div>
@@ -328,11 +336,13 @@ function sbQuick(d){
       ${lines.length ? `<button class="sbqall ${S.sbChain ? 'on' : ''}" data-act="sbqall">${S.sbChain ? '■ Finish' : next ? '● Record all' : '✓ Done'}</button>` : ''}</div>
     <ul class="sbqlines">${lineRows}</ul>`}
     <div class="row sbopts"><button class="btn sm" data-act="sbyou" aria-pressed="${d.you}">I am ↔ You are</button>${sbSeg('sblang', [['en', 'English'], ['mr', 'मराठी'], ['both', 'Both']], d.lang, 'Language')}</div></section>
-  <section class="sbqsec sbqsnd"><div class="sbqh"><span class="sbqn" aria-hidden="true">2</span><h3>Sound</h3><span class="mute sbsmall">tap again to hear</span></div>
-    <div class="sbtiles">${tiles.map(([k, n, tag, art]) => { const on = d.bed === k, playing = on && S.sbPrev === 'bed';
+  <section class="sbqsec sbqsnd"><div class="sbqh"><span class="sbqn" aria-hidden="true">2</span><h3>Sound</h3><span class="mute sbsmall">${d.bmode === 'list' ? 'tap to add' : 'tap again to hear'}</span></div>
+    ${sbSeg('sbbmode', [['one', 'One sound'], ['list', 'Music list']], d.bmode === 'list' ? 'list' : 'one', 'One sound or a music list')}
+    ${d.bmode === 'list' ? sbSeqHTML(d, true) : ''}
+    <div class="sbtiles">${tiles.filter(([k]) => d.bmode !== 'list' || k !== 'none').map(([k, n, tag, art]) => { const on = d.bmode !== 'list' && d.bed === k, playing = on && S.sbPrev === 'bed';
       return `<button class="sbtile" data-act="sbqtile" data-k="${esc(k)}" aria-pressed="${on}" aria-label="${esc(n)}${on ? playing ? ', playing; tap to stop' : ', chosen; tap to hear' : ''}"><span class="art" style="background:${art}"><em>${playing ? '■' : on ? '▶' : esc(tag)}</em></span><span class="nm">${esc(n)}</span></button>`; }).join('')}</div>
-    <button class="btn sm gmbtn" data-act="gmopen">⬇ Get free music…</button>
-    <input type="file" id="sbmfile" accept="audio/*" hidden></section>
+    ${d.bmode === 'list' ? '' : `<button class="btn sm gmbtn" data-act="gmopen">⬇ Get free music…</button>`}
+    <input type="file" id="sbmfile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.caf,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav" hidden></section>
   <section class="sbqsec"><div class="sbqh"><span class="sbqn" aria-hidden="true">3</span><h3>How it sounds</h3></div>
     <div class="sbqlv" role="group" aria-label="How loud the words are">${SB_LEVELS.map(([k, t], i) => `<button data-act="sblevel" data-k="${k}" aria-pressed="${d.level === k}"><span class="bars" aria-hidden="true"><i></i><i style="height:${[20, 11, 4][i]}px"></i></span><b>${t}</b></button>`).join('')}</div>
     <p class="mute sbsmall">${d.vdb > -6 ? 'Every word easy to hear: the best-supported way to use affirmations.' : d.vdb > -24 ? 'Words just under the music; you catch them if you listen.' : 'Words masked by the music. Research hasn\'t shown this changes beliefs; many like it as a background.'}</p>
@@ -363,7 +373,9 @@ onAct({
   sbmode: async b => { sbStopSounds(); sbSave({ mode: b.dataset.k }); },
   sbrepl: async b => sbSave({ repl: b.dataset.k === '1' }),
   sbqall: async () => { if (S.sbChain || S.sbRec){ S.sbChain = false; sbRecStop(true); return; } const d = sbD(), l = sbLines(d).find(x => !S.sbRecs?.has(x.key)); if (!l) return toast('Every line is recorded. Tap a line\'s button to record it again.'); S.sbChain = true; sbRecStart(l.key); },
-  sbqtile: async b => { const k = b.dataset.k, d = sbD(); if (k === 'up' && !S.sbMusicName){ $('#sbmfile')?.click(); return; } if (d.bed === k) return sbPreview('bed'); sbStopSounds(); sbSave({ bed: k }); },
+  sbqtile: async b => { const k = b.dataset.k, d = sbD();
+    if (d.bmode === 'list'){ if (k === 'up' && !S.sbMusicName){ if (!S.sbUx) await sbUxScan(); sbAddShow(); return; } sbStopSounds(); sbSave({ mlist: [...(d.mlist || []), k] }); toast(`Added ${sbKeyName(k)}`, 1500); return; }
+    if (k === 'up' && !S.sbMusicName){ $('#sbmfile')?.click(); return; } if (d.bed === k) return sbPreview('bed'); sbStopSounds(); sbSave({ bed: k }); },
   sbqpick: async (b, { e }) => { e?.preventDefault?.(); S.sbqPick = !S.sbqPick; render(); },
   sbqlen: async b => sbSave({ len: Number(b.dataset.k) }),
   sbopen: async () => { S.tab = 'breathe'; store.set(prefKey('pxtab'), 'sub'); render(); scrollTo(0, 0); },
@@ -417,7 +429,7 @@ onChange(async e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'sbpaste'){ clearTimeout(S.sbPasteT); const v = e.target.value; S.sbPasteT = setTimeout(() => sbSave({ paste: v }, false), 400); }
   const b = e.target.type === 'range' && e.target.id.startsWith('sb') && e.target.nextElementSibling; if (b && b.tagName === 'B'){ const v = Number(e.target.value), id = e.target.id;
-    b.textContent = id === 'sbmvol' ? v + '%' : id === 'sbgap' ? v + ' s' : /db$/.test(id) ? `${v > 0 ? '+' : ''}${v} dB` : v + ' min'; } });
+    b.textContent = id === 'sbmvol' ? v + '%' : id === 'sbgap' || id === 'sbxf' ? v + ' s' : /db$/.test(id) ? `${v > 0 ? '+' : ''}${v} dB` : v + ' min'; } });
 
 /* ---------- Get music: calm pieces that are free to reuse, downloaded to this phone when you ask ----------
    Kevin MacLeod's music is licensed Creative Commons Attribution (credit shown with each piece); the files come

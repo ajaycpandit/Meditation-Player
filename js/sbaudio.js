@@ -103,6 +103,7 @@ const SB_BEDS = [   // [key, name, group]
   ['rain', 'Rain', 'Nature'], ['ocean', 'Ocean', 'Nature'], ['river', 'River', 'Nature'], ['forest', 'Forest birds', 'Nature'], ['night', 'Night crickets', 'Nature'],
   ['white', 'White', 'Noise'], ['pink', 'Pink', 'Noise'], ['brown', 'Brown', 'Noise'], ['none', 'No music', 'None']];
 function sbMakeBed(k, sr, T, fa0, music){
+  if (k === 'seq') return music?.seq ? sbSeqBed(music, sr) : null;
   const rng = sbRng(7 + fa0 % 9973);
   if (k === 'drone') return sbOsc([[110, .22, .07, .1, -.2], [164.8, .12, .05, .06, .3], [220.4, .1, .09, .05, -.4], [329.2, .04, .06, .02, .4], [110.35, .08, .04, .04, .5]], sr, fa0);
   if (k === 'om') return sbOsc([[136.1, .26, .08, .09, 0], [272.2, .1, .06, .035, -.3], [408.3, .05, .07, .02, .3], [68.05, .12, .05, .04, 0]], sr, fa0);
@@ -143,8 +144,52 @@ function sbMakeBed(k, sr, T, fa0, music){
   if (music) return sbLoop(music.L, music.R, sr);
   return null;
 }
+/* ---------- a music list: tracks one after another, each fading out while the next fades in ----------
+   items: [{ k, dur }] with dur in seconds (Infinity for a built-in sound, which then plays to the end).
+   mend: 'rep' starts the list again when it runs out, 'last' keeps repeating the last track.
+   Returns [{ i, k, a, z, xin, xout }] in seconds: start, end and the crossfade at each end. */
+function sbSeqPlan(items, X, mend, T){
+  const out = []; if (!items.length || !(T > 0)) return out;
+  const at = n => mend === 'last' && n >= items.length ? items.length - 1 : n % items.length;
+  let t = 0, n = 0, xin = 0;
+  while (t < T && out.length < 2000){
+    const i = at(n), dur = items[i].dur > 0 ? items[i].dur : Infinity, nd = items[at(n + 1)].dur > 0 ? items[at(n + 1)].dur : Infinity;
+    const xout = isFinite(dur) ? Math.min(X, dur / 3, nd / 3) : 0;
+    out.push({ i, k: items[i].k, a: t, z: t + dur, xin, xout });
+    if (!isFinite(dur)) break;
+    t += dur - xout; xin = xout; n++;
+  }
+  return out;
+}
+/* m = { seq: true, plan, load: async (k, startFrame) => ({ L, R, g }) for a song or ({ fn, g }) for a built-in sound }.
+   Only the tracks playing in the current 2-second block are kept decoded (at most two: the crossfade), so a long list
+   uses about as much memory as one song. prep() is awaited by sbRender before each block. */
+function sbSeqBed(m, sr){
+  const segs = m.plan.map(x => ({ ...x, A: Math.round(x.a * sr), Z: isFinite(x.z) ? Math.round(x.z * sr) : Infinity }));
+  const have = new Map(); let E2 = new Float32Array(0);
+  const gain = (x, t) => { let w = 1;
+    if (x.xin > 0 && t - x.a < x.xin) w *= Math.sin(Math.PI / 2 * Math.max(0, (t - x.a) / x.xin));
+    if (x.xout > 0 && x.z - t < x.xout) w *= Math.sin(Math.PI / 2 * Math.max(0, (x.z - t) / x.xout));
+    return w; };
+  const f = (L, R, n, fa, E) => {
+    for (const x of segs){ if (x.Z <= fa || x.A >= fa + n) continue; const src = have.get(x.A); if (!src) continue;
+      const i0 = Math.max(0, x.A - fa), i1 = Math.min(n, x.Z - fa);
+      if (src.fn){ if (E2.length < n) E2 = new Float32Array(n); E2.fill(0, 0, n);
+        for (let i = i0; i < i1; i++) E2[i] = E[i] * src.g * gain(x, (fa + i) / sr);
+        src.fn(L, R, n, fa, E2); continue; }
+      const len = src.L.length;
+      for (let i = i0; i < i1; i++){ const p = fa + i - x.A; if (p >= len) break; const t = (fa + i) / sr;
+        const w = (t - x.a < x.xin || x.z - t < x.xout ? gain(x, t) : 1) * src.g * E[i]; L[i] += src.L[p] * w; R[i] += src.R[p] * w; } } };
+  f.prep = async (fa, n) => {
+    const need = segs.filter(x => x.Z > fa && x.A < fa + n);
+    for (const key of [...have.keys()]) if (!need.some(x => x.A === key)) have.delete(key);
+    for (const x of need) if (!have.has(x.A)) have.set(x.A, await m.load(x.k, x.A));
+  };
+  return f;
+}
 /* how loud a bed is, so "music at 70%" means the same for drone, rain or a song */
 function sbBedRms(k, sr, music){
+  if (music?.seq) return 0.1;   // a music list evens out each track to this level itself
   if (music){ let s = 0, c = 0; for (let i = 0; i < music.L.length; i += 7){ s += music.L[i] * music.L[i] + music.R[i] * music.R[i]; c += 2; } return Math.sqrt(s / Math.max(1, c)) || 0.1; }
   const mk = 'sbrms|' + k; if (S[mk]) return S[mk];
   const n = sr * 12, L = new Float32Array(n), R = new Float32Array(n), E = new Float32Array(n).fill(1), f = sbMakeBed(k, sr, 14, 0); if (!f) return 1;
@@ -205,6 +250,7 @@ async function sbRender(o, clips, music, sink, { t0 = 0, dur, progress, cancelle
   for (let f = 0; f < N; f += CH){
     const n = Math.min(CH, N - f), fa = fa0 + f; L.fill(0); R.fill(0);
     for (let b = 0; b < n; b += 256){ const t = (fa + b + 128) / sr, m = env.music(t), v = env.voice(t), e = Math.min(n, b + 256); EM.fill(m * bedG, b, e); ET.fill(m * lv.tone, b, e); EV.fill(v * lv.voice, b, e); }
+    if (bed?.prep) await bed.prep(fa, n);
     if (bed) bed(L, R, n, fa, EM);
     if (tones) tones(L, R, n, fa, ET);
     while (from < ev.length && ev[from].f0 + ev[from].len <= fa) from++;
