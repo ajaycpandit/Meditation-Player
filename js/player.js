@@ -83,12 +83,28 @@ function hideDriveViewer(){
   clearAutoNext();
 }
 function clearAutoNext(){ clearInterval(S.autoNextT); S.autoNextT = null; S.autoNextAt = 0; }
+/* Files that only play in Google Drive's player can't tell the app when they end, so a timer stands in:
+   it starts by itself when the file opens (unless Autoplay is Off) and restarts when you tap into the video to press play. */
+function startAutoNext(it){
+  clearAutoNext(); S.autoNextAt = Date.now() + it.dur + 3000; S.autoNextFor = it;
+  S.autoNextT = setInterval(() => {
+    if (curItem() !== it){ clearAutoNext(); return; }
+    if (Date.now() >= S.autoNextAt){ clearAutoNext(); afterEnd(); return; }   // same as a file ending in the app's player: honours the Autoplay pause / Off
+    const btn = document.querySelector('[data-act=autonextcancel]');
+    if (btn) btn.textContent = `⏱ Next in ${fmtDur(S.autoNextAt - Date.now())} · Cancel`;
+  }, 1000);
+  renderDriveNote(it);
+}
+window.addEventListener('blur', () => {   // focus moving into Google's player = a tap on it (usually play): count from now
+  setTimeout(() => { const it = curItem(); if (document.activeElement?.id !== 'drvframe' || !it || S.autoNextFor !== it || !S.autoNextAt || S.autoNextTap === it) return;
+    S.autoNextTap = it; startAutoNext(it); }, 0);
+});
 const fmtDur = ms => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s2 = t % 60;
   return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); };
 function renderDriveNote(it){
   const n = $('#drvnote'), more = S.qi + 1 < S.queue.length || S.loop;
   const timer = !more || !it.dur ? ''
-    : S.autoNextAt ? `<button class="btn sm" data-act="autonextcancel">⏱ Next in ${fmtDur(S.autoNextAt - Date.now())} · Cancel</button>`
+    : S.autoNextAt ? `<button class="btn sm" data-act="autonextcancel">⏱ Next in ${fmtDur(S.autoNextAt - Date.now())} · Cancel</button><button class="btn sm" data-act="autonext" title="Start counting again from now">↻ Restart timer</button>`
     : `<button class="btn sm" data-act="autonext" title="Press after you start the video">⏱ Auto-next after ${fmtDur(it.dur)}</button>`;
   const stuck = it.preferViewer || S.chosenViewer?.has(it.id);
   const why = stuck ? 'the app switched this file to Google\'s player because it kept getting stuck here.'
@@ -98,7 +114,7 @@ function renderDriveNote(it){
       <li><b>Your own file</b>: do the same in its Share settings.</li>
       <li><b>Or keep your own copy</b>: in Drive, right-click it → <b>Make a copy</b> (if the owner allows it), then use the copy's link in your list, or put the copy in your synced folder.</li>
     </ul>After that it plays in this app's player, with all the controls, Autoplay and offline copies.</details>`;
-  n.innerHTML = `<span><b>Playing in Google Drive's player</b> — ${why} The app's buttons can't reach it: press play inside the video${more ? ', and tap <b>Next</b> when it ends — the app can\'t tell' : ''}.</span>${fix}
+  n.innerHTML = `<span><b>Playing in Google Drive's player</b> — ${why} The app's buttons can't reach it: press play inside the video${more ? (S.autoNextAt ? '. Autoplay moves on by itself when the video\'s time is up (the timer restarts when you tap play in the video)' : ', and tap <b>Next</b> when it ends — the app can\'t tell') : ''}.</span>${fix}
     ${more ? '<button class="btn sm pri" data-act="next">Next ⏭</button>' : ''}${timer}
     <a class="btn" href="https://drive.google.com/file/d/${encodeURIComponent(it.id)}/view" target="_blank" rel="noopener">Open in Drive ↗</a>
     ${!it.noDownload && (it.preferViewer || S.chosenViewer?.has(it.id)) ? '<button class="btn sm" data-act="undrive">Use this app\'s player again</button>' : ''}`;
@@ -118,7 +134,9 @@ async function playDriveViewer(it){
   f.src = `https://drive.google.com/file/d/${encodeURIComponent(it.id)}/preview`;
   f.hidden = false; $('#player').classList.add('drvmode');   // the app's own buttons can't reach Google's player: hide them
   repaintEmbed(f);
-  renderDriveNote(it);
+  S.autoNextTap = null;
+  if (it.dur && (S.qi + 1 < S.queue.length || S.loop) && autoNextMode() !== 'off') startAutoNext(it);
+  else renderDriveNote(it);
 }
 function playCurrent(){
   clearUpNext();

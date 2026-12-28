@@ -129,17 +129,18 @@ function viewPlaylistsModern(p){
       <div class="row"><button class="btn pri" data-act="playpl" data-id="${hero.id}">▶ Play all</button>${today.length > 1 ? `<span class="mute">+ ${today.length - 1} more today</span>` : ''}</div></section>` : '';
   return `<div class="mpage"><div class="mtitle"><h1>Playlists</h1><button class="btn pri" data-act="newpl">＋ New</button></div>
     ${heroHTML}
+    ${smartShelf(true)}
     <div class="mchips" role="group" aria-label="Show">${[['all', 'All'], ['sched', 'Scheduled'], ['off', 'Kept offline']].map(([k, l]) => `<button data-act="mplf" data-k="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
     <ul class="mgrid mplgrid" aria-label="Playlists">${list.map(pl => { const o = plOffline(pl), when = mPlWhen(p, pl), open = S.mPlMenu === pl.id;
       return `<li class="mtile mpl plrow" data-plid="${pl.id}"><button class="mtilego" data-act="playpl" data-id="${pl.id}" aria-label="Play ${esc(pl.name)}">${mPlCover(pl)}${when ? `<em class="mwhen">${esc(when)}</em>` : ''}<span class="mplay" aria-hidden="true">▶</span></button>
-        <div class="mplrow"><span><b>${esc(pl.name)}</b><span class="mute">${pl.items.length} item${pl.items.length === 1 ? '' : 's'}${o.total && o.ready === o.total ? ' · offline ✓' : ''}</span></span>
+        <div class="mplrow"><span><b>${esc(pl.name)}</b><span class="mute">${esc(plMeta(pl, p))}${o.total && o.ready === o.total ? ' · offline ✓' : ''}</span></span>
           <button class="iconbtn" data-act="mplmenu" data-id="${pl.id}" aria-expanded="${open}" aria-label="More for ${esc(pl.name)}">⋯</button></div>
+        <div class="plqrow">${plContinue(pl)}<span class="sp"></span>${pl.items.length > 1 ? plQuickBtns(pl.id, pl.name) : ''}</div>
         ${open ? `<div class="mplmenu"><button class="btn sm" data-act="editpl" data-id="${pl.id}">Edit</button>${o.canSave.length ? `<button class="btn sm" data-act="saveoffpl" data-id="${pl.id}" ${S.offline || S.batch ? 'disabled' : ''}>⬇ Save offline</button>` : ''}
           <button class="btn sm" data-act="mpic" data-ref="pl:${pl.id}">🖼 Picture</button>${S.mPic?.['pl:' + pl.id] ? `<button class="btn sm" data-act="mpicrm" data-ref="pl:${pl.id}">Remove picture</button>` : ''}</div>` : ''}</li>`; }).join('')}
       <li class="mtile"><button class="mnewtile" data-act="newpl"><span aria-hidden="true">＋</span>New playlist</button></li></ul>
     ${!list.length && f !== 'all' ? `<p class="mute">No playlists here yet.</p>` : ''}
-    <button class="mcalcard" data-act="gocal"><span class="mcal" aria-hidden="true"><small>${new Date().toLocaleDateString(undefined, { month: 'short' }).toUpperCase()}</small>${new Date().getDate()}</span>
-      <span><b>Calendar</b><span class="mute">Schedule playlists, festivals and the panchang</span></span><span aria-hidden="true">›</span></button></div>`;
+    </div>`;
 }
 
 /* ---------- Practice · Today ---------- */

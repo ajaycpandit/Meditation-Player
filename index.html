@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20261228e">
+<link rel="stylesheet" href="css/app.css?v=20261228h">
 </head>
 <body>
 <div id="authbar" hidden role="status"><span>Google sign-in expired.</span><button class="btn" data-act="reauth">Sign in again</button><button class="btn later" data-act="authlater" aria-label="Not now, hide this">Not now</button></div>
@@ -63,6 +63,7 @@
         <button class="ptool" data-act="full" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button class="ptool focusbtn" data-act="focuson" hidden aria-label="Turn Focus on" title="Focus: silence notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
         <button class="ptool focusbtn on" data-act="focusoff" hidden aria-label="Turn Focus off" title="Focus is on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+        <button class="ptool favbtn" data-act="favtog" id="favbtn" aria-pressed="false" aria-label="Add to Favourites" title="Favourite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
         <span class="ptsp"></span>
         <button class="ptool pstop" data-act="close" aria-label="Stop" title="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></svg><span>Stop</span></button>
       </div>
@@ -132,6 +133,7 @@
       <button class="mini-main" data-act="minigo" aria-label="Show the player"><span class="mini-num"></span><span class="mini-t"><b></b><small></small></span></button>
       <button class="iconbtn" data-act="pp" id="minipp" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
       <button class="iconbtn" data-act="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5v14l10-7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg></button>
+      <button class="iconbtn miniclose" data-act="close" aria-label="Stop and close the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <span class="mini-bar" aria-hidden="true"><i></i></span>
     </div>
     <nav class="tabs" aria-label="Sections" id="tabbar">
@@ -155,17 +157,25 @@
     <label class="f">Title<input id="ci-title" placeholder="Name of the meditation"></label>
   </div>
   <label class="f">Meditation <small>library number (e.g. 12) or a link</small><input id="ci-link" placeholder="12  or  https://…"><span class="hint" id="ci-link-h"></span></label>
+  <details class="cifold" data-fold="vids"><summary><b>Intro &amp; alternate video</b><span class="mute" id="ci-sum-vids"></span></summary>
   <label class="f">Introduction video <small>optional, number or link</small><input id="ci-intro" placeholder="e.g. 13"><span class="hint" id="ci-intro-h"></span></label>
   <div class="grid2 altgrid">
     <label class="f">Alternate video <small>optional</small><input id="ci-alt" placeholder="e.g. 14 or a link"><span class="hint" id="ci-alt-h"></span></label>
     <label class="f">Alternate label <small>shown on the button</small><input id="ci-altlabel" placeholder="e.g. Short version"></label>
   </div>
+  </details>
+  <details class="cifold" data-fold="off"><summary><b>Offline file</b><span class="mute" id="ci-sum-off"></span></summary>
   <label class="f" id="ci-offwrap">Offline file on this device <small>optional · plays instead of the link, with or without internet</small><select id="ci-off"></select><span class="hint" id="ci-off-h"></span></label>
   <input type="file" id="cioffpick" accept="video/*,audio/*,.mp4,.m4v,.mov,.m4a,.mp3,.aac,.wav,.ogg,.opus,.flac" style="display:none">
+  </details>
+  <details class="cifold" data-fold="tags"><summary><b>When · where · position</b><span class="mute" id="ci-sum-tags"></span></summary>
   <fieldset id="ci-when"><legend>When</legend></fieldset>
   <fieldset id="ci-where"><legend>Where</legend></fieldset>
   <fieldset id="ci-pose"><legend>Position</legend></fieldset>
+  </details>
+  <details class="cifold" data-fold="note"><summary><b>Notes</b><span class="mute" id="ci-sum-note"></span></summary>
   <label class="f">Notes <small>everyone in the family sees these</small><textarea id="ci-note" rows="4" placeholder="Instructions, how often, what to prepare…"></textarea></label>
+  </details>
   <p class="hint bad" id="ci-err" role="alert" hidden></p>
   <div class="row" style="margin-top:.9rem"><button type="button" class="btn pri" data-act="cisave" id="ci-save">Save</button><button type="button" class="btn" data-act="ciclose">Cancel</button><span class="sp"></span><button type="button" class="btn danger" data-act="cidelete" id="ci-del">Delete</button></div>
 </dialog>
@@ -212,48 +222,49 @@ const S = { token:null, tokenExp:0, folderId:null, cfg:null, cfgId:null, profile
   queue:[], qi:-1, qLabel:'', loop:false, editing:null, filter:'', quick:'', syncing:false, resumeAt:0 };
 
 </script>
-<script src="js/core.js?v=20261228e"></script>
-<script src="js/google.js?v=20261228e"></script>
-<script src="js/drive.js?v=20261228e"></script>
-<script src="js/player.js?v=20261228e"></script>
-<script src="js/views.js?v=20261228e"></script>
-<script src="js/breathe.js?v=20261228e"></script>
-<script src="js/affirmations.js?v=20261228e"></script>
-<script src="js/voice.js?v=20261228e"></script>
-<script src="js/meditate.js?v=20261228e"></script>
-<script src="js/jap.js?v=20261228e"></script>
-<script src="js/yoga.js?v=20261228e"></script>
-<script src="js/points.js?v=20261228e"></script>
-<script src="js/words.js?v=20261228e"></script>
-<script src="js/music.js?v=20261228e"></script>
-<script src="js/gita.js?v=20261228e"></script>
-<script src="js/ptabs.js?v=20261228e"></script>
-<script src="js/device.js?v=20261228e"></script>
-<script src="js/journal-store.js?v=20261228e"></script>
-<script src="js/journal.js?v=20261228e"></script>
-<script src="js/translate.js?v=20261228e"></script>
-<script src="js/indictrans.js?v=20261228e"></script>
-<script src="js/settings.js?v=20261228e"></script>
-<script src="js/offline.js?v=20261228e"></script>
-<script src="js/catalog.js?v=20261228e"></script>
-<script src="js/catimport.js?v=20261228e"></script>
-<script src="js/addlist.js?v=20261228e"></script>
-<script src="js/youtube.js?v=20261228e"></script>
-<script src="js/history.js?v=20261228e"></script>
-<script src="js/goals.js?v=20261228e"></script>
-<script src="js/practice.js?v=20261228e"></script>
-<script src="js/panchang.js?v=20261228e"></script>
-<script src="js/pjday.js?v=20261228e"></script>
-<script src="js/calendar.js?v=20261228e"></script>
-<script src="js/calview.js?v=20261228e"></script>
-<script src="js/modern.js?v=20261228e"></script>
-<script src="js/sbaudio.js?v=20261228e"></script>
-<script src="js/subliminal.js?v=20261228e"></script>
-<script src="js/sbtts.js?v=20261228e"></script>
-<script src="js/kundali.js?v=20261228e"></script>
-<script src="js/calsearch.js?v=20261228e"></script>
-<script src="js/events.js?v=20261228e"></script>
-<script src="js/app.js?v=20261228e"></script>
+<script src="js/core.js?v=20261228h"></script>
+<script src="js/google.js?v=20261228h"></script>
+<script src="js/drive.js?v=20261228h"></script>
+<script src="js/player.js?v=20261228h"></script>
+<script src="js/views.js?v=20261228h"></script>
+<script src="js/breathe.js?v=20261228h"></script>
+<script src="js/affirmations.js?v=20261228h"></script>
+<script src="js/voice.js?v=20261228h"></script>
+<script src="js/meditate.js?v=20261228h"></script>
+<script src="js/jap.js?v=20261228h"></script>
+<script src="js/yoga.js?v=20261228h"></script>
+<script src="js/points.js?v=20261228h"></script>
+<script src="js/words.js?v=20261228h"></script>
+<script src="js/music.js?v=20261228h"></script>
+<script src="js/gita.js?v=20261228h"></script>
+<script src="js/ptabs.js?v=20261228h"></script>
+<script src="js/device.js?v=20261228h"></script>
+<script src="js/journal-store.js?v=20261228h"></script>
+<script src="js/journal.js?v=20261228h"></script>
+<script src="js/translate.js?v=20261228h"></script>
+<script src="js/indictrans.js?v=20261228h"></script>
+<script src="js/settings.js?v=20261228h"></script>
+<script src="js/offline.js?v=20261228h"></script>
+<script src="js/catalog.js?v=20261228h"></script>
+<script src="js/catimport.js?v=20261228h"></script>
+<script src="js/smartpl.js?v=20261228h"></script>
+<script src="js/addlist.js?v=20261228h"></script>
+<script src="js/youtube.js?v=20261228h"></script>
+<script src="js/history.js?v=20261228h"></script>
+<script src="js/goals.js?v=20261228h"></script>
+<script src="js/practice.js?v=20261228h"></script>
+<script src="js/panchang.js?v=20261228h"></script>
+<script src="js/pjday.js?v=20261228h"></script>
+<script src="js/calendar.js?v=20261228h"></script>
+<script src="js/calview.js?v=20261228h"></script>
+<script src="js/modern.js?v=20261228h"></script>
+<script src="js/sbaudio.js?v=20261228h"></script>
+<script src="js/subliminal.js?v=20261228h"></script>
+<script src="js/sbtts.js?v=20261228h"></script>
+<script src="js/kundali.js?v=20261228h"></script>
+<script src="js/calsearch.js?v=20261228h"></script>
+<script src="js/events.js?v=20261228h"></script>
+<script src="js/app.js?v=20261228h"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="gisLoaded()" onerror="boot({ offline: true })"></script>
 </body>
 </html>

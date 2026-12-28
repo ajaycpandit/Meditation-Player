@@ -270,13 +270,13 @@ function viewPlaylists(p){
   if (curLook() === 'modern') return viewPlaylistsModern(p);
   return `
   <div class="card"><h2>${esc(p.name)}'s playlists</h2>
-    <ul class="list">${p.playlists.map(pl => { const o = plOffline(pl); return `<li class="plrow" data-plid="${pl.id}"><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length} · ${pl.items.slice(0, 8).map(numLabel).join(' ')}${pl.items.length > 8 ? ' …' : ''}</span>${offStat(pl)}${plResumeNote(pl)}</span>
-      <button class="btn sm" data-act="playpl" data-id="${pl.id}" aria-label="Play ${esc(pl.name)}">▶</button>
+    <ul class="list">${p.playlists.map(pl => { const o = plOffline(pl); return `<li class="plrow" data-plid="${pl.id}"><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.slice(0, 8).map(numLabel).join(' ')}${pl.items.length > 8 ? ' …' : ''}</span><small class="plmeta">${esc(plMeta(pl, p))}</small>${offStat(pl)}${plResumeNote(pl)}</span>
+      <button class="btn sm" data-act="playpl" data-id="${pl.id}" aria-label="Play ${esc(pl.name)}">▶</button>${pl.items.length > 1 ? plQuickBtns(pl.id, pl.name) : ''}
       ${o.canSave.length ? `<button class="btn sm" data-act="saveoffpl" data-id="${pl.id}" ${S.offline || S.batch ? 'disabled' : ''} title="Save its Drive files on this device">⬇ Save offline</button>` : ''}
       <button class="btn sm" data-act="editpl" data-id="${pl.id}">Edit</button></li>`; }).join('') || '<li class="mute">No playlists yet.</li>'}</ul>
     <p><button class="btn pri" data-act="newpl">＋ New playlist</button></p>
   </div>
-  <div class="card"><h2>📅 Calendar</h2><p class="mute">Scheduling playlists by day, Hindu calendar days and the panchang are on the Calendar tab now.</p><p><button class="btn pri" data-act="gocal">Open the Calendar</button></p></div>`;
+  ${smartShelf(false)}`;
 }
 function edListHtml(){
   const e = S.editing;

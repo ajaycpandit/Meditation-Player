@@ -74,17 +74,7 @@ document.addEventListener('click', async e => {
     /* reflection */
     /* history */
     /* calendar */
-    case 'autonext': {
-      const it = curItem(); if (!it?.dur) return;
-      clearAutoNext(); S.autoNextAt = Date.now() + it.dur + 3000;
-      S.autoNextT = setInterval(() => {
-        if (curItem() !== it){ clearAutoNext(); return; }
-        if (Date.now() >= S.autoNextAt){ clearAutoNext(); next(); return; }
-        const btn = document.querySelector('[data-act=autonextcancel]');
-        if (btn) btn.textContent = `⏱ Next in ${fmtDur(S.autoNextAt - Date.now())} · Cancel`;
-      }, 1000);
-      renderDriveNote(it); break;
-    }
+    case 'autonext': { const it = curItem(); if (!it?.dur) return; startAutoNext(it); break; }
     case 'autonextcancel': clearAutoNext(); if (curItem()) renderDriveNote(curItem()); break;
     case 'quickplay': {
       S.quick = $('#quick').value;
@@ -258,7 +248,12 @@ document.addEventListener('click', async e => {
       if (ok) toast(`Added to “${plN}”`); break; }
     case 'playnext': closeCtx(); playNext(itemByNum(n)); break;
     case 'qnext': { closeCtx(); const i = Number(b.dataset.i), [q] = S.queue.splice(i, 1); S.queue.splice(S.qi + 1, 0, q); renderPlayer(); toast(`“${q.title}” plays next`); break; }
-    case 'qremove': { closeCtx(); const i = Number(b.dataset.i); if (i === S.qi) break; S.queue.splice(i, 1); if (i < S.qi) S.qi--; renderPlayer(); break; }
+    case 'qremove': { closeCtx(); const i = Number(b.dataset.i), t = S.queue[i]?.title || ''; if (!(i >= 0 && i < S.queue.length)) break;
+      if (S.queue.length === 1){ stopPlayer(); break; }
+      S.queue.splice(i, 1);
+      if (i < S.qi) S.qi--;
+      else if (i === S.qi){ if (S.qi >= S.queue.length) S.qi = S.loop ? 0 : S.queue.length - 1; playCurrent(); }   // removing the one that's playing moves on to the next
+      renderPlayer(); qSave?.(); toast(`Removed “${t.slice(0, 40)}” from the queue`); break; }
     case 'plshuffle': { closeCtx(); const pl = p.playlists.find(x => x.id === b.dataset.id); if (pl){ const its = pl.items.map(itemByNum).filter(x => x && playable(x)).sort(() => Math.random() - 0.5); if (its.length) startQueue(its, pl.name + ' · shuffled'); } break; }
     case 'plqueue': { closeCtx(); const pl = p.playlists.find(x => x.id === b.dataset.id); if (pl){ const its = pl.items.map(itemByNum).filter(x => x && playable(x)); if (!S.queue.length) startQueue(its, pl.name); else { S.queue.push(...its); renderPlayer(); toast(`${its.length} added to the queue`); } } break; }
     case 'rowmenu': S.rowMenu = S.rowMenu === b.dataset.n ? null : b.dataset.n; render(); break;

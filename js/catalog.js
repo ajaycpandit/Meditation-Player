@@ -412,6 +412,7 @@ function openEditor(secId, ciId){
   editorError('');
   linkHint('ci-link'); linkHint('ci-intro'); linkHint('ci-alt');
   fillOffSelect(ciId ? S.ciOff.get(ciId) || '' : ''); S.offPrev = $('#ci-off').value;
+  document.querySelectorAll('#cidlg .cifold').forEach(d => { d.open = false; }); ciFoldSums();
   $('#cidlg').showModal();
   if (!ciId) $('#ci-title').focus();
 }
@@ -433,7 +434,20 @@ function offHint(){
   else if (driveLib) h.textContent = `Or use ⋯ → Keep offline next to #${it.num} in Library to keep the Drive file itself offline, under #${it.num}.`;
   else if (it?.type === 'youtube' || r.link?.url) h.textContent = 'YouTube videos can\'t be saved by the player. If you have the file, add it here to play it without internet.';
 }
-function editorError(msg){ const e = $('#ci-err'); e.textContent = msg || ''; e.hidden = !msg; if (msg) e.scrollIntoView({ block: 'nearest' }); }
+function editorError(msg){ const e = $('#ci-err'); e.textContent = msg || ''; e.hidden = !msg;
+  if (msg) document.querySelectorAll('#cidlg .cifold').forEach(d => { if (d.querySelector('.hint.bad')) d.open = true; });   // a problem inside a folded section opens it
+  if (msg) e.scrollIntoView({ block: 'nearest' }); }
+/* Folded sections of the catalog editor say what's inside, so they can stay shut */
+function ciFoldSums(){
+  const v = id => $('#' + id)?.value.trim() || '', set = (k, t) => { const e = $('#ci-sum-' + k); if (e) e.textContent = t ? ' · ' + t : ' · none'; };
+  set('vids', [v('ci-intro') && 'intro ' + v('ci-intro'), v('ci-alt') && (v('ci-altlabel') || 'alternate') + ' ' + v('ci-alt')].filter(Boolean).join(' · ').slice(0, 60));
+  const o = $('#ci-off'); set('off', o?.value ? o.selectedOptions[0]?.textContent.trim().slice(0, 40) : '');
+  const n = [...document.querySelectorAll('#ci-when input:checked, #ci-where input:checked, #ci-pose input:checked')].map(x => x.closest('label').textContent.trim());
+  set('tags', n.join(', ').slice(0, 60));
+  const t = v('ci-note'); set('note', t ? t.split('\n')[0].slice(0, 40) + (t.length > 40 ? '…' : '') : '');
+}
+document.addEventListener('input', e => { if (e.target.closest?.('#cidlg')) ciFoldSums(); });
+document.addEventListener('change', e => { if (e.target.closest?.('#cidlg')) ciFoldSums(); });
 async function saveEditor(){
   if (S.savingEditor) return;
   editorError('');

@@ -172,6 +172,7 @@ function ctxItemBtns(it, extra = ''){
     ${mi('playnext', '⏭ Play next', `data-n="${n}" ${playable(it) ? '' : 'disabled'}`)}
     ${mi('enqueue', '＋ Add to queue', `data-n="${n}" ${playable(it) ? '' : 'disabled'}`)}
     ${extra}
+    ${!it.virtual ? mi('favref', isFav(it) ? '♥ Remove from Favourites' : '♡ Add to Favourites', `data-n="${n}"`) : ''}
     ${pl ? `${mi('ctxpl', '☰ Add to a playlist…', `aria-expanded="${S.ctxPl ? 'true' : 'false'}"`)}${S.ctxPl ? `<div class="plpick">${p.playlists.map(x => mi('addtopl', esc(x.name) + (x.items.includes(it.num) ? ' <span class="mute">· already in</span>' : ''), `data-n="${n}" data-id="${x.id}"`)).join('')}</div>` : ''}` : ''}
     <hr>
     ${it.type === 'drive' && !it.missing ? mi('offl', hasCopy(it) ? '✓ Kept offline · manage' : '⬇ Keep offline on this device', `data-n="${n}"`) : ''}
@@ -206,13 +207,14 @@ function openCtx(el){
     title = q.title; sub = `In the queue · ${i + 1} of ${S.queue.length}`;
     body = `<button class="mitem" data-act="jump" data-i="${i}">▶ Play now</button>
       ${i > S.qi + 1 ? `<button class="mitem" data-act="qnext" data-i="${i}">⏭ Play next</button>` : ''}
-      ${i !== S.qi ? `<button class="mitem" data-act="qremove" data-i="${i}" style="color:var(--bad)">✕ Remove from the queue</button>` : ''}`;
+      ${S.queue.length > 1 ? `<button class="mitem" data-act="qremove" data-i="${i}" style="color:var(--bad)">✕ Remove from the queue</button>` : ''}`;
   } else if (el.matches('li.plrow')){
     const pl = curProfile().playlists.find(x => x.id === el.dataset.plid); if (!pl) return;
     const o = plOffline(pl);
     title = pl.name; sub = `${pl.items.length} item${pl.items.length === 1 ? '' : 's'}`;
     body = `<button class="mitem" data-act="playpl" data-id="${pl.id}">▶ Play</button>
       <button class="mitem" data-act="plshuffle" data-id="${pl.id}">🔀 Play shuffled</button>
+      <button class="mitem" data-act="plloop" data-id="${pl.id}">🔁 Play on repeat</button>
       <button class="mitem" data-act="plqueue" data-id="${pl.id}">＋ Add all to the queue</button>
       ${o.canSave.length ? `<button class="mitem" data-act="saveoffpl" data-id="${pl.id}" ${S.offline ? 'disabled' : ''}>⬇ Save offline</button>` : ''}
       <button class="mitem" data-act="editpl" data-id="${pl.id}">✎ Edit</button>`;

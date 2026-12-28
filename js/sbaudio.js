@@ -66,15 +66,67 @@ function sbLoop(L0, R0, sr){   // your own music, looped with a 2-second crossfa
     if (p < X && t >= P){ const g = p / X; l = l * g + L0[P + p] * (1 - g); r = r * g + R0[P + p] * (1 - g); }
     L[i] += l * E[i]; R[i] += r * E[i]; } };
 }
+/* ---------- more beds: warm pads, soft keys, nature, healing tones (all generated, no files) ---------- */
+function sbPad(sr){   // four slow chords in D, 16 s each, crossfading over 5 s; every note is a detuned pair that gently breathes
+  const CH = [[146.83, 220, 329.63, 369.99], [123.47, 185, 293.66, 329.63], [98, 146.83, 246.94, 369.99], [110, 164.81, 293.66, 369.99]], AM = [0.16, 0.1, 0.07, 0.05], PAN = [-0.15, 0.25, -0.35, 0.4], SEG = 16, X = 5, C = 64;
+  return (L, R, n, fa, E) => { for (let i0 = 0; i0 < n; i0 += C){ const m = Math.min(C, n - i0), t = (fa + i0) / sr, u = t % (SEG * 4), idx = Math.floor(u / SEG), s = u - idx * SEG;
+    const wc = s < X ? Math.sin(Math.PI / 2 * s / X) : 1, wp = s < X ? Math.cos(Math.PI / 2 * s / X) : 0;
+    for (const [ci, w] of [[idx, wc], [(idx + 3) % 4, wp]]){ if (w < 0.002) continue; const ch = CH[ci];
+      for (let k = 0; k < 4; k++){ const br = w * AM[k] * (1 + 0.18 * Math.sin(2 * Math.PI * (0.05 + 0.013 * k) * t + k)), [pl, pr] = sbPan(PAN[k]);
+        for (const [dt, va] of [[0, 0.72], [0.09 + 0.06 * k, 0.28]]){ const f = ch[k] + dt, inc = f / sr; let p = (f * (fa + i0) / sr) % 1;   // a quieter, slightly detuned twin: slow shimmer, not a pulse
+          for (let j = 0; j < m; j++){ const v = SB_TAB[(p * 4096) | 0] * br * va * E[i0 + j]; L[i0 + j] += v * pl; R[i0 + j] += v * pr; p += inc; if (p >= 1) p -= 1; } } } } } };
+}
+function sbKey(sr, f){   // a soft felt-piano note: harmonic partials, fast attack, long gentle decay
+  const dur = 6.5, n = Math.round(dur * sr), b = new Float32Array(n);
+  for (const [m, v] of [[1, 1], [2, 0.42], [3, 0.16], [4, 0.09], [5, 0.04]]){ const inc = f * m * (1 + 0.0003 * m * m) / sr, tau = 2.4 / Math.pow(m, 0.7); let p = Math.random();
+    for (let i = 0; i < n; i++){ const t = i / sr; b[i] += SB_TAB[(p * 4096) | 0] * v * Math.exp(-t / tau) * Math.min(1, t / 0.005); p += inc; if (p >= 1) p -= 1; } }
+  return b;
+}
+function sbChirp(sr, rng){   // one bird call: 2–6 quick whistled notes sweeping up or down
+  const notes = 2 + Math.floor(rng() * 5), base = 2400 + rng() * 2600, out = [];
+  let len = 0; const parts = []; for (let k = 0; k < notes; k++){ const d = 0.05 + rng() * 0.11, gap = 0.03 + rng() * 0.07, f1 = base * (0.85 + rng() * 0.3), f2 = f1 * (rng() < 0.5 ? 1.25 + rng() * 0.3 : 0.7 + rng() * 0.15); parts.push([len, d, f1, f2]); len += d + gap; }
+  const b = new Float32Array(Math.round(len * sr) + 10);
+  for (const [t0, d, f1, f2] of parts){ const a = Math.round(t0 * sr), m = Math.round(d * sr); let p = 0;
+    for (let i = 0; i < m; i++){ const x = i / m, f = f1 + (f2 - f1) * x + 120 * Math.sin(2 * Math.PI * 38 * i / sr); p += f / sr; if (p >= 1) p -= 1; b[a + i] += SB_TAB[(p * 4096) | 0] * Math.sin(Math.PI * x); } }
+  return b;
+}
+function sbCrickets(sr){   // two crickets: a ~4.5 kHz tone pulsed in short trills, at different rates and sides
+  const CR = [[4480, 0.62, 26, -0.55, 0.09], [4720, 0.83, 31, 0.5, 0.07]];
+  return (L, R, n, fa, E) => { for (const [f, per, pr, pan, g] of CR){ const [pl, pq] = sbPan(pan); let p = (f * fa / sr) % 1, q = (pr * fa / sr) % 1; const inc = f / sr, qinc = pr / sr;
+    for (let i = 0; i < n; i++){ const t = (fa + i) / sr, c = t % per, gate = c < 0.16 ? Math.sin(Math.PI * c / 0.16) : 0;
+      if (gate > 0){ const pul = Math.max(0, SB_TAB[(q * 4096) | 0]); const v = SB_TAB[(p * 4096) | 0] * pul * pul * gate * g * E[i]; L[i] += v * pl; R[i] += v * pq; }
+      p += inc; if (p >= 1) p -= 1; q += qinc; if (q >= 1) q -= 1; } } };
+}
 const SB_BEDS = [   // [key, name, group]
-  ['drone', 'Soft drone', 'Built in'], ['om', 'Om drone', 'Built in'], ['tanpura', 'Tanpura', 'Built in'], ['bowls', 'Singing bowls', 'Built in'], ['bells', 'Temple bells', 'Built in'],
-  ['rain', 'Rain', 'Nature'], ['ocean', 'Ocean', 'Nature'], ['river', 'River', 'Nature'],
+  ['pad', 'Warm pads', 'Built in'], ['keys', 'Soft keys', 'Built in'], ['drone', 'Soft drone', 'Built in'], ['om', 'Om drone', 'Built in'], ['tanpura', 'Tanpura', 'Built in'], ['bowls', 'Singing bowls', 'Built in'], ['bells', 'Temple bells', 'Built in'],
+  ['f432', '432 Hz', 'Healing tones'], ['f528', '528 Hz', 'Healing tones'],
+  ['rain', 'Rain', 'Nature'], ['ocean', 'Ocean', 'Nature'], ['river', 'River', 'Nature'], ['forest', 'Forest birds', 'Nature'], ['night', 'Night crickets', 'Nature'],
   ['white', 'White', 'Noise'], ['pink', 'Pink', 'Noise'], ['brown', 'Brown', 'Noise'], ['none', 'No music', 'None']];
 function sbMakeBed(k, sr, T, fa0, music){
   const rng = sbRng(7 + fa0 % 9973);
   if (k === 'drone') return sbOsc([[110, .22, .07, .1, -.2], [164.8, .12, .05, .06, .3], [220.4, .1, .09, .05, -.4], [329.2, .04, .06, .02, .4], [110.35, .08, .04, .04, .5]], sr, fa0);
   if (k === 'om') return sbOsc([[136.1, .26, .08, .09, 0], [272.2, .1, .06, .035, -.3], [408.3, .05, .07, .02, .3], [68.05, .12, .05, .04, 0]], sr, fa0);
   if (k === 'tanpura') return sbTanpura(sr, T, fa0, 138.59, rng);
+  if (k === 'pad') return sbPad(sr);
+  if (k === 'f432') return sbOsc([[108, .2, .05, .06, -.2], [216, .16, .07, .05, .2], [432, .12, .06, .04, 0], [324, .06, .04, .03, -.3], [432.4, .05, .03, .02, .4]], sr, fa0);
+  if (k === 'f528') return sbOsc([[132, .18, .05, .06, -.2], [264, .15, .07, .05, .2], [528, .12, .06, .04, 0], [396, .05, .04, .03, -.3], [528.4, .05, .03, .02, .4]], sr, fa0);
+  if (k === 'keys'){   // sparse notes from a D pentatonic, sometimes two together, over a very quiet low D
+    const scale = [146.83, 164.81, 185, 220, 246.94, 293.66, 329.63, 369.99, 440], bufs = scale.map(f => sbKey(sr, f)), hits = [];
+    for (let t = 0.4 + rng(); t < T; t += 2.4 + rng() * 3.6){ const a = Math.floor(rng() * bufs.length); hits.push({ f0: Math.round(t * sr), buf: bufs[a], g: 0.16 * (0.75 + 0.4 * rng()), pan: rng() * 0.8 - 0.4 });
+      if (rng() < 0.3) hits.push({ f0: Math.round((t + 0.05 + rng() * 0.3) * sr), buf: bufs[Math.max(0, a - 2 - Math.floor(rng() * 2))], g: 0.1, pan: rng() * 0.8 - 0.4 }); }
+    const a = sbHits(hits.filter(h => h.f0 + h.buf.length > fa0)), b = sbOsc([[73.42, .05, .04, .02, 0], [146.83, .025, .05, .01, 0]], sr, fa0);
+    return (L, R, n, fa, E) => { a(L, R, n, fa, E); b(L, R, n, fa, E); };
+  }
+  if (k === 'forest'){   // soft wind in the leaves, birds calling near and far
+    const calls = Array.from({ length: 8 }, () => sbChirp(sr, rng)), hits = [];
+    for (let t = 0.5 + rng() * 2; t < T; t += 1.2 + rng() * 5.5){ const near = rng() < 0.6; hits.push({ f0: Math.round(t * sr), buf: calls[Math.floor(rng() * calls.length)], g: near ? 0.14 + rng() * 0.08 : 0.05, pan: rng() * 1.6 - 0.8 }); }
+    const a = sbHits(hits.filter(h => h.f0 + h.buf.length > fa0)), w = sbNoise('pink', [['highpass', 120], ['lowpass', 1400]], sr, fa0, [0.06, 0.55]); let E2 = new Float32Array(0);
+    return (L, R, n, fa, E) => { a(L, R, n, fa, E); if (E2.length < n) E2 = new Float32Array(n); for (let i = 0; i < n; i++) E2[i] = E[i] * 0.4; w(L, R, n, fa, E2); };
+  }
+  if (k === 'night'){   // crickets over still night air
+    const c = sbCrickets(sr), air = sbNoise('brown', [['lowpass', 500]], sr, fa0, [0.05, 0.3]); let E2 = new Float32Array(0);
+    return (L, R, n, fa, E) => { c(L, R, n, fa, E); if (E2.length < n) E2 = new Float32Array(n); for (let i = 0; i < n; i++) E2[i] = E[i] * 0.3; air(L, R, n, fa, E2); };
+  }
   if (k === 'bowls' || k === 'bells'){
     const bell = k === 'bells', notes = bell ? [523.3, 587.3, 659.3] : [196, 220, 261.6, 293.7, 329.6, 392], P = bell ? [[1, 1], [2.0, .5], [2.92, .35], [4.2, .2], [5.4, .1]] : [[1, 1], [2.76, .45], [5.4, .18], [8.9, .06]];
     const bufs = notes.map(f => sbStrike(sr, f, P, bell ? 7 : 10, bell ? 0.004 : 0.03)), hits = [];

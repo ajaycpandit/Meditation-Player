@@ -28,7 +28,8 @@ function srcLabel(it){
 }
 function itemRow(it, actions){
   const localNote = it.type !== 'local' ? '' : !S.localIds.has(it.id) ? ` <span class="warn">(copy cleared by the browser)</span> <button class="btn sm" data-act="localre" data-id="${esc(it.id)}">Add it again</button>` : '';
-  return `<li data-n="${esc(String(it.num))}">${rowThumb(it)}<span class="num">${it.num}</span><span class="src ${it.type === 'youtube' ? 'yt' : ''}">${srcLabel(it)}</span>
+  const th = rowThumb(it, '', String(it.num)), vh = th ? ' vh' : '';   // with a picture, the number sits on it and the source chip steps aside (the section already says where files come from)
+  return `<li data-n="${esc(String(it.num))}"${th ? ' class="hasthumb"' : ''}>${th}<span class="num${vh}">${it.num}</span><span class="src ${it.type === 'youtube' ? 'yt' : ''}${vh}">${srcLabel(it)}</span>
     <span class="t" title="${esc(it.title)}">${esc(it.title)}${localNote}${it.missing ? ' <span class="warn">(missing from Drive)</span>' : ''}${hasCopy(it) ? (copyOld(it) ? ' <span class="src offl old" title="The file in Drive has changed since this copy was saved">offline · older copy</span>' : ' <span class="src offl" title="Kept on this device — plays without internet">offline ✓</span>') : ''}${it.noDownload ? ' <span class="src" title="Downloads are turned off for this file; it plays in Google Drive\'s own viewer">view-only</span>' : ''}</span><span class="acts">${actions}</span></li>`;
 }
 /* Keep the floating catalog bar just under the header (its height changes with font size and wrapping). */

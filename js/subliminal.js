@@ -41,6 +41,7 @@ async function sbScan(){
   try { const keys = await idbReq('meta', 'readonly', o => o.getAllKeys()); S.sbRecs = new Set(keys.filter(k => String(k).startsWith('subrec_')).map(k => String(k).slice(7))); } catch { S.sbRecs = new Set(); }
   try { S.sbVoice = (await idbGet('meta', 'subvoice_' + S.profileId))?.name || ''; } catch {}
   try { S.sbMusicName = (await idbGet('meta', 'submusic_' + S.profileId))?.name || ''; } catch {}
+  try { const keys = await idbReq('meta', 'readonly', o => o.getAllKeys()); S.gmHave = new Set(keys.filter(k => String(k).startsWith('gmusic_')).map(k => String(k).slice(7))); } catch { S.gmHave = new Set(); }
   render();
 }
 
@@ -123,9 +124,10 @@ function sbSound(d){
   const groups = {}; for (const [k, n, g] of SB_BEDS) (groups[g] ||= []).push([k, n]);
   const mine = musicTracks().filter(t => t.type === 'local' ? isHere(t) : hasCopy(t));
   groups['My music'] = [...mine.map(t => ['lib:' + refOf(t), t.title]), ...(S.sbMusicName ? [['up', S.sbMusicName]] : [])];
+  groups['Free music'] = GM_TRACKS.filter(g => S.gmHave?.has(g.id)).map(g => ['gm:' + g.id, g.t]);
   const chip = ([k, n]) => `<button class="sbchip" data-act="sbbed" data-k="${esc(k)}" aria-pressed="${d.bed === k}">${esc(n)}</button>`;
   return `<h3>Sound bed</h3>
-    ${['Built in', 'Nature', 'Noise', 'My music', 'None'].map(g => `<p class="sbgl">${g}</p><div class="sbchips">${(groups[g] || []).map(chip).join('')}${g === 'My music' ? `<label class="sbchip sbfile">＋ Upload music<input type="file" id="sbmfile" accept="audio/*" hidden></label>` : ''}</div>`).join('')}
+    ${['Built in', 'Healing tones', 'Nature', 'Noise', 'Free music', 'My music', 'None'].map(g => `<p class="sbgl">${g}</p><div class="sbchips">${(groups[g] || []).map(chip).join('')}${g === 'My music' ? `<label class="sbchip sbfile">＋ Upload music<input type="file" id="sbmfile" accept="audio/*" hidden></label>` : ''}${g === 'Free music' ? `<button class="sbchip" data-act="gmopen">⬇ Get music…</button>` : ''}</div>`).join('')}
     <p class="mute sbsmall">Your own music loops for the whole track (songs up to about 10 minutes work best). Library files you've saved on this phone appear here.</p>
     <div class="row"><button class="btn sm" data-act="sbprev" data-k="bed" ${d.bed === 'none' ? 'disabled' : ''}>${S.sbPrev === 'bed' ? '■ Stop' : '▶ Hear 10 seconds'}</button></div>
     <h3>Brainwave tones</h3>
@@ -158,7 +160,7 @@ function sbMix(d){
     <button class="btn sbprevbtn" data-act="sbprev" data-k="mix">${S.sbPrev === 'mix' ? '■ Stop preview' : S.sbPrevBusy ? 'Preparing…' : '▶ Preview the mix'}</button>
     <p class="mute sbsmall">Affirmations are measured against the music${d.bed === 'none' ? ' (no music: against a normal level)' : ''}${lv ? '' : ' · custom level'}.</p>`;
 }
-const sbSummary = d => `${SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`} · ${d.bed === 'up' ? S.sbMusicName || 'my music' : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(x => x[0] === d.bed) || [, 'music'])[1]}${d.tone !== 'off' ? ' · ' + SB_WAVES[d.wave][1].split(' ·')[0] : ''}`;
+const sbSummary = d => `${SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`} · ${d.bed.startsWith('gm:') ? gmName(d.bed) : d.bed === 'up' ? S.sbMusicName || 'my music' : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(x => x[0] === d.bed) || [, 'music'])[1]}${d.tone !== 'off' ? ' · ' + SB_WAVES[d.wave][1].split(' ·')[0] : ''}`;
 /* lines the downloadable voice can speak: their voice is on this phone */
 const sbTtsLines = (d, lines) => { if (!S.ttsHave){ S.ttsHave = new Set(); ttsScan(); } return lines.filter(l => { const v = ttsVoiceFor(d, l.text); return v && S.ttsHave.has(v); }); };
 function sbMakeStep(d){
@@ -232,6 +234,7 @@ async function sbClipsFor(d, onLine, max = Infinity){
 async function sbMusicFor(d, sr){
   let blob = null;
   if (d.bed === 'up') blob = (await idbGet('meta', 'submusic_' + S.profileId).catch(() => null))?.blob;
+  else if (d.bed.startsWith('gm:')) blob = (await idbGet('meta', 'gmusic_' + d.bed.slice(3)).catch(() => null))?.blob;
   else if (d.bed.startsWith('lib:')){ const it = itemByRef(d.bed.slice(4)), key = it && (it.type === 'local' ? it.id : hasCopy(it) ? copyKey(it.id) : null); if (key) blob = await idbGet('files', key).catch(() => null); }
   else return null;
   if (!blob) throw new Error('your music isn\'t on this phone any more; pick another sound');
@@ -291,9 +294,9 @@ async function sbPreview(which){
 }
 
 /* ---------- Quick mode: one screen ---------- */
-const SB_TILES = [['tanpura', 'calm', 'linear-gradient(135deg,#f3d78f,#c98b3a)'], ['rain', 'nature', 'linear-gradient(160deg,#9fb6d9,#3d5f8f)'], ['ocean', 'nature', 'linear-gradient(180deg,#7fd3d0,#1f6f8b)'],
+const SB_TILES = [['pad', 'calm', 'linear-gradient(135deg,#b9c6f5,#5a64b8)'], ['keys', 'piano', 'linear-gradient(135deg,#f1e6d2,#9a8466)'], ['tanpura', 'calm', 'linear-gradient(135deg,#f3d78f,#c98b3a)'], ['rain', 'nature', 'linear-gradient(160deg,#9fb6d9,#3d5f8f)'], ['ocean', 'nature', 'linear-gradient(180deg,#7fd3d0,#1f6f8b)'],
   ['bowls', 'calm', 'radial-gradient(circle at 50% 40%,#f6e3b4,#a7794a)'], ['om', 'deep', 'linear-gradient(135deg,#c3b5f5,#5a4aa8)'], ['bells', 'calm', 'linear-gradient(135deg,#f7d9a8,#b9804a)'],
-  ['drone', 'soft', 'linear-gradient(135deg,#a9c7f0,#4a5fa8)'], ['river', 'nature', 'linear-gradient(160deg,#9fe0c2,#2f7f6a)'], ['brown', 'sleep', 'linear-gradient(135deg,#c7a583,#5c3f2a)'],
+  ['drone', 'soft', 'linear-gradient(135deg,#a9c7f0,#4a5fa8)'], ['river', 'nature', 'linear-gradient(160deg,#9fe0c2,#2f7f6a)'], ['forest', 'nature', 'linear-gradient(160deg,#c3e8a0,#3f7a3a)'], ['night', 'sleep', 'linear-gradient(180deg,#4a5a9a,#141a3a)'], ['f432', 'tone', 'linear-gradient(135deg,#f6d6a0,#b86b4a)'], ['f528', 'tone', 'linear-gradient(135deg,#a8e6d8,#3a8a8a)'], ['brown', 'sleep', 'linear-gradient(135deg,#c7a583,#5c3f2a)'],
   ['pink', 'focus', 'linear-gradient(135deg,#f2b8c8,#8f4a68)'], ['white', 'focus', 'linear-gradient(135deg,#e8ecf5,#8a93ad)'], ['none', 'voice only', 'linear-gradient(135deg,#3a4068,#252a48)']];
 function sbQuick(d){
   const items = sbItems(d), lines = sbLines(d), recs = S.sbRecs || new Set(), nRec = lines.filter(l => recs.has(l.key)).length, r = S.sbRec;
@@ -306,10 +309,11 @@ function sbQuick(d){
   const mine = musicTracks().filter(t => t.type === 'local' ? isHere(t) : hasCopy(t));
   const tiles = [...SB_TILES.map(([k, tag, art]) => [k, (SB_BEDS.find(b => b[0] === k) || [])[1], tag, art]),
     ...mine.slice(0, 3).map(t => ['lib:' + refOf(t), t.title, 'yours', 'repeating-linear-gradient(45deg,#2a3156 0 8px,#323a66 8px 16px)']),
+    ...GM_TRACKS.filter(g => S.gmHave?.has(g.id)).map(g => ['gm:' + g.id, g.t, 'free', g.art]),
     ['up', S.sbMusicName || 'Upload music', S.sbMusicName ? 'yours' : '＋', 'repeating-linear-gradient(45deg,#2a3156 0 8px,#323a66 8px 16px)']];
   const extra = [d.speed !== 1 && `${d.speed}×`, d.tone !== 'off' && SB_WAVES[d.wave][1].split(' ·')[0], d.deep && 'deeper voice', !d.lr && 'both ears'].filter(Boolean);
   const m = S.sbMaking, done = S.sbDone && sbTracks().find(t => t.id === S.sbDone), dv = done && S.dev.find(x => x.id === done.dev);
-  const bedName = d.bed === 'up' ? (S.sbMusicName || 'my music') : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(b => b[0] === d.bed) || [, 'music'])[1];
+  const bedName = d.bed.startsWith('gm:') ? gmName(d.bed) : d.bed === 'up' ? (S.sbMusicName || 'my music') : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(b => b[0] === d.bed) || [, 'music'])[1];
   const lvName = SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`, can = d.voice === 'file' ? !!S.sbVoice : d.voice === 'tts' ? sbTtsLines(d, lines).length > 0 : nRec > 0;
   return `<section class="sbqsec"><div class="sbqh"><span class="sbqn" aria-hidden="true">1</span><h3>Your words</h3>
       <select id="sbqsrc" aria-label="Where the words come from"><option value="mine" ${d.src === 'mine' ? 'selected' : ''}>My affirmations${items && d.src === 'mine' ? ` · ${lines.length}` : ''}</option><option value="paste" ${d.src === 'paste' ? 'selected' : ''}>Pasted lines</option></select></div>
@@ -327,6 +331,7 @@ function sbQuick(d){
   <section class="sbqsec sbqsnd"><div class="sbqh"><span class="sbqn" aria-hidden="true">2</span><h3>Sound</h3><span class="mute sbsmall">tap again to hear</span></div>
     <div class="sbtiles">${tiles.map(([k, n, tag, art]) => { const on = d.bed === k, playing = on && S.sbPrev === 'bed';
       return `<button class="sbtile" data-act="sbqtile" data-k="${esc(k)}" aria-pressed="${on}" aria-label="${esc(n)}${on ? playing ? ', playing; tap to stop' : ', chosen; tap to hear' : ''}"><span class="art" style="background:${art}"><em>${playing ? '■' : on ? '▶' : esc(tag)}</em></span><span class="nm">${esc(n)}</span></button>`; }).join('')}</div>
+    <button class="btn sm gmbtn" data-act="gmopen">⬇ Get free music…</button>
     <input type="file" id="sbmfile" accept="audio/*" hidden></section>
   <section class="sbqsec"><div class="sbqh"><span class="sbqn" aria-hidden="true">3</span><h3>How it sounds</h3></div>
     <div class="sbqlv" role="group" aria-label="How loud the words are">${SB_LEVELS.map(([k, t], i) => `<button data-act="sblevel" data-k="${k}" aria-pressed="${d.level === k}"><span class="bars" aria-hidden="true"><i></i><i style="height:${[20, 11, 4][i]}px"></i></span><b>${t}</b></button>`).join('')}</div>
@@ -413,3 +418,64 @@ onChange(async e => {
 document.addEventListener('input', e => { if (e.target.id === 'sbpaste'){ clearTimeout(S.sbPasteT); const v = e.target.value; S.sbPasteT = setTimeout(() => sbSave({ paste: v }, false), 400); }
   const b = e.target.type === 'range' && e.target.id.startsWith('sb') && e.target.nextElementSibling; if (b && b.tagName === 'B'){ const v = Number(e.target.value), id = e.target.id;
     b.textContent = id === 'sbmvol' ? v + '%' : id === 'sbgap' ? v + ' s' : /db$/.test(id) ? `${v > 0 ? '+' : ''}${v} dB` : v + ' min'; } });
+
+/* ---------- Get music: calm pieces that are free to reuse, downloaded to this phone when you ask ----------
+   Kevin MacLeod's music is licensed Creative Commons Attribution (credit shown with each piece); the files come
+   from Wikimedia Commons, which lets web apps download them. They're kept on this phone only (IndexedDB "gmusic_<id>"). */
+const GM_TRACKS = [
+  { id: 'mi1', t: 'Meditation Impromptu 01', len: '3:33', d: 'Slow, flowing solo piano, written for meditation', f: 'Meditation_Impromptu_01_(ISRC_USUAN1100163).mp3', p: '4/44', art: 'linear-gradient(135deg,#d9c7f0,#6a58a8)' },
+  { id: 'mi2', t: 'Meditation Impromptu 02', len: '4:09', d: 'Part two of the same calm piano piece', f: 'Meditation_Impromptu_02_(ISRC_USUAN1100162).mp3', p: '0/09', art: 'linear-gradient(135deg,#c7d7f0,#4f6aa8)' },
+  { id: 'mi3', t: 'Meditation Impromptu 03', len: '4:15', d: 'Part three: nothing startling, light melodies', f: 'Meditation_Impromptu_03_(ISRC_USUAN1100161).mp3', p: '9/97', art: 'linear-gradient(135deg,#c7f0e4,#3f8a7a)' },
+  { id: 'gym', t: 'Gymnopédie No. 1', len: '3:07', d: 'Erik Satie\'s gentle piano classic', f: 'Gymnopedie_No._1_(ISRC_USUAN1100787).mp3', p: '2/2a', art: 'linear-gradient(135deg,#f0e0c7,#a8845a)' },
+  { id: 'earth', t: 'Earth Prelude', len: '3:49', d: 'Grounding ambient pad, no melody to follow', f: 'Earth_Prelude_(ISRC_USUAN1100247).mp3', p: 'd/d2', art: 'linear-gradient(135deg,#c9e0b0,#4a6a3a)' }
+];
+const GM_SITES = [
+  ['Pixabay Music', 'https://pixabay.com/music/search/meditation/', 'Free to use, no credit needed (Pixabay licence)'],
+  ['Incompetech', 'https://incompetech.com/music/royalty-free/music.html', 'Kevin MacLeod\'s full library · credit him'],
+  ['Free Music Archive', 'https://freemusicarchive.org/genre/Ambient/', 'Check each track\'s licence'],
+  ['OpenGameArt · CC0 music', 'https://opengameart.org/art-search-advanced?field_art_type_tid%5B%5D=12&field_art_licenses_tid%5B%5D=4', 'Public domain, no credit needed'],
+  ['YouTube Audio Library', 'https://studio.youtube.com/', 'In YouTube Studio → Audio Library (needs a channel)']
+];
+const gmUrl = g => `https://upload.wikimedia.org/wikipedia/commons/${g.p}/${encodeURIComponent(g.f)}`;
+const gmPage = g => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(g.f)}`;
+const gmCredit = g => `“${g.t}” Kevin MacLeod (incompetech.com) · Licensed under Creative Commons: By Attribution 4.0`;
+function gmName(bed){ const g = GM_TRACKS.find(x => 'gm:' + x.id === bed); return g ? g.t : 'free music'; }
+function gmPanel(){
+  const d = sbD();
+  return `<div class="gmhead"><b>Free music</b><button class="iconbtn" data-act="gmclose" aria-label="Close">✕</button></div>
+    <p class="mute sbsmall">Calm pieces that are free to use. Each downloads once to this phone (3–8 MB) and then works offline. The credit stays with the piece.</p>
+    <ul class="gmlist">${GM_TRACKS.map(g => { const have = S.gmHave?.has(g.id), busy = S.gmBusy === g.id, on = d.bed === 'gm:' + g.id;
+      return `<li><span class="gmart" style="background:${g.art}" aria-hidden="true">♪</span><span class="gmt"><span><b>${esc(g.t)}</b> <span class="mute">· ${g.len}</span></span><small>${esc(g.d)}</small><small class="gmcred" title="${esc(gmCredit(g))}">Kevin MacLeod (incompetech.com) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small></span>
+        <span class="gmacts">${busy ? `<span class="mute">${S.gmPct ? S.gmPct + '%' : '…'}</span>` : have ? `<button class="btn sm ${on ? 'pri' : ''}" data-act="gmuse" data-id="${g.id}">${on ? '✓ Chosen' : 'Use'}</button><button class="iconbtn" data-act="gmdel" data-id="${g.id}" aria-label="Remove ${esc(g.t)} from this phone">🗑</button>` : `<button class="btn sm" data-act="gmget" data-id="${g.id}" ${S.offline ? 'disabled' : ''}>⬇ Get</button>`}</span></li>`; }).join('')}</ul>
+    <details class="gmsites"><summary>More free music sites</summary><p class="mute sbsmall">Download a track there, then tap <b>Upload music</b> here to use it.</p>
+      <ul>${GM_SITES.map(([n, u, w]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a> <span class="mute">· ${esc(w)}</span></li>`).join('')}</ul></details>`;
+}
+function gmShow(){
+  let dl = $('#gmdlg'); if (!dl){ dl = document.createElement('dialog'); dl.id = 'gmdlg'; dl.setAttribute('aria-label', 'Free music'); document.body.appendChild(dl); dl.addEventListener('click', e => { if (e.target === dl) dl.close(); }); }
+  let body = dl.querySelector('.gmbody'); if (!body){ body = document.createElement('div'); body.className = 'gmbody'; dl.prepend(body); }   // redraw inside, so a toast shown in the dialog survives
+  body.innerHTML = gmPanel(); if (!dl.open) dl.showModal();
+}
+async function gmGet(id){
+  const g = GM_TRACKS.find(x => x.id === id); if (!g || S.gmBusy) return;
+  S.gmBusy = id; S.gmPct = 0; gmShow();
+  try {
+    const r = await fetch(gmUrl(g), { mode: 'cors' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const total = Number(r.headers.get('content-length')) || 0, rd = r.body?.getReader?.(), parts = []; let got = 0;
+    if (rd){ for (;;){ const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; const pct = total ? Math.round(got / total * 100) : 0; if (pct !== S.gmPct){ S.gmPct = pct; const el = document.querySelector('#gmdlg .gmacts .mute'); if (el) el.textContent = pct + '%'; } } }
+    const blob = rd ? new Blob(parts, { type: 'audio/mpeg' }) : await r.blob();
+    if (blob.size < 50000) throw new Error('file too small');
+    await idbPut('meta', 'gmusic_' + id, { blob, name: g.t, credit: gmCredit(g), at: Date.now() });
+    (S.gmHave ||= new Set()).add(id); toast(`♪ ${g.t} is on this phone`);
+  } catch (err){
+    toast(`Couldn't download ${g.t}. Open its page, download it there, then use Upload music.`, 6000);
+    window.open(gmPage(g), '_blank', 'noopener');
+  } finally { S.gmBusy = null; S.gmPct = 0; gmShow(); render(); }
+}
+onAct({
+  gmopen: async () => gmShow(),
+  gmclose: async () => $('#gmdlg')?.close(),
+  gmget: async b => gmGet(b.dataset.id),
+  gmuse: async b => { sbStopSounds?.(); S.sbMusic = null; sbSave({ bed: 'gm:' + b.dataset.id }); gmShow(); toast('Sound: ' + gmName('gm:' + b.dataset.id)); },
+  gmdel: async b => { const id = b.dataset.id; if (!confirm('Remove this piece from this phone? You can download it again later.')) return;
+    await idbDel('meta', 'gmusic_' + id).catch(() => {}); S.gmHave?.delete(id); if (sbD().bed === 'gm:' + id) sbSave({ bed: 'pad' }); gmShow(); render(); }
+});
