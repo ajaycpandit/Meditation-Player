@@ -67,9 +67,16 @@ function pxToday(p){
   return curLook() === 'modern' ? mPxToday(p, R, st, sk) : html;
 }
 /* keep the selected tab in view (centred) */
+/* Each redraw builds a new bar at its start. Put it back instantly where it was (smooth scrolling would make it slide
+   in from the start every time, a visible flicker), and only glide when the selected tab actually changed. */
 function pxCenter(){
   const bar = document.querySelector('.pxbar'), on = bar?.querySelector('button.on'); if (!on) return;
-  bar.scrollLeft = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2);
+  const k = on.dataset.k, centre = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2);
+  const jump = x => { bar.scrollLeft = x; };
+  if (S.pxBarK === k && S.pxBarX != null) jump(S.pxBarX);   // same tab: stay exactly where it was
+  else { if (S.pxBarX != null){ jump(S.pxBarX); requestAnimationFrame(() => bar.scrollTo({ left: centre, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); } else jump(centre); S.pxBarX = centre; }
+  S.pxBarK = k;
+  bar.addEventListener('scroll', () => { S.pxBarX = bar.scrollLeft; }, { passive: true });
 }
 function pxGo(k){
   if (!pxIs(k)) return;

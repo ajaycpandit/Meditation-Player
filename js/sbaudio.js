@@ -128,7 +128,7 @@ function sbSchedule(clips, o, sr){
   const pans = L === 1 ? [o.lr ? -0.7 : 0] : L === 2 ? [o.lr ? -0.7 : -0.25, o.lr ? 0.7 : 0.25] : [o.lr ? -0.7 : -0.3, o.lr ? 0.7 : 0.3, 0];
   for (let j = 0; j < L; j++){ let t = vs + j * avg / L, i = j * Math.max(1, Math.floor(n / L)), k = 0;
     while (t < T){ const c = clips[i % n], p = o.lr && j < 2 ? (k % 2 ? -pans[j] : pans[j]) : pans[j];
-      ev.push({ f0: Math.round(t * sr), c, len: Math.floor(c.length * ratio), g: [1, 0.8, 0.65][j], pan: p }); t += c.length / SB_VSR + o.gap; i++; k++; } }
+      ev.push({ f0: Math.round(t * sr), c, len: Math.floor(c.length * ratio), g: [1, 0.32, 0.2][j], pan: p }); t += c.length / SB_VSR + o.gap; i++; k++; } }
   ev.sort((a, b) => a.f0 - b.f0); for (const e of ev) [e.pl, e.pr] = sbPan(e.pan);
   return ev;
 }
@@ -137,7 +137,7 @@ function sbSchedule(clips, o, sr){
 function sbEnv(o){
   const T = o.len * 60, sl = t => o.sleep && t > T * 2 / 3 ? 1 - 0.7 * (t - T * 2 / 3) / (T / 3) : 1;
   const music = t => Math.min(1, o.min > 0 ? t / (o.min * 60) : 1) * Math.min(1, o.mout > 0 ? (T - t) / (o.mout * 60) : 1) * sl(t);
-  const vs = Math.min(o.vstart * 60, T - 5), voice = t => t < vs ? 0 : Math.min(1, (t - vs) / 15) * Math.min(1, (T - t) / Math.max(1, o.vout * 60)) * sl(t);
+  const vs = Math.min(o.vstart * 60, T - 5), voice = t => t < vs ? 0 : Math.min(1, (t - vs) / (o.vramp ?? 15)) * Math.min(1, (T - t) / Math.max(1, o.vout * 60)) * sl(t);
   return { music, voice, T };
 }
 /* amplitudes: voice dB is relative to the music at its set volume (or to 70% when there is no music) */

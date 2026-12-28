@@ -11,6 +11,8 @@ const SB_DEF = { mode: 'quick', from: '', repl: true, step: 1, name: '', src: 'm
   bed: 'tanpura', tone: 'off', wave: 'theta', tdb: -12, level: 'whisper', vdb: -14, mvol: 70, len: 30, min: 1, mout: 3, vstart: 2, vout: 5, sleep: true };
 const SB_LEVELS = [['clear', 'Clear', 'easy to hear', 2], ['whisper', 'Whisper', 'just audible', -14], ['subl', 'Subliminal', 'masked', -30]];
 const SB_STEPS = ['Words', 'Voice', 'Sound', 'Mix', 'Make'];
+/* the settings a track is made with: Quick mode always uses one layer (one line at a time) */
+const sbEff = d => d.mode === 'adv' ? d : { ...d, layers: 1 };
 function sbAll(){ try { return JSON.parse(store.get(prefKey('subl')) || '{}'); } catch { return {}; } }
 function sbPut(a){ store.set(prefKey('subl'), JSON.stringify(a)); }
 const sbD = () => ({ ...SB_DEF, ...(sbAll().d || {}) });
@@ -114,7 +116,7 @@ function sbVoiceStep(d){
       <label for="sbgap">Gap between lines</label><span class="sbrange"><input type="range" id="sbgap" min="0" max="6" step="0.5" value="${d.gap}"><b>${d.gap} s</b></span>
       <label for="sbdeep">Voice</label><select id="sbdeep">${VDEPTH.map(([k, l]) => `<option value="${k}" ${String(d.deep) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <span>Ears</span><label class="cb"><input type="checkbox" id="sblr" ${d.lr ? 'checked' : ''}> Alternate left and right, line by line</label></div>
-    <p class="mute sbsmall">Speed keeps your pitch. Layers play the lines over each other, a little apart (more layers, softer each).</p>`;
+    <p class="mute sbsmall">Speed keeps your pitch. 1 layer speaks one line at a time (recommended). 2 or 3 layers add the same lines as a soft whisper behind the main voice, overlapping it.</p>`;
 }
 
 function sbSound(d){
@@ -153,7 +155,7 @@ function sbMix(d){
       ${sl('sblen', 'Length', 5, 60, 5, d.len, `${d.len} min`)}${sl('sbmin', 'Music fades in', 0, 5, 0.5, d.min, `${d.min} min`)}${sl('sbmout', 'Music fades out', 0, 10, 0.5, d.mout, `${d.mout} min`)}
       ${sl('sbvstart', 'Words start after', 0, 10, 0.5, d.vstart, `${d.vstart} min`)}${sl('sbvout', 'Words fade out', 0, 15, 0.5, d.vout, `${d.vout} min`)}</div>
     <label class="cb sbsleep"><input type="checkbox" id="sbsleep" ${d.sleep ? 'checked' : ''}> Fade into sleep: everything lowers over the last third</label>
-    <button class="btn sbprevbtn" data-act="sbprev" data-k="mix">${S.sbPrev === 'mix' ? '■ Stop preview' : S.sbPrevBusy ? 'Preparing…' : '▶ Preview 20 seconds'}</button>
+    <button class="btn sbprevbtn" data-act="sbprev" data-k="mix">${S.sbPrev === 'mix' ? '■ Stop preview' : S.sbPrevBusy ? 'Preparing…' : '▶ Preview the mix'}</button>
     <p class="mute sbsmall">Affirmations are measured against the music${d.bed === 'none' ? ' (no music: against a normal level)' : ''}${lv ? '' : ' · custom level'}.</p>`;
 }
 const sbSummary = d => `${SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`} · ${d.bed === 'up' ? S.sbMusicName || 'my music' : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(x => x[0] === d.bed) || [, 'music'])[1]}${d.tone !== 'off' ? ' · ' + SB_WAVES[d.wave][1].split(' ·')[0] : ''}`;
@@ -241,7 +243,7 @@ async function sbMusicFor(d, sr){
 }
 async function sbMake(asWav){
   if (S.sbMaking) return;
-  const d = sbD(), name = (d.name || 'My subliminal').trim(); sbStopSounds();
+  const d = sbEff(sbD()), name = (d.name || 'My subliminal').trim(); sbStopSounds();
   S.sbMaking = { pct: 0, stage: 'Preparing your recordings…', cancel: false }; S.sbDone = null; render();
   const paint = () => { const b = $('#sbbar'), t = $('#sbprogt'), m = S.sbMaking; if (!m) return; if (b){ b.style.width = (m.pct * 100).toFixed(1) + '%'; b.parentElement.setAttribute('aria-valuenow', Math.round(m.pct * 100)); } if (t) t.textContent = m.stage; };
   try {
@@ -267,15 +269,18 @@ async function sbMake(asWav){
 }
 async function sbPreview(which){
   if (S.sbPrev === which){ sbStopSounds(); return; }
-  sbStopSounds(); const d = sbD(), a = ac(); if (!a) return toast('This browser can\'t play generated sound');
+  sbStopSounds(); const d = sbEff(sbD()), a = ac(); if (!a) return toast('This browser can\'t play generated sound');
   S.sbPrevBusy = true; render();
   try {
-    const secs = which === 'bed' ? 10 : 20, sr = 22050, T = d.len * 60;
-    const clips = which === 'mix' ? await sbClipsFor(d, null, d.voice === 'tts' ? 4 : Infinity) : [];
+    const sr = 22050, T = d.len * 60;
+    const clips = which === 'mix' ? await sbClipsFor(d, null, d.voice === 'tts' ? 6 : Infinity) : [];
     if (which === 'mix' && !clips.length) toast('No recordings yet: you\'ll hear just the music', 3500);
     const music = await sbMusicFor(d, sr);
-    const t0 = which === 'bed' ? Math.min(T - secs, 60) : Math.max(0, Math.min(T - secs, Math.max(d.vstart * 60 + 15, d.min * 60)));
-    const o = which === 'bed' ? { ...d, sleep: false, min: 0, tone: 'off' } : d;
+    /* the mix preview starts with your first line, at full level, and lasts long enough to hear every line once
+       (12 s to a minute; a long uploaded recording plays its first minute) */
+    const cycle = clips.reduce((a, c) => a + c.length / SB_VSR + d.gap, 0), secs = which === 'bed' ? 10 : Math.round(Math.min(60, Math.max(12, cycle + 2.5)));
+    const t0 = which === 'bed' ? Math.min(T - secs, 60) : 0;
+    const o = which === 'bed' ? { ...d, sleep: false, min: 0, tone: 'off' } : { ...d, vstart: 1 / 60, vramp: 0.5, min: 0.02, sleep: false, len: Math.max(d.len, 5) };
     const out = await sbRender(o, clips, music, sbSinkBuf(sr, secs), { t0, dur: secs });
     if (a.state === 'suspended') await a.resume();
     const buf = a.createBuffer(2, out.L.length, sr); buf.getChannelData(0).set(out.L); buf.getChannelData(1).set(out.R);
@@ -302,13 +307,16 @@ function sbQuick(d){
   const tiles = [...SB_TILES.map(([k, tag, art]) => [k, (SB_BEDS.find(b => b[0] === k) || [])[1], tag, art]),
     ...mine.slice(0, 3).map(t => ['lib:' + refOf(t), t.title, 'yours', 'repeating-linear-gradient(45deg,#2a3156 0 8px,#323a66 8px 16px)']),
     ['up', S.sbMusicName || 'Upload music', S.sbMusicName ? 'yours' : '＋', 'repeating-linear-gradient(45deg,#2a3156 0 8px,#323a66 8px 16px)']];
-  const extra = [d.speed !== 1 && `${d.speed}×`, d.layers > 1 && `${d.layers} layers`, d.tone !== 'off' && SB_WAVES[d.wave][1].split(' ·')[0], d.deep && 'deeper voice', !d.lr && 'both ears'].filter(Boolean);
+  const extra = [d.speed !== 1 && `${d.speed}×`, d.tone !== 'off' && SB_WAVES[d.wave][1].split(' ·')[0], d.deep && 'deeper voice', !d.lr && 'both ears'].filter(Boolean);
   const m = S.sbMaking, done = S.sbDone && sbTracks().find(t => t.id === S.sbDone), dv = done && S.dev.find(x => x.id === done.dev);
   const bedName = d.bed === 'up' ? (S.sbMusicName || 'my music') : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(b => b[0] === d.bed) || [, 'music'])[1];
   const lvName = SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`, can = d.voice === 'file' ? !!S.sbVoice : d.voice === 'tts' ? sbTtsLines(d, lines).length > 0 : nRec > 0;
   return `<section class="sbqsec"><div class="sbqh"><span class="sbqn" aria-hidden="true">1</span><h3>Your words</h3>
       <select id="sbqsrc" aria-label="Where the words come from"><option value="mine" ${d.src === 'mine' ? 'selected' : ''}>My affirmations${items && d.src === 'mine' ? ` · ${lines.length}` : ''}</option><option value="paste" ${d.src === 'paste' ? 'selected' : ''}>Pasted lines</option></select></div>
     ${d.src === 'paste' ? `<label class="sbpaste"><span class="vh">One affirmation per line</span><textarea id="sbpaste" rows="4" placeholder="One affirmation per line">${esc(d.paste)}</textarea></label>` : ''}
+    ${d.src === 'mine' && items?.length ? `<details class="sbqpick" ${S.sbqPick ? 'open' : ''}><summary data-act="sbqpick">Choose affirmations · ${items.filter(it => !d.off[it.id]).length} of ${items.length}</summary>
+      <div class="sbcount"><span class="mute">Ticked ones are used, in this order.</span><button class="btn sm" data-act="sball" data-k="${items.every(it => !d.off[it.id]) ? 0 : 1}">${items.every(it => !d.off[it.id]) ? 'Choose none' : 'Choose all'}</button></div>
+      <ul class="sblines">${items.map(it => `<li><label class="sbcb"><input type="checkbox" data-sbsel="${esc(it.id)}" ${d.off[it.id] ? '' : 'checked'}><span>${esc(d.you && it.en ? sbYou(it.en) : it.en || it.mr)}${it.mr && it.en ? `<span class="mute" lang="mr">${esc(it.mr)}</span>` : ''}</span></label></li>`).join('')}</ul></details>` : ''}
     <div class="sbqvoice">${sbSeg('sbvoice', [['rec', 'My voice'], ['tts', 'Phone voice']], d.voice === 'tts' ? 'tts' : 'rec', 'Who speaks')}</div>
     ${d.voice === 'tts' ? (lines.length ? ttsPanelHTML(d, lines) : '') : d.voice === 'file' ? `<p class="sbsmall">Using your uploaded recording <b>${esc(S.sbVoice || '')}</b>. <button class="linkbtn" data-act="sbvoice" data-k="rec">Record line by line instead</button></p>` : `
     <div class="sbqprog"><svg width="46" height="46" viewBox="0 0 46 46" role="img" aria-label="${nRec} of ${lines.length} recorded"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="23" cy="23" r="19" fill="none" stroke="#a9b0ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${ringOn.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 23 23)"/><text x="23" y="27" text-anchor="middle">${nRec}/${lines.length}</text></svg>
@@ -325,7 +333,7 @@ function sbQuick(d){
     <p class="mute sbsmall">${d.vdb > -6 ? 'Every word easy to hear: the best-supported way to use affirmations.' : d.vdb > -24 ? 'Words just under the music; you catch them if you listen.' : 'Words masked by the music. Research hasn\'t shown this changes beliefs; many like it as a background.'}</p>
     <div class="sbqlen" role="group" aria-label="Length">${[10, 20, 30, 45, 60].map(n => `<button data-act="sbqlen" data-k="${n}" aria-pressed="${d.len === n}">${n} min</button>`).join('')}</div>
     <label class="cb sbsleep"><input type="checkbox" id="sbsleep" ${d.sleep ? 'checked' : ''}> Fade into sleep at the end</label>
-    <button class="btn sbprevbtn" data-act="sbprev" data-k="mix">${S.sbPrev === 'mix' ? '■ Stop preview' : S.sbPrevBusy ? 'Preparing…' : '▶ Preview 20 seconds'}</button>
+    <button class="btn sbprevbtn" data-act="sbprev" data-k="mix">${S.sbPrev === 'mix' ? '■ Stop preview' : S.sbPrevBusy ? 'Preparing…' : '▶ Preview the mix'}</button>
     <p class="mute sbsmall">${extra.length ? `Also using your Advanced settings: ${extra.join(' · ')}. ` : ''}Speed, layers, tones, fades and the name are in <button class="linkbtn" data-act="sbmode" data-k="adv">Advanced</button>.</p></section>
   ${sbReplHTML(d)}
   ${dv ? `<section class="sbready"><b>Ready · ${esc(done.name)} · ${done.mins} min · ${esc(dv.num)}</b>
@@ -351,6 +359,7 @@ onAct({
   sbrepl: async b => sbSave({ repl: b.dataset.k === '1' }),
   sbqall: async () => { if (S.sbChain || S.sbRec){ S.sbChain = false; sbRecStop(true); return; } const d = sbD(), l = sbLines(d).find(x => !S.sbRecs?.has(x.key)); if (!l) return toast('Every line is recorded. Tap a line\'s button to record it again.'); S.sbChain = true; sbRecStart(l.key); },
   sbqtile: async b => { const k = b.dataset.k, d = sbD(); if (k === 'up' && !S.sbMusicName){ $('#sbmfile')?.click(); return; } if (d.bed === k) return sbPreview('bed'); sbStopSounds(); sbSave({ bed: k }); },
+  sbqpick: async (b, { e }) => { e?.preventDefault?.(); S.sbqPick = !S.sbqPick; render(); },
   sbqlen: async b => sbSave({ len: Number(b.dataset.k) }),
   sbopen: async () => { S.tab = 'breathe'; store.set(prefKey('pxtab'), 'sub'); render(); scrollTo(0, 0); },
   sbstep: async b => { sbStopSounds(); sbSave({ step: Number(b.dataset.k) }); document.querySelector('.sbx')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
