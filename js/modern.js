@@ -10,7 +10,14 @@ function lookSet(k, v){ if (S.profileId) store.set(lookKey(k), v); store.set(`fp
 const curLook = () => (window.PT_LOOK || lookGet('look', 'classic')) === 'modern' ? 'modern' : 'classic';   // PT_LOOK: tests only
 const mPics = () => lookGet('mtiles', 'pics') !== 'colors';
 const listThumbs = () => lookGet('lthumb', 'on') !== 'off';   // small pictures at the start of Library and catalog rows (both looks)
-const rowThumb = (it, label) => listThumbs() ? `<span class="lthumb" aria-hidden="true">${mArt(it, label)}</span>` : '';
+/* part: a series label like "Part 4" shown big on the picture (or as a corner badge on a real picture); group: a section
+   title, so a whole series shares one colour */
+function rowThumb(it, label, part, group){
+  if (!listThumbs()) return '';
+  let art = mArt(it, label); if (group) art = art.replace(/background:[^"]+"/, `background:${mGrad(group)}"`);
+  const m = String(part || '').trim().match(/^(?:part|भाग|ep\.?|episode|day)\s*(\S+)$/i), p = String(part || '').trim();
+  return `<span class="lthumb${p ? ' haspart' : ''}" aria-hidden="true">${art}${p ? `<b class="lpart">${esc(m ? m[1] : p)}</b>` : ''}</span>`;
+}
 function applyLook(){
   const b = document.body; if (!b) return;
   b.classList.toggle('look-modern', curLook() === 'modern');

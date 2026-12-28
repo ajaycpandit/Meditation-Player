@@ -118,7 +118,7 @@ function saveCfg(mutator, opts = {}){
     const res = mutator(latest);
     latest.updatedAt = new Date().toISOString();
     await writeConfig(S.cfgId, latest);
-    S.cfg = latest; cacheCfg(); render();
+    S.cfg = latest; cacheCfg(); S.cfgReadAt = Date.now(); render();
     return res === undefined ? true : res;
   });
   saving = run.catch(() => {});
@@ -211,3 +211,18 @@ const isDevNum = n => typeof n === 'string' && /^d\d+$/i.test(n);
 const itemByNum = n => isDevNum(n) ? S.dev.find(i => i.num === n.toUpperCase()) : S.cfg.items.find(i => i.num === Number(n) && i.type !== 'local');
 const numLabel = n => isDevNum(String(n)) ? String(n) : '#' + n;
 const curProfile = (cfg = S.cfg) => cfg?.profiles.find(p => p.id === S.profileId);
+
+/* When you come back to the app (it can stay open for days on a phone), read the shared config again, so sections,
+   meditations and links that someone else added show up. Read only: nothing is written, and a save in progress,
+   an open dialog or being offline or signed out skips it. */
+S.cfgReadAt = Date.now();
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || S.offline || !S.cfgId || !tokenValid() || Date.now() - S.cfgReadAt < 60e3) return;
+  if (S.savingEditor || document.querySelector('dialog[open]')) return;
+  S.cfgReadAt = Date.now();
+  try {
+    await saving;   // let any save finish first
+    const latest = await readConfig(S.cfgId);
+    if (latest.updatedAt && latest.updatedAt !== S.cfg?.updatedAt && !document.querySelector('dialog[open]')){ S.cfg = latest; cacheCfg(); render(); }
+  } catch {}
+});
