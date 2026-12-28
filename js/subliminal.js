@@ -103,9 +103,9 @@ function sbVoiceStep(d){
   } else if (d.voice === 'file') panel = `<div class="sbrec"><p>${S.sbVoice ? `Using <b>${esc(S.sbVoice)}</b>` : 'No recording chosen yet'}</p>
       <div class="row" style="justify-content:center"><label class="btn sm sbfile">${S.sbVoice ? 'Choose another' : 'Choose an audio file'}<input type="file" id="sbvfile" accept="audio/*" hidden></label></div>
       <p class="mute sbsmall">A recording of all your affirmations. It repeats through the track. Kept only on this phone.</p></div>`;
-  else panel = `<div class="sbrec"><p><b>Downloadable voice</b> is coming in the next build: an English voice made on this phone (about 60 MB once). A Marathi voice is still being checked.</p></div>`;
+  else panel = lines.length ? ttsPanelHTML(d, lines) : `<p class="mute">Choose some affirmations in step 1 first.</p>`;
   return `<h3>Voice</h3>
-    <div class="sbvopts">${[['rec', 'Record my voice', 'Guided, one line at a time · recommended'], ['file', 'Upload a recording', 'An audio file of your affirmations'], ['tts', 'Downloadable voice', 'Coming next']].map(([k, t, s]) =>
+    <div class="sbvopts">${[['rec', 'Record my voice', 'Guided, one line at a time · recommended'], ['file', 'Upload a recording', 'An audio file of your affirmations'], ['tts', 'Downloadable voice', 'Made on this phone · English']].map(([k, t, s]) =>
       `<button data-act="sbvoice" data-k="${k}" aria-pressed="${d.voice === k}"><b>${t}</b><span class="mute">${s}</span></button>`).join('')}</div>
     ${panel}
     <h3>Voice effects</h3>
@@ -157,14 +157,17 @@ function sbMix(d){
     <p class="mute sbsmall">Affirmations are measured against the music${d.bed === 'none' ? ' (no music: against a normal level)' : ''}${lv ? '' : ' · custom level'}.</p>`;
 }
 const sbSummary = d => `${SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`} · ${d.bed === 'up' ? S.sbMusicName || 'my music' : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(x => x[0] === d.bed) || [, 'music'])[1]}${d.tone !== 'off' ? ' · ' + SB_WAVES[d.wave][1].split(' ·')[0] : ''}`;
+/* lines the downloadable voice can speak: their voice is on this phone */
+const sbTtsLines = (d, lines) => { if (!S.ttsHave){ S.ttsHave = new Set(); ttsScan(); } return lines.filter(l => { const v = ttsVoiceFor(d, l.text); return v && S.ttsHave.has(v); }); };
 function sbMakeStep(d){
-  const lines = sbLines(d), recs = S.sbRecs || new Set(), nRec = d.voice === 'rec' ? lines.filter(l => recs.has(l.key)).length : S.sbVoice ? 1 : 0;
-  const warn = d.voice === 'tts' ? 'The downloadable voice isn\'t ready yet: record your voice or upload a recording in step 2.'
+  const lines = sbLines(d), recs = S.sbRecs || new Set(), nRec = d.voice === 'rec' ? lines.filter(l => recs.has(l.key)).length : d.voice === 'tts' ? sbTtsLines(d, lines).length : S.sbVoice ? 1 : 0;
+  const warn = d.voice === 'tts' && !nRec ? 'Get a voice in step 2 first (⬇ Get, once, about 60 MB).'
+    : d.voice === 'tts' && nRec < lines.length ? `The voice will speak ${nRec} of ${lines.length} lines (the others need a voice for their language).`
     : !nRec ? (d.voice === 'rec' ? 'Record at least one line in step 2 first.' : 'Choose a recording in step 2 first.')
     : d.voice === 'rec' && nRec < lines.length ? `${nRec} of ${lines.length} lines are recorded; only those will be used.` : '';
   const m = S.sbMaking, done = S.sbDone && sbTracks().find(t => t.id === S.sbDone), dv = done && S.dev.find(x => x.id === done.dev);
   const rows = [['Words', `${lines.length} line${lines.length === 1 ? '' : 's'}${d.you ? ' · You are' : ''} · ${{ en: 'English', mr: 'मराठी', both: 'English and मराठी' }[d.lang]}`],
-    ['Voice', `${d.voice === 'file' ? esc(S.sbVoice || 'Uploaded') : `Your voice · ${nRec} recorded`} · ${d.speed}× · ${d.layers} layer${d.layers > 1 ? 's' : ''}${d.deep ? ' · deeper' : ''}`],
+    ['Voice', `${d.voice === 'file' ? esc(S.sbVoice || 'Uploaded') : d.voice === 'tts' ? `${esc(ttsName(d.ttsEn || 'en_US-hfc_female-medium'))} · ${nRec} line${nRec === 1 ? '' : 's'}` : `Your voice · ${nRec} recorded`} · ${d.speed}× · ${d.layers} layer${d.layers > 1 ? 's' : ''}${d.deep ? ' · deeper' : ''}`],
     ['Sound', esc(sbSummary(d).split(' · ').slice(1).join(' · ') || 'No music')], ['Mix', `${d.vdb > 0 ? '+' : ''}${d.vdb} dB · music ${d.mvol}% · ${d.len} min${d.sleep ? ' · fades into sleep' : ''}`]];
   return `<h3>Make</h3>
     <label class="sbname">Name<input id="sbname" maxlength="60" value="${esc(d.name || 'My subliminal')}"></label>
@@ -173,7 +176,7 @@ function sbMakeStep(d){
     ${warn ? `<p class="cxwarn">${warn}</p>` : ''}
     ${m ? `<div class="sbprog" role="progressbar" aria-label="Making your track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(m.pct * 100)}"><i id="sbbar" style="width:${(m.pct * 100).toFixed(1)}%"></i></div>
       <p class="mute sbsmall" id="sbprogt">${m.stage}</p><button class="btn sm" data-act="sbcancel">Cancel</button>`
-    : `<button class="btn pri sbmake" data-act="sbmake" ${nRec && d.voice !== 'tts' ? '' : 'disabled'}>Make my subliminal</button>
+    : `<button class="btn pri sbmake" data-act="sbmake" ${nRec ? '' : 'disabled'}>Make my subliminal</button>
       <p class="mute sbsmall">About ${Math.max(1, Math.round(d.len / 30))} to ${Math.max(2, Math.round(d.len / 10))} minutes of work for this phone; keep the app open. It's saved on this phone as an audio file (about 1 MB a minute).</p>`}
     ${dv ? `<div class="sbready"><b>Ready · ${esc(done.name)} · ${done.mins} min · ${esc(dv.num)}</b>
       <div class="row"><button class="btn pri" data-act="sbplay" data-k="${done.id}">▶ Play</button><button class="btn sm" data-act="sbexport" data-k="${done.id}">⬇ Save as file</button><button class="btn sm" data-act="sbwav">⬇ WAV (larger)</button></div>
@@ -213,7 +216,12 @@ function sbRecStop(save){
 function sbStopSounds(){ try { S.sbAud?.pause(); } catch {} S.sbAud = null; try { S.sbSrc?.stop(); } catch {} S.sbSrc = null; if (S.sbPrev){ S.sbPrev = null; render(); } }
 
 /* ---------- making ---------- */
-async function sbClipsFor(d){
+async function sbClipsFor(d, onLine, max = Infinity){
+  if (d.voice === 'tts'){
+    const ls = sbTtsLines(d, sbLines(d)).slice(0, max), out = [];
+    for (let i = 0; i < ls.length; i++){ onLine?.(i, ls.length); const v = ttsVoiceFor(d, ls[i].text), blob = await ttsLine(v, ls[i]); out.push(await sbClip(`tts${v}${ls[i].key}`, blob, d.speed, d.deep)); }
+    return out;
+  }
   if (d.voice === 'file'){ const r = await idbGet('meta', 'subvoice_' + S.profileId).catch(() => null); return r?.blob ? [await sbClip('vf' + (r.at || 0), r.blob, d.speed, d.deep)] : []; }
   const out = [];
   for (const l of sbLines(d)){ if (!S.sbRecs?.has(l.key)) continue; const r = await idbGet('meta', 'subrec_' + l.key).catch(() => null); if (r?.blob) out.push(await sbClip(l.key + (r.at || ''), r.blob, d.speed, d.deep)); }
@@ -237,7 +245,7 @@ async function sbMake(asWav){
   S.sbMaking = { pct: 0, stage: 'Preparing your recordings…', cancel: false }; S.sbDone = null; render();
   const paint = () => { const b = $('#sbbar'), t = $('#sbprogt'), m = S.sbMaking; if (!m) return; if (b){ b.style.width = (m.pct * 100).toFixed(1) + '%'; b.parentElement.setAttribute('aria-valuenow', Math.round(m.pct * 100)); } if (t) t.textContent = m.stage; };
   try {
-    const clips = await sbClipsFor(d); if (!clips.length) throw new Error('no recordings found');
+    const clips = await sbClipsFor(d, (i, n) => { if (S.sbMaking){ S.sbMaking.stage = `Speaking line ${i + 1} of ${n}…`; paint(); } }); if (!clips.length) throw new Error('no recordings found');
     const sink = asWav ? sbSinkWav(SB_SR) : (await sbSinkM4a()) || sbSinkWav(22050);
     S.sbMaking.stage = 'Loading the music…'; paint();
     const music = await sbMusicFor(d, sink.sr);
@@ -263,7 +271,7 @@ async function sbPreview(which){
   S.sbPrevBusy = true; render();
   try {
     const secs = which === 'bed' ? 10 : 20, sr = 22050, T = d.len * 60;
-    const clips = which === 'mix' ? await sbClipsFor(d) : [];
+    const clips = which === 'mix' ? await sbClipsFor(d, null, d.voice === 'tts' ? 4 : Infinity) : [];
     if (which === 'mix' && !clips.length) toast('No recordings yet: you\'ll hear just the music', 3500);
     const music = await sbMusicFor(d, sr);
     const t0 = which === 'bed' ? Math.min(T - secs, 60) : Math.max(0, Math.min(T - secs, Math.max(d.vstart * 60 + 15, d.min * 60)));
@@ -297,11 +305,12 @@ function sbQuick(d){
   const extra = [d.speed !== 1 && `${d.speed}×`, d.layers > 1 && `${d.layers} layers`, d.tone !== 'off' && SB_WAVES[d.wave][1].split(' ·')[0], d.deep && 'deeper voice', !d.lr && 'both ears'].filter(Boolean);
   const m = S.sbMaking, done = S.sbDone && sbTracks().find(t => t.id === S.sbDone), dv = done && S.dev.find(x => x.id === done.dev);
   const bedName = d.bed === 'up' ? (S.sbMusicName || 'my music') : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(b => b[0] === d.bed) || [, 'music'])[1];
-  const lvName = SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`, can = d.voice === 'file' ? !!S.sbVoice : nRec > 0;
+  const lvName = SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`, can = d.voice === 'file' ? !!S.sbVoice : d.voice === 'tts' ? sbTtsLines(d, lines).length > 0 : nRec > 0;
   return `<section class="sbqsec"><div class="sbqh"><span class="sbqn" aria-hidden="true">1</span><h3>Your words</h3>
       <select id="sbqsrc" aria-label="Where the words come from"><option value="mine" ${d.src === 'mine' ? 'selected' : ''}>My affirmations${items && d.src === 'mine' ? ` · ${lines.length}` : ''}</option><option value="paste" ${d.src === 'paste' ? 'selected' : ''}>Pasted lines</option></select></div>
     ${d.src === 'paste' ? `<label class="sbpaste"><span class="vh">One affirmation per line</span><textarea id="sbpaste" rows="4" placeholder="One affirmation per line">${esc(d.paste)}</textarea></label>` : ''}
-    ${d.voice === 'file' ? `<p class="sbsmall">Using your uploaded recording <b>${esc(S.sbVoice || '')}</b>. <button class="linkbtn" data-act="sbvoice" data-k="rec">Record line by line instead</button></p>` : `
+    <div class="sbqvoice">${sbSeg('sbvoice', [['rec', 'My voice'], ['tts', 'Phone voice']], d.voice === 'tts' ? 'tts' : 'rec', 'Who speaks')}</div>
+    ${d.voice === 'tts' ? (lines.length ? ttsPanelHTML(d, lines) : '') : d.voice === 'file' ? `<p class="sbsmall">Using your uploaded recording <b>${esc(S.sbVoice || '')}</b>. <button class="linkbtn" data-act="sbvoice" data-k="rec">Record line by line instead</button></p>` : `
     <div class="sbqprog"><svg width="46" height="46" viewBox="0 0 46 46" role="img" aria-label="${nRec} of ${lines.length} recorded"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="23" cy="23" r="19" fill="none" stroke="#a9b0ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${ringOn.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 23 23)"/><text x="23" y="27" text-anchor="middle">${nRec}/${lines.length}</text></svg>
       <span class="sbsmall">${!lines.length ? '' : S.sbChain ? 'Recording each line in turn. Tap Finish when you want to stop.' : next ? `${lines.length - nRec} line${lines.length - nRec > 1 ? 's' : ''} left. Record all walks you through them, one after another.` : 'All lines recorded. Tap a line to hear it, or its button to record again.'}</span>
       ${lines.length ? `<button class="sbqall ${S.sbChain ? 'on' : ''}" data-act="sbqall">${S.sbChain ? '■ Finish' : next ? '● Record all' : '✓ Done'}</button>` : ''}</div>
@@ -323,7 +332,7 @@ function sbQuick(d){
     <div class="row"><button class="btn pri" data-act="sbplay" data-k="${done.id}">▶ Play</button><button class="btn sm" data-act="sbexport" data-k="${done.id}">⬇ Save as file</button><button class="btn sm" data-act="sbedit" data-k="${done.id}">Change in Advanced</button></div>
     <p class="mute sbsmall">Also on the Play screen and in Library as ${esc(dv.num)}, for playlists and the sleep timer.</p></section>` : ''}
   <div class="sbmakebar"><button class="sbbig ${m ? 'busy' : ''}" data-act="${m ? 'sbcancel' : 'sbmake'}" ${m || can ? '' : 'disabled'} aria-label="${m ? 'Making, tap to cancel' : 'Make'}">
-    <i id="sbbar" style="width:${m ? (m.pct * 100).toFixed(1) : 0}%"></i><span id="sbprogt">${m ? m.stage : can ? `Make · ${d.len} min · ${esc(bedName)} · ${lvName}` : d.voice === 'file' ? 'Choose a recording first' : 'Record at least one line first'}</span></button></div>`;
+    <i id="sbbar" style="width:${m ? (m.pct * 100).toFixed(1) : 0}%"></i><span id="sbprogt">${m ? m.stage : can ? `Make · ${d.len} min · ${esc(bedName)} · ${lvName}` : d.voice === 'file' ? 'Choose a recording first' : d.voice === 'tts' ? 'Get a voice first' : 'Record at least one line first'}</span></button></div>`;
 }
 function sbReplHTML(d){
   const t = d.from && sbTracks().find(x => x.id === d.from); if (!t) return '';

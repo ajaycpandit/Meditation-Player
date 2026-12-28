@@ -1852,3 +1852,30 @@ body.mds-yt .mds-main{padding-bottom:220px}body.mds-yt .mds-fig{transform:scale(
 .lpart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);letter-spacing:-.01em;pointer-events:none}
 .lthumb:has(img) .lpart{inset:auto;left:3px;bottom:3px;font-size:.68rem;font-weight:700;background:rgba(8,10,30,.72);border-radius:6px;padding:0 .3rem;line-height:1.35}
 :root[data-theme=contrast] .lpart{text-shadow:none}
+/* catalog import dialog (catimport.js) */
+dialog.cimp{width:min(36rem,calc(100vw - 1.5rem));max-height:calc(100vh - 2rem);border-radius:20px;border:1px solid var(--line);background:var(--card-solid);color:var(--ink);padding:0}
+dialog.cimp::backdrop{background:rgba(0,0,0,.55)}
+.cimpbox{padding:1rem 1.1rem;display:grid;gap:.6rem}
+.cimpbox h2{margin:0;font-size:1.15rem}
+.cimpbox > p{margin:0;font-size:.86rem}
+.cimpex pre{white-space:pre-wrap;font-size:.8rem;background:rgba(0,0,0,.2);padding:.6rem;border-radius:10px;margin:.4rem 0 0}
+.cimpex summary{cursor:pointer;font-size:.86rem;min-height:2rem;display:flex;align-items:center}
+#cimptext{min-height:8rem;font-size:.9rem}
+.cimpprev{border:1px solid var(--line);border-radius:14px;padding:.6rem .7rem;max-height:16rem;overflow-y:auto;font-size:.86rem}
+.cimpsum{margin:0 0 .4rem}
+.cimpsec{padding:.4rem 0;border-top:1px solid var(--line)}.cimpsec:first-of-type{border-top:0}
+.cimph{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.cimpsec ol{margin:.3rem 0 0;padding-left:1.2rem}
+.cimpsec li{display:flex;flex-wrap:wrap;gap:.2rem .5rem;padding:.15rem 0}
+.cimpsec li .part{font-size:.74rem;font-weight:700;color:var(--gold)}
+.cimpsec li .l{font-size:.76rem;color:var(--mute);margin-left:auto}
+.cimpbtns{justify-content:flex-end;gap:.5rem}
+.cimpbox label.btn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:.45rem .95rem;cursor:pointer;font-weight:600}
+/* downloadable voice panel (sbtts.js) */
+.sbtts{text-align:left}
+.ttslist{list-style:none;margin:0 0 .4rem;padding:0}
+.ttslist li{display:flex;align-items:center;gap:.4rem;border-top:1px solid var(--line);padding:.15rem 0}
+.ttslist li .sbcb{flex:1;padding:.4rem 0}
+.ttslist .sbcb input[type=radio]{width:1.1rem;height:1.1rem;margin:.15rem 0 0;accent-color:var(--gold)}
+.ttslist .sbcb .mute{font-size:.76rem}
+.sbqvoice{margin:.6rem 0 .2rem}

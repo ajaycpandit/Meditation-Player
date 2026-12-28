@@ -15,7 +15,7 @@ const ASSETS = ['manifest.webmanifest', 'icons/icon.svg', 'icons/icon-32.png', '
   .map(p => new URL(p, self.registration.scope).href);
 // The app's code. Keep this list in step with the <script>/<link> tags in index.html (see README → Code structure).
 const CODE = ['css/app.css', ...['core', 'google', 'drive', 'player', 'views', 'breathe', 'affirmations', 'voice', 'meditate', 'jap', 'yoga', 'points', 'words', 'music', 'gita', 'ptabs', 'device',
-  'journal-store', 'journal', 'translate', 'indictrans', 'settings', 'offline', 'catalog', 'addlist', 'youtube', 'history', 'goals', 'practice', 'panchang', 'pjday', 'calendar', 'calview', 'modern', 'sbaudio', 'subliminal', 'kundali', 'calsearch', 'events', 'app'].map(n => `js/${n}.js`)]
+  'journal-store', 'journal', 'translate', 'indictrans', 'settings', 'offline', 'catalog', 'catimport', 'addlist', 'youtube', 'history', 'goals', 'practice', 'panchang', 'pjday', 'calendar', 'calview', 'modern', 'sbaudio', 'subliminal', 'sbtts', 'kundali', 'calsearch', 'events', 'app'].map(n => `js/${n}.js`)]
   .map(p => new URL(p, self.registration.scope).href);
 
 self.addEventListener('install', e => {
@@ -53,6 +53,11 @@ self.addEventListener('fetch', e => {
   // the on-device translation engine (Transformers.js + its WebAssembly runtime) is kept so it works offline;
   // model files are cached by the engine itself. Nothing from the journal goes through here.
   if (url.href.startsWith('https://cdn.jsdelivr.net/npm/@huggingface/transformers@') || url.href.startsWith('https://cdn.jsdelivr.net/npm/onnxruntime-web@')){ e.respondWith(caches.open('fp-tr-lib').then(async c => { const hit = await c.match(e.request.url); if (hit) return hit; const r = await fetch(e.request); if (r.ok) c.put(e.request.url, r.clone()); return r; })); return; }
+  // the Subliminal maker's downloadable voice (sbtts.js): voice model, ONNX Runtime and the Piper phonemizer, kept in
+  // 'fp-voice' once downloaded so the voice also works offline. Only these files; your affirmation text never leaves the page.
+  if (url.href.startsWith('https://huggingface.co/diffusionstudio/piper-voices/') || url.href.startsWith('https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/')
+    || url.href.startsWith('https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/') || url.href.startsWith('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/')){
+    e.respondWith(caches.open('fp-voice').then(async c => { const hit = await c.match(e.request.url); if (hit) return hit; const r = await fetch(e.request); if (r.ok) c.put(e.request.url, r.clone()); return r; })); return; }
   if (url.origin !== self.location.origin) return;
   // Only the player page itself (scope/ or scope/index.html) is kept for offline use.
   // the astronomy library (planets, eclipses): fetched the first time the Calendar needs it, then kept
