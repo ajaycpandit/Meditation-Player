@@ -122,7 +122,7 @@ async function fillAff(){
   if (focus && $('#' + focus)){ const el = $('#' + focus); el.focus(); try { el.setSelectionRange(...sel); } catch {} }
 }
 /* ---------- session settings (⚙ on the Affirmations card) ---------- */
-const AFF_DEF = { reps: '3', rounds: '1', order: 'list', intro: '1', auto: '0', pace: '1', gap: '2', voice: '0', vrate: '0.9', chime: '1' };
+const AFF_DEF = { reps: '3', rounds: '1', order: 'list', intro: '1', auto: '0', pace: '1', gap: '2', voice: '0', vrate: '0.9', chime: '1', tts: '' };
 const affO = k => affOpt(k, AFF_DEF[k]);
 function affSettings(){
   const sel = (k, label, opts, id = '') => `<label>${label}<select ${id ? `id="${id}"` : `data-affopt="${k}"`}>${opts.map(([v, l]) => `<option value="${v}" ${affO(k) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
@@ -141,6 +141,8 @@ function affSettings(){
       ${sel('gap', 'Pause before the next one', [[1, '1 second'], [2, '2 seconds'], [4, '4 seconds'], [8, '8 seconds']])}
       <h4>Voice and sound</h4>
       ${tog('voice', 'Read each affirmation aloud')}
+      ${(() => { if (!S.ttsHave){ S.ttsHave = new Set(); ttsScan(); } const mine = TTS_VOICES.filter(([id, , l]) => l === 'en' && S.ttsHave.has(id));
+        return sel('tts', 'Voice', [['', 'iPhone voice'], ...mine.map(([id]) => [id, ttsName(id) + ' · downloaded'])]) + (mine.length ? '' : `<p class="mute" style="font-size:.8rem;margin:.1rem 0 .4rem">For a calmer voice, download one under Practice → Subliminal → Phone voice; it will show up here.</p>`); })()}
       ${sel('vrate', 'Voice speed', [['0.7', 'Slow'], ['0.8', 'Relaxed'], ['0.9', 'Normal'], ['1.05', 'Brisk']])}
       ${tog('chime', 'Chimes')}
       <label>Music <select id="affbg"><option value="" ${bg === '' ? 'selected' : ''}>None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${bg === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${bg === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label>
@@ -187,7 +189,7 @@ function affStart(mode){
   let list = affBuild(mode, a); if (!list.length) return toast('Nothing to practise there yet');
   if (affO('order') === 'shuffle') list = AFF_AREAS.flatMap(ar => list.filter(x => x.area === ar.k).map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]));
   const rounds = Number(affO('rounds')) || 1; if (rounds > 1) list = Array.from({ length: rounds }, () => list).flat();
-  ac(); if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); } catch {} if (affOpt('voice', '0') === '1') speakUnlock();
+  ac(); if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); } catch {} if (affOpt('voice', '0') === '1'){ speakUnlock(); if (affO('tts')) affAudUnlock(); }
   S.af = { list, i: -1, rep: 0, reps: Number(affO('reps')), auto: affO('auto') === '1', voice: affO('voice') === '1', start: Date.now(), mode, seen: 0, area: null };
   $('#afs').hidden = false; document.body.style.overflow = 'hidden'; $('#afs-done').hidden = true; $('.afs-main').hidden = false;
   affSyncToggles(); wakeOn();
@@ -197,7 +199,7 @@ function affStart(mode){
 const affChime = (...x) => { if (affO('chime') === '1') chime(...x); };
 function affSyncToggles(){ const f = S.af; $('#afs-voice').setAttribute('aria-pressed', f.voice); $('#afs-voice').classList.toggle('on', f.voice); $('#afs-auto').setAttribute('aria-pressed', f.auto); $('#afs-auto').classList.toggle('on', f.auto); }
 function affNext(dir = 1){
-  const f = S.af; if (!f) return; clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {}
+  const f = S.af; if (!f) return; clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {} affAudStop();
   f.i += dir; f.rep = 0;
   if (f.i < 0) f.i = 0;
   if (f.i >= f.list.length) return affEnd(true);
@@ -235,10 +237,25 @@ function affSaid(){
   affChime([432, 486, 528][Math.min(2, f.rep - 1)], 2.2, 0.13);
   if (f.rep >= f.reps){ clearTimeout(S.afT); S.afT = setTimeout(() => { if (S.af === f && f.rep >= f.reps) affNext(1); }, f.auto ? (Number(affO('gap')) || 2) * 1000 : 1400); }
 }
-function affSay(t){ if (!('speechSynthesis' in window)) return; try { const u = new SpeechSynthesisUtterance(t), mr = /[\u0900-\u097F]/.test(t); u.rate = (Number(affO('vrate')) || 0.9) * (mr ? 0.95 : 1); u.pitch = 1;
+/* reading aloud in a downloaded voice: made on this phone the first time, then kept (IndexedDB subtts_<voice>_aff<hash>) */
+const affHash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+function affAudUnlock(){ try { const a = S.affAud ||= new Audio(); a.src = URL.createObjectURL(encodeWav({ data: new Float32Array(800), sampleRate: 8000 })); a.play().catch(() => {}); } catch {} }
+function affAudStop(){ try { S.affAud?.pause(); } catch {} S.affSayN = (S.affSayN || 0) + 1; }
+async function affSayTts(t, id){
+  const n = S.affSayN = (S.affSayN || 0) + 1;
+  try { const blob = await ttsLine(id, { key: 'aff' + affHash(t), text: t }); if (n !== S.affSayN || !S.af?.voice) return true;
+    const a = S.affAud ||= new Audio(); a.src = URL.createObjectURL(blob); a.playbackRate = (Number(affO('vrate')) || 0.9) / 0.9; a.preservesPitch = a.webkitPreservesPitch = true; await a.play(); return true; }
+  catch { return false; }
+}
+function affSay(t){
+  const mr = /[\u0900-\u097F]/.test(t), id = mr ? (S.ttsHave?.has('ne_NP-google-medium') && affO('tts') ? 'ne_NP-google-medium' : '') : affO('tts');
+  if (id && S.ttsHave?.has(id)){ affSayTts(t, id).then(ok => { if (!ok) affSaySys(t); }); return; }   // falls back to the iPhone voice if the downloaded one fails
+  affSaySys(t);
+}
+function affSaySys(t){ if (!('speechSynthesis' in window)) return; try { const u = new SpeechSynthesisUtterance(t), mr = /[\u0900-\u097F]/.test(t); u.rate = (Number(affO('vrate')) || 0.9) * (mr ? 0.95 : 1); u.pitch = 1;
   const v = mr ? brVoiceFor('mr') : speechSynthesis.getVoices().find(v => /en-(IN|GB)/.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/.test(v.lang)); if (v){ u.voice = v; u.lang = v.lang; } else if (mr) u.lang = 'mr-IN'; speakNow(u); } catch {} }
 function affEnd(completed){
-  const f = S.af; if (!f) return; focusEnd(); clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {}
+  const f = S.af; if (!f) return; focusEnd(); clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {} affAudStop();
   const secs = Math.round((Date.now() - f.start) / 1000), n = completed ? f.list.length : f.seen;
   if ((completed || secs >= 20) && n){ const e = { id: uid(), at: new Date(f.start).toISOString(), ref: 'aff:' + f.mode, title: 'Affirmations', num: null, heard: secs, dur: secs, done: completed };
     const key = pendKey(); store.set(key, JSON.stringify([...readPending(key), e].slice(-500))); scheduleHistFlush(); noteRunEntry(e); }
@@ -252,7 +269,7 @@ function affEnd(completed){
   $('#afs-sum').innerHTML = `<b>${n}</b> ${n === 1 ? 'affirmation' : 'affirmations'} · <b>${Math.max(1, Math.round(secs / 60))}</b> min${st > 1 ? ` · <b>${st}</b>-day streak 🔥` : ''}`;
   const burst = $('#afs-burst'); burst.innerHTML = [...Array(18)].map((_, j) => `<i style="--r:${j * 20}deg;--d:${(j % 3) * 0.12}s"></i>`).join(''); burst.classList.remove('go'); void burst.offsetWidth; burst.classList.add('go');
 }
-function affClose(){ $('#afs').hidden = true; document.body.style.overflow = ''; clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {} S.af = null; wakeOff(); if (S.run?.length) maybeReflect(); render(); }
+function affClose(){ $('#afs').hidden = true; document.body.style.overflow = ''; clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {} affAudStop(); S.af = null; wakeOff(); if (S.run?.length) maybeReflect(); render(); }
 document.addEventListener('toggle', e => { if (e.target.classList?.contains('trcard')) S.trCardOpen = e.target.open; else if (e.target.classList?.contains('trpanel')) S.trOpen = e.target.open ? (S.jDate || localKey(new Date())) : null; else if (e.target.id === 'jbrowse') S.jBrowse = e.target.open; else if (e.target.classList?.contains('jsecd')) S.jSecOpen = e.target.open; }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStartSheet(); });
 document.addEventListener('keydown', e => { if (!S.af || $('#afs').hidden || !$('#afs-done').hidden) return;
@@ -280,7 +297,7 @@ onAct({
   afsclose: async (b, { e, a, n, i, p }) => { affClose(); },
   afsjournal: async (b, { e, a, n, i, p }) => { if (S.jm) japClose(); else affClose(); S.tab = 'journal'; S.jDate = null; render(); },
   affsettog: async () => { S.affSetOpen = !S.affSetOpen; },
-  afsvoice: async (b, { e, a, n, i, p }) => { S.af.voice = !S.af.voice; affSetOpt('voice', S.af.voice ? '1' : '0'); affSyncToggles(); if (!S.af.voice) try { speechSynthesis.cancel(); } catch {} },
+  afsvoice: async (b, { e, a, n, i, p }) => { S.af.voice = !S.af.voice; affSetOpt('voice', S.af.voice ? '1' : '0'); affSyncToggles(); if (!S.af.voice){ try { speechSynthesis.cancel(); } catch {} affAudStop(); } else if (affO('tts')) affAudUnlock(); },
   afsauto: async (b, { e, a, n, i, p }) => { S.af.auto = !S.af.auto; affSetOpt('auto', S.af.auto ? '1' : '0'); affSyncToggles(); clearTimeout(S.afT); if (S.af.auto && $('#afs-intro').hidden) affAuto($('#afs-text').getAttribute('aria-label') || ''); },
   afsfav: async (b, { e, a, n, i, p }) => { { const it = S.af?.list[S.af.i]; if (!it) return; const real = S.aff.items.find(x => x.id === it.id); if (real){ real.fav = !real.fav; it.fav = real.fav; b.textContent = real.fav ? '♥' : '♡'; b.setAttribute('aria-pressed', real.fav); if (real.fav) chime(660, 1.4, 0.1); try { await affSave(S.aff); } catch {} } return; } },
 });

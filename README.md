@@ -249,6 +249,8 @@ The app used to be one 620 KB `index.html`. It is now split by feature so each p
 | `js/practice.js` | Right now, programs, reflection after a session |
 | `js/smartpl.js` | Playlists: smart playlists (Favourites, Not heard yet, Most played, Played this week), ♥ favourites (profile.favs in the Drive config), length and last-played details, shuffle and repeat buttons |
 | `js/sbseq.js` | Subliminal maker: the music list (several tracks one after another, drag to reorder, crossfades, start again or repeat the last); songs uploaded for lists stay on the phone (`submusicx_<id>`) |
+| `js/pxall.js` | Practice: the ☰ All page (every practice with a short line and when you last used it), "new" marks on practices never opened (`pxseen`), and the it's-been-a-while card on Today (`pxnudge`) |
+| `js/gcal.js` | Calendar tab: "Today's schedule" from Google Calendar (read-only, own permission, every calendar in your list including subscribed ones), with free time between events. Events are kept in memory only; needs the Google Calendar API enabled in the app's Google Cloud project |
 | `js/calendar.js` | The calendar, repeats, playlist labels/colours, Upcoming |
 | `js/events.js` | App-wide buttons and fields (sign-in, profiles, playlists, player controls, navigation), and the hand-off to each feature's own handlers |
 | `js/app.js` | Start-up: opening the app, `#folder=`/`#play=` links, signing in, choosing a profile. Loads last |

@@ -1964,3 +1964,55 @@ li.hasthumb .lpart{font-size:.8rem}
 #sbmadddlg{width:min(34rem,calc(100vw - 1.2rem));max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card-solid);color:var(--ink);padding:1rem 1.1rem 1.1rem;box-shadow:var(--shadow),var(--glow)}
 #sbmadddlg::backdrop{background:rgba(5,7,20,.6)}
 .sbuxl{list-style:none;padding:0;margin:.3rem 0}.sbuxl li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.2rem 0}
+
+.sbqpace{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin-top:.55rem}
+
+/* Practice: All page, new marks, the it's-been-a-while card */
+.pxbar button .pxnewdot{position:absolute;top:.3rem;right:.35rem;width:.45rem;height:.45rem;border-radius:50%;background:var(--gold)}
+.pxnew{font-style:normal;font-size:.68rem;font-weight:600;letter-spacing:.02em;color:#1a1530;background:var(--gold);border-radius:999px;padding:.05rem .4rem;vertical-align:middle}
+.pxall-g{list-style:none;margin:.4rem 0 1rem;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:.6rem}
+.pxall-t{width:100%;height:100%;text-align:left;display:grid;grid-template-columns:2.4rem 1fr;column-gap:.6rem;row-gap:.1rem;align-items:start;padding:.8rem .9rem;border-radius:var(--r);border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+.pxall-t:hover,.pxall-t:focus-visible{border-color:var(--gold)}
+.pxall-ic{grid-row:span 3;font-size:1.5rem;line-height:1;width:2.4rem;height:2.4rem;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.06)}
+.pxall-t b{font-size:1rem}.pxall-d{font-size:.84rem;opacity:.85;line-height:1.35}.pxall-w{font-size:.76rem}
+.pxall-h{margin:.6rem 0 .2rem;font-size:.95rem}
+.pxnudge{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;border-color:rgba(230,184,106,.35)}
+.pxnudge .t{flex:1;min-width:12rem;display:grid}.pxnudge .t .mute{font-size:.84rem}
+.pxnudge-b{display:flex;gap:.35rem}
+
+/* Gita as one book */
+.gtbch{margin:0 0 1.2rem}
+.gtbhead{text-align:center;padding:1.6rem .5rem .8rem;border-top:1px solid var(--line);margin-top:.6rem}
+.gtbhead h2{margin:.2rem 0}
+.gtbmore{text-align:center;padding:2rem 0 3rem;font-size:.9rem}
+.gtbend{text-align:center;padding:2rem 0 3rem}.gtbend p[lang=sa]{font-size:1.3rem;margin:.2rem 0}
+.gtjump select{max-width:12.5rem}
+.gtbook .gv,.gtbch{scroll-margin-top:calc(var(--sat) + 7.5rem)}
+
+/* Today's schedule (Google Calendar) */
+.gcal>summary{cursor:pointer;list-style:none;display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap;min-height:44px;align-items:center}
+.gcal>summary::-webkit-details-marker{display:none}
+.gcal>summary::after{content:'›';margin-left:auto;transition:transform .15s;opacity:.6}.gcal[open]>summary::after{transform:rotate(90deg)}
+.gcal>summary .mute{font-size:.85rem}
+.gclist,.gcfree{list-style:none;margin:.4rem 0;padding:0}
+.gcev{display:flex;gap:.55rem;align-items:flex-start;padding:.45rem 0;border-top:1px solid var(--line)}
+.gcev>i{flex:none;width:.6rem;height:.6rem;border-radius:50%;margin-top:.4rem}
+.gct{flex:none;min-width:7.2rem;font-variant-numeric:tabular-nums;font-size:.86rem;opacity:.9}
+.gcev .t,.gcfree .t{flex:1;min-width:0;display:grid}.gcev .t .mute{font-size:.78rem}
+.gcev.past{opacity:.5}.gcev.now{background:rgba(230,184,106,.08);border-radius:8px}
+.gcnow{font-size:.7rem;font-weight:600;color:#1a1530;background:var(--gold);border-radius:999px;padding:0 .4rem}
+.gcfh{margin:.8rem 0 .1rem;font-size:.85rem;font-weight:600}
+.gcfree li{display:flex;gap:.55rem;padding:.3rem 0;font-size:.88rem}.gcfree li .gct{padding-left:1.15rem}
+.gcfoot{margin-top:.6rem}
+.gcnow{justify-self:start;width:max-content;margin:.1rem 0}
+
+/* wide screens with the tabs at the top: the page's own tab strip pins just under them */
+@media (min-width:701px){body:not(.newnav) #subbar{top:calc(var(--hdronly,4rem) + var(--navtop,0px));margin-top:-.6rem;border-radius:0 0 16px 16px}}
+
+/* menus that open upward */
+.menu.up{top:auto;bottom:calc(100% + .4rem)}
+/* wide screens with a mouse: chip and tab rows wrap instead of hiding things off the edge */
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+  .pxbar,.secjump,.cxchips,.cxsugg,.japchips,.affareatabs,.mchips{flex-wrap:wrap;overflow-x:visible;-webkit-mask-image:none;mask-image:none;padding-right:.2rem}
+}
+.menu{overflow-y:auto;overscroll-behavior:contain}

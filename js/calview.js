@@ -54,7 +54,7 @@ function viewCalendar(p){
       <span class="cxn">${calDig(d)}</span><span class="cxt ${t === 15 || t === 30 ? 'hi' : ''}">${pjTithiShort(t)}</span><span class="cxdots">${dots.slice(0, 3).map(c => `<i style="background:${c}"></i>`).join('')}</span></button>`);
   }
   const chip = (k, label, col, on) => `<button class="cxchip" data-act="calchip" data-k="${k}" aria-pressed="${on}"><i style="background:${col}"></i>${label}</button>`;
-  return `<div class="card calx">
+  return `${gcalCard()}<div class="card calx">
     <div class="cxhead"><h2>Calendar <span class="cxmrt">· दिनदर्शिका</span></h2>
       <button class="cxbtn" data-act="calmr" aria-pressed="${!!pr.mrdig}" aria-label="Marathi digits">१२३</button>
       <button class="cxbtn" data-act="calset" aria-expanded="${!!S.calSet}" aria-label="Calendar settings">${ICONS.gear || '⚙'}</button></div>

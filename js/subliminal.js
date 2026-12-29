@@ -115,12 +115,12 @@ function sbVoiceStep(d){
       `<button data-act="sbvoice" data-k="${k}" aria-pressed="${d.voice === k}"><b>${t}</b><span class="mute">${s}</span></button>`).join('')}</div>
     ${panel}
     <h3>Voice effects</h3>
-    <div class="sbgrid"><span>Speed</span>${sbSeg('sbspeed', [[1, '1×'], [1.5, '1.5×'], [2, '2×'], [3, '3×'], [4, '4×']], d.speed, 'Speed')}
+    <div class="sbgrid"><span>Speed</span>${sbSeg('sbspeed', [[0.6, '0.6×'], [0.75, '0.75×'], [0.85, '0.85×'], [1, '1×'], [1.5, '1.5×'], [2, '2×'], [3, '3×'], [4, '4×']], d.speed, 'Speed')}
       <span>Layers</span>${sbSeg('sblayers', [[1, '1'], [2, '2'], [3, '3']], d.layers, 'Layers')}
       <label for="sbgap">Gap between lines</label><span class="sbrange"><input type="range" id="sbgap" min="0" max="6" step="0.5" value="${d.gap}"><b>${d.gap} s</b></span>
       <label for="sbdeep">Voice</label><select id="sbdeep">${VDEPTH.map(([k, l]) => `<option value="${k}" ${String(d.deep) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <span>Ears</span><label class="cb"><input type="checkbox" id="sblr" ${d.lr ? 'checked' : ''}> Alternate left and right, line by line</label></div>
-    <p class="mute sbsmall">Speed keeps your pitch. 1 layer speaks one line at a time (recommended). 2 or 3 layers add the same lines as a soft whisper behind the main voice, overlapping it.</p>`;
+    <p class="mute sbsmall">Speed keeps your pitch: below 1× the words are spoken more slowly and calmly, above 1× faster. 1 layer speaks one line at a time (recommended). 2 or 3 layers add the same lines as a soft whisper behind the main voice, overlapping it.</p>`;
 }
 
 function sbSound(d){
@@ -319,7 +319,7 @@ function sbQuick(d){
     ...mine.slice(0, 3).map(t => ['lib:' + refOf(t), t.title, 'yours', 'repeating-linear-gradient(45deg,#2a3156 0 8px,#323a66 8px 16px)']),
     ...GM_TRACKS.filter(g => S.gmHave?.has(g.id)).map(g => ['gm:' + g.id, g.t, 'free', g.art]),
     ['up', S.sbMusicName || 'Upload music', S.sbMusicName ? 'yours' : '＋', 'repeating-linear-gradient(45deg,#2a3156 0 8px,#323a66 8px 16px)']];
-  const extra = [d.speed !== 1 && `${d.speed}×`, d.tone !== 'off' && SB_WAVES[d.wave][1].split(' ·')[0], d.deep && 'deeper voice', !d.lr && 'both ears'].filter(Boolean);
+  const extra = [d.speed > 1 && `${d.speed}×`, d.tone !== 'off' && SB_WAVES[d.wave][1].split(' ·')[0], d.deep && 'deeper voice', !d.lr && 'both ears'].filter(Boolean);
   const m = S.sbMaking, done = S.sbDone && sbTracks().find(t => t.id === S.sbDone), dv = done && S.dev.find(x => x.id === done.dev);
   const bedName = d.bmode === 'list' && (d.mlist || []).length ? `music list (${d.mlist.length})` : d.bed.startsWith('gm:') ? gmName(d.bed) : d.bed === 'up' ? (S.sbMusicName || 'my music') : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(b => b[0] === d.bed) || [, 'music'])[1];
   const lvName = SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`, can = d.voice === 'file' ? !!S.sbVoice : d.voice === 'tts' ? sbTtsLines(d, lines).length > 0 : nRec > 0;
@@ -335,7 +335,8 @@ function sbQuick(d){
       <span class="sbsmall">${!lines.length ? '' : S.sbChain ? 'Recording each line in turn. Tap Finish when you want to stop.' : next ? `${lines.length - nRec} line${lines.length - nRec > 1 ? 's' : ''} left. Record all walks you through them, one after another.` : 'All lines recorded. Tap a line to hear it, or its button to record again.'}</span>
       ${lines.length ? `<button class="sbqall ${S.sbChain ? 'on' : ''}" data-act="sbqall">${S.sbChain ? '■ Finish' : next ? '● Record all' : '✓ Done'}</button>` : ''}</div>
     <ul class="sbqlines">${lineRows}</ul>`}
-    <div class="row sbopts"><button class="btn sm" data-act="sbyou" aria-pressed="${d.you}">I am ↔ You are</button>${sbSeg('sblang', [['en', 'English'], ['mr', 'मराठी'], ['both', 'Both']], d.lang, 'Language')}</div></section>
+    <div class="row sbopts"><button class="btn sm" data-act="sbyou" aria-pressed="${d.you}">I am ↔ You are</button>${sbSeg('sblang', [['en', 'English'], ['mr', 'मराठी'], ['both', 'Both']], d.lang, 'Language')}</div>
+    <div class="sbqpace"><span class="sbsmall">Speaking pace</span>${sbSeg('sbspeed', [[0.6, 'Slowest'], [0.75, 'Slower'], [0.85, 'Slow'], [1, 'Normal']], d.speed, 'Speaking pace')}${d.speed > 1 ? `<span class="mute sbsmall">Now ${d.speed}× (set in Advanced)</span>` : ''}</div></section>
   <section class="sbqsec sbqsnd"><div class="sbqh"><span class="sbqn" aria-hidden="true">2</span><h3>Sound</h3><span class="mute sbsmall">${d.bmode === 'list' ? 'tap to add' : 'tap again to hear'}</span></div>
     ${sbSeg('sbbmode', [['one', 'One sound'], ['list', 'Music list']], d.bmode === 'list' ? 'list' : 'one', 'One sound or a music list')}
     ${d.bmode === 'list' ? sbSeqHTML(d, true) : ''}

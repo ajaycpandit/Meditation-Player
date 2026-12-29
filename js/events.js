@@ -372,6 +372,18 @@ document.addEventListener('input', e => {
   else if (['ci-link', 'ci-intro', 'ci-alt'].includes(e.target.id)){ linkHint(e.target.id); if (e.target.id === 'ci-link') offHint(); }
   else if (e.target.id === 'quick') S.quick = e.target.value;
 });
+/* Keyboard (Windows, Mac, iPad with a keyboard): Space play/pause, ← → 15 s, Shift+← → previous/next file,
+   ← → between Gita cards. Never while typing, and never while a practice screen or dialog has its own keys. */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  if (e.target.closest?.('input,textarea,select,[contenteditable],dialog[open]')) return;
+  const gc = $('#gtcard'); if (gc && !gc.hidden && S.gtc){ if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); gtCardGo(e.key === 'ArrowRight' ? 1 : -1); } return; }
+  if (S.md && !$('#mds').hidden || S.af && !$('#afs').hidden || S.jm && !$('#jms').hidden || S.br) return;   // those screens handle their own keys
+  if (!S.queue?.length || $('#player').hidden) return;
+  if (e.key === ' ' && !e.target.closest?.('button,a,summary,[role=button],[role=tab]')){ e.preventDefault(); document.querySelector('[data-act=pp]')?.click(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ if (e.target.closest?.('[role=tablist],.pxbar,[role=slider],input[type=range]')) return; e.preventDefault();
+    if (e.shiftKey) (e.key === 'ArrowRight' ? next : prev)(); else mediaSeekBy(e.key === 'ArrowRight' ? 15 : -15); }
+});
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.menuOpen){ S.menuOpen = false; render(); return; }
   if (e.key === 'Escape' && S.br && !S.br.running){ closeBreath(); return; }

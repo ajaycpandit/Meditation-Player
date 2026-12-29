@@ -4,16 +4,17 @@
    that practice. Swipe left or right to move between tabs. The last tab used is remembered per profile. */
 const PX_TABS = [
   ['today', 'Today', '☀'], ['pts', 'Jeevan Sutra', '🪷'], ['gita', 'Gita', '📖'], ['aff', 'Affirmations', '✨'], ['sub', 'Subliminal', '🎧'], ['jap', 'Jap Mala', '📿'],
-  ['med', 'Meditate', '🕉'], ['yoga', 'Yoga', '🧘'], ['br', 'Breathe', '🌬'], ['snd', 'Sounds', '🎶']
+  ['med', 'Meditate', '🕉'], ['yoga', 'Yoga', '🧘'], ['br', 'Breathe', '🌬'], ['snd', 'Sounds', '🎶'], ['every', '☰ All', '☰']
 ];
 const pxIs = k => PX_TABS.some(x => x[0] === k);
 const pxCur = () => { const k = store.get(prefKey('pxtab')); return pxIs(k) ? k : 'today'; };
 function pxBar(cur){
-  return `<div class="pxbar" role="tablist" aria-label="Practice">${PX_TABS.map(([k, l]) => `<button role="tab" data-act="pxtab" data-k="${k}" class="${k === cur ? 'on' : ''}" aria-selected="${k === cur}">${l}${pxWaiting(k) ? '<i class="pxdot" aria-label="waiting today"></i>' : ''}</button>`).join('')}</div>`;
+  return `<div class="pxbar" role="tablist" aria-label="Practice">${PX_TABS.map(([k, l]) => `<button role="tab" data-act="pxtab" data-k="${k}" class="${k === cur ? 'on' : ''}" aria-selected="${k === cur}">${l}${pxNew(k) ? '<i class="pxnewdot" aria-label="new"></i>' : ''}${pxWaiting(k) ? '<i class="pxdot" aria-label="waiting today"></i>' : ''}</button>`).join('')}</div>`;
 }
 function viewPractice(p, sub){
   const k = pxIs(sub) ? sub : pxCur();
-  return `${pxBar(k)}<div class="pxpage" data-k="${k}">${k === 'today' ? pxToday(p) : brPart(p, k)}</div>`;
+  pxMark(k);   // opened: no longer "new"
+  return `${pxBar(k)}<div class="pxpage" data-k="${k}">${k === 'today' ? pxNudge() + pxToday(p) : k === 'every' ? pxAll() : brPart(p, k)}</div>`;
 }
 /* ---------- what each practice did lately ---------- */
 const pxDone = e => e.done || e.heard >= 60;

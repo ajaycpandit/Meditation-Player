@@ -32,9 +32,37 @@ function itemRow(it, actions){
   return `<li data-n="${esc(String(it.num))}"${th ? ' class="hasthumb"' : ''}>${th}<span class="num${vh}">${it.num}</span><span class="src ${it.type === 'youtube' ? 'yt' : ''}${vh}">${srcLabel(it)}</span>
     <span class="t" title="${esc(it.title)}">${esc(it.title)}${localNote}${it.missing ? ' <span class="warn">(missing from Drive)</span>' : ''}${hasCopy(it) ? (copyOld(it) ? ' <span class="src offl old" title="The file in Drive has changed since this copy was saved">offline · older copy</span>' : ' <span class="src offl" title="Kept on this device — plays without internet">offline ✓</span>') : ''}${it.noDownload ? ' <span class="src" title="Downloads are turned off for this file; it plays in Google Drive\'s own viewer">view-only</span>' : ''}</span><span class="acts">${actions}</span></li>`;
 }
+/* Mouse users (Windows, Mac): a plain wheel scrolls a sideways row (shelves, tiles, chips) while the pointer is over it,
+   since those rows hide their scrollbars. Only when the row can still move that way; otherwise the page scrolls. */
+window.addEventListener('wheel', e => {
+  if (e.shiftKey || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  let el = e.target instanceof Element ? e.target : null;
+  while (el && el !== document.body){
+    if (el.scrollWidth > el.clientWidth + 4){ const ox = getComputedStyle(el).overflowX;
+      if ((ox === 'auto' || ox === 'scroll') && el.scrollHeight <= el.clientHeight + 4){
+        const max = el.scrollWidth - el.clientWidth, d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+        if ((d > 0 && el.scrollLeft < max - 1) || (d < 0 && el.scrollLeft > 1)){ el.scrollLeft += d; e.preventDefault(); }
+        return; } }
+    el = el.parentElement; }
+}, { passive: false });
+/* Drop-down ⋯ menus open upward when there isn't room below them on the screen */
+function fitMenus(){
+  const navB = document.querySelector('body.newnav nav.tabs, nav.tabs'), bottomBar = navB && getComputedStyle(navB).position === 'fixed' ? navB.offsetHeight : 0;
+  document.querySelectorAll('.menu').forEach(m => { if (!m.offsetParent) return; m.classList.remove('up'); m.style.maxHeight = '';
+    const owner = m.parentElement?.getBoundingClientRect(); if (!owner) return;
+    const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdrh')) || 64, h = m.scrollHeight;
+    const below = innerHeight - bottomBar - owner.bottom - 12, above = owner.top - top - 12;
+    if (h <= below) return;                                   // fits below: as before
+    const up = above > below; if (up) m.classList.add('up');  // otherwise the side with more room…
+    if (h > (up ? above : below)) m.style.maxHeight = Math.max(160, up ? above : below) + 'px';   // …and it scrolls inside if it still doesn't fit
+  });
+}
 /* Keep the floating catalog bar just under the header (its height changes with font size and wrapping). */
 function setHeaderVar(){ const h = document.querySelector('header.top'), sb = $('#subbar'); if (!h?.offsetHeight) return; const st = document.documentElement.style;
   const nv = $('nav.tabs'), topTabs = nv && getComputedStyle(nv).position === 'sticky' ? nv.offsetHeight + 10 : 0;   // Classic on wide screens: tabs pinned at the top
+  // wide screens: the tabs sit at the top, so the strip with a page's own tabs (Practice, Me…) goes under them, not above
+  if (sb && nv){ if (topTabs){ if (nv.nextElementSibling !== sb) nv.after(sb); } else if (h.nextElementSibling !== sb) h.after(sb); }
+  st.setProperty('--navtop', topTabs + 'px');
   st.setProperty('--hdronly', h.offsetHeight + 'px'); st.setProperty('--hdrh', h.offsetHeight + (sb && !sb.hidden ? sb.offsetHeight : 0) + topTabs + 'px'); }
 // a page's top tabs (the first .mesw in the view, or a ‹ back button) move into the sticky strip under the header
 function placeSubbar(){
@@ -42,7 +70,7 @@ function placeSubbar(){
   const first = v.firstElementChild, take = first && ((first.classList.contains('mesw') && !first.classList.contains('jmode')) || first.classList.contains('backbtn') || first.classList.contains('pxbar'));
   sb.innerHTML = ''; if (take) sb.appendChild(first);
   sb.hidden = !take || (first.classList.contains('mesw') && getComputedStyle(first).display === 'none');
-  pxCenter();
+  pxCenter(); gtBookWatch?.();
 }
 function markStuck(){
   const t = document.querySelector('.cattools'); if (!t) return;
@@ -93,7 +121,7 @@ function renderView(){
   if (!document.getElementById('catbody')) ytCommitSeen();   // left the page with the YouTube channels
   ytBadge();
   renderPlayer();
-  placeSubbar(); setHeaderVar(); markStuck();
+  placeSubbar(); setHeaderVar(); markStuck(); fitMenus();
 }
 /* ---------- navigation styles (per profile on this device) ----------
    classic = the original five tabs. A–E are the layouts from the demo; simple = one screen of big buttons.
