@@ -273,7 +273,7 @@ function startSheetHTML(p){
    Home screen: classic | simple (number pad) | journey.  Player: standard | calm (immersive). */
 const prefKey = k => `fp_${k}_${S.folderId}_${S.profileId}`;
 const homeLayout = () => { const v = store.get(prefKey('layout')); return ['simple', 'journey', 'today', 'shelves'].includes(v) ? v : 'classic'; };
-const calmPref = () => store.get(prefKey('pstyle')) === 'calm';
+const calmPref = () => store.get(prefKey('pstyle')) === 'calm' && plLayout() !== 'F';   // the Full screen layout replaces opening in Calm view (Calm view stays under More)
 function setCalm(on){
   const qb = $('#queuebox');
   if (on && !S.calm) S.qWasOpen = qb.open;

@@ -162,8 +162,9 @@ function viewSettings(p){
     <p class="mute" style="font-size:.82rem;margin:.3rem 0 .2rem">Chosen per person on this device, so Aai can have Simple while you keep another.</p>
     <div class="seglbl">${navStyle() === 'classic' ? 'Home screen' : 'Catalog page'}</div>
     <div class="seg" role="group" aria-label="Home screen">${[['classic', 'Classic'], ['today', 'Today'], ['shelves', 'Shelves'], ['journey', 'Journey'], ['simple', 'Simple · number pad']].map(([k, l]) => `<button data-act="setlayout" data-k="${k}" aria-pressed="${homeLayout() === k}">${l}</button>`).join('')}</div>
-    <div class="seglbl">Player</div>
-    <div class="seg" role="group" aria-label="Player">${[['standard', 'Standard'], ['calm', 'Calm view (full screen)']].map(([k, l]) => `<button data-act="setpstyle" data-k="${k}" aria-pressed="${(calmPref() ? 'calm' : 'standard') === k}">${l}</button>`).join('')}</div>
+    <div class="seglbl">Open the player in</div>
+    ${plLayout() === 'F' ? `<p class="mute" style="font-size:.82rem;margin:0 0 .5rem">The Full screen player opens by itself. Calm view (night sky and breathing) is under More on the player. To open straight into Calm view instead, choose the Calm or Tools at hand player layout.</p>`
+      : `<div class="seg" role="group" aria-label="Open the player in">${[['standard', 'The player layout'], ['calm', 'Calm view (night sky)']].map(([k, l]) => `<button data-act="setpstyle" data-k="${k}" aria-pressed="${(calmPref() ? 'calm' : 'standard') === k}">${l}</button>`).join('')}</div>`}
     <div class="seglbl">Colours</div>
     <div class="themes" role="group" aria-label="Colour scheme">${THEMES.map(t => `<button data-act="theme" data-k="${t.k}" aria-pressed="${curTheme() === t.k}"><span class="sw" style="background:${t.bg};color:${t.ink}"><b>Aa</b><i style="background:${t.acc}"></i></span>${t.name}</button>`).join('')}</div>
     <div class="seglbl">Selected highlight</div>
