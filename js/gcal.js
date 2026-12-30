@@ -10,7 +10,10 @@ const gcalTokOk = () => S.gcalTok && S.gcalTok.exp > Date.now() + 30e3 && S.gcal
 function gcalToken(prompt = ''){
   return new Promise((res, rej) => {
     try {
-      gcalTokClient ||= google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID, scope: GCAL_SCOPE, callback: () => {} });
+      const tm = setTimeout(() => rej(new Error('Google didn\'t finish the sign-in.')), 120000);   // a blocked or closed Google window never answers: don't wait forever
+      const done = f => (...x) => { clearTimeout(tm); f(...x); };
+      res = done(res); rej = done(rej);
+      gcalTokClient ||= google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID, scope: GCAL_SCOPE, callback: () => {}, error_callback: () => {} });
       gcalTokClient.callback = r => {
         if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, GCAL_SCOPE)) return rej(new Error(r.error === 'access_denied' || !r.error ? 'Calendar access wasn\'t allowed.' : 'Calendar sign-in failed (' + r.error + ').'));
         S.gcalTok = { t: r.access_token, exp: Date.now() + (r.expires_in || 3600) * 1000, prof: prefKey('') }; res(S.gcalTok.t);
@@ -21,7 +24,10 @@ function gcalToken(prompt = ''){
   });
 }
 async function gcalApi(path, params = {}){
-  const r = await fetch(GCAL_API + path + '?' + new URLSearchParams(params), { headers: { Authorization: 'Bearer ' + S.gcalTok.t } });
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20000); let r;
+  try { r = await fetch(GCAL_API + path + '?' + new URLSearchParams(params), { headers: { Authorization: 'Bearer ' + S.gcalTok.t }, signal: ac.signal }); }
+  catch (e){ throw new Error(e.name === 'AbortError' ? 'Google Calendar didn\'t answer in time — check the connection and try again.' : 'Couldn\'t reach Google Calendar (' + e.message + ').'); }
+  finally { clearTimeout(tm); }
   if (r.status === 401){ S.gcalTok = null; throw Object.assign(new Error('The calendar sign-in has expired — tap Refresh.'), { status: 401 }); }
   if (!r.ok){ let m = ''; try { m = (await r.json()).error?.message || ''; } catch {}
     throw new Error(r.status === 403 && /has not been used|disabled|not enabled/i.test(m) ? 'The Google Calendar API isn\'t switched on for this app\'s Google project yet (see the note below).' : `Google Calendar answered ${r.status}${m ? ': ' + m.slice(0, 140) : ''}`); }
@@ -30,8 +36,9 @@ async function gcalApi(path, params = {}){
 /* today's events from every calendar in your list, plus the free gaps between 6 am and 10 pm */
 async function gcalLoad(){
   const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d1 = new Date(d0); d1.setDate(d1.getDate() + 1);
+  S.gcalStep = 'Reading your calendar list'; gcalPaint();
   const list = (await gcalApi('/users/me/calendarList', { minAccessRole: 'freeBusyReader', maxResults: 100 })).items || [];
-  const cals = list.filter(c => c.selected !== false && !c.hidden);
+  const cals = list.filter(c => c.selected !== false && !c.hidden); S.gcalStep = `Reading today's events from ${cals.length} calendar${cals.length === 1 ? '' : 's'}`; gcalPaint();
   const all = await Promise.all(cals.map(c => gcalApi(`/calendars/${encodeURIComponent(c.id)}/events`, { timeMin: d0.toISOString(), timeMax: d1.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: 100 })
     .then(r => (r.items || []).filter(e => e.status !== 'cancelled').map(e => ({ title: e.summary || '(busy)', cal: c.summaryOverride || c.summary || '', col: c.backgroundColor || '#8f98ef',
       allDay: !!e.start?.date, s: e.start?.dateTime ? new Date(e.start.dateTime).getTime() : d0.getTime(), e: e.end?.dateTime ? new Date(e.end.dateTime).getTime() : d1.getTime(), where: e.location || '' })))
@@ -56,8 +63,12 @@ function gcalCard(){
     <p><button class="btn sm pri" data-act="gcalconnect">Connect Google Calendar</button></p>
     <p class="mute cxsmall">iPhone or subscription calendars: add them to Google Calendar first (on a computer: Other calendars ＋ → From URL), and they'll show here too.</p>`;
   else if (S.gcalErr) body = `<p class="cxsmall">${esc(S.gcalErr)}</p><p><button class="btn sm" data-act="gcalrefresh">↻ Refresh</button> <button class="btn sm" data-act="gcaloff">Disconnect</button></p>
-    ${/API isn/.test(S.gcalErr) ? `<p class="mute cxsmall">One-time setup in Google Cloud Console: open the project this app signs in with → APIs &amp; Services → Library → <b>Google Calendar API</b> → Enable.</p>` : ''}`;
-  else if (!g || g.day !== today) body = gcalTokOk() || S.gcalBusy ? `<p class="mute cxsmall">Loading today…</p>` : `<p class="mute cxsmall">Tap Refresh to load today's events (Google asks again about once an hour).</p><p><button class="btn sm" data-act="gcalrefresh">↻ Refresh</button></p>`;
+    <details class="gchelp" ${/API isn|finish the sign-in/.test(S.gcalErr) ? 'open' : ''}><summary class="cxsmall">What to check</summary><ol class="cxsmall">
+      <li><b>Calendar API switched on:</b> Google Cloud Console → the project this app signs in with → APIs &amp; Services → Library → <b>Google Calendar API</b> → Enable.</li>
+      <li><b>Allowed for your account:</b> APIs &amp; Services → OAuth consent screen (Google Auth Platform → Audience). If it says <i>Testing</i>, add your Google address under <b>Test users</b>.</li>
+      <li><b>The permission listed:</b> Data access → Add or remove scopes → tick <b>…/auth/calendar.readonly</b> → Save.</li>
+      <li><b>On the Google page:</b> if it says "Google hasn't verified this app", tap <b>Advanced</b> → <b>Go to … (unsafe)</b>, then allow calendar access.</li></ol></details>`;
+  else if (!g || g.day !== today) body = gcalTokOk() || S.gcalBusy ? `<p class="mute cxsmall gcwait" aria-live="polite">${esc(S.gcalStep || 'Loading today')}…</p><p><button class="btn sm" data-act="gcalcancel">Cancel</button> <button class="btn sm" data-act="gcalretry">↻ Try again</button></p>` : `<p class="mute cxsmall">Tap Refresh to load today's events (Google asks again about once an hour).</p><p><button class="btn sm" data-act="gcalrefresh">↻ Refresh</button></p>`;
   else {
     const now = Date.now(), ev = g.events;
     const rows = ev.map(e => { const past = !e.allDay && e.e < now, cur = !e.allDay && e.s <= now && e.e > now;
@@ -71,15 +82,18 @@ function gcalCard(){
   const sum = !on ? 'connect' : n == null ? '' : n ? `${n} event${n === 1 ? '' : 's'}${nextE ? (nextE.s <= Date.now() ? ` · now: ${nextE.title.slice(0, 28)}` : ` · next ${gcalT(nextE.s)} ${nextE.title.slice(0, 28)}`) : ''}` : 'nothing planned';
   return `<details class="card gcal" ${open ? 'open' : ''} data-gcal><summary><b>📅 Today's schedule</b><span class="mute">${esc(sum)}</span></summary>${body}</details>`;
 }
+function gcalPaint(){ const c = document.querySelector('[data-gcal] .gcwait'); if (c) c.textContent = (S.gcalStep || 'Loading') + '…'; }
 async function gcalRefresh(prompt){
-  if (S.gcalBusy) return; S.gcalBusy = true; S.gcalErr = '';
-  try { if (!gcalTokOk()) await gcalToken(prompt ?? ''); await gcalLoad(); }
-  catch (e){ S.gcalErr = e.message; }
-  finally { S.gcalBusy = false; if (S.tab === 'calendar' || document.querySelector('[data-gcal]')) render(); }
+  if (S.gcalBusy) return; const run = S.gcalRun = (S.gcalRun || 0) + 1; S.gcalBusy = true; S.gcalErr = '';
+  try { if (!gcalTokOk()){ S.gcalStep = 'Waiting for Google sign-in (finish it in the Google window)'; if (document.querySelector('[data-gcal]')) render(); await gcalToken(prompt ?? ''); } if (run !== S.gcalRun) return; await gcalLoad(); }
+  catch (e){ if (run === S.gcalRun) S.gcalErr = e.message; }
+  finally { if (run === S.gcalRun){ S.gcalBusy = false; S.gcalStep = ''; if (S.tab === 'calendar' || document.querySelector('[data-gcal]')) render(); } }
 }
 onAct({
   gcalconnect: async () => { store.set(prefKey('gcalon'), '1'); S.gcal = null; await gcalRefresh('consent'); if (S.gcalErr && /wasn't allowed|closed/.test(S.gcalErr)){ store.set(prefKey('gcalon'), null); toast(S.gcalErr); S.gcalErr = ''; render(); } },
   gcalrefresh: async () => { S.gcal = null; await gcalRefresh(); },
+  gcalcancel: async () => { S.gcalRun = (S.gcalRun || 0) + 1; S.gcalBusy = false; S.gcalStep = ''; S.gcalErr = 'Stopped. Tap Refresh to try again.'; render(); },
+  gcalretry: async () => { S.gcalRun = (S.gcalRun || 0) + 1; S.gcalBusy = false; S.gcalTok = null; S.gcal = null; await gcalRefresh('consent'); },
   gcaloff: async () => { const t = S.gcalTok?.t; S.gcalTok = null; S.gcal = null; S.gcalErr = ''; store.set(prefKey('gcalon'), null);
     try { if (t) google.accounts.oauth2.revoke(t, () => {}); } catch {} render(); toast('Calendar disconnected'); },
 });

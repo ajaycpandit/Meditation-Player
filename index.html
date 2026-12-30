@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20261229b">
+<link rel="stylesheet" href="css/app.css?v=20261230a">
 </head>
 <body>
 <div id="authbar" hidden role="status"><span>Google sign-in expired.</span><button class="btn" data-act="reauth">Sign in again</button><button class="btn later" data-act="authlater" aria-label="Not now, hide this">Not now</button></div>
@@ -31,6 +31,7 @@
   <main>
     <section id="player" hidden>
       <div id="immbar"><button class="iconbtn" data-act="calmexit" aria-label="Minimise (keeps playing in a small window)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span id="immsrc">Calm view</span><button class="iconbtn" data-act="breath" aria-label="Breathing guide on or off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></button></div>
+      <div id="ptop"><button class="iconbtn" data-act="minimize" aria-label="Minimise: keep playing in a small window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span id="psrc" aria-live="polite"></span><button class="iconbtn pmorebtn" data-act="pmore" aria-expanded="false" aria-label="More options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button><button class="iconbtn pclosebtn" data-act="close" aria-label="Stop and close the player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div id="stage">
         <div id="breath" hidden aria-hidden="true"><div class="ring"></div><span class="w w1">Breathe in</span><span class="w w2">Hold</span><span class="w w3">Breathe out</span><small>4 in · 4 hold · 6 out</small></div>
         <video id="vid" controls playsinline preload="metadata"></video>
@@ -45,6 +46,7 @@
       <div class="now drvnote" id="drvnote" hidden></div>
       <div class="now upnext" id="upnext" hidden aria-live="polite"></div>
       <div class="now wordsbox" id="wordsbox" hidden></div>
+      <div id="pseek" hidden><input type="range" id="pseekr" min="0" max="1000" step="1" value="0" aria-label="Position in this file"><div class="pseekt"><span id="pseekc">0:00</span><span id="pseekd"></span></div></div>
       <div id="immctl">
         <button data-act="prev" class="sm2" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 5v14L9 12z"/><rect x="5" y="5" width="3" height="14" rx="1"/></svg></button>
         <button data-act="back15" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span class="lbl">15</span></button>
@@ -52,21 +54,27 @@
         <button data-act="fwd15" aria-label="Forward 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/></svg><span class="lbl">15</span></button>
         <button data-act="next" class="sm2" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5v14l10-7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg></button>
       </div>
-      <div class="controls ptools" role="toolbar" aria-label="Player options">
-        <label class="ptool ratebtn" title="Playback speed"><span class="vh">Speed</span><select id="ratesel" aria-label="Playback speed"></select></label>
-        <button class="ptool" id="ratepin" data-act="ratepin" aria-pressed="false" aria-label="Keep this speed for this file only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 15v5"/></svg></button>
-        <button class="ptool" data-act="loop" id="loopbtn" aria-pressed="false" aria-label="Loop" title="Loop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg></button>
-        <button class="ptool" data-act="wordstog" id="wordsbtn" aria-pressed="false" aria-label="Words: show the words of this chant or mantra" title="Words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg></button>
-        <button class="ptool" data-act="sleepmenu" id="sleepbtn" aria-label="Sleep timer" title="Sleep timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="sleeptxt" id="sleeptxt"></span></button>
-        <button class="ptool" data-act="calm" aria-label="Calm view" title="Calm view: a quieter, full-screen player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
-        <button class="ptool" data-act="minimize" aria-label="Minimise: keep playing in a small window" title="Minimise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-        <button class="ptool" data-act="pip" id="pipbtn" hidden aria-label="Picture in picture: keep the video floating, even outside the app" title="Picture in picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/></svg></button>
-        <button class="ptool" data-act="full" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-        <button class="ptool focusbtn" data-act="focuson" hidden aria-label="Turn Focus on" title="Focus: silence notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
-        <button class="ptool focusbtn on" data-act="focusoff" hidden aria-label="Turn Focus off" title="Focus is on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
-        <button class="ptool favbtn" data-act="favtog" id="favbtn" aria-pressed="false" aria-label="Add to Favourites" title="Favourite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+      <button id="pdrawbtn" data-act="pdrawer" aria-expanded="false"><span class="grab" aria-hidden="true"></span>Tools and queue</button>
+      <div id="psheetbg" hidden data-act="pmore"></div>
+      <div class="controls ptools" role="toolbar" aria-label="Player options" id="ptools">
+        <button class="ptool ponlyc" data-act="prev" data-l="Previous" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5v14L9 12z"/><path d="M6 5v14"/></svg></button>
+        <button class="ptool ponlyc" data-act="fwd15" data-l="+15 s" aria-label="Forward 15 seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/></svg></button>
+        <label class="ptool ratebtn pri4 prif" title="Playback speed" data-l="Speed"><span class="vh">Speed</span><select id="ratesel" aria-label="Playback speed"></select></label>
+        <button class="ptool" id="ratepin" data-act="ratepin" data-l="Keep speed for this file" aria-pressed="false" aria-label="Keep this speed for this file only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 15v5"/></svg></button>
+        <button class="ptool" data-act="loop" data-l="Loop" id="loopbtn" aria-pressed="false" aria-label="Loop" title="Loop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg></button>
+        <button class="ptool prif" data-act="wordstog" data-l="Words" id="wordsbtn" aria-pressed="false" aria-label="Words: show the words of this chant or mantra" title="Words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg></button>
+        <button class="ptool pri4 prif" data-act="sleepmenu" data-l="Sleep timer" id="sleepbtn" aria-label="Sleep timer" title="Sleep timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="sleeptxt" id="sleeptxt"></span></button>
+        <button class="ptool" data-act="calm" data-l="Calm view" aria-label="Calm view" title="Calm view: a quieter, full-screen player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+        <button class="ptool pmin" data-act="minimize" data-l="Minimise" aria-label="Minimise: keep playing in a small window" title="Minimise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="ptool" data-act="pip" data-l="Picture in picture" id="pipbtn" hidden aria-label="Picture in picture: keep the video floating, even outside the app" title="Picture in picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/></svg></button>
+        <button class="ptool" data-act="full" data-l="Fullscreen" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="ptool focusbtn" data-act="focuson" data-l="Focus" hidden aria-label="Turn Focus on" title="Focus: silence notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+        <button class="ptool focusbtn on" data-act="focusoff" data-l="Focus is on" hidden aria-label="Turn Focus off" title="Focus is on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg></button>
+        <button class="ptool favbtn pri4 prif" data-act="favtog" data-l="Favourite" id="favbtn" aria-pressed="false" aria-label="Add to Favourites" title="Favourite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+        <button class="ptool pri4 prif" data-act="pqueue" aria-pressed="false" data-l="Queue" aria-label="Queue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+        <button class="ptool ponlyf prif" data-act="pmore" data-l="More" aria-label="More options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
         <span class="ptsp"></span>
-        <button class="ptool pstop" data-act="close" aria-label="Stop" title="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></svg><span>Stop</span></button>
+        <button class="ptool pstop" data-act="close" data-l="Stop" aria-label="Stop" title="Stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></svg><span>Stop</span></button>
       </div>
       <details class="now" id="queuebox"><summary>Queue</summary><ol class="list" id="queue"></ol></details>
     </section>
@@ -223,52 +231,53 @@ const S = { token:null, tokenExp:0, folderId:null, cfg:null, cfgId:null, profile
   queue:[], qi:-1, qLabel:'', loop:false, editing:null, filter:'', quick:'', syncing:false, resumeAt:0 };
 
 </script>
-<script src="js/core.js?v=20261229b"></script>
-<script src="js/google.js?v=20261229b"></script>
-<script src="js/drive.js?v=20261229b"></script>
-<script src="js/player.js?v=20261229b"></script>
-<script src="js/views.js?v=20261229b"></script>
-<script src="js/breathe.js?v=20261229b"></script>
-<script src="js/affirmations.js?v=20261229b"></script>
-<script src="js/voice.js?v=20261229b"></script>
-<script src="js/meditate.js?v=20261229b"></script>
-<script src="js/jap.js?v=20261229b"></script>
-<script src="js/yoga.js?v=20261229b"></script>
-<script src="js/points.js?v=20261229b"></script>
-<script src="js/words.js?v=20261229b"></script>
-<script src="js/music.js?v=20261229b"></script>
-<script src="js/gita.js?v=20261229b"></script>
-<script src="js/ptabs.js?v=20261229b"></script>
-<script src="js/device.js?v=20261229b"></script>
-<script src="js/journal-store.js?v=20261229b"></script>
-<script src="js/journal.js?v=20261229b"></script>
-<script src="js/translate.js?v=20261229b"></script>
-<script src="js/indictrans.js?v=20261229b"></script>
-<script src="js/settings.js?v=20261229b"></script>
-<script src="js/offline.js?v=20261229b"></script>
-<script src="js/catalog.js?v=20261229b"></script>
-<script src="js/catimport.js?v=20261229b"></script>
-<script src="js/smartpl.js?v=20261229b"></script>
-<script src="js/sbseq.js?v=20261229b"></script>
-<script src="js/pxall.js?v=20261229b"></script>
-<script src="js/gcal.js?v=20261229b"></script>
-<script src="js/addlist.js?v=20261229b"></script>
-<script src="js/youtube.js?v=20261229b"></script>
-<script src="js/history.js?v=20261229b"></script>
-<script src="js/goals.js?v=20261229b"></script>
-<script src="js/practice.js?v=20261229b"></script>
-<script src="js/panchang.js?v=20261229b"></script>
-<script src="js/pjday.js?v=20261229b"></script>
-<script src="js/calendar.js?v=20261229b"></script>
-<script src="js/calview.js?v=20261229b"></script>
-<script src="js/modern.js?v=20261229b"></script>
-<script src="js/sbaudio.js?v=20261229b"></script>
-<script src="js/subliminal.js?v=20261229b"></script>
-<script src="js/sbtts.js?v=20261229b"></script>
-<script src="js/kundali.js?v=20261229b"></script>
-<script src="js/calsearch.js?v=20261229b"></script>
-<script src="js/events.js?v=20261229b"></script>
-<script src="js/app.js?v=20261229b"></script>
+<script src="js/core.js?v=20261230a"></script>
+<script src="js/google.js?v=20261230a"></script>
+<script src="js/drive.js?v=20261230a"></script>
+<script src="js/player.js?v=20261230a"></script>
+<script src="js/views.js?v=20261230a"></script>
+<script src="js/breathe.js?v=20261230a"></script>
+<script src="js/affirmations.js?v=20261230a"></script>
+<script src="js/voice.js?v=20261230a"></script>
+<script src="js/meditate.js?v=20261230a"></script>
+<script src="js/jap.js?v=20261230a"></script>
+<script src="js/yoga.js?v=20261230a"></script>
+<script src="js/points.js?v=20261230a"></script>
+<script src="js/words.js?v=20261230a"></script>
+<script src="js/music.js?v=20261230a"></script>
+<script src="js/gita.js?v=20261230a"></script>
+<script src="js/ptabs.js?v=20261230a"></script>
+<script src="js/device.js?v=20261230a"></script>
+<script src="js/journal-store.js?v=20261230a"></script>
+<script src="js/journal.js?v=20261230a"></script>
+<script src="js/translate.js?v=20261230a"></script>
+<script src="js/indictrans.js?v=20261230a"></script>
+<script src="js/settings.js?v=20261230a"></script>
+<script src="js/offline.js?v=20261230a"></script>
+<script src="js/catalog.js?v=20261230a"></script>
+<script src="js/catimport.js?v=20261230a"></script>
+<script src="js/smartpl.js?v=20261230a"></script>
+<script src="js/sbseq.js?v=20261230a"></script>
+<script src="js/pxall.js?v=20261230a"></script>
+<script src="js/gcal.js?v=20261230a"></script>
+<script src="js/playerlayout.js?v=20261230a"></script>
+<script src="js/addlist.js?v=20261230a"></script>
+<script src="js/youtube.js?v=20261230a"></script>
+<script src="js/history.js?v=20261230a"></script>
+<script src="js/goals.js?v=20261230a"></script>
+<script src="js/practice.js?v=20261230a"></script>
+<script src="js/panchang.js?v=20261230a"></script>
+<script src="js/pjday.js?v=20261230a"></script>
+<script src="js/calendar.js?v=20261230a"></script>
+<script src="js/calview.js?v=20261230a"></script>
+<script src="js/modern.js?v=20261230a"></script>
+<script src="js/sbaudio.js?v=20261230a"></script>
+<script src="js/subliminal.js?v=20261230a"></script>
+<script src="js/sbtts.js?v=20261230a"></script>
+<script src="js/kundali.js?v=20261230a"></script>
+<script src="js/calsearch.js?v=20261230a"></script>
+<script src="js/events.js?v=20261230a"></script>
+<script src="js/app.js?v=20261230a"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="gisLoaded()" onerror="boot({ offline: true })"></script>
 </body>
 </html>

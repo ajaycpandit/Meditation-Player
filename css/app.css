@@ -2016,3 +2016,116 @@ li.hasthumb .lpart{font-size:.8rem}
   .pxbar,.secjump,.cxchips,.cxsugg,.japchips,.affareatabs,.mchips{flex-wrap:wrap;overflow-x:visible;-webkit-mask-image:none;mask-image:none;padding-right:.2rem}
 }
 .menu{overflow-y:auto;overscroll-behavior:contain}
+.gchelp{margin-top:.4rem}.gchelp summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.gchelp ol{margin:.3rem 0 0;padding-left:1.2rem;line-height:1.5}.gchelp li{margin:.25rem 0}
+
+/* ===== Player layouts C and A (not in Calm view, which keeps its own look) ===== */
+#ptop,#pdrawbtn{display:none}
+.ptool.ponlyc{display:none}
+body:not(.imm) #player.plA #ptop,body:not(.imm) #player.plC #ptop{display:flex;align-items:center;gap:.15rem;padding:.25rem .25rem .1rem}
+#ptop .iconbtn{width:2.6rem;height:2.6rem;color:var(--mute)}
+#psrc{flex:1;min-width:0;display:grid;text-align:center;line-height:1.25;font-size:.72rem;color:var(--mute)}
+#psrc span{text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#psrc b{font-size:.84rem;color:var(--ink);font-weight:600}
+body:not(.imm) #player.plA .ptool.pmin,body:not(.imm) #player.plC .ptool.pmin{display:none}
+#pseek{padding:.2rem 1.1rem .1rem}
+#pseekr{width:100%;accent-color:var(--gold);margin:0;height:1.6rem}
+.pseekt{display:flex;justify-content:space-between;font-size:.74rem;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:-.1rem}
+/* labels under or beside the tool icons when they're laid out as tiles or a list */
+body:not(.imm) #player.plC #ptools .ptool::after,body:not(.imm) #player.plA #ptools .ptool::after{content:attr(data-l);font-size:.7rem;line-height:1.2;color:var(--mute)}
+body:not(.imm) #player.plC #ptools .ptool.on::after,body:not(.imm) #player.plA #ptools .ptool[aria-pressed=true]::after{color:var(--gold)}
+/* --- C: calm --- */
+body:not(.imm) #player.plC #ptop .pmorebtn{display:none}
+body:not(.imm) #player.plC #now{justify-content:center;text-align:center}
+body:not(.imm) #player.plC #now b{display:block;width:100%;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.55rem;font-weight:600;line-height:1.15;margin:.15rem 0}
+body:not(.imm) #player.plC #immctl{gap:1.6rem;padding:.4rem 1rem .6rem}
+body:not(.imm) #player.plC #immctl [data-act=prev],body:not(.imm) #player.plC #immctl [data-act=fwd15]{display:none}
+body:not(.imm) #player.plC #immctl #immpp{width:4.6rem;height:4.6rem}
+body:not(.imm) #player.plC #pdrawbtn{display:flex;flex-direction:column;align-items:center;gap:.3rem;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--mute);font-size:.8rem;padding:.5rem 0 .6rem;cursor:pointer;min-height:44px}
+#pdrawbtn .grab{width:2.4rem;height:.25rem;border-radius:2px;background:var(--line);display:block}
+body:not(.imm) #player.plC.pdopen #pdrawbtn .grab{background:var(--gold)}
+body:not(.imm) #player.plC:not(.pdopen) #ptools,body:not(.imm) #player.plC:not(.pdopen) #queuebox{display:none}
+body:not(.imm) #player.plC #ptools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;overflow:visible;padding:.1rem .8rem .7rem}
+body:not(.imm) #player.plC #ptools .ptool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;width:auto;height:auto;min-height:4.1rem;padding:.45rem .2rem;border-radius:14px;position:static;box-shadow:none;text-align:center}
+body:not(.imm) #player.plC #ptools .ptool.ponlyc{display:flex}
+body:not(.imm) #player.plC #ptools .ptool[hidden]{display:none}
+body:not(.imm) #player.plC #ptools .ptsp{display:none}
+body:not(.imm) #player.plC #ptools .ratebtn select{max-width:100%;font-size:.9rem}
+/* --- A: tools at hand --- */
+body:not(.imm) #player.plA #ptools{justify-content:space-around;overflow:visible;padding:.3rem .5rem .5rem;border-top:1px solid var(--line);margin-top:.2rem}
+body:not(.imm) #player.plA:not(.psheet) #ptools>.ptool:not(.pri4),body:not(.imm) #player.plA:not(.psheet) #ptools>.ptsp{display:none}
+body:not(.imm) #player.plA:not(.psheet) #ptools .ptool{display:flex;flex-direction:column;align-items:center;gap:.2rem;width:auto;height:auto;min-width:4rem;padding:.35rem .3rem;border:0;background:none;position:static;box-shadow:none}
+#psheetbg{position:fixed;inset:0;z-index:61;background:rgba(5,7,20,.55)}
+body:not(.imm) #player.plA.psheet #ptools{position:fixed;z-index:62;left:50%;transform:translateX(-50%);bottom:0;width:min(32rem,100%);max-height:78vh;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:.1rem;background:var(--card-solid);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:.7rem .9rem calc(.9rem + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.4);margin:0}
+body:not(.imm) #player.plA.psheet #ptools>.ptool.pri4,body:not(.imm) #player.plA.psheet #ptools .ptsp,body:not(.imm) #player.plA.psheet #ptools>.ptool.ponlyc{display:none}
+body:not(.imm) #player.plA.psheet #ptools .ptool{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:.9rem;width:100%;height:auto;min-height:3rem;padding:.45rem .5rem;border:0;border-radius:12px;background:none;position:static;box-shadow:none;text-align:left}
+body:not(.imm) #player.plA.psheet #ptools .ptool[hidden]{display:none}
+body:not(.imm) #player.plA.psheet #ptools .ptool::after{font-size:.95rem;color:var(--ink)}
+body:not(.imm) #player.plA.psheet #ptools .pstop::after{color:#e57373}
+body:not(.imm) #player.plC #ptools>.ptool.pmin,body:not(.imm) #player.plA #ptools>.ptool.pmin{display:none}
+/* Stop already carries its own word */
+body:not(.imm) #player.plC #ptools .pstop::after,body:not(.imm) #player.plA #ptools .pstop::after{content:none}
+body:not(.imm) #player.plC #ptools .pstop span{display:block;font-size:.7rem;color:#e57373}
+body:not(.imm) #player.plC #ptools .pstop{color:#e57373}
+body:not(.imm) #player.plA.psheet #ptools .pstop span{display:inline;font-size:.95rem;color:#e57373}
+/* ===== Player layout F: full screen "Now playing" (default). Covers the screen while open; ⌄ / swipe down drops it to the small bar ===== */
+.ptool.ponlyf{display:none}
+body.pfull{overflow:hidden}
+body.pfull #toast,body.pfull #reflect{z-index:50}
+body.pfull:not(.imm) #player.plF{position:fixed;inset:0;z-index:40;margin:0;border:0;border-radius:0;box-shadow:none;max-width:none;display:flex;flex-direction:column;overflow:hidden;
+  padding:calc(var(--sat,0px) + .35rem) 0 calc(env(safe-area-inset-bottom) + .5rem);
+  background:linear-gradient(180deg,var(--pfbg,hsl(250 36% 24%)) 0%,color-mix(in srgb,var(--pfbg,hsl(250 36% 24%)) 52%,#07060d) 100%);
+  --ink:#f2f1fb;--mute:rgba(242,241,251,.7);--line:rgba(255,255,255,.17);--chip:rgba(255,255,255,.08);--card-solid:#1d1b2b;color:var(--ink);transition:background .8s ease}
+body.pfull:not(.imm) #player.plF>*{flex:none}
+body.pfull:not(.imm) #player.plF::before{content:"";order:-1;width:2.4rem;height:.3rem;border-radius:3px;background:rgba(242,241,251,.4);margin:0 auto .15rem;flex:none}
+body.pfull:not(.imm) #player.plF #ptop{order:0;display:flex;align-items:center;gap:.15rem;padding:0 .35rem;touch-action:none}
+body.pfull:not(.imm) #player.plF #ptop .pmorebtn{display:none}
+body.pfull:not(.imm) #player.plF #ptop .iconbtn{color:var(--ink)}
+body.pfull:not(.imm) #player.plF #immbar{display:none}
+body.pfull:not(.imm) #player.plF #stage{order:1;margin:auto 1.1rem;width:auto;max-height:none;border-radius:14px;overflow:hidden;align-self:stretch}
+body.pfull:not(.imm) #player.plF #stage:has(#audioart:not([hidden])){aspect-ratio:1/1;align-self:center;width:min(calc(100% - 2.2rem),44vh);background:none}
+body.pfull:not(.imm) #player.plF #audioart{background:color-mix(in srgb,var(--pfbg,hsl(250 36% 24%)) 70%,#fff 10%)}
+body.pfull:not(.imm) #player.plF.pfq #stage,body.pfull:not(.imm) #player.plF:has(#wordsbox:not([hidden])) #stage{margin:.4rem auto .3rem;align-self:center;height:min(26vh,calc((100vw - 2.2rem) * 9 / 16));width:auto;aspect-ratio:16/9}
+body.pfull:not(.imm) #player.plF.pfq #stage:has(#audioart:not([hidden])),body.pfull:not(.imm) #player.plF:has(#wordsbox:not([hidden])) #stage:has(#audioart:not([hidden])){aspect-ratio:1/1;height:min(18vh,40vw)}
+body.pfull:not(.imm) #player.plF #queuebox{display:none}
+body.pfull:not(.imm) #player.plF.pfq #queuebox{order:2;display:block;flex:1 1 auto;min-height:0;overflow-y:auto;margin:.2rem 1rem .3rem;padding:.4rem .7rem;background:rgba(0,0,0,.24);border-radius:14px;border:0}
+body.pfull:not(.imm) #player.plF.pfq #queuebox>summary{pointer-events:none;list-style:none;font-size:.85rem;color:var(--mute);padding:.2rem 0 .3rem}
+body.pfull:not(.imm) #player.plF.pfq #queuebox>summary::-webkit-details-marker{display:none}
+body.pfull:not(.imm) #player.plF #wordsbox:not([hidden]){order:2;flex:1 1 auto;min-height:0;overflow-y:auto;margin:.2rem 1rem .3rem;background:rgba(0,0,0,.24);border-radius:14px;border:0}
+body.pfull:not(.imm) #player.plF.pfq #wordsbox{display:none}
+body.pfull:not(.imm) #player.plF #now{order:3;padding:.35rem 1.3rem 0;font-size:.82rem;color:var(--mute);line-height:1.35}
+body.pfull:not(.imm) #player.plF #now .num{display:none}
+body.pfull:not(.imm) #player.plF #now b{display:block;font-size:1.35rem;font-weight:600;color:var(--ink);line-height:1.2;margin-bottom:.1rem;overflow-wrap:anywhere}
+body.pfull:not(.imm) #player.plF #diag,body.pfull:not(.imm) #player.plF #drvnote,body.pfull:not(.imm) #player.plF #upnext{order:3;margin:.3rem 1rem 0;padding:.5rem .8rem;border-radius:12px;background:rgba(0,0,0,.25)}
+body.pfull:not(.imm) #player.plF #pseek{order:4;padding:.35rem 1.3rem 0}
+body.pfull:not(.imm) #player.plF #pseekr{accent-color:var(--ink)}
+body.pfull:not(.imm) #player.plF #immctl{order:5;justify-content:space-between;gap:.2rem;padding:.4rem 1rem .5rem;max-width:30rem;width:100%;margin:0 auto;box-sizing:border-box}
+body.pfull:not(.imm) #player.plF #immctl button{background:none;border:0;color:var(--ink);box-shadow:none}
+body.pfull:not(.imm) #player.plF #immctl #immpp{width:4.6rem;height:4.6rem;background:var(--ink);color:#1d1b2b}
+body.pfull:not(.imm) #player.plF #pdrawbtn{display:none}
+body.pfull:not(.imm) #player.plF #ptools{order:6;display:flex;justify-content:space-around;flex-wrap:nowrap;overflow:visible;gap:0;margin:0 auto;padding:.1rem .3rem 0;border:0;background:none;width:100%;max-width:32rem;box-sizing:border-box}
+body.pfull:not(.imm) #player.plF:not(.psheet) #ptools>.ptool:not(.prif),body.pfull:not(.imm) #player.plF:not(.psheet) #ptools>.ptsp{display:none}
+body.pfull:not(.imm) #player.plF:not(.psheet) #ptools .ptool{display:flex;flex-direction:column;align-items:center;gap:.2rem;flex:1 1 0;min-width:0;width:auto;height:auto;padding:.35rem .1rem;border:0;background:none;position:static;box-shadow:none;color:var(--mute)}
+body.pfull:not(.imm) #player.plF:not(.psheet) #ptools .ptool[hidden]{display:none}
+body.pfull:not(.imm) #player.plF #ptools .ptool::after{content:attr(data-l);font-size:.68rem;line-height:1.2;color:var(--mute);white-space:nowrap}
+body.pfull:not(.imm) #player.plF:not(.psheet) #ptools .ptool[data-act=sleepmenu]::after{content:"Sleep"}
+body.pfull:not(.imm) #player.plF #ptools .ptool[aria-pressed=true],body.pfull:not(.imm) #player.plF #ptools .ptool[aria-pressed=true]::after,body.pfull:not(.imm) #player.plF #ptools .ptool.on,body.pfull:not(.imm) #player.plF #ptools .ptool.on::after{color:#fac775}
+body.pfull:not(.imm) #player.plF #ptools .ratebtn select{max-width:100%;font-size:.95rem;font-weight:600;color:var(--ink);background:none;border:0}
+/* F's More sheet: everything not on the screen */
+body.pfull:not(.imm) #player.plF.psheet #ptools{position:fixed;z-index:62;left:50%;transform:translateX(-50%);bottom:0;width:min(32rem,100%);max-width:none;max-height:78vh;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:.1rem;background:var(--card-solid);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:.7rem .9rem calc(.9rem + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.4);margin:0}
+body.pfull:not(.imm) #player.plF.psheet #ptools .ptool{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:.9rem;width:100%;height:auto;min-height:3rem;padding:.45rem .5rem;border:0;border-radius:12px;background:none;position:static;box-shadow:none;text-align:left;color:var(--ink)}
+body.pfull:not(.imm) #player.plF.psheet #ptools .ptool[hidden]{display:none}
+body.pfull:not(.imm) #player.plF.psheet #ptools>.ptool.prif,body.pfull:not(.imm) #player.plF.psheet #ptools>.ptsp,body.pfull:not(.imm) #player.plF.psheet #ptools>.ptool.ponlyc,body.pfull:not(.imm) #player.plF.psheet #ptools>.ptool.pmin{display:none}
+body.pfull:not(.imm) #player.plF.psheet #ptools .ptool::after{font-size:.95rem;color:var(--ink)}
+body.pfull:not(.imm) #player.plF #ptools .pstop::after{content:none}
+body.pfull:not(.imm) #player.plF.psheet #ptools .pstop,body.pfull:not(.imm) #player.plF.psheet #ptools .pstop span{display:flex;font-size:.95rem;color:#e57373}
+body.pfull:not(.imm) #player.plF:not(.psheet) #ptools .ponlyf{display:flex}
+body.pfull:not(.imm) #player.plF:not(.psheet) #ptools .pmin{display:none}
+@media (min-width:900px){body.pfull:not(.imm) #player.plF #stage{margin-left:auto;margin-right:auto;width:min(calc(100% - 2.2rem),calc((100vh - 21rem) * 16 / 9));align-self:center}}
+body.pfull:not(.imm) #player.plF:not(.psheet) #ptools .ratebtn{justify-content:flex-start}
+body.pfull:not(.imm) #player.plF:not(.psheet) #ptools .ratebtn select{width:auto;height:1.35rem;padding:0;margin:0;line-height:1.35rem;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
+body.pfull:not(.imm) #player.plF #audioart{inset:0}
+body.pfull #toast{bottom:auto;top:calc(var(--sat,0px) + 3.6rem)}
+body.pfull:not(.imm) #player.plF:not(.psheet) #ptools #ratesel{height:19px;min-height:0;padding:0;margin:0;line-height:19px;font-size:.95rem;border:0;background:none;box-shadow:none}
+body.pfull:not(.imm) #player.plF #now>.mute{display:none}
+/* wide screens: title, bar and panels in one centred column with the controls */
+body.pfull:not(.imm) #player.plF #now,body.pfull:not(.imm) #player.plF #pseek{width:100%;max-width:32rem;margin-left:auto;margin-right:auto;box-sizing:border-box}
+@media (min-width:700px){body.pfull:not(.imm) #player.plF.pfq #queuebox,body.pfull:not(.imm) #player.plF #wordsbox:not([hidden]){width:calc(100% - 2rem);max-width:40rem;margin-left:auto;margin-right:auto;box-sizing:border-box}}

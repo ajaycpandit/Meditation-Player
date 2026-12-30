@@ -337,6 +337,7 @@ function renderPlayer(){
   renderRate(); renderFavBtn();
   updateMediaSession();
   $('#queue').innerHTML = S.queue.map((q, i) => `<li class="${i === S.qi ? 'cur' : ''}${skipped(i) ? ' qskip' : ''}" data-i="${i}"><span class="num">${q.num}</span><span class="t"><span class="qt">${esc(q.title)}</span>${skipped(i) ? `<small class="qskiptag">✓ played today · ${i > S.qi ? 'will be skipped' : 'skipped'}</small>` : ''}</span><button class="btn sm" data-act="jump" data-i="${i}" aria-label="Play ${esc(q.title)}">▶</button>${S.queue.length > 1 ? `<button class="btn sm qdel" data-act="qremove" data-i="${i}" aria-label="Remove ${esc(q.title)} from the queue" title="Remove from the queue">✕</button>` : ''}${S.queue.length > 1 ? `<button class="drag" data-drag="queue" data-i="${i}" aria-label="Reorder: drag, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>` : ''}</li>`).join('');
+  playerChrome();
 }
 
 

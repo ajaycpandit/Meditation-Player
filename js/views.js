@@ -369,6 +369,7 @@ function viewJourney(p){
 S.playerSeen = true;
 if (window.IntersectionObserver) new IntersectionObserver(es => { S.playerSeen = es[0].isIntersecting; updateMini(); }, { threshold: 0.15 }).observe(document.getElementById('player'));
 function updateMini(){
+  try { plFullSync(); } catch {}   // full-screen player (layout F) on or off
   const m = $('#mini'); if (!m) return;
   const it = curItem(), show = !!it && !S.calm && !$('#player').hidden && (!S.playerSeen || !!S.minimized);
   m.hidden = !show; document.body.classList.toggle('has-mini', show);

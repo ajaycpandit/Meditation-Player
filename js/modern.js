@@ -194,6 +194,8 @@ function lookSettingsHTML(){
   return `<div class="seglbl">Look</div>
     ${seg('setlook', [['classic', 'Classic'], ['modern', 'Modern']], curLook(), 'Look')}
     <p class="mute" style="font-size:.82rem;margin:-.4rem 0 .5rem">Modern: picture tiles, a big card for what you'll most likely want, rings and one main button. Everything you can do stays; switch back any time.</p>
+    <div class="seglbl">Player</div>${seg('setplyt', [['F', 'Full screen'], ['C', 'Calm'], ['A', 'Tools at hand']], plLayout(), 'Player layout')}
+    <p class="mute" style="font-size:.82rem;margin:-.4rem 0 .5rem">Full screen: the player covers the screen while it's open, coloured from the picture, with speed, sleep, words, queue and ♥ along the bottom; ⌄ or a swipe down drops it to the small bar. Calm: on the Play page with three big controls and the rest in a drawer underneath. Tools at hand: on the Play page with speed, sleep timer, queue and ♥ always showing, the rest under ⋯.</p>
     <div class="seglbl">Pictures</div>${seg('setmtiles', [['pics', 'Pictures'], ['colors', 'Colours only']], mPics() ? 'pics' : 'colors', 'Pictures')}
     <div class="seglbl">Thumbnails in lists</div>${seg('setlthumb', [['on', 'On'], ['off', 'Off']], listThumbs() ? 'on' : 'off', 'Thumbnails in lists')}
     ${m ? `<div class="seglbl">Spacing</div>${seg('setmdens', [['roomy', 'Roomy'], ['compact', 'Compact']], lookGet('mdens', 'roomy'), 'Spacing')}
