@@ -39,7 +39,7 @@ async function listVideos(folderId){
   do {
     const p = new URLSearchParams({
       q: `'${folderId}' in parents and trashed=false`,
-      fields: 'nextPageToken,files(id,name,size,mimeType,capabilities(canDownload),videoMediaMetadata(durationMillis),shortcutDetails(targetId,targetMimeType))', pageSize: '1000',
+      fields: 'nextPageToken,files(id,name,size,mimeType,thumbnailLink,capabilities(canDownload),videoMediaMetadata(durationMillis),shortcutDetails(targetId,targetMimeType))', pageSize: '1000',
       supportsAllDrives: 'true', includeItemsFromAllDrives: 'true'
     });
     if (pageToken) p.set('pageToken', pageToken);
@@ -47,15 +47,18 @@ async function listVideos(folderId){
     all.push(...(j.files || [])); pageToken = j.nextPageToken || '';
   } while (pageToken);
   const { videos, scan } = classifyFolderFiles(all);
+  S.dThumb ||= {}; for (const f of all) if (f.thumbnailLink && !f.shortcutDetails) S.dThumb[f.id] = f.thumbnailLink;   // Drive's own thumbnails: the links expire after a few hours, so they're kept in memory only (modern.js mThumbs)
   // Shortcuts don't report the target's size; seeking needs it, so look it up.
   for (const v of videos.filter(v => v.shortcut)){
     try {
-      const m = await (await api(`${API}/files/${v.id}?fields=size,capabilities(canDownload),videoMediaMetadata(durationMillis)&supportsAllDrives=true`)).json();
+      const m = await (await api(`${API}/files/${v.id}?fields=size,thumbnailLink,capabilities(canDownload),videoMediaMetadata(durationMillis)&supportsAllDrives=true`)).json();
+      if (m.thumbnailLink) S.dThumb[v.id] = m.thumbnailLink;
       v.size = m.size; v.noDownload = m.capabilities?.canDownload === false; v.dur = Number(m.videoMediaMetadata?.durationMillis) || undefined;
     } catch {}
   }
   scan.at = new Date();
   S.lastScan = scan;
+  setTimeout(() => mThumbs(), 1500);
   return videos;
 }
 async function findConfig(folderId){
@@ -118,7 +121,7 @@ function saveCfg(mutator, opts = {}){
     const res = mutator(latest);
     latest.updatedAt = new Date().toISOString();
     await writeConfig(S.cfgId, latest);
-    S.cfg = latest; cacheCfg(); S.cfgReadAt = Date.now(); render();
+    S.cfg = latest; cacheCfg(); S.cfgReadAt = Date.now(); try { placePull(); } catch {} render();
     return res === undefined ? true : res;
   });
   saving = run.catch(() => {});
@@ -223,6 +226,6 @@ document.addEventListener('visibilitychange', async () => {
   try {
     await saving;   // let any save finish first
     const latest = await readConfig(S.cfgId);
-    if (latest.updatedAt && latest.updatedAt !== S.cfg?.updatedAt && !document.querySelector('dialog[open]')){ S.cfg = latest; cacheCfg(); render(); }
+    if (latest.updatedAt && latest.updatedAt !== S.cfg?.updatedAt && !document.querySelector('dialog[open]')){ S.cfg = latest; cacheCfg(); try { placePull(); } catch {} render(); }
   } catch {}
 });

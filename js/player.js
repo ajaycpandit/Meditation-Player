@@ -45,7 +45,16 @@ function playQueue(nums, label, opts = {}){
   startQueue(items, label, opts);
 }
 function startQueue(items, label, opts = {}){   // opts.at: start at this item · opts.pl: the playlist it came from · opts.skip: leave out what was played today
+  // One file while a list is playing: it plays now inside that list, and the rest of the list carries on after it.
+  // One file while nothing plays but a list is waiting to be resumed: ask, so the waiting list isn't lost (qWaitAsk).
+  if (items.length === 1 && !opts.asked && !opts.solo){
+    const it = items[0], running = S.queue.length > 1 && !!S.queue[S.qi] && !$('#player').hidden;
+    if (running) return playInList(it, opts.via);
+    const r = (!S.queue.length || $('#player').hidden) ? qResumePlan() : null;
+    if (r) return qWaitAsk(it, label, opts, r);
+  }
   if (!opts.asked && opts.at == null && items.length > 1){ const done = items.filter(playedToday); if (done.length) return skipAsk(items, label, opts, done); }
+  if (!opts.vwarned && opts.at == null && items.length > 1){ const v = viewerFiles(opts.skip ? items.filter(it => !playedToday(it)) : items); if (v.length) return viewerWarn(items, label, opts, v); }
   focusStart('play');
   endSession(); maybeReflect();   // ask about what was playing before, then start fresh
   const ok = items.filter(it => it.virtual ? !S.offline : playable(it));
@@ -409,6 +418,7 @@ function setupVideoEvents(){
     if (!x.dur){ const d = ytPlayer.getDuration?.(); if (d) x.dur = Math.round(d); }
   }, 1000);
   window.addEventListener('pagehide', () => { notePos(); qSave(); endSession(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden){ notePos(); qSave(); placePush(); } });   // leaving the app: send your place to your other devices
 }
 
 /* ---------- unfinished queues: a playlist (or any queue of 2+ files) that stopped part-way ----------
@@ -418,17 +428,23 @@ const qrKey = () => prefKey('qresume');
 function qResume(){ try { const r = JSON.parse(store.get(qrKey()) || 'null'); return r && Date.now() - r.at < 14 * 864e5 && r.refs?.length > 1 ? r : null; } catch { return null; } }
 function qSave(){
   if (!S.profileId || !S.qRun || S.queue.length < 2 || !S.queue[S.qi]) return;
-  store.set(qrKey(), JSON.stringify({ label: S.qLabel || '', pl: S.qRun.pl, refs: S.queue.map(refOf), qi: S.qi, at: Date.now() }));
+  const refs = S.queue.map(refOf), pl = S.qRun.pl ? curProfile()?.playlists.find(x => x.id === S.qRun.pl) : null;
+  // edited: files were added, removed or moved while it played, so Resume uses this list rather than the playlist as it is now
+  const edited = !!pl && refs.join('|') !== pl.items.map(n => itemByNum(n)).filter(Boolean).map(refOf).join('|');
+  const r = { label: S.qLabel || '', pl: S.qRun.pl, refs, qi: S.qi, at: Date.now(), edited };
+  store.set(qrKey(), JSON.stringify(r)); placeMark('q', null, r);   // follows you to your other devices (place.js)
 }
-function qClear(){ store.set(qrKey(), null); }
+function qClear(){ const had = store.get(qrKey()); store.set(qrKey(), null); if (had){ const at = Date.now(); store.set(qrKey() + '_gone', String(at)); placeMark('q', null, { gone: 1, at }); } }
 // the queue to resume: the playlist as it is now (or the saved list), starting at the file you were on —
 // or, if that file is gone, at the next one that's still there
 function qResumePlan(r = qResume()){
   if (!r) return null;
   const p = curProfile(), pl = r.pl ? p?.playlists.find(x => x.id === r.pl) : null, cur = r.refs[r.qi];
-  const items = (pl ? pl.items.map(n => itemByNum(n)) : r.refs.map(ref => itemByRef(ref))).filter(it => it && (it.virtual ? !S.offline : playable(it)));
+  const usePl = pl && !r.edited, ok = it => it && (it.virtual ? !S.offline : playable(it));
+  const all = usePl ? pl.items.map(n => itemByNum(n)) : r.refs.map(ref => itemByRef(ref)), items = all.filter(ok);
   if (!items.length) return null;
-  let at = items.findIndex(it => refOf(it) === cur);
+  // the saved list: go by position (a file can be in it twice); the playlist as it is now: find the file
+  let at = usePl ? items.findIndex(it => refOf(it) === cur) : (ok(all[r.qi]) ? all.slice(0, r.qi).filter(ok).length : -1);
   if (at < 0){ const after = r.refs.slice(r.qi + 1); at = Math.max(0, items.findIndex(it => after.includes(refOf(it)))); }
   const it = items[at], ps = getPos(it);
   return { r, pl, items, at, it, ps, label: pl ? pl.name : r.label || 'Your queue', done: at, total: items.length };
@@ -439,7 +455,7 @@ function qResumeCard(){
   return `<div class="card contcard qrcard"><div>
     <div><h2 style="margin:0 0 .2rem">Continue where you left off</h2>
       <div class="big serif conttitle">${esc(q.label)}</div>
-      <div class="mute" style="font-size:.86rem">${q.done} of ${q.total} done · stopped in ${q.it.virtual ? '' : '#' + esc(String(q.it.num)) + ' '}${esc(q.it.title)}${q.ps ? ' at ' + fmtClock(q.ps.t) : ''} · ${relDay(q.r.at)}</div>
+      <div class="mute" style="font-size:.86rem">${q.done} of ${q.total} done · stopped in ${q.it.virtual ? '' : '#' + esc(String(q.it.num)) + ' '}${esc(q.it.title)}${q.ps ? ' at ' + fmtClock(q.ps.t) : ''} · ${relDay(q.r.at)}${placeFrom(q.r)}</div>
       <div class="contbar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>
     <div class="qrbtns"><button class="btn pri" data-act="qresume">▶ Resume${q.pl ? ' playlist' : ''}</button>
       <button class="btn sm" data-act="qforget" title="Forget where you stopped">Not now</button></div></div></div>`;
@@ -450,8 +466,46 @@ function plResumeNote(pl){
   const q = qResumePlan(r); if (!q) return '';
   return `<span class="plresume">⏸ Stopped at ${q.at + 1} of ${q.total} <button class="linkbtn" data-act="qresume">Resume</button></span>`;
 }
+/* A file started while a list was playing joins the list: it plays now and the list carries on after it */
+function playInList(it, via){
+  const ref = refOf(it), cur = S.queue[S.qi];
+  if (via === 'add'){ S.queue.push(it); renderPlayer(); qSave(); return toast(`“${it.title}” added to the queue · ${S.queue.length - S.qi - 1} up next`); }
+  if (refOf(cur) === ref) return toast('Already playing');
+  const old = S.queue.findIndex((q, i) => i > S.qi && refOf(q) === ref); if (old > 0) S.queue.splice(old, 1);   // it was further down: move it up rather than play it twice
+  S.queue.splice(S.qi + 1, 0, it);
+  if (via === 'next'){ renderPlayer(); qSave(); return toast(`“${it.title}” plays next`); }
+  S.qi++; playCurrent();
+  toast(`Playing “${it.title}” · ${S.qLabel || "your queue"} carries on after it`, 4000);
+}
+/* Nothing playing, but a list is waiting on Today to be resumed: add the file to that list, or play it on its own */
+function qWaitAsk(it, label, opts, q){
+  if (refOf(it) === refOf(q.it) && opts.via !== 'add') return startQueue(q.items, q.label, { at: q.at, pl: q.pl?.id, asked: true });   // it's the file the list stopped at: just resume
+  S.qWait = { it, label, opts, q };
+  let d = $('#qwaitdlg'); if (!d){ d = document.createElement('dialog'); d.id = 'qwaitdlg'; document.body.appendChild(d); }
+  const add = opts.via === 'add' || opts.via === 'next';
+  d.innerHTML = `<h2>Add to “${esc(q.label)}”?</h2>
+    <p>“${esc(q.label)}” is waiting to be resumed: ${q.done} of ${q.total} done, stopped in ${q.it.virtual ? '' : numLabel(q.it.num) + ' '}${esc(q.it.title)}.</p>
+    <p class="mute" style="font-size:.86rem">${add ? `Add “${esc(it.title)}” to it and carry on, or start a new queue with it.` : `Play “${esc(it.title)}” now and carry on with the list after it, or play it on its own.`} On its own, the list stays on Today to resume, until you build a new queue of two or more files.</p>
+    <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-act="qwaitsolo">${add ? 'Start a new queue' : 'Play just this'}</button>
+      <button class="btn pri" data-act="qwaitjoin">${add ? '＋ Add and resume' : '▶ Play now, then the list'}</button></div>`;
+  if (!d.open) d.showModal();
+}
+function qWaitGo(join){
+  const w = S.qWait; $('#qwaitdlg')?.close(); S.qWait = null; if (!w) return;
+  if (!join) return startQueue([w.it], w.label, { ...w.opts, solo: true });
+  const { it, q } = w, via = w.opts.via, ref = refOf(it);
+  const list = q.items.slice(), at = q.at;   // files before the stop point are already played and stay as they are
+  for (let i = list.length - 1; i > at; i--) if (refOf(list[i]) === ref) list.splice(i, 1);   // a later copy moves rather than playing twice
+  if (via === 'add') list.push(it);
+  else if (via === 'next') list.splice(at + 1, 0, it);
+  else list.splice(at, 0, it);
+  startQueue(list, q.label, { at, pl: q.pl?.id, asked: true });
+  if (via) toast(`“${it.title}” added · resuming ${q.label}`, 3500);
+}
 onAct({
-  qresume: async () => { const q = qResumePlan(); if (!q) return toast('Nothing to resume'); startQueue(q.items, q.label, { at: q.at, pl: q.pl?.id }); },
+  qwaitjoin: async () => qWaitGo(true),
+  qwaitsolo: async () => qWaitGo(false),
+  qresume: async () => { const q = qResumePlan(); if (!q) return toast('Nothing to resume'); startQueue(q.items, q.label, { at: q.at, pl: q.pl?.id, solo: true }); },
   qforget: async () => { qClear(); render(); },
 });
 
@@ -465,6 +519,46 @@ function playedToday(it){
   return allHistory(p).some(e => e.ref === ref && !e.live && localKey(new Date(e.at)) === today && (e.done || (e.dur && e.heard != null && e.heard >= e.dur * 0.9)));
 }
 const skipAlways = () => store.get(prefKey('skipplayed')) === '1';
+/* Before a list starts: files that will open in Google's Drive player can't start by themselves, so say which ones,
+   and offer to keep them offline first where Drive allows downloads (a copy kept on the device plays by itself). */
+function viewerFiles(items){
+  return [...new Map(items.filter(it => it.type === 'drive' && !it.missing && !hasCopy(it) && (it.noDownload || it.preferViewer || S.viewOnly.has(it.id))).map(it => [it.id, it])).values()];
+}
+function viewerWarn(items, label, opts, v){
+  const go = () => startQueue(items, label, { ...opts, vwarned: true });
+  const save = v.filter(it => !it.noDownload && !it.virtual), locked = v.length - save.length;
+  if (store.get(prefKey('vwarn')) === 'off'){ toast(`${v.length} file${v.length === 1 ? '' : 's'} in this list will need a tap ▶ (Drive's player)`, 4000); return go(); }
+  S.vwQ = { items, label, opts, save };
+  let d = $('#vwdlg'); if (!d){ d = document.createElement('dialog'); d.id = 'vwdlg'; document.body.appendChild(d); }
+  const names = v.slice(0, 5).map(it => `<li>${it.virtual ? '' : numLabel(it.num) + ' '}${esc(it.title)} <span class="mute">· ${it.noDownload ? 'downloads turned off by its owner' : 'set to play in Drive\'s player'}</span></li>`).join('') + (v.length > 5 ? `<li class="mute">and ${v.length - 5} more</li>` : '');
+  d.innerHTML = `<h2>${v.length} file${v.length === 1 ? '' : 's'} will need a tap</h2>
+    <p>${v.length === 1 ? 'This opens' : 'These open'} in Google's Drive player, which the app can't start or move on from by itself. When ${v.length === 1 ? 'it comes' : 'each one comes'} up, tap ▶ in it; the list moves on with Next or the timer.</p>
+    <ul class="skiplist">${names}</ul>
+    ${save.length ? `<p class="mute" style="font-size:.86rem">Kept offline on this device, ${save.length === v.length ? (v.length === 1 ? 'it plays by itself' : 'they play by themselves') : save.length === 1 ? '1 of them plays by itself' : `${save.length} of them play by themselves`}${save.reduce((a, it) => a + (Number(it.size) || 0), 0) ? ` (${fmtBytes(save.reduce((a, it) => a + (Number(it.size) || 0), 0))})` : ''}.${locked ? ` ${locked} can't be kept: ${locked === 1 ? 'its owner has' : 'their owners have'} turned downloads off.` : ''}</p>`
+      : `<p class="mute" style="font-size:.86rem">${v.length === 1 ? 'Its owner has' : 'Their owners have'} turned downloads off, so ${v.length === 1 ? 'it' : 'they'} can't be kept offline. Asking the owner to allow downloads, or putting your own copy in the folder, lets ${v.length === 1 ? 'it' : 'them'} play by ${v.length === 1 ? 'itself' : 'themselves'}.</p>`}
+    <label class="cb"><input type="checkbox" id="vwoff"> Don't warn me again (a short note instead)</label>
+    <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-act="vwcancel">Not now</button>
+      ${save.length ? `<button class="btn" data-act="vwgo">Start anyway</button><button class="btn pri" data-act="vwsave">⬇ Keep ${save.length} offline, then start</button>` : `<button class="btn pri" data-act="vwgo">▶ Start</button>`}</div>`;
+  if (!d.open) d.showModal();
+}
+async function viewerGo(how){
+  const q = S.vwQ; if ($('#vwoff')?.checked && how !== 'cancel'){ store.set(prefKey('vwarn'), 'off'); toast('Turned off: a short note shows instead. Turn it back on in Settings, next to Autoplay.', 4000); }
+  $('#vwdlg')?.close(); S.vwQ = null; if (!q || how === 'cancel') return;
+  if (how === 'save'){
+    if (S.offline) return toast('You\'re offline: connect to keep copies from Drive', 4000);
+    let ok = 0; S.batch = { n: q.save.length, i: 0, name: q.label || 'this list' };
+    for (const it of q.save){ S.batch.i++; if (S.batch.stop) break; toast(`Keeping ${S.batch.i} of ${q.save.length} offline: ${it.title}…`, 60000);
+      if (hasCopy(it) || await downloadCopy(it)){ ok++; delete it.preferViewer; S.viewOnly.delete(it.id); } }
+    S.batch = null; toast(ok === q.save.length ? `Kept ${ok} offline ✓ · starting` : `${ok} of ${q.save.length} kept offline · starting`, 3500);
+  }
+  startQueue(q.items, q.label, { ...q.opts, vwarned: true });
+}
+onChange(async e => { if (e.target.id !== 'vwset') return false; store.set(prefKey('vwarn'), e.target.checked ? null : 'off'); return true; });
+onAct({
+  vwsave: async () => viewerGo('save'),
+  vwgo: async () => viewerGo('go'),
+  vwcancel: async () => viewerGo('cancel'),
+});
 function skipAsk(items, label, opts, done){
   const all = done.length === items.length;
   if (skipAlways() && !all){ toast(`Skipped ${done.length} played today`); return startQueue(items, label, { ...opts, asked: true, skip: true }); }

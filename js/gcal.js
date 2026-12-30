@@ -57,7 +57,9 @@ function gcalFree(events, d0){
 const gcalT = ms => new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 function gcalCard(){
   const on = gcalOn(), g = S.gcal, open = store.get(prefKey('gcalopen')) !== '0', today = localKey(new Date());
-  if (on && (!g || g.day !== today) && gcalTokOk() && !S.gcalBusy) gcalRefresh();
+  // load by itself once per day and sign-in; after a failure or Cancel only a tap retries
+  // (it used to retry on every redraw, which cleared the error and could spin on "Loading" for ever)
+  if (on && (!g || g.day !== today) && gcalTokOk() && !S.gcalBusy && !S.gcalErr && S.gcalAuto !== today + S.gcalTok.t){ S.gcalAuto = today + S.gcalTok.t; gcalRefresh(); }
   let body;
   if (!on) body = `<p class="mute cxsmall">See today's events from your Google Calendar here, with the free time between them. Read-only: the app never changes your calendar, and events stay on this phone only for as long as the app is open.</p>
     <p><button class="btn sm pri" data-act="gcalconnect">Connect Google Calendar</button></p>
@@ -68,7 +70,7 @@ function gcalCard(){
       <li><b>Allowed for your account:</b> APIs &amp; Services → OAuth consent screen (Google Auth Platform → Audience). If it says <i>Testing</i>, add your Google address under <b>Test users</b>.</li>
       <li><b>The permission listed:</b> Data access → Add or remove scopes → tick <b>…/auth/calendar.readonly</b> → Save.</li>
       <li><b>On the Google page:</b> if it says "Google hasn't verified this app", tap <b>Advanced</b> → <b>Go to … (unsafe)</b>, then allow calendar access.</li></ol></details>`;
-  else if (!g || g.day !== today) body = gcalTokOk() || S.gcalBusy ? `<p class="mute cxsmall gcwait" aria-live="polite">${esc(S.gcalStep || 'Loading today')}…</p><p><button class="btn sm" data-act="gcalcancel">Cancel</button> <button class="btn sm" data-act="gcalretry">↻ Try again</button></p>` : `<p class="mute cxsmall">Tap Refresh to load today's events (Google asks again about once an hour).</p><p><button class="btn sm" data-act="gcalrefresh">↻ Refresh</button></p>`;
+  else if (!g || g.day !== today) body = S.gcalBusy ? `<p class="mute cxsmall gcwait" aria-live="polite">${esc(S.gcalStep || 'Loading today')}…</p><p><button class="btn sm" data-act="gcalcancel">Cancel</button> <button class="btn sm" data-act="gcalretry">↻ Try again</button></p>` : `<p class="mute cxsmall">Tap Refresh to load today's events (Google asks again about once an hour).</p><p><button class="btn sm" data-act="gcalrefresh">↻ Refresh</button></p>`;
   else {
     const now = Date.now(), ev = g.events;
     const rows = ev.map(e => { const past = !e.allDay && e.e < now, cur = !e.allDay && e.s <= now && e.e > now;
@@ -85,7 +87,8 @@ function gcalCard(){
 function gcalPaint(){ const c = document.querySelector('[data-gcal] .gcwait'); if (c) c.textContent = (S.gcalStep || 'Loading') + '…'; }
 async function gcalRefresh(prompt){
   if (S.gcalBusy) return; const run = S.gcalRun = (S.gcalRun || 0) + 1; S.gcalBusy = true; S.gcalErr = '';
-  try { if (!gcalTokOk()){ S.gcalStep = 'Waiting for Google sign-in (finish it in the Google window)'; if (document.querySelector('[data-gcal]')) render(); await gcalToken(prompt ?? ''); } if (run !== S.gcalRun) return; await gcalLoad(); }
+  try { S.gcalStep = gcalTokOk() ? 'Loading today' : 'Waiting for Google sign-in (finish it in the Google window)'; if (document.querySelector('[data-gcal]')) render();   // show Loading with Cancel straight away
+    if (!gcalTokOk()) await gcalToken(prompt ?? ''); if (run !== S.gcalRun) return; await gcalLoad(); }
   catch (e){ if (run === S.gcalRun) S.gcalErr = e.message; }
   finally { if (run === S.gcalRun){ S.gcalBusy = false; S.gcalStep = ''; if (S.tab === 'calendar' || document.querySelector('[data-gcal]')) render(); } }
 }

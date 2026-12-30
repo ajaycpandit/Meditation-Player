@@ -97,7 +97,7 @@ async function goOnline(){
   try {
     if (!S.cfgId) S.cfgId = await findConfig(S.folderId);
     if (!S.cfgId) return;
-    S.cfg = await readConfig(S.cfgId); cacheCfg();
+    S.cfg = await readConfig(S.cfgId); cacheCfg(); try { placePull(); } catch {}
     if (!curProfile()) return showGate('profile');
     await migrateLegacyLocal(); render();
   } catch {}

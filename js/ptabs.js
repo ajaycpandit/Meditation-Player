@@ -3,13 +3,16 @@
    Meditate, Yoga, Breathe, Sounds). Today shows each practice's status with a quick start; the others show just
    that practice. Swipe left or right to move between tabs. The last tab used is remembered per profile. */
 const PX_TABS = [
+  ['every', '☰ All', '☰'],   // first, and pinned at the left of the row so it's always in reach
   ['today', 'Today', '☀'], ['pts', 'Jeevan Sutra', '🪷'], ['gita', 'Gita', '📖'], ['aff', 'Affirmations', '✨'], ['sub', 'Subliminal', '🎧'], ['jap', 'Jap Mala', '📿'],
-  ['med', 'Meditate', '🕉'], ['yoga', 'Yoga', '🧘'], ['br', 'Breathe', '🌬'], ['snd', 'Sounds', '🎶'], ['every', '☰ All', '☰']
+  ['med', 'Meditate', '🕉'], ['yoga', 'Yoga', '🧘'], ['br', 'Breathe', '🌬'], ['snd', 'Sounds', '🎶']
 ];
 const pxIs = k => PX_TABS.some(x => x[0] === k);
 const pxCur = () => { const k = store.get(prefKey('pxtab')); return pxIs(k) ? k : 'today'; };
 function pxBar(cur){
-  return `<div class="pxbar" role="tablist" aria-label="Practice">${PX_TABS.map(([k, l]) => `<button role="tab" data-act="pxtab" data-k="${k}" class="${k === cur ? 'on' : ''}" aria-selected="${k === cur}">${l}${pxNew(k) ? '<i class="pxnewdot" aria-label="new"></i>' : ''}${pxWaiting(k) ? '<i class="pxdot" aria-label="waiting today"></i>' : ''}</button>`).join('')}</div>`;
+  const tab = ([k, l]) => `<button role="tab" data-act="pxtab" data-k="${k}" class="${k === cur ? 'on' : ''}${k === 'every' ? ' pxallbtn' : ''}" aria-selected="${k === cur}">${l}${pxNew(k) ? '<i class="pxnewdot" aria-label="new"></i>' : ''}${pxWaiting(k) ? '<i class="pxdot" aria-label="waiting today"></i>' : ''}</button>`;
+  // ☰ All sits beside the row, always in view; the other practices scroll
+  return `<div class="pxrow" role="tablist" aria-label="Practice">${tab(PX_TABS[0])}<div class="pxbar">${PX_TABS.slice(1).map(tab).join('')}</div></div>`;
 }
 function viewPractice(p, sub){
   const k = pxIs(sub) ? sub : pxCur();

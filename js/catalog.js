@@ -3,6 +3,27 @@
    Links point at a library file by identity (type:id), so renumbering
    a file never breaks the catalog.
    ====================================================================== */
+/* Sections added after the first catalog (from Ajay's "Original Systematic Inner Work" chart). New catalogs start with
+   them; existing ones get each set once (catalog.added), in front of their sections, never touching what's there.
+   Deleting one of these sections later keeps it deleted. */
+const CATALOG_ADDS = [
+  { key: 'innerwork-1', sections: [
+    { title: 'Basic Innerwork', tag: '', items: ['Karma Clearing', 'Energy Clearing', 'DNA Activation & Repair', 'DM DF Balancing', 'Telepathy'] },
+    { title: 'Advanced Innerwork', tag: '', items: ['Meet My Twin', 'Breaking Soul Contract', 'Rewire Suppressed Emotions', 'Merkabah', 'Reprogram Subconscious', 'Inner Child Chakra Healing'] },
+    { title: 'Super Advanced Innerwork', tag: '', items: ['Magical Prayer', 'Magical Reunion', '12 Chakra Activation', 'Quantum Shift', 'Timeline Cleansing'] } ] },
+];
+function catalogAdds(cfg){
+  const c = cfg.catalog; if (!c) return 0; c.added = Array.isArray(c.added) ? c.added : [];
+  let n = 0;
+  for (const a of CATALOG_ADDS){
+    if (c.added.includes(a.key)) continue;
+    const have = new Set(c.sections.map(s => s.title.trim().toLowerCase()));
+    const secs = a.sections.filter(s => !have.has(s.title.toLowerCase())).map(s => ({ id: uid(), title: s.title, tag: s.tag, items: s.items.map((t, i) => newCI(String(i + 1), t)) }));
+    c.sections.unshift(...secs); c.added.push(a.key); n += secs.length;
+    if (secs.length) autoLinkCatalog({ items: cfg.items, catalog: { sections: secs } });   // link to library files with matching names, these sections only
+  }
+  return n;
+}
 const CATALOG_SEED = [
   { title: 'Shared Field Master Class', tag: '', items: [
     ['sf-1', 'Part 1', 'Shared Field Part 1'], ['sf-2', 'Part 2', 'Shared Field Part 2'], ['sf-3', 'Part 3', 'Shared Field Part 3'],
@@ -159,6 +180,7 @@ function seedCatalog(cfg, oldLinks){
     return ci;
   }) })) };
   autoLinkCatalog(cfg);
+  catalogAdds(cfg);
 }
 /* One-time import of links typed into the old stand-alone catalog.html, if it is still uploaded. */
 async function readOldCatalogLinks(){
@@ -171,7 +193,11 @@ async function readOldCatalogLinks(){
   } catch { return null; }
 }
 async function ensureCatalog(){
-  if (S.cfg.catalog) return;
+  if (S.cfg.catalog){
+    const due = CATALOG_ADDS.some(a => !(S.cfg.catalog.added || []).includes(a.key));
+    if (due){ let n = 0; await saveCfg(cfg => { n = catalogAdds(cfg); }, { quiet: true }); if (n){ toast(`Added ${n} catalog sections: Basic, Advanced and Super Advanced Innerwork`, 5000); render(); } }
+    return;
+  }
   const old = await readOldCatalogLinks();
   await saveCfg(cfg => { if (!cfg.catalog) seedCatalog(cfg, old); });
 }
@@ -213,6 +239,7 @@ function viewCatalog(){
   const mi = (act, icon, label, on) => `<button class="mitem" role="menuitemcheckbox" aria-checked="${!!on}" data-act="${act}">${icon}<span>${label}</span>${on ? '<span class="mcheck">✓</span>' : ''}</button>`;
   return `
   <div class="cattools">
+    ${!S.catEdit && !S.catSel ? npSwitch() : ''}
     <div class="catbar">
       <input id="catq" type="search" placeholder="Search meditations…" value="${esc(S.catQ)}" aria-label="Search the catalog">
       <button class="tbtn ${S.filterOpen || nF ? 'on' : ''}" data-act="catfilter" aria-expanded="${S.filterOpen}">${ICONS.filter}<span>Filter${nF ? ` · ${nF}` : ''}</span></button>
@@ -232,6 +259,7 @@ function viewCatalog(){
 function catBody(){
   const cat = S.cfg.catalog;
   if (!cat) return `<div class="card"><p class="mute">Setting up the catalog…</p></div>`;
+  if (npOn()) return npBody();   // 📝 Notepad view of the same catalog (notepad.js)
   const filtering = S.catF.size > 0 || S.catQ.trim() !== '';
   const curRef = curItem() ? refOf(curItem()) : '';
   S.lastMap = {}; const pr = curProfile(); if (pr) for (const e of allHistory(pr)) S.lastMap[e.ref] ||= e.at;

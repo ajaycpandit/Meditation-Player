@@ -51,14 +51,14 @@ async function afterSignIn(){
   try {
     S.cfgId = await findConfig(S.folderId);
     if (!S.cfgId) S.cfgId = await createConfig(S.folderId, normalizeCfg({}));
-    S.cfg = await readConfig(S.cfgId);
+    S.cfg = await readConfig(S.cfgId); try { placePull(); } catch {}
     cacheCfg();
   } catch (e){
     if (e instanceof AuthErr){ if (await enterSignedOut()) return; return showGate('signin'); }
     if (!navigator.onLine || e instanceof TypeError) return enterOffline("Couldn't reach Google Drive — showing files saved on this device.");
     return showGate('error', e.message);
   }
-  S.profileId = store.get('fp_profile_' + S.folderId);
+  S.profileId = store.get('fp_profile_' + S.folderId); try { placePull(); } catch {}
   if (S.cfg.items.some(i => i.type === 'youtube')) ensureYTApi().catch(() => {});
   if (!curProfile()) return showGate('profile');
   showApp();
@@ -67,7 +67,7 @@ async function afterSignIn(){
   migrateLegacyLocal().then(() => render());
   syncFolder(true).then(ensureCatalog).then(() => scheduleHistFlush(500));
 }
-function pickProfile(id){ S.profileId = id; S.navBooted = false; S.ntab = null; store.set('fp_profile_' + S.folderId, id); S.editing = null; showApp(); runPendingPlay(); recoverLiveSession(); (S.lastScan ? Promise.resolve() : syncFolder(true)).then(ensureCatalog).then(() => scheduleHistFlush(500)); }
+function pickProfile(id){ S.profileId = id; try { placePull(); } catch {} S.navBooted = false; S.ntab = null; store.set('fp_profile_' + S.folderId, id); S.editing = null; showApp(); runPendingPlay(); recoverLiveSession(); (S.lastScan ? Promise.resolve() : syncFolder(true)).then(ensureCatalog).then(() => scheduleHistFlush(500)); }
 
 /* ---------- run ---------- */
 setupVideoEvents();

@@ -29,11 +29,21 @@ function sessEntry(x){
   const heard = heardSeconds(x);
   if (!x.done && !x.viewer && heard < 5) return null;   // ignore accidental taps and quick skips
   const e = { id: x.id, at: new Date(x.start).toISOString(), ref: x.ref, title: x.title, num: x.num,
-    heard: x.viewer ? null : heard, dur: x.dur || null, done: x.done };
+    heard: x.viewer ? Math.round((x.vSeen || 0) / 1000) : heard, dur: x.dur || null, done: x.done };
   if (x.viewer) e.via = 'viewer';
+  if (x.timed) e.timed = 1;   // finished by time on screen in Drive's player (it can't report pauses)
   if (x.from && x.from !== x.title) e.from = x.from;
   return e;
 }
+/* Drive's own player can't say when a video ends or how much was watched. Count the time it's on screen (the app
+   open and in front, the Drive player showing) and call it finished at 90% of the file's length. A pause inside
+   Google's player can't be seen, so this is time on screen, not time watched. */
+setInterval(() => {
+  const x = S.sess; if (!x?.viewer || document.hidden || $('#drvframe')?.hidden) return;
+  if (!x.dur){ const d = curItem()?.dur; if (d) x.dur = Math.round(d / 1000); }
+  x.vSeen = (x.vSeen || 0) + 1000;
+  if (!x.done && x.dur && x.vSeen >= x.dur * 900){ x.done = true; x.timed = true; checkpointSession(); }
+}, 1000);
 /* Save the in-progress play every few seconds, so it survives the browser being closed
    in the background (phones do this without warning). */
 function checkpointSession(){
@@ -75,6 +85,7 @@ async function flushHistory(){
     store.set(pendKey(), left.length ? JSON.stringify(left) : null);
     if (S.tab === 'history') render();
   }
+  placePush();   // Continue positions and the Resume list ride along (place.js)
 }
 function allHistory(p){
   const seen = new Set(), mine = p.id === S.profileId;
@@ -95,7 +106,8 @@ function dayLabel(key){
 }
 function histStatus(e){
   const how = e.live ? `<span class="ok">▶ playing now</span>${e.heard != null ? ` · ${fmtMin(e.heard)} so far` : ''}`
-    : e.done ? '<span class="ok">✓ finished</span>' : e.via === 'viewer' ? 'opened in Drive\'s viewer' : `${fmtMin(e.heard)}${e.dur ? ` of ${fmtMin(e.dur)}` : ''}`;
+    : e.done ? `<span class="ok">✓ finished</span>${e.timed ? ' <span class="mute" title="Drive\'s own player can\'t tell the app when a video ends, so it counts once you stayed on it for its full length">· by time in Drive\'s player</span>' : ''}`
+    : e.via === 'viewer' ? (e.heard ? `${fmtMin(e.heard)}${e.dur ? ` of ${fmtMin(e.dur)}` : ''} on screen in Drive's player` : 'opened in Drive\'s player') : `${fmtMin(e.heard)}${e.dur ? ` of ${fmtMin(e.dur)}` : ''}`;
   return how + (e.from ? ` · from ${esc(e.from)}` : '') + (e.mood ? ` · <span class="moodtag" title="${moodWord(e.mood)}">${moodFace(e.mood)} ${moodWord(e.mood)}</span>` : '')
     + (e.reflect ? `<span class="hreflect">“${esc(e.reflect)}”</span>` : '');
 }

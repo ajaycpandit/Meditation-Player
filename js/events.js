@@ -60,7 +60,7 @@ document.addEventListener('click', async e => {
     case 'ndrillback': { S.drill = null; setView(navHome(navStyle(), S.ntab)); render(); scrollTo(0, 0); break; }
     case 'startsheet': { const sh = $('#startsheet'); $('#startsheetbody').innerHTML = startSheetHTML(p); sh.hidden = false; requestAnimationFrame(() => sh.classList.add('open')); break; }
     case 'sheetclose': closeStartSheet(); break;
-    case 'sheetcontinue': { closeStartSheet(); const c = continueEntry(); if (c) startQueue([c.it], c.it.title); break; }
+    case 'sheetcontinue': { closeStartSheet(); const c = continueEntry(); if (c) startQueue([c.it], c.it.title, { solo: true }); break; }
     case 'affstartq': closeStartSheet(); S.aff ||= await affLoad().catch(() => null); if (S.aff) affStart('quick'); else { S.tab = 'breathe'; S.psub = 'aff'; render(); } break;
     case 'japgo': closeStartSheet(); japStart(!!japCur()); break;
     case 'gojournal': S.drill = null; S.ntab = null; setView('journal'); S.jDate = null; render(); scrollTo(0, 0); break;
@@ -91,8 +91,8 @@ document.addEventListener('click', async e => {
     case 'playone': playQueue([n], ''); break;
     case 'enqueue': {
       const it = itemByNum(n);
-      if (!S.queue.length) playQueue([n], 'Queue');
-      else { S.queue.push(it); renderPlayer(); toast(`#${n} added to queue`); }
+      if (!S.queue.length) playQueue([n], 'Queue', { via: 'add' });
+      else { S.queue.push(it); renderPlayer(); qSave(); toast(`#${n} added to queue`); }
       break;
     }
     case 'renumber': {
@@ -247,7 +247,7 @@ document.addEventListener('click', async e => {
       const ok = await saveCfg(cfg => { const pl = cfg.profiles.find(x => x.id === S.profileId)?.playlists.find(x => x.id === id); if (pl) pl.items.push(nn); });
       if (ok) toast(`Added to “${plN}”`); break; }
     case 'playnext': closeCtx(); playNext(itemByNum(n)); break;
-    case 'qnext': { closeCtx(); const i = Number(b.dataset.i), [q] = S.queue.splice(i, 1); S.queue.splice(S.qi + 1, 0, q); renderPlayer(); toast(`“${q.title}” plays next`); break; }
+    case 'qnext': { closeCtx(); const i = Number(b.dataset.i), [q] = S.queue.splice(i, 1); S.queue.splice(S.qi + 1, 0, q); renderPlayer(); qSave(); toast(`“${q.title}” plays next`); break; }
     case 'qremove': { closeCtx(); const i = Number(b.dataset.i), t = S.queue[i]?.title || ''; if (!(i >= 0 && i < S.queue.length)) break;
       if (S.queue.length === 1){ stopPlayer(); break; }
       S.queue.splice(i, 1);
@@ -255,7 +255,7 @@ document.addEventListener('click', async e => {
       else if (i === S.qi){ if (S.qi >= S.queue.length) S.qi = S.loop ? 0 : S.queue.length - 1; playCurrent(); }   // removing the one that's playing moves on to the next
       renderPlayer(); qSave?.(); toast(`Removed “${t.slice(0, 40)}” from the queue`); break; }
     case 'plshuffle': { closeCtx(); const pl = p.playlists.find(x => x.id === b.dataset.id); if (pl){ const its = pl.items.map(itemByNum).filter(x => x && playable(x)).sort(() => Math.random() - 0.5); if (its.length) startQueue(its, pl.name + ' · shuffled'); } break; }
-    case 'plqueue': { closeCtx(); const pl = p.playlists.find(x => x.id === b.dataset.id); if (pl){ const its = pl.items.map(itemByNum).filter(x => x && playable(x)); if (!S.queue.length) startQueue(its, pl.name); else { S.queue.push(...its); renderPlayer(); toast(`${its.length} added to the queue`); } } break; }
+    case 'plqueue': { closeCtx(); const pl = p.playlists.find(x => x.id === b.dataset.id); if (pl){ const its = pl.items.map(itemByNum).filter(x => x && playable(x)); if (!S.queue.length) startQueue(its, pl.name); else { S.queue.push(...its); renderPlayer(); qSave(); toast(`${its.length} added to the queue`); } } break; }
     case 'rowmenu': S.rowMenu = S.rowMenu === b.dataset.n ? null : b.dataset.n; render(); break;
     case 'shelfplay': { const list = S.shelves?.[b.dataset.k]; if (list?.length) startQueue(list, b.closest('div')?.querySelector('h2')?.textContent || 'Shelf'); break; }
     case 'ratepin': { const it = curItem(); if (!it) break; const m = fileRates(), ref = refOf(it);
@@ -267,7 +267,7 @@ document.addEventListener('click', async e => {
       isPaused() ? mediaPlay() : mediaPause(); setTimeout(syncImm, 150); break;
     case 'back15': mediaSeekBy(-15); break;
     case 'fwd15': mediaSeekBy(15); break;
-    case 'contplay': { const c = continueEntry(); if (c && c.ref === b.dataset.ref) startQueue([c.it], 'Continue'); break; }
+    case 'contplay': { const c = continueEntry(); if (c && c.ref === b.dataset.ref) startQueue([c.it], 'Continue', { solo: true }); break; }
     case 'contclear': clearPos(b.dataset.ref); render(); break;
     case 'next': next(); break;
     case 'jump': S.qi = i; playCurrent(); break;

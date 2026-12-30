@@ -146,7 +146,7 @@ function viewSettings(p){
     <div class="row"><button class="btn" data-act="switchprofile">Switch profile</button><button class="btn" data-act="renameprofile">Rename</button><button class="btn danger" data-act="deleteprofile">Delete profile</button></div>
   </div>
   <div class="card"><h2>Playlists</h2>${!pipOK() && pipHomeApp() ? `<p class="mute" style="font-size:.85rem">Picture in Picture: the iPhone doesn't allow it in the home-screen app. Open the site in Safari to use it (the ⧉ button appears there).</p>` : ''}${pipOK() ? `<label class="cb"><input type="checkbox" id="pipautoset" ${pipAutoOn() ? 'checked' : ''}> When I leave the app while one of my videos is playing, keep it floating (Picture in Picture) <span class="mute">— this device; not for YouTube or Google's Drive player, and the phone may not allow it</span></label>` : ''}
-    <label>Autoplay <span class="mute">— in a playlist, play the next file by itself (this profile)</span> ${autoNextSelect('autonextset')}</label><label class="cb"><input type="checkbox" id="skipset" ${skipAlways() ? 'checked' : ''}> When a playlist starts, skip what I've already played today without asking <span class="mute">(this profile)</span></label>
+    <label>Autoplay <span class="mute">— in a playlist, play the next file by itself (this profile)</span> ${autoNextSelect('autonextset')}</label><label class="cb"><input type="checkbox" id="skipset" ${skipAlways() ? 'checked' : ''}> When a playlist starts, skip what I've already played today without asking <span class="mute">(this profile)</span></label><label class="cb"><input type="checkbox" id="vwset" ${store.get(prefKey('vwarn')) !== 'off' ? 'checked' : ''}> Before a list starts, tell me which files will need a tap in Drive's player <span class="mute">(this profile)</span></label>
     <p class="mute" style="font-size:.82rem;margin:.2rem 0 0">Off: you're asked each time a playlist has files you finished today.</p></div>
   ${ytSettingsCard()}
   <div class="card"><h2>Phone voice</h2><div class="vpicker">${voicePickerHTML()}</div></div>
@@ -276,12 +276,12 @@ function savePos(it, t, d){
   if (!it || !S.profileId || !isFinite(t)) return;
   const m = posMap(), ref = refOf(it);
   d = isFinite(d) && d > 0 ? d : null;
-  if (t < 30 || (d && (t > d - 30 || t / d > 0.95))) delete m[ref];
-  else m[ref] = { t: Math.round(t), d: d ? Math.round(d) : null, at: Date.now(), title: it.title };
+  if (t < 30 || (d && (t > d - 30 || t / d > 0.95))){ if (m[ref]){ delete m[ref]; placeMark('pos', ref, null); } }
+  else { m[ref] = { t: Math.round(t), d: d ? Math.round(d) : null, at: Date.now(), title: it.title }; placeMark('pos', ref, m[ref]); }
   Object.keys(m).sort((a, b) => m[b].at - m[a].at).slice(40).forEach(k => delete m[k]);
   store.set(posKey(), JSON.stringify(m));
 }
-function clearPos(ref){ const m = posMap(); if (m[ref]){ delete m[ref]; store.set(posKey(), JSON.stringify(m)); } }
+function clearPos(ref){ const m = posMap(); if (m[ref]){ delete m[ref]; store.set(posKey(), JSON.stringify(m)); placeMark('pos', ref, null); } }
 function getPos(it){ const x = it && posMap()[refOf(it)]; return x && Date.now() - x.at < 30 * 864e5 ? x : null; }
 function notePos(){
   const it = curItem(); if (!it) return;
@@ -311,7 +311,7 @@ function continueCard(){
   return `<div class="card contcard"><div class="row" style="flex-wrap:nowrap;gap:.8rem">
     <div style="flex:1;min-width:0"><h2 style="margin:0 0 .2rem">Continue where you left off</h2>
       <div class="big serif conttitle">${esc(c.it.title)}</div>
-      <div class="mute" style="font-size:.86rem">${c.it.virtual ? '' : '#' + esc(String(c.it.num)) + ' · '}stopped at ${fmtClock(c.x.t)}${c.x.d ? ' of ' + fmtClock(c.x.d) : ''} · ${relDay(c.x.at)}</div>
+      <div class="mute" style="font-size:.86rem">${c.it.virtual ? '' : '#' + esc(String(c.it.num)) + ' · '}stopped at ${fmtClock(c.x.t)}${c.x.d ? ' of ' + fmtClock(c.x.d) : ''} · ${relDay(c.x.at)}${placeFrom(c.x)}</div>
       ${pct ? `<div class="contbar" aria-hidden="true"><i style="width:${pct}%"></i></div>` : ''}</div>
     <div style="display:grid;gap:.4rem;flex:none"><button class="btn pri" data-act="contplay" data-ref="${esc(c.ref)}">▶ Continue</button>
       <button class="btn sm" data-act="contclear" data-ref="${esc(c.ref)}" title="Forget this position">Not now</button></div></div></div>`;

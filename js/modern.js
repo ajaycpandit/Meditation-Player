@@ -50,8 +50,32 @@ async function mLoadPics(){   // your pictures and the saved video frames, once 
   if (S.mPicsLoaded) return; S.mPicsLoaded = true; S.mPic = {}; S.mArtHave = new Set();
   try { const keys = await idbReq('meta', 'readonly', o => o.getAllKeys());
     for (const k of keys.filter(k => String(k).startsWith('mpic_'))){ const r = await idbGet('meta', k); if (r?.blob) S.mPic[String(k).slice(5)] = URL.createObjectURL(r.blob); } } catch {}
-  try { if ('caches' in window){ const c = await caches.open('fp-art'); for (const rq of await c.keys()){ const m = rq.url.match(/art\/(a[0-9a-z]+)\.jpg/); if (m) S.mArtHave.add(m[1]); } } } catch {}
+  S.mThumbHave = new Set();
+  try { if ('caches' in window){ const c = await caches.open('fp-art'); for (const rq of await c.keys()){ const m = rq.url.match(/art\/(a[0-9a-z]+)\.jpg/); if (m) S.mArtHave.add(m[1]); const d = rq.url.match(/art\/d([\w-]+)\.jpg/); if (d) S.mThumbHave.add(d[1]); } } } catch {}
   render();
+}
+/* Drive makes its own thumbnail for each video. Keep a copy on this device (fp-art cache, art/d<id>.jpg) so it shows
+   offline and after the link expires. Google may refuse the copy (files owned by someone else, or no cross-site access):
+   then the link is used while it lasts, and after that the saved frame or the drawn motif. Nothing is sent anywhere. */
+const mThumbUrl = l => String(l).replace(/=s\d+(-[a-z]+)?$/, '=s400');
+async function mThumbs(){
+  if (S.mThumbBusy || !('caches' in window) || !navigator.serviceWorker?.controller || S.offline) return;
+  if (!S.mPicsLoaded) await mLoadPics();
+  const todo = Object.entries(S.dThumb || {}).filter(([id]) => !S.mThumbHave.has(id)).slice(0, 300); if (!todo.length) return;
+  S.mThumbBusy = true; let got = 0, fails = 0;
+  try {
+    const cache = await caches.open('fp-art');
+    const one = async ([id, link]) => {
+      if (fails >= 4) return;   // Google isn't allowing copies here: stop asking, the links still show
+      try { const r = await fetch(mThumbUrl(link), { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+        if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) { fails++; return; }
+        await cache.put(new URL('art/d' + id + '.jpg', location.href).href, new Response(await r.blob(), { headers: { 'Content-Type': 'image/jpeg' } }));
+        S.mThumbHave.add(id); got++; fails = 0;
+      } catch { fails++; }
+    };
+    for (let i = 0; i < todo.length; i += 3) await Promise.all(todo.slice(i, i + 3).map(one));
+  } finally { S.mThumbBusy = false; }
+  if (got) render();
 }
 /* the picture for a library item (or a playlist with ref 'pl:<id>'): returns the inside of a tile's art box */
 function mArt(it, label, ref){
@@ -60,9 +84,12 @@ function mArt(it, label, ref){
   let img = own || '';
   if (!img && mPics() && it){
     if (it.type === 'youtube') img = `https://i.ytimg.com/vi/${encodeURIComponent(it.id)}/mqdefault.jpg`;
+    else if (it.type === 'drive' && navigator.serviceWorker?.controller && S.mThumbHave?.has(it.id)) img = `art/d${it.id}.jpg`;   // Drive's thumbnail, kept on this device
+    else if (it.type === 'drive' && S.dThumb?.[it.id]) img = mThumbUrl(S.dThumb[it.id]);   // Drive's thumbnail link (expires after a few hours)
     else if (S.mArtHave?.has(artKey(it))) img = `art/${artKey(it)}.jpg`;
   }
-  return `<span class="mart" style="background:${mGrad(t || r)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : `<svg class="mmotif" viewBox="0 0 56 56" aria-hidden="true">${M_MOTIFS[mMotif(t)]}</svg>`}</span>`;
+  // the motif is always underneath, so a picture that fails to load (a private or removed YouTube video) leaves the motif, not an empty box
+  return `<span class="mart" style="background:${mGrad(t || r)}"><svg class="mmotif" viewBox="0 0 56 56" aria-hidden="true">${M_MOTIFS[mMotif(t)]}</svg>${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
 }
 
 /* ---------- Play (classic home) ---------- */
@@ -77,7 +104,7 @@ function mContinue(){
   if (!c) return '';
   const pct = c.x.d ? Math.round(100 * c.x.t / c.x.d) : 0;
   return `<section class="mhero"><div class="mherotop">${mArt(c.it)}<div><span class="mkick">Continue</span><b>${c.it.virtual ? '' : esc(String(c.it.num)) + ' · '}${esc(c.it.title)}</b>
-      <span class="mute">stopped at ${fmtClock(c.x.t)}${c.x.d ? ' of ' + fmtClock(c.x.d) : ''} · ${relDay(c.x.at)}</span></div></div>
+      <span class="mute">stopped at ${fmtClock(c.x.t)}${c.x.d ? ' of ' + fmtClock(c.x.d) : ''} · ${relDay(c.x.at)}${placeFrom(c.x)}</span></div></div>
     ${pct ? `<div class="mbar" aria-hidden="true"><i style="width:${pct}%"></i></div>` : ''}
     <div class="row"><button class="btn pri" data-act="contplay" data-ref="${esc(c.ref)}">▶ Resume</button><button class="btn" data-act="contclear" data-ref="${esc(c.ref)}">Not now</button></div></section>`;
 }

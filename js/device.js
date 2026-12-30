@@ -106,7 +106,7 @@ function dragApply(kind, order, h){
   if (kind === 'pt'){ const s = S.ptEdit?.sections.find(x => x.id === h?.dataset.ctx); if (!s) return; s.items = order.map(i => s.items[i]); ptEditRender(); return; }
   if (kind === 'yed'){ const e = S.yoEd; if (!e) return; const nm = $('#yed-name'); if (nm) e.name = nm.value; e.steps = order.map(i => e.steps[i]); render(); return; }
   if (kind === 'sbm'){ const d = sbD(), l = d.mlist || []; sbStopSounds(); sbSave({ mlist: order.map(i => l[i]).filter(Boolean) }); return; }
-  if (kind === 'queue'){ const cur = S.queue[S.qi]; S.queue = order.map(i => S.queue[i]); S.qi = Math.max(0, S.queue.indexOf(cur)); renderPlayer(); }
+  if (kind === 'queue'){ const cur = S.queue[S.qi]; S.queue = order.map(i => S.queue[i]); S.qi = Math.max(0, S.queue.indexOf(cur)); renderPlayer(); qSave(); }
   else if (kind === 'ed'){ const nm = $('#ed-name'); if (nm) S.editing.name = nm.value; S.editing.items = order.map(i => S.editing.items[i]); refreshEditor(); }
 }
 function dragMoveBy(h, d){
@@ -230,13 +230,13 @@ document.addEventListener('click', e => { if (e.target.id === 'ctx') closeCtx();
 /* queue helpers */
 function playNext(it, label){
   if (!it) return;
-  if (!S.queue.length){ startQueue([it], label || it.title); return; }
-  S.queue.splice(S.qi + 1, 0, it); renderPlayer(); toast(`“${it.title}” plays next`);
+  if (!S.queue.length){ startQueue([it], label || it.title, { via: 'next' }); return; }
+  S.queue.splice(S.qi + 1, 0, it); renderPlayer(); qSave(); toast(`“${it.title}” plays next`);
 }
 function enqueueItem(it, label){
   if (!it) return;
-  if (!S.queue.length){ startQueue([it], label || it.title); return; }
-  S.queue.push(it); renderPlayer(); toast(`“${it.title}” added to the queue · ${S.queue.length - S.qi - 1} up next`);
+  if (!S.queue.length){ startQueue([it], label || it.title, { via: 'add' }); return; }
+  S.queue.push(it); renderPlayer(); qSave(); toast(`“${it.title}” added to the queue · ${S.queue.length - S.qi - 1} up next`);
 }
 
 /* ---------- what this feature's buttons and fields do (registered with events.js) ---------- */

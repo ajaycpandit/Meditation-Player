@@ -67,7 +67,7 @@ function setHeaderVar(){ const h = document.querySelector('header.top'), sb = $(
 // a page's top tabs (the first .mesw in the view, or a ‹ back button) move into the sticky strip under the header
 function placeSubbar(){
   const sb = $('#subbar'), v = $('#view'); if (!sb || !v) return;
-  const first = v.firstElementChild, take = first && ((first.classList.contains('mesw') && !first.classList.contains('jmode')) || first.classList.contains('backbtn') || first.classList.contains('pxbar'));
+  const first = v.firstElementChild, take = first && ((first.classList.contains('mesw') && !first.classList.contains('jmode')) || first.classList.contains('backbtn') || first.classList.contains('pxbar') || first.classList.contains('pxrow'));
   sb.innerHTML = ''; if (take) sb.appendChild(first);
   sb.hidden = !take || (first.classList.contains('mesw') && getComputedStyle(first).display === 'none');
   pxCenter(); gtBookWatch?.();
