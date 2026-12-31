@@ -179,12 +179,12 @@ function yogaSay(st){
   const y = S.yo, P0 = POSES[st.pose]; if (y.voice === 'off') return;
   if (y.voice === 'own'){ const id = 'yoga_' + st.pose; if (S.medRecs.has(id)){ idbGet('meta', 'medrec_' + id).then(async r => { if (!r?.blob || S.yo !== y) return; const a = S.yoAudio ||= new Audio(); a.src = await voiceUrl('med_' + id + '_' + (r.at || 0), r.blob); if (S.yo === y && !y.paused) a.play().catch(() => {}); }); return; } }
   if (!('speechSynthesis' in window)) return;
-  const hi = y.hi && pickVoice(/^hi/i), side = st.side ? (hi ? (st.side === 'L' ? 'बाईं ओर। ' : 'दाईं ओर। ') : (st.side === 'L' ? 'Left side. ' : 'Right side. ')) : '';
+  const hiV = pickVoice(/^hi/i), hi = y.hi && (hiV || vxHas('hi')), side = st.side ? (hi ? (st.side === 'L' ? 'बाईं ओर। ' : 'दाईं ओर। ') : (st.side === 'L' ? 'Left side. ' : 'Right side. ')) : '';
   let text;
   if (y.S0.surya){ const m = yOpt('mantra', 'say') === 'say' ? (hi ? st.mdev : st.mantra) + '. ' : ''; text = m + (hi ? P0.dev : P0.sa) + '. ' + BREATH_WORD[st.br][hi ? 1 : 0] + '.'; }
   else text = hi ? `${P0.dev}। ${side}${st.breaths} साँस तक रुकिए।` : yOpt('cues', 'full') === 'short' ? `${P0.en}. ${side}Hold for ${st.breaths} breaths.` : `${P0.en}. ${side}${P0.cue}${yGentle() && P0.mod ? ' Or, gentler: ' + P0.mod : ''}`;
-  const u = new SpeechSynthesisUtterance(text), v = hi || pickVoice(/^en-(IN|GB)/i) || pickVoice(/^en/i);
-  if (v){ u.voice = v; u.lang = v.lang; } u.rate = y.S0.surya ? 0.92 : 0.86; u.pitch = 0.95; u.volume = 0.9;
+  const u = new SpeechSynthesisUtterance(text), v = hi ? hiV : pickVoice(/^en-(IN|GB)/i) || pickVoice(/^en/i);
+  if (v){ u.voice = v; u.lang = v.lang; } else if (hi) u.lang = 'hi-IN'; u.rate = y.S0.surya ? 0.92 : 0.86; u.pitch = 0.95; u.volume = 0.9;
   speakNow(u);
 }
 function yogaTick(){
@@ -243,7 +243,7 @@ function viewYoga(p){
     ${S.yoSet ? `<div class="yopts">
       <label>Level ${sel('ylevel', [['gentle', 'Gentle (leaves out plank and chair pose, offers easier versions)'], ['strong', 'Stronger (all poses, longer holds)']], yOpt('level', 'gentle'))}</label>
       <label>One breath ${sel('ybreath', [3, 4, 5, 6, 7, 8].map(n => [String(n), n + ' seconds']), yOpt('breath', '5'))}</label>
-      <label>Voice ${sel('yvoice', [['phone', 'Phone voice · English'], ['phone-hi', 'Phone voice · हिन्दी (short cues)'], ['own', 'My recordings'], ['off', 'Off (bowls only)']], voice)}</label>
+      <label>Voice ${sel('yvoice', [['phone', 'Spoken · English'], ['phone-hi', 'Spoken · हिन्दी (short cues)'], ['own', 'My recordings'], ['off', 'Off (bowls only)']], voice)} <button class="linkbtn" data-act="vxgo" type="button">🔊 Choose voices</button></label>
       ${voice === 'phone' ? `<label>What it says ${sel('ycues', [['full', 'Full instructions'], ['short', 'Short: pose name, side and the hold']], yOpt('cues', 'full'))}</label>` : ''}
       ${voice.startsWith('phone') ? `<div class="vpicker">${voicePickerHTML()}</div>` : ''}
       <label>Bowl sound <select id="yobowl"><option value="">${S.medBowlBuf ? 'Your recording: ' + esc(S.medBowlName) : 'Built-in (works offline)'}</option>${NETSOUNDS.filter(x => x.cat === 'bowl').map(x => `<option value="${x.k}" ${store.get('fp_medbowlnet') === x.k ? 'selected' : ''}>🌐 ${esc(x.name)} (online)</option>`).join('')}</select></label>

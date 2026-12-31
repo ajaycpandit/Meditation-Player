@@ -119,6 +119,7 @@ function voicePickerHTML(){
     <p class="mute" style="font-size:.8rem;margin:.35rem 0 0">More natural voices: on iPhone, Settings → Accessibility → Spoken Content → Voices → English (or Hindi) → pick one marked <b>Enhanced</b> or <b>Premium</b> and download it, then come back and choose it here. Used everywhere the app speaks: breathing, meditations, jap and yoga.</p>`;
 }
 if ('speechSynthesis' in window) try { speechSynthesis.addEventListener?.('voiceschanged', () => { if ($('#vpick-en') && !document.activeElement?.id?.startsWith('vpick')) document.querySelectorAll('.vpicker').forEach(el => { el.innerHTML = voicePickerHTML(); }); }); } catch {}
+const vxHas = lang => typeof vxVoice === 'function' && !!(lang === 'mr' ? vxVoice('mr') || vxVoice('hi') : lang === 'hi' ? vxVoice('hi') || vxVoice('mr') : vxVoice('en'));
 function brVoiceFor(lang){
   if (lang === 'mr') return pickVoice(/^mr/i) || pickVoice(/^hi/i);
   if (lang === 'hi') return pickVoice(/^hi/i);
@@ -134,15 +135,17 @@ function brSayText(txt, lang){
    cancel(). speakUnlock() is called inside taps that start sessions; speakNow() waits a moment after cancelling. */
 function speakUnlock(){ if (!('speechSynthesis' in window) || S.speechUnlocked) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0.01; u.rate = 2; speechSynthesis.speak(u); S.speechUnlocked = true; } catch {} }
 function speakNow(u){
+  if (!S.vxSkip && typeof vxTake === 'function' && vxTake(u)) return;   // a downloaded voice is chosen for this language (voices.js)
+  if (typeof vxStop === 'function' && !S.vxSkip) vxStop();
   if (!('speechSynthesis' in window)) return;
   try { speechSynthesis.resume?.(); } catch {}
   clearTimeout(S.speakT);
-  if (speechSynthesis.speaking || speechSynthesis.pending){ try { speechSynthesis.cancel(); } catch {} S.speakT = setTimeout(() => { try { speechSynthesis.speak(u); } catch {} }, 90); }
+  if (speechSynthesis.speaking || speechSynthesis.pending){ try { (speechSynthesis.__c0 || speechSynthesis.cancel.bind(speechSynthesis))(); } catch {} /* the plain cancel: a hand-over, not a stop */ S.speakT = setTimeout(() => { try { speechSynthesis.speak(u); } catch {} }, 90); }
   else try { speechSynthesis.speak(u); } catch {}
 }
 function say(txt){
   if (!txt || !brFlag('brvoice', true) || !('speechSynthesis' in window)) return;
-  try { let lang = brLang(), v = brVoiceFor(lang); if (lang !== 'en' && !v){ lang = 'en'; v = brVoiceFor('en'); }
+  try { let lang = brLang(), v = brVoiceFor(lang); if (lang !== 'en' && !v && !vxHas(lang)){ lang = 'en'; v = brVoiceFor('en'); }
     const u = new SpeechSynthesisUtterance(brSayText(txt, lang)); u.rate = lang === 'en' ? 0.88 : 0.85; u.pitch = 0.95; u.volume = 1;
     if (v){ u.voice = v; u.lang = v.lang; } else u.lang = lang === 'hi' ? 'hi-IN' : lang === 'mr' ? 'mr-IN' : 'en-IN';
     speakNow(u); } catch {}

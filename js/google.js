@@ -7,13 +7,17 @@ function gisLoaded(){
   boot();
 }
 function requestToken(prompt = '', appData = false){
-  return new Promise((res, rej) => { pendingTok = { res, rej }; tokenClient.requestAccessToken(appData ? { prompt, scope: SCOPE + ' ' + APPDATA, include_granted_scopes: true } : { prompt }); });
+  // with the calendar connected, the same sign-in renews the calendar permission too (no second Google window)
+  let cal = false; try { cal = typeof gcalOn === 'function' && S.profileId && gcalOn(); } catch {}
+  const sc = [SCOPE, appData && APPDATA, cal && GCAL_SCOPE].filter(Boolean).join(' ');
+  return new Promise((res, rej) => { pendingTok = { res, rej }; tokenClient.requestAccessToken(appData || cal ? { prompt, scope: sc, include_granted_scopes: true } : { prompt }); });
 }
 function onToken(r){
   const p = pendingTok; pendingTok = null;
   if (r.error){ p?.rej(new Error(r.error)); return; }
   if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)){ p?.rej(new Error('Drive access was not allowed — tick the Drive box when signing in')); return; }
   S.token = r.access_token;
+  try { if (typeof GCAL_SCOPE !== 'undefined' && google.accounts.oauth2.hasGrantedAllScopes(r, GCAL_SCOPE)){ S.gcalTok = { t: r.access_token, exp: Date.now() + Number(r.expires_in || 3600) * 1000, prof: prefKey('') }; gcalTokSave(); S.gcalErr = ''; } } catch {}
   S.tokenExp = Date.now() + (Number(r.expires_in || 3600) - 120) * 1000;
   // Kept in this browser (not just this tab) so coming back to the player — or iOS reloading it after
   // you switch apps — doesn't ask you to sign in again. Google tokens stop working after ~1 hour anyway.

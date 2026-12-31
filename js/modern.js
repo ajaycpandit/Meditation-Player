@@ -189,7 +189,7 @@ function mPxToday(p, R, st, sk){
   const rows = [...R]; if (!rows.some(r => r.k === 'sub')) rows.splice(Math.max(0, rows.findIndex(r => r.k === 'aff') + 1), 0, { k: 'sub', status: (() => { try { const n = sbTracks().length; return n ? `${n} track${n > 1 ? 's' : ''} · make another` : 'Make your own track'; } catch { return 'Make your own track'; } })(), q: 'Open', act: 'pxtab', more: 'data-k="sub"' });
   const next = R.find(r => pxWaiting(r.k)) || R.find(r => (r.k === 'aff' && !st.aff) || (r.k === 'jap' && st.jt < st.jg) || (r.k === 'br' && !st.br)) || R.find(r => r.k === 'med');
   const nm = k => PX_TABS.find(x => x[0] === k)?.[1] || k;
-  return `<div class="mpage">${continueCard() || ''}
+  return `<div class="mpage">${continueCard() || ''}${typeof festTodayCard === 'function' ? festTodayCard(p) : ''}
     <section class="mhero mpxhero">${mRing(done, 3, 96, `${done} of 3 daily practices done`)}
       <div><span class="mkick">Your day</span>${goals.map(([k, l, ok]) => `<button class="mgoal ${ok ? 'ok' : ''}" data-act="pxtab" data-k="${k}"><i aria-hidden="true">${ok ? '✓' : ''}</i>${esc(l)}<span class="vh">${ok ? ', done' : ', not yet'}</span></button>`).join('')}
       ${sk ? `<span class="mute">${sk}-day streak</span>` : ''}</div></section>

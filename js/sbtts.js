@@ -7,11 +7,14 @@
      · the Piper phonemizer (espeak-ng, GPL-3) from jsDelivr, which turns text into sounds. It is loaded at run time
        and not part of this app's files.
    Approach follows @diffusionstudio/vits-web (MIT). Lines are spoken one by one and kept in IndexedDB
-   ('subtts_<voice>_<line>'), so a voice is made once per line and reused. Piper has no Hindi or Marathi voice;
-   Devanagari lines can use the Nepali voice, which reads Devanagari with Nepali pronunciation (approximate). */
+   ('subtts_<voice>_<line>'), so a voice is made once per line and reused. Marathi (mr_IN-google) and Hindi
+   (pratham, priyamvada, rohan) come from rhasspy/piper-voices; the Nepali voice is kept as an older stand-in. */
 const TTS_VOICES = [['en_US-hfc_female-medium', 'Calm female · US', 'en'], ['en_US-amy-medium', 'Amy · US', 'en'], ['en_GB-alba-medium', 'Alba · UK', 'en'],
   ['en_US-lessac-medium', 'Lessac · US', 'en'], ['en_US-ryan-medium', 'Ryan · US, male', 'en'], ['en_GB-alan-medium', 'Alan · UK, male', 'en'],
-  ['ne_NP-google-medium', 'Nepali voice (approximate for मराठी)', 'dev'],
+  ['ne_NP-google-medium', 'Nepali voice (approximate for मराठी)', 'dev', '', '', 'ne'],
+  // Marathi and Hindi Piper voices, from rhasspy/piper-voices (newer than the diffusionstudio copy). Made on this phone like the others.
+  ['mr_IN-google-medium', 'मराठी · Marathi voice', 'dev', '', 'rh', 'mr'],
+  ['hi_IN-priyamvada-medium', 'प्रियंवदा · Hindi, female', 'dev', '', 'rh', 'hi'], ['hi_IN-pratham-medium', 'प्रथम · Hindi, male', 'dev', '', 'rh', 'hi'], ['hi_IN-rohan-medium', 'रोहन · Hindi, male', 'dev', '', 'rh', 'hi'],
   // Kokoro-82M (Apache-2.0): one model download (about 90 MB) for all of these, also made on this phone. English only.
   ['kokoro:af_heart', 'Heart · US, warm', 'en', 'k'], ['kokoro:af_bella', 'Bella · US', 'en', 'k'], ['kokoro:af_nicole', 'Nicole · US, soft and hushed', 'en', 'k'],
   ['kokoro:bf_emma', 'Emma · UK', 'en', 'k'], ['kokoro:am_michael', 'Michael · US, male', 'en', 'k'], ['kokoro:bm_george', 'George · UK, male', 'en', 'k']];
@@ -42,7 +45,9 @@ async function kokoroRemove(){
 }
 const TTS_HF = 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main', TTS_ORT = 'https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/';
 const TTS_PH = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize', TTS_GLUE = 'https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/dist/piper-DeOu3H9E.js';
-const ttsPath = id => { const [reg, name, q] = id.split('-'); return `${TTS_HF}/${reg.split('_')[0]}/${reg}/${name}/${q}/${id}.onnx`; };
+const TTS_RH = 'https://huggingface.co/rhasspy/piper-voices/resolve/main';
+const ttsPath = id => { const [reg, name, q] = id.split('-'), base = (TTS_VOICES.find(v => v[0] === id) || [])[4] === 'rh' ? TTS_RH : TTS_HF; return `${base}/${reg.split('_')[0]}/${reg}/${name}/${q}/${id}.onnx`; };
+const ttsLang = id => isKokoro(id) ? 'en' : (TTS_VOICES.find(v => v[0] === id) || [])[5] || (String(id).startsWith('en_') ? 'en' : '');
 const ttsName = id => (TTS_VOICES.find(v => v[0] === id) || [, id])[1];
 const isDeva = t => /[\u0900-\u097F]/.test(t);
 async function ttsHave(id){ if (isKokoro(id)) return kokoroHave(); try { const c = await caches.open('fp-voice'); return !!(await c.match(ttsPath(id))) && !!(await c.match(ttsPath(id) + '.json')); } catch { return false; } }
@@ -111,13 +116,13 @@ function ttsPanelHTML(d, lines){
   const en = d.ttsEn || 'en_US-hfc_female-medium', dev = d.ttsDev || '', dl = S.ttsDl, needDev = lines.some(l => isDeva(l.text)), noDev = needDev && !dev;
   const row = (id, which) => { const has = S.ttsHave.has(id), on = (which === 'en' ? en : dev) === id;
     const k = isKokoro(id), kGetting = k && dl && isKokoro(dl.id);
-    return `<li><label class="sbcb"><input type="radio" name="tts${which}" data-ttspick="${which}" value="${id}" ${on ? 'checked' : ''}><span>${esc(ttsName(id))}<span class="mute">${has ? 'on this phone ✓' : k ? 'comes with the Kokoro download' : 'about 60 MB, once'}</span></span></label>
+    return `<li><label class="sbcb"><input type="radio" name="tts${which}" data-ttspick="${which}" value="${id}" ${on ? 'checked' : ''}><span>${esc(ttsName(id))}<span class="mute">${has ? 'on this phone ✓' : k ? 'comes with the Kokoro download' : `about ${ttsLang(id) === 'mr' ? 80 : 60} MB, once`}</span></span></label>
       ${dl?.id === id || kGetting ? `<span class="mute cxsmall">${dl.pct}%</span>` : has ? `<button class="btn sm" data-act="ttshear" data-k="${id}">▶ Hear</button><button class="btn sm" data-act="ttsrm" data-k="${id}" aria-label="Remove ${esc(ttsName(id))}">✕</button>` : `<button class="btn sm" data-act="ttsget" data-k="${id}" ${dl ? 'disabled' : ''}>⬇ Get</button>`}</li>`; };
   return `<div class="sbrec sbtts"><p><b>A voice made on this phone.</b> Your affirmations never leave it; only the voice itself is downloaded once.</p>
     <p class="sbgl">English lines · Kokoro voices <span class="mute">(more natural; one download, about 90 MB, for all six; ${/iPhone|iPad/.test(navigator.userAgent) ? 'slower to make on iPhone, a few seconds a line the first time' : 'a little slower to make'})</span></p><ul class="ttslist">${TTS_VOICES.filter(v => v[3] === 'k').map(v => row(v[0], 'en')).join('')}</ul>
     <p class="sbgl">English lines · Piper voices</p><ul class="ttslist">${TTS_VOICES.filter(v => v[2] === 'en' && !v[3]).map(v => row(v[0], 'en')).join('')}</ul>
-    ${needDev ? `<p class="sbgl">मराठी lines</p><ul class="ttslist"><li><label class="sbcb"><input type="radio" name="ttsdev" data-ttspick="dev" value="" ${dev ? '' : 'checked'}><span>Leave them out<span class="mute">record those yourself instead</span></span></label></li>${TTS_VOICES.filter(v => v[2] === 'dev').map(v => row(v[0], 'dev')).join('')}</ul>
-      <p class="mute sbsmall">There's no Marathi or Hindi Piper voice yet. The Nepali voice reads Devanagari, but with Nepali pronunciation.</p>` : ''}
+    ${needDev ? `<p class="sbgl">मराठी / हिन्दी lines</p><ul class="ttslist"><li><label class="sbcb"><input type="radio" name="ttsdev" data-ttspick="dev" value="" ${dev ? '' : 'checked'}><span>Leave them out<span class="mute">record those yourself instead</span></span></label></li>${TTS_VOICES.filter(v => v[2] === 'dev').map(v => row(v[0], 'dev')).join('')}</ul>
+      <p class="mute sbsmall">Choose the Marathi voice for Marathi lines. The Hindi voices read Devanagari with Hindi pronunciation; the Nepali one with Nepali.</p>` : ''}
     <p class="mute sbsmall">${S.ttsHave.has(en) ? `Ready: lines are spoken when you make the track (a few seconds each the first time, then kept).${noDev ? ' मराठी lines will be left out.' : ''}` : 'Tap ⬇ Get on a voice first. It needs internet once; after that it works offline.'}</p></div>`;
 }
 onAct({
@@ -127,7 +132,7 @@ onAct({
     finally { S.ttsDl = null; render(); } },
   ttsrm: async b => { const id = b.dataset.k, k = isKokoro(id); if (!confirm(k ? 'Remove the Kokoro voices (all of them) from this phone? Lines already spoken stay.' : `Remove ${ttsName(id)} from this phone? Lines already spoken stay.`)) return;
     await ttsRemove(id); (k ? KOKORO_IDS() : [id]).forEach(v => S.ttsHave.delete(v)); render(); },
-  ttshear: async b => { const id = b.dataset.k, d = sbD(), line = sbLines(d).find(l => isDeva(l.text) === (id.startsWith('ne_'))) || { key: 'sample_' + id, text: isDeva('') ? '' : 'I am calm, steady and at peace.' };
+  ttshear: async b => { const id = b.dataset.k, d = sbD(), line = sbLines(d).find(l => isDeva(l.text) === (ttsLang(id) !== 'en')) || { key: 'sample_' + id, text: ttsLang(id) === 'en' ? 'I am calm, steady and at peace.' : ttsLang(id) === 'hi' ? 'मैं शांत और स्थिर हूँ।' : 'मी शांत आणि स्थिर आहे.' };
     sbStopSounds(); b.disabled = true; b.textContent = '…';
     try { const blob = await ttsLine(id, line); const el = S.sbAud = new Audio(URL.createObjectURL(blob)); el.play().catch(() => {}); }
     catch (e){ toast('Couldn\'t speak: ' + e.message, 6000); }

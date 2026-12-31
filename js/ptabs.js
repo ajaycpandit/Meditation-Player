@@ -57,6 +57,7 @@ function pxToday(p){
   const ymins = (() => { try { return Math.max(1, Math.round(yPlanSecs(ykey) / 60)); } catch { return 0; } })();
   const html = `${continueCard() || ''}
     <p class="mute pxgreet">${greet()}, ${esc(p.name)}${sk ? ` · ${sk}-day streak` : ''}<span class="pxkey"> · <i class="pxdot" aria-hidden="true"></i> waiting today</span></p>
+    ${typeof festTodayCard === 'function' ? festTodayCard(p) : ''}
     <ul class="list pxlist">
       ${row('pts', sutra, '▶ Cards', 'ptcards')}
       ${row('gita', (() => { if (!S.gita){ gtLoad(); return 'Bhagavad Gita · your cards and all 18 chapters'; } const v = gtToday(); return v ? `Today · ${v[0]}.${v[1]}: ${esc(v[4])}` : 'Bhagavad Gita'; })(), '▶ Cards', 'gtcards')}

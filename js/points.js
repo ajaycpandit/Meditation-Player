@@ -123,8 +123,10 @@ function ptClose(){ const g = $('#ptcard'); if (g?.open) g.close(); }
 /* when the app opens (or comes back after 20+ minutes away): one card, the next in the cycle */
 function ptMaybeShow(){
   const p = curProfile(), d = ptData(p);
-  if (window.PT_NO_CARD || !p || !d || d.card === false || S.calm || $('#ptcard')?.open || document.querySelector('dialog[open]')) return;
+  if (window.PT_NO_CARD || !p || S.calm || $('#ptcard')?.open || document.querySelector('dialog[open]')) return;
   if (S.pendingPlay || (curItem() && !$('#vid').paused)) return;   // don't interrupt something already playing
+  if (typeof festMaybeShow === 'function' && festMaybeShow(p)) return;   // a festival day (today in the morning, tomorrow in the evening) comes first
+  if (!d || d.card === false) return;
   // what the opening card shows (Practice → Jeevan Sutra or Gita): a sutra, a Gita verse, or both taking turns
   const src = ptOpenSrc(d); let gita = src === 'gita';
   if (src === 'both'){ gita = store.get(prefKey('opennext')) === 'gita'; store.set(prefKey('opennext'), gita ? 'sutra' : 'gita'); }
@@ -139,7 +141,7 @@ const ptOpenSrc = d => d?.card === false ? 'off' : ['sutra', 'gita', 'both'].inc
 function ptOpenLine(){ const v = ptOpenSrc(ptData(curProfile()));
   return `<p class="mute openline">Opening card: ${{ off: 'off', sutra: 'a Jeevan Sutra card', gita: 'a Gita verse', both: 'Jeevan Sutra and Gita, taking turns' }[v]} · <button class="linkbtn" data-act="goopencard">change in Settings</button></p>`; }
 function ptOpenCardHTML(p){ if (!ptData(p)) return '';
-  return `<div class="card"><h2>Opening card</h2><p class="mute">A card that comes up when you open the app (and when you come back after 20 minutes away). It waits while something is playing.</p>${ptOpenSel()}</div>`; }
+  return `<div class="card"><h2>Opening card</h2><p class="mute">A card that comes up when you open the app (and when you come back after 20 minutes away). It waits while something is playing.</p>${ptOpenSel()}${typeof festSettingHTML === 'function' ? festSettingHTML() : ''}</div>`; }
 function ptOpenSel(){
   const v = ptOpenSrc(ptData(curProfile()));
   return `<label class="opensel" id="opensel">When I open the app, show

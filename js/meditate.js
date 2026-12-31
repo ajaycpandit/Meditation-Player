@@ -276,8 +276,8 @@ function medTickRec(){
 }
 function medStepAudio(st){
   const md = S.md; if (!md) return;
-  if (md.voice === 'phone'){ const hi = medLang(md.key) === 'hi' && pickVoice(/^hi/i), tx = medStepText(md.key, st), v = hi || pickVoice(/^en-(IN|GB)/i) || pickVoice(/^en/i);
-    const u = new SpeechSynthesisUtterance(hi ? tx.t + '। ' + tx.g : st.t.split(' · ')[0] + '. ' + st.g); if (v){ u.voice = v; u.lang = v.lang; } u.rate = hi ? 0.82 : 0.78; u.pitch = 0.92; u.volume = 0.85; setTimeout(() => { if (S.md === md) speakNow(u); }, 2200); }
+  if (md.voice === 'phone'){ const hiV = pickVoice(/^hi/i), hi = medLang(md.key) === 'hi' && (hiV || vxHas('hi')), tx = medStepText(md.key, st), v = hi ? hiV : pickVoice(/^en-(IN|GB)/i) || pickVoice(/^en/i);
+    const u = new SpeechSynthesisUtterance(hi ? tx.t + '। ' + tx.g : st.t.split(' · ')[0] + '. ' + st.g); if (v){ u.voice = v; u.lang = v.lang; } else if (hi) u.lang = 'hi-IN'; u.rate = hi ? 0.82 : 0.78; u.pitch = 0.92; u.volume = 0.85; setTimeout(() => { if (S.md === md) speakNow(u); }, 2200); }
   if (md.voice === 'own'){ const id = md.key + '_' + st.k; if (S.medRecs.has(id)) idbGet('meta', 'medrec_' + id).then(async r => { if (!r?.blob || S.md !== md) return; const u = await voiceUrl('med_' + id + '_' + (r.at || 0), r.blob, 1.8); if (S.md !== md) return; const a = S.medAudio; a.src = u; setTimeout(() => { if (S.md === md && !md.paused) a.play().catch(() => {}); }, 2200); }); }
 }
 function medNext(){

@@ -89,11 +89,18 @@ function viewGita(p){
 }
 function gtDisplayHTML(o){
   return `<div class="gtdisp"><div class="seg" role="group" aria-label="Meaning language">${[['en', 'English'], ['mr', 'मराठी'], ['both', 'Both']].map(([k, l]) => `<button data-act="gtlang" data-k="${k}" aria-pressed="${o.lang === k}">${l}</button>`).join('')}</div>
-    <div class="togrow"><label><input type="checkbox" data-gtshow="sa" ${o.sa ? 'checked' : ''}> Sanskrit</label><label><input type="checkbox" data-gtshow="tr" ${o.tr ? 'checked' : ''}> Transliteration</label></div></div>`;
+    <div class="togrow"><label><input type="checkbox" data-gtshow="sa" ${o.sa ? 'checked' : ''}> Sanskrit</label><label><input type="checkbox" data-gtshow="tr" ${o.tr ? 'checked' : ''}> Transliteration</label><button class="linkbtn" data-act="vxgo">🔊 Voices</button></div></div>`;
 }
+/* the bar over a chapter or the book: stays at the top while you scroll, so the way back is always in reach.
+   Opening a chapter also adds a step to the browser's history, so the phone's Back button / back swipe returns to the list. */
+function gtBar(title, right){
+  return `<div class="gtbar" role="navigation" aria-label="Gita"><button class="btn sm gtback" data-act="gthome">‹ All chapters</button><span class="gtbart">${esc(title)}</span>${right}</div>`;
+}
+window.addEventListener('popstate', () => { if (S.gch && !history.state?.gt){ S.gch = null; S.gbook = null; render(); scrollTo(0, 0); } });
+const gtPush = () => { try { if (!history.state?.gt) history.pushState({ gt: 1 }, ''); } catch {} };
 function gtChapter(p, c, o){
   const ch = S.gita.ch[c - 1], vs = S.gita.vs.filter(x => x[0] === c);
-  return `<div class="card gtchap"><div class="row gtnav"><button class="btn sm" data-act="gthome">‹ Gita</button><span style="flex:1"></span>${c > 1 ? `<button class="btn sm" data-act="gtopen" data-c="${c - 1}" aria-label="Previous chapter">‹ ${c - 1}</button>` : ''}${c < 18 ? `<button class="btn sm" data-act="gtopen" data-c="${c + 1}" aria-label="Next chapter">${c + 1} ›</button>` : ''}</div>
+  return `${gtBar(`Chapter ${c} · ${ch.en}`, `${c > 1 ? `<button class="btn sm" data-act="gtopen" data-c="${c - 1}" aria-label="Previous chapter">‹ ${c - 1}</button>` : ''}${c < 18 ? `<button class="btn sm" data-act="gtopen" data-c="${c + 1}" aria-label="Next chapter">${c + 1} ›</button>` : ''}`)}<div class="card gtchap">
       <span class="sub">Chapter ${c} · ${esc(ch.sa)}</span><h2>${esc(ch.en)}</h2><p class="mute" lang="mr" style="margin-top:-.3rem">${esc(ch.mr)} · ${vs.length} verses</p>
       ${gtDisplayHTML(o)}</div>
     <div class="gtverses">${vs.map(x => gtVerseHTML(x, o)).join('')}</div>
@@ -110,8 +117,7 @@ function gtBookChapter(c, o){
 }
 function gtBook(p, o){
   const b = S.gbook ||= { from: 1, to: 1 }, chs = []; for (let c = b.from; c <= b.to; c++) chs.push(gtBookChapter(c, o));
-  return `<div class="card gtchap gtbookhd"><div class="row gtnav"><button class="btn sm" data-act="gthome">‹ Gita</button><span style="flex:1"></span>
-      <label class="gtjump"><span class="vh">Go to chapter</span><select id="gtbjump">${S.gita.ch.map((c, i) => `<option value="${i + 1}" ${i + 1 === b.from ? 'selected' : ''}>${i + 1} · ${esc(c.en)}</option>`).join('')}</select></label></div>
+  return `${gtBar('The whole Gita', `<label class="gtjump"><span class="vh">Go to chapter</span><select id="gtbjump">${S.gita.ch.map((c, i) => `<option value="${i + 1}" ${i + 1 === b.from ? 'selected' : ''}>${i + 1} · ${esc(c.en)}</option>`).join('')}</select></label>`)}<div class="card gtchap gtbookhd">
       <span class="sub">श्रीमद्भगवद्गीता</span><h2>The whole Gita</h2><p class="mute" style="margin-top:-.3rem">All 18 chapters in one scroll · your place is remembered</p>
       ${gtDisplayHTML(o)}</div>
     ${b.from > 1 ? `<div class="row gtnav"><button class="btn sm gtbprev" data-act="gtbprev">↑ Chapter ${b.from - 1}: ${esc(S.gita.ch[b.from - 2].en)}</button></div>` : ''}
@@ -130,7 +136,7 @@ function gtBookWatch(){   // called after every draw
   S.gtbObs.observe(m);
 }
 function gtBookGo(c, v){
-  S.gch = 'book'; S.gbook = { from: c, to: Math.min(18, c) }; render();
+  gtPush(); S.gch = 'book'; S.gbook = { from: c, to: Math.min(18, c) }; render();
   requestAnimationFrame(() => { const el = v > 1 && document.getElementById(`gv-${c}-${v}`); (el || document.getElementById('gtbch-' + c) || document.body).scrollIntoView({ block: 'start' }); });
 }
 /* remember the verse you're reading (the one near the top of the screen) */
@@ -188,19 +194,22 @@ function gtCardGo(dir){ const c = S.gtc; if (!c || c.opening) return; const j = 
 function gtCardClose(){ const d = document.getElementById('gtcard'); if (d) d.hidden = true; document.body.classList.remove('gtcardopen'); S.gtc = null; try { speechSynthesis.cancel(); } catch {} render(); ytCardClosed(); }
 /* ---------- reading aloud: Sanskrit with a Hindi voice, then the meaning ---------- */
 function gtSay(k){
-  const x = gtV(k); if (!x || !('speechSynthesis' in window)) return;
+  const x = gtV(k); if (!x || (!('speechSynthesis' in window) && typeof vxTake !== 'function')) return;
   try { speechSynthesis.cancel(); } catch {}
   const o = gtPrefs(), parts = [];
   if (o.sa) parts.push([x[2].replace(/।।?/g, '. '), 'hi']);
   if (o.lang !== 'en' && x[5]) parts.push([x[5], 'mr']); else if (x[4]) parts.push([x[4], 'en']);
-  parts.forEach(([t, l]) => { const u = new SpeechSynthesisUtterance(t), v = brVoiceFor(l); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = l === 'en' ? 'en-IN' : l + '-IN'; u.rate = l === 'en' ? 0.9 : 0.8; try { speechSynthesis.speak(u); } catch {} });
+  // one after another (each starts when the last ends), so a downloaded voice can read some parts and the phone others
+  const gen = S.spkGen || 0, us = parts.map(([t, l]) => { const u = new SpeechSynthesisUtterance(t), v = brVoiceFor(l); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = l === 'en' ? 'en-IN' : l + '-IN'; u.rate = l === 'en' ? 0.9 : 0.8; return u; });
+  us.forEach((u, i) => { if (us[i + 1]) u.onend = () => { if ((S.spkGen || 0) === gen) setTimeout(() => { if ((S.spkGen || 0) === gen) speakNow(us[i + 1]); }, 250); }; });
+  if (us[0]) speakNow(us[0]);
 }
 
 /* ---------- what this feature's buttons do (registered with events.js) ---------- */
 onAct({
-  gtopen: async b => { const c = Number(b.dataset.c), v = Number(b.dataset.v || 0); S.gch = c; if (!v) gtSave(o => { o.last = { k: c + '.1', at: Date.now() }; }); render();
+  gtopen: async b => { const c = Number(b.dataset.c), v = Number(b.dataset.v || 0); gtPush(); S.gch = c; if (!v) gtSave(o => { o.last = { k: c + '.1', at: Date.now() }; }); render();
     requestAnimationFrame(() => { const el = v && document.getElementById(`gv-${c}-${v}`); if (el){ el.scrollIntoView({ block: 'start' }); scrollBy(0, -90); el.classList.add('flash'); } else scrollTo(0, 0); }); },
-  gthome: async () => { S.gch = null; render(); scrollTo(0, 0); },
+  gthome: async () => { if (history.state?.gt){ try { history.back(); return; } catch {} } S.gch = null; S.gbook = null; render(); scrollTo(0, 0); },
   gtbook: async () => { const o = gtPrefs(), k = o.last?.k && gtV(o.last.k) ? o.last.k : '1.1', [c, v] = k.split('.').map(Number); gtBookGo(c, v); },
   gtbprev: async () => { const b = S.gbook, box = document.querySelector('.gtbook'); if (!b || b.from <= 1 || !box) return;
     b.from--; const anchor = [...box.querySelectorAll('.gv')].find(el => el.getBoundingClientRect().bottom > 0) || box.firstElementChild, t0 = anchor.getBoundingClientRect().top;

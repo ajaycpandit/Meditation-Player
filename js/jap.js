@@ -276,7 +276,7 @@ function japAuto(){
   const j = S.jm; clearTimeout(j.autoT); if (j.paused) return;
   j.autoT = setTimeout(() => { if (S.jm !== j || j.paused) return; if (!j.turning){ japCount(); japAnimTo(j.local >= j.size ? j.size : j.local, 520); } japAuto(); }, Number(japOpt('pace', '4')) * 1000);
 }
-function japChant(m){ if (!('speechSynthesis' in window)) return; try { const v = pickVoice(/^hi/i) || pickVoice(/^(mr|sa)/i), u = new SpeechSynthesisUtterance(v ? m.deva.replace(/\n/g, ' ') : m.tr); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN'; u.rate = 0.85; u.pitch = 0.9; u.volume = 1; speakNow(u); } catch {} }
+function japChant(m){ if (!('speechSynthesis' in window)) return; try { const v = pickVoice(/^hi/i) || pickVoice(/^(mr|sa)/i), dv = v || vxHas('hi'), u = new SpeechSynthesisUtterance(dv ? m.deva.replace(/\n/g, ' ') : m.tr); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = dv ? 'hi-IN' : 'en-IN'; u.rate = 0.85; u.pitch = 0.9; u.volume = 1; speakNow(u); } catch {} }
 /* drawing the strand: beads hang on a gentle curve; the bead at the thumb (centre) is the one being counted */
 const JAP_COL = { rudraksha: ['#c27a45', '#6e3818', '#2b1206'], sandal: ['#f1c993', '#c08a52', '#6b4320'], tulsi: ['#e2cf98', '#a8875a', '#54401f'], crystal: ['rgba(255,255,255,.95)', 'rgba(200,220,255,.45)', 'rgba(120,150,210,.55)'] };
 function japDraw(){

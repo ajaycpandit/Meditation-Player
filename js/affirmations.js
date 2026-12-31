@@ -122,7 +122,7 @@ async function fillAff(){
     <div class="affareas" role="group" aria-label="Practise one area">${affAreas().map(x => `<button style="--a1:${x.c1};--a2:${x.c2}" data-act="affstart" data-k="area:${x.k}" ${count(x.k) ? '' : 'disabled'}><span>${x.icon}</span>${esc(x.name)}<small>${count(x.k)}</small></button>`).join('')}<button class="affnewg" data-act="affgnew">＋ New group</button></div>
     ${affSettings()}
     ${S.affEdit ? affEditor(a) : ''}
-  </div>`;
+  </div>${typeof affSetsHTML === 'function' ? affSetsHTML(a) : ''}`;
   if (focus && $('#' + focus)){ const el = $('#' + focus); el.focus(); try { el.setSelectionRange(...sel); } catch {} }
 }
 /* ---------- session settings (⚙ on the Affirmations card) ---------- */
@@ -194,7 +194,7 @@ function affStart(mode){
   let list = affBuild(mode, a); if (!list.length) return toast('Nothing to practise there yet');
   if (affO('order') === 'shuffle') list = affAreas().flatMap(ar => list.filter(x => x.area === ar.k).map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]));
   const rounds = Number(affO('rounds')) || 1; if (rounds > 1) list = Array.from({ length: rounds }, () => list).flat();
-  ac(); if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); } catch {} if (affOpt('voice', '0') === '1'){ speakUnlock(); if (affO('tts')) affAudUnlock(); }
+  ac(); if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); } catch {} if (affOpt('voice', '0') === '1'){ speakUnlock(); if (affO('tts') || (typeof vxPrefs === 'function' && Object.values(vxPrefs()).some(Boolean))) affAudUnlock(); }
   S.af = { list, i: -1, rep: 0, reps: Number(affO('reps')), auto: affO('auto') === '1', voice: affO('voice') === '1', start: Date.now(), mode, seen: 0, area: null };
   $('#afs').hidden = false; document.body.style.overflow = 'hidden'; $('#afs-done').hidden = true; $('.afs-main').hidden = false;
   affSyncToggles(); wakeOn();
@@ -278,7 +278,8 @@ async function affSayTts(t, id){   // resolves true when the line has been spoke
   catch { return false; }
 }
 function affSay(t){   // a promise that resolves when the line has been spoken
-  const mr = /[\u0900-\u097F]/.test(t), id = mr ? (S.ttsHave?.has('ne_NP-google-medium') && affO('tts') ? 'ne_NP-google-medium' : '') : affO('tts');
+  const vx = typeof vxVoice === 'function' ? vxVoice : () => '';
+  const mr = /[\u0900-\u097F]/.test(t), id = mr ? (vx('mr') || vx('hi') || (S.ttsHave?.has('ne_NP-google-medium') && affO('tts') ? 'ne_NP-google-medium' : '')) : (affO('tts') || vx('en'));
   if (id && S.ttsHave?.has(id)) return affSayTts(t, id).then(ok => ok ? undefined : affSaySys(t));   // falls back to the iPhone voice if the downloaded one fails
   return affSaySys(t);
 }

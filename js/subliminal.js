@@ -33,9 +33,12 @@ const sbYou = t => t.replace(/\bI am\b/g, 'You are').replace(/\bI'm\b/g, 'You\'r
   .replace(/\bMy\b/g, 'Your').replace(/\bmy\b/g, 'your').replace(/\bmine\b/g, 'yours').replace(/\bme\b/g, 'you');
 
 /* ---------- the words ---------- */
+const sbAffSrc = d => d.src === 'mine' || d.src === 'all' || String(d.src).startsWith('grp:');
+const sbGroupOpts = d => affAreas().filter(x => S.aff?.items.some(it => it.area === x.k)).map(x => `<option value="grp:${esc(x.k)}" ${d.src === 'grp:' + x.k ? 'selected' : ''}>${x.icon} ${esc(x.name)} · ${S.aff.items.filter(it => it.area === x.k).length}</option>`).join('');
 function sbItems(d){
-  if (d.src === 'mine' || d.src === 'all'){ const a = S.aff; if (!a) return null;   // all: the whole set, every area, switched on or not
-    const src = d.src === 'all' ? a.items.filter(it => it.text.trim() && !affMissing(it, a.fields).length) : affReady(a);
+  if (sbAffSrc(d)){ const a = S.aff; if (!a) return null;   // all: the whole set, every area, switched on or not
+    const g = d.src.startsWith('grp:') ? d.src.slice(4) : null;   // grp:<k>: one group (built-in area, your own group, or an added set), switched on or not
+    const src = d.src === 'all' || g ? a.items.filter(it => (!g || it.area === g) && it.text.trim() && !affMissing(it, a.fields).length) : affReady(a);
     return src.map(it => ({ id: it.id, en: affFill(it, a.fields), mr: (it.mr || '').trim(), area: it.area })); }
   return d.paste.split(/\r?\n/).map(s => s.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean).slice(0, 200).map(t => ({ id: sbHash(t), en: /[\u0900-\u097F]/.test(t) ? '' : t, mr: /[\u0900-\u097F]/.test(t) ? t : '' }));
 }
@@ -62,7 +65,7 @@ async function sbScan(){
 function viewSubliminal(p){
   if (S.sbFor !== S.profileId){ S.sbFor = S.profileId; S.sbRecs = new Set(); S.sbI = 0; sbScan(); }
   const d = sbD();
-  if ((d.src === 'mine' || d.src === 'all') && !S.aff && !S.sbAffP) S.sbAffP = affLoad().then(a => { S.aff = a; render(); }).catch(() => {}).finally(() => { S.sbAffP = null; });
+  if (sbAffSrc(d) && !S.aff && !S.sbAffP) S.sbAffP = affLoad().then(a => { S.aff = a; render(); }).catch(() => {}).finally(() => { S.sbAffP = null; });
   const tracks = sbTracks(), st = sbStreak(p), quick = d.mode !== 'adv';
   const body = quick ? '' : [sbWords, sbVoiceStep, sbSound, sbMix, sbMakeStep][d.step - 1](d);
   return `<div class="card sbx${quick ? ' sbq' : ''}">
@@ -85,7 +88,7 @@ const sbSeg = (act, list, cur, label) => `<div class="seg sbseg" role="group" ar
 function sbWords(d){
   const items = sbItems(d), lines = sbLines(d);
   let list = '';
-  if (d.src === 'mine' || d.src === 'all'){
+  if (sbAffSrc(d)){
     if (!items) list = `<p class="mute">Loading your affirmations…</p>`;
     else if (!items.length) list = `<p class="mute">You have no affirmations switched on yet. Add some on the Affirmations tab, or paste lines here.</p>`;
     else { const on = items.filter(it => !d.off[it.id]).length;
@@ -95,6 +98,7 @@ function sbWords(d){
     <div class="row"><label class="btn sm sbfile">Open a .txt file<input type="file" id="sbtxt" accept=".txt,text/plain" hidden></label><span class="mute sbsmall">${lines.length} line${lines.length === 1 ? '' : 's'}</span></div>`;
   return `<h3>Affirmations</h3>
     ${sbSeg('sbsrc', [['mine', 'Switched on'], ['all', 'Whole set'], ['paste', 'Paste / file']], d.src, 'Where the words come from')}
+    ${S.aff ? `<label class="sbgrp">Or one group <select id="sbgrp"><option value="">—</option>${sbGroupOpts(d)}</select></label>` : ''}
     ${list}
     <div class="row sbopts"><button class="btn sm" data-act="sbyou" aria-pressed="${d.you}">I am ↔ You are</button>
       ${sbSeg('sblang', [['en', 'English'], ['mr', 'मराठी'], ['both', 'Both']], d.lang, 'Language')}</div>
@@ -319,7 +323,7 @@ const SB_TILES = [['pad', 'calm', 'linear-gradient(135deg,#b9c6f5,#5a64b8)'], ['
 function sbQuick(d){
   const items = sbItems(d), lines = sbLines(d), recs = S.sbRecs || new Set(), nRec = lines.filter(l => recs.has(l.key)).length, r = S.sbRec;
   const C = 2 * Math.PI * 19, ringOn = lines.length ? C * nRec / lines.length : 0, next = lines.find(l => !recs.has(l.key));
-  const lineRows = (d.src === 'mine' || d.src === 'all') && !items ? '<li class="mute">Loading your affirmations…</li>' : lines.length ? lines.map(l => { const on = r?.key === l.key, has = recs.has(l.key);
+  const lineRows = sbAffSrc(d) && !items ? '<li class="mute">Loading your affirmations…</li>' : lines.length ? lines.map(l => { const on = r?.key === l.key, has = recs.has(l.key);
     return `<li class="${on ? 'rec' : ''}"><span class="sbqmark" aria-hidden="true">${on ? '●' : has ? '✓' : '○'}</span>
       ${has && !on ? `<button class="sbqtext" data-act="sbhear" data-k="${l.key}" aria-label="Hear: ${esc(l.text)}">${esc(l.text)}</button>` : `<span class="sbqtext">${esc(l.text)}</span>`}
       <button class="sbqrec ${on ? 'on' : ''}" data-act="${on ? 'sbrecstop' : 'sbrecgo'}" data-k="${l.key}" aria-label="${on ? 'Stop recording' : has ? 'Record again' : 'Record this line'}"><i></i></button></li>`; }).join('')
@@ -334,9 +338,9 @@ function sbQuick(d){
   const bedName = d.bmode === 'list' && (d.mlist || []).length ? `music list (${d.mlist.length})` : d.bed.startsWith('gm:') ? gmName(d.bed) : d.bed === 'up' ? (S.sbMusicName || 'my music') : d.bed.startsWith('lib:') ? (itemByRef(d.bed.slice(4))?.title || 'my music') : (SB_BEDS.find(b => b[0] === d.bed) || [, 'music'])[1];
   const lvName = SB_LEVELS.find(x => x[0] === d.level)?.[1] || `${d.vdb} dB`, can = d.voice === 'file' ? !!S.sbVoice : d.voice === 'tts' ? sbTtsLines(d, lines).length > 0 : nRec > 0;
   return `<section class="sbqsec"><div class="sbqh"><span class="sbqn" aria-hidden="true">1</span><h3>Your words</h3>
-      <select id="sbqsrc" aria-label="Where the words come from"><option value="mine" ${d.src === 'mine' ? 'selected' : ''}>My affirmations (switched on)${items && d.src === 'mine' ? ` · ${lines.length}` : ''}</option><option value="all" ${d.src === 'all' ? 'selected' : ''}>The whole affirmation set${items && d.src === 'all' ? ` · ${lines.length}` : ''}</option><option value="paste" ${d.src === 'paste' ? 'selected' : ''}>Pasted lines</option></select></div>
+      <select id="sbqsrc" aria-label="Where the words come from"><option value="mine" ${d.src === 'mine' ? 'selected' : ''}>My affirmations (switched on)${items && d.src === 'mine' ? ` · ${lines.length}` : ''}</option><option value="all" ${d.src === 'all' ? 'selected' : ''}>The whole affirmation set${items && d.src === 'all' ? ` · ${lines.length}` : ''}</option>${S.aff ? `<optgroup label="One group">${sbGroupOpts(d)}</optgroup>` : ''}<option value="paste" ${d.src === 'paste' ? 'selected' : ''}>Pasted lines</option></select></div>
     ${d.src === 'paste' ? `<label class="sbpaste"><span class="vh">One affirmation per line</span><textarea id="sbpaste" rows="4" placeholder="One affirmation per line">${esc(d.paste)}</textarea></label>` : ''}
-    ${(d.src === 'mine' || d.src === 'all') && items?.length ? `<details class="sbqpick" ${S.sbqPick ? 'open' : ''}><summary data-act="sbqpick">Choose affirmations · ${items.filter(it => !d.off[it.id]).length} of ${items.length}</summary>
+    ${sbAffSrc(d) && items?.length ? `<details class="sbqpick" ${S.sbqPick ? 'open' : ''}><summary data-act="sbqpick">Choose affirmations · ${items.filter(it => !d.off[it.id]).length} of ${items.length}</summary>
       <div class="sbcount"><span class="mute">Ticked ones are used, in this order.</span><button class="btn sm" data-act="sball" data-k="${items.every(it => !d.off[it.id]) ? 0 : 1}">${items.every(it => !d.off[it.id]) ? 'Choose none' : 'Choose all'}</button></div>
       <ul class="sblines">${items.map(it => `<li><label class="sbcb"><input type="checkbox" data-sbsel="${esc(it.id)}" ${d.off[it.id] ? '' : 'checked'}><span>${d.src === 'all' && it.area ? `<span class="sbarea" aria-hidden="true">${AFF_AREAS.find(x => x.k === it.area)?.icon || ''}</span> ` : ''}${esc(d.you && it.en ? sbYou(it.en) : it.en || it.mr)}${it.mr && it.en ? `<span class="mute" lang="mr">${esc(it.mr)}</span>` : ''}</span></label></li>`).join('')}</ul></details>` : ''}
     <div class="sbqvoice">${sbSeg('sbvoice', [['rec', 'My voice'], ['tts', 'Phone voice']], d.voice === 'tts' ? 'tts' : 'rec', 'Who speaks')}</div>
@@ -428,7 +432,7 @@ onChange(async e => {
   if (id === 'sbspeedr'){ sbSave({ speed: SB_SPEEDS[Number(t.value)]?.[0] ?? 1 }); return true; }
   if (id === 'sbvdb'){ const v = Number(t.value), l = SB_LEVELS.find(x => x[3] === v); sbSave({ vdb: v, level: l ? l[0] : 'custom' }); return true; }
   if (id === 'sblr' || id === 'sbsleep'){ sbSave({ [id === 'sblr' ? 'lr' : 'sleep']: t.checked }); return true; }
-  if (id === 'sbqsrc'){ sbSave({ src: t.value }); return true; }
+  if (id === 'sbqsrc' || id === 'sbgrp'){ if (t.value) sbSave({ src: t.value }); return true; }
   if (id === 'sbname'){ sbSave({ name: t.value.trim() }, false); return true; }
   if (id === 'sbpaste'){ sbSave({ paste: t.value }); return true; }
   if (id === 'sbtxt'){ const f = t.files?.[0]; t.value = ''; if (!f) return true; if (f.size > 200000) { toast('That file is too big for a list of affirmations'); return true; } sbSave({ paste: await f.text(), src: 'paste' }); toast('Lines loaded'); return true; }

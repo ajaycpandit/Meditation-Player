@@ -285,7 +285,7 @@ document.addEventListener('click', async e => {
       stopPlayer(true);
       try { google.accounts.oauth2.revoke(S.token, () => {}); } catch {}
       S.token = null; S.tokenExp = 0; S.cfg = null; S.signedOut = false;
-      store.set('fp_tok', null); store.set('fp_signedout', '1');
+      store.set('fp_tok', null); store.set('fp_gctok', null); S.gcalTok = null; store.set('fp_signedout', '1');
       try { sessionStorage.removeItem('fp_tok'); } catch {}
       navigator.serviceWorker?.controller?.postMessage({ type: 'signout' });
       showGate('signin'); break;

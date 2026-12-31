@@ -173,6 +173,7 @@ function viewSettings(p){
     <div class="hlpick" role="group" aria-label="Selected highlight">${HLS.map(h => `<button data-act="sethl" data-k="${h.k}" aria-pressed="${curHl() === h.k}"><span class="hlsw" style="${h.k === 'bright' ? 'background:var(--pri-bg)' : h.k === 'soft' ? 'background:var(--gold-soft);box-shadow:inset 0 0 0 1.5px var(--gold)' : `background:${hlColour(h)}`}" aria-hidden="true"></span>${h.name}</button>`).join('')}</div>
   </div>
   ${ptOpenCardHTML(p)}
+  ${typeof vxCardHTML === 'function' ? vxCardHTML() : ''}
   ${viewFocus()}
   <div class="card"><h2>Backup</h2>
     <p class="mute">Download everything — catalog with links, notes and icons, the numbered library, every profile's playlists, programs and history — as one file you keep anywhere (email it to yourself, save it in iCloud or Drive). It opens in any web browser, even without this website, with clickable links to every meditation.</p>
