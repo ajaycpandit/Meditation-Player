@@ -230,6 +230,16 @@ function matchCI(sec, ci){
   const hay = `${ci.part} ${ci.title} ${ci.note} ${ci.altLabel} ${sec.title} ${(ci.folder?.files || []).map(f => f.name + ' ' + (f.sub || '')).join(' ')}`.toLowerCase();
   return words.every(w => hay.includes(w));
 }
+/* Play by number lives behind # in the catalog toolbar (or always, by choice); not where another Play-by-number box already shows */
+const catNumOK = () => {
+  return !(S.tab === 'play' && homeLayout() === 'today');   // the Today home layout keeps its own box
+};
+const catNumOn = () => !!S.numOpen || store.get(prefKey('numpad')) === '1';
+onAct({
+  catnum: async () => { S.numOpen = !S.numOpen; S.jumpOpen = false; render(); if (S.numOpen) setTimeout(() => $('#quick')?.focus(), 50); },
+  catnumpin: async () => { const on = store.get(prefKey('numpad')) === '1'; store.set(prefKey('numpad'), on ? null : '1'); S.menuOpen = false; render(); },
+  catjump: async () => { S.jumpOpen = !S.jumpOpen; S.menuOpen = false; render(); },
+});
 function viewCatalog(){
   const nF = S.catF.size;
   const chip = ([k, l]) => `<button class="fchip ${S.catF.has(k) ? 'on' : ''}" data-act="catf" data-k="${k}" aria-pressed="${S.catF.has(k)}">${ICONS[k]}<span>${l}</span></button>`;
@@ -243,12 +253,15 @@ function viewCatalog(){
     <div class="catbar">
       <input id="catq" type="search" placeholder="Search meditations…" value="${esc(S.catQ)}" aria-label="Search the catalog">
       <button class="tbtn ${S.filterOpen || nF ? 'on' : ''}" data-act="catfilter" aria-expanded="${S.filterOpen}">${ICONS.filter}<span>Filter${nF ? ` · ${nF}` : ''}</span></button>
+      ${catNumOK() ? `<button class="tbtn icon ${catNumOn() ? 'on' : ''}" data-act="catnum" aria-expanded="${catNumOn()}" aria-label="Play by number" title="Play by number">#</button>` : ''}
+      ${!S.catEdit && !S.catSel && (S.cfg.catalog?.sections || []).length > 1 ? `<div class="menuwrap"><button class="tbtn" data-act="catjump" aria-haspopup="menu" aria-expanded="${!!S.jumpOpen}">Jump to ▾</button>
+        ${S.jumpOpen ? `<div class="menu jumpmenu" role="menu">${S.cfg.catalog.sections.map(sec => `<button class="mitem" role="menuitem" data-act="secjump" data-sec="${sec.id}"><span>${esc(sec.title)}</span><span class="mute">${sec.items.length}</span></button>`).join('')}</div>` : ''}</div>` : ''}
       <div class="menuwrap"><button class="tbtn icon" data-act="catmenu" aria-haspopup="menu" aria-expanded="${S.menuOpen}" aria-label="More options">⋯</button>
         ${S.menuOpen ? `<div class="menu" role="menu">
           ${mi('catnotes', ICONS.note, 'Show notes', S.showNotes)}${mi('catintros', ICONS.introi, 'Show intros', S.showIntros)}<hr>
-          ${mi('catsel', ICONS.check, 'Select to play…', S.catSel)}${mi('catedit', ICONS.edit, 'Edit catalog', S.catEdit)}<hr><button class="mitem" role="menuitem" data-act="alopen">＋<span>Add videos from your list</span></button><button class="mitem" role="menuitem" data-act="cimpopen">⇪<span>Import sections from text…</span></button></div>` : ''}</div>
+          ${catNumOK() ? mi('catnumpin', '#', 'Always show Play by number', store.get(prefKey('numpad')) === '1') + '<hr>' : ''}${mi('catsel', ICONS.check, 'Select to play…', S.catSel)}${mi('catedit', ICONS.edit, 'Edit catalog', S.catEdit)}<hr><button class="mitem" role="menuitem" data-act="alopen">＋<span>Add videos from your list</span></button><button class="mitem" role="menuitem" data-act="cimpopen">⇪<span>Import sections from text…</span></button></div>` : ''}</div>
     </div>
-    ${!S.catEdit && !S.catSel && (S.cfg.catalog?.sections || []).length > 1 ? `<div class="secjump" role="navigation" aria-label="Jump to a section">${S.cfg.catalog.sections.map(sec => `<button data-act="secjump" data-sec="${sec.id}">${esc(sec.title)}</button>`).join('')}</div>` : ''}
+    ${catNumOK() && catNumOn() ? `<div class="quickbar catnum"><label for="quick">Play by number</label><input id="quick" inputmode="numeric" placeholder="e.g. 3, 7, 12 · 4-9 · D2" value="${esc(S.quick)}"><button class="btn pri" data-act="quickplay">▶ Play</button></div>` : ''}
     ${S.filterOpen ? `<div class="fpanel">${panel}${nF ? '<button class="linkbtn" data-act="catfclear">Clear filters</button>' : ''}</div>` : nF ? `<div class="fchips">${active}</div>` : ''}
     ${S.catSel ? `<div class="modestrip">${ICONS.check}<span><b>Select mode</b> · tap meditations in the order you want</span><button class="btn sm pri" data-act="catsel">Done</button></div>` : ''}
     ${S.catEdit ? `<div class="modestrip">${ICONS.edit}<span><b>Editing the catalog</b></span><button class="btn sm pri" data-act="catedit">Done</button></div>` : ''}
@@ -618,6 +631,6 @@ onAct({
     if (n !== null) toast(n ? `Linked ${n} item${n === 1 ? '' : 's'} by matching file names` : 'No new unique matches found — link the rest by number');
     return;
     } },
-  secjump: async (b, { e, a, n, i, p }) => { jumpToSection(b.dataset.sec); },
+  secjump: async (b, { e, a, n, i, p }) => { S.jumpOpen = false; rerenderCatalog?.() ?? render(); jumpToSection(b.dataset.sec); },
   todaycat: async (b, { e, a, n, i, p }) => { S.todayCat = true; render(); },
 });

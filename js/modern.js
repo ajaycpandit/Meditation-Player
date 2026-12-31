@@ -23,7 +23,7 @@ function applyLook(){
   b.classList.toggle('look-modern', curLook() === 'modern');
   b.classList.toggle('m-compact', curLook() === 'modern' && lookGet('mdens', 'roomy') === 'compact');
 }
-const M_SECS = [['cont', 'Continue'], ['now', 'Right now'], ['prog', 'Practice program'], ['today', 'Today\'s playlists'], ['subl', 'Subliminals'], ['cat', 'Catalog'], ['pls', 'Your playlists'], ['num', 'Play by number']];
+const M_SECS = [['cont', 'Continue'], ['now', 'Right now'], ['prog', 'Practice program'], ['today', 'Today\'s playlists'], ['subl', 'Subliminals'], ['cat', 'Catalog'], ['pls', 'Your playlists']];   // Play by number: # in the catalog toolbar (optional, or always shown from its ⋯ menu)
 function mSecs(){   // [[key, on]] in the chosen order; new sections join at the end, switched on
   let s = []; try { s = JSON.parse(lookGet('msec', '[]')); } catch {}
   s = s.filter(([k]) => M_SECS.some(x => x[0] === k));
@@ -136,9 +136,14 @@ function viewPlayModern(p){
     subl: () => sbShelf(),
     cat: mCatalog,
     pls: () => p.playlists.length ? `<section class="msec"><div class="mhead"><h2>Your playlists</h2><button class="linkbtn" data-act="tab" data-tab="playlists">See all</button></div><div class="mrow">${p.playlists.map(pl => mTile(mPlCover(pl), pl.name, `${pl.items.length} item${pl.items.length === 1 ? '' : 's'}`, 'playpl', `data-id="${pl.id}"`)).join('')}</div></section>` : '',
-    num: () => `<div class="card quickbar mnum"><label for="quick">Play by number</label><input id="quick" inputmode="numeric" placeholder="3, 7, 12 · 4-9 · D2" value="${esc(S.quick)}"><button class="btn pri" data-act="quickplay" aria-label="Play by number">▶</button></div>`
+    num: () => '',
   };
-  return `<div class="mpage">${mGreeting(p)}${mSecs().filter(([, on]) => on).map(([k]) => parts[k]()).join('')}</div>`;
+  // Continue, Right now, Program and Today become one row of small tiles, where the first of them sits (listentop.js)
+  const on = mSecs().filter(([, v]) => v).map(([k]) => k), tileKeys = ['cont', 'now', 'prog', 'today'];
+  const firstTile = on.find(k => tileKeys.includes(k));
+  const tiles = () => { const t = listenTiles(p, on.includes('today') ? parts.today() : ''); if (!on.includes('cont')) t[0].html = ''; if (!on.includes('now')) t[1].html = '';
+    if (!on.includes('prog')) t[2].html = on.includes('today') ? parts.today() : ''; else if (!on.includes('today')) t[2].html = programCard(p) || ''; return listenTop(t); };
+  return `<div class="mpage">${mGreeting(p)}${on.map(k => k === firstTile ? tiles() : tileKeys.includes(k) ? '' : parts[k]()).join('')}</div>`;
 }
 
 /* ---------- Playlists ---------- */

@@ -250,6 +250,17 @@ function reminderIcs(time, keys){
     'SUMMARY:Breathing practice', `DESCRIPTION:${names}\\nOpen: ${url}`, `URL:${url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Time for your breathing practice', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
 /* The Practice page (ptabs.js) wraps every part in its row of tabs; brPart draws one practice. */
+/* small drawn icons for each breathing practice (original, inline SVG) */
+const BR_ICONS = {
+  anulom: '<path d="M14 28c0-7 2.5-13 6-16 3.5 3 6 9 6 16" fill="none" stroke="#9fd8c4" stroke-width="2.2" stroke-linecap="round"/><path d="M10.5 23.5l3.5 4.5 3.5-4.5M29.5 16.5L26 12l-3.5 4.5" fill="none" stroke="#e8b860" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  bhramari: '<ellipse cx="13.5" cy="15" rx="5.5" ry="3.4" fill="#cfe3ff" opacity=".85" transform="rotate(-20 13.5 15)"/><ellipse cx="26.5" cy="15" rx="5.5" ry="3.4" fill="#cfe3ff" opacity=".85" transform="rotate(20 26.5 15)"/><ellipse cx="20" cy="23" rx="5.5" ry="7.5" fill="#e8b860"/><path d="M14.8 21.5h10.4M15.3 25.5h9.4" stroke="#3a3155" stroke-width="1.8"/><circle cx="20" cy="14.5" r="2.6" fill="#3a3155"/>',
+  kapal: '<path d="M20 8.5c3.2 5.2 7.5 8.4 7.5 14.4a7.5 7.5 0 01-15 0c0-3.2 1.8-5.4 3.2-7.3.9 3 2.1 4.2 3.2 4.3-.3-4.3-.1-7.8 1.1-11.4z" fill="#f0997b"/><path d="M20 21c1.6 2.2 3 3.4 3 5.4a3 3 0 01-6 0c0-1.6 1.4-3.2 3-5.4z" fill="#fac775"/>',
+  box: '<rect x="11.5" y="11.5" width="17" height="17" rx="2.5" fill="none" stroke="#85b7eb" stroke-width="2.2"/><circle cx="11.5" cy="11.5" r="2.8" fill="#e8b860"/><path d="M16 9.5h6M30.5 16v6M24 30.5h-6M9.5 24v-6" stroke="#85b7eb" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>',
+  b478: '<circle cx="12" cy="20" r="3.6" fill="#9fd8c4"/><circle cx="20" cy="20" r="4.6" fill="#e8b860"/><circle cx="28.5" cy="20" r="5.6" fill="#afa9ec"/><text x="12" y="21.6" font-size="4.6" text-anchor="middle" fill="#1e2340" font-family="sans-serif" font-weight="700">4</text><text x="20" y="21.8" font-size="5" text-anchor="middle" fill="#1e2340" font-family="sans-serif" font-weight="700">7</text><text x="28.5" y="22" font-size="5.4" text-anchor="middle" fill="#1e2340" font-family="sans-serif" font-weight="700">8</text>',
+  silent: '<path d="M24.5 10.5a9.5 9.5 0 100 19 8 8 0 01-3.2-15.6 9 9 0 013.2-3.4z" fill="#fac775"/><circle cx="28.5" cy="13" r="1.2" fill="#e8e6f5"/><circle cx="30.5" cy="20" r=".9" fill="#e8e6f5"/><circle cx="26" cy="26.5" r="1" fill="#e8e6f5" opacity=".8"/>',
+  calm: '<path d="M9 16c2.8-2.6 5.6-2.6 8.4 0s5.6 2.6 8.4 0 4.2-2 5.2-1" fill="none" stroke="#9fd8c4" stroke-width="2.2" stroke-linecap="round"/><path d="M9 21.5c2.8-2.6 5.6-2.6 8.4 0s5.6 2.6 8.4 0 4.2-2 5.2-1" fill="none" stroke="#85b7eb" stroke-width="2.2" stroke-linecap="round"/><path d="M9 27c2.8-2.6 5.6-2.6 8.4 0s5.6 2.6 8.4 0 4.2-2 5.2-1" fill="none" stroke="#afa9ec" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>',
+};
+const brIcon = key => BR_ICONS[key] ? `<svg class="bricon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#26315a"/>${BR_ICONS[key]}</svg>` : '';
 function viewBreathe(p, part = 'all'){ return viewPractice(p, part); }
 function brPart(p, part){
   if (part === 'aff'){ setTimeout(fillAff); return '<div id="affcard"></div>'; }
@@ -264,7 +275,7 @@ function brPart(p, part){
   const wk = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
   const open = S.brOpen;
   const card = key => { const B = BREATHS[key], o = brOpts(key), mins = Math.max(1, Math.round(brTotal(key) / 60)), f = (S.brFold || []).includes(key);
-    return `<div class="card brcard ${f ? 'open' : ''}"><div class="brhead"><button class="brsum" data-act="brfold" data-k="${key}" aria-expanded="${f}"><span class="t"><b>${B.name}</b><span class="mute">${B.sub} · ${mins} min</span></span><span class="chev" aria-hidden="true">${f ? '⌃' : '⌄'}</span></button><button class="btn sm pri" data-act="brstart" data-k="${key}">▶ Start</button></div>
+    return `<div class="card brcard ${f ? 'open' : ''}"><div class="brhead"><button class="brsum" data-act="brfold" data-k="${key}" aria-expanded="${f}">${brIcon(key)}<span class="t"><b>${B.name}</b><span class="mute">${B.sub} · ${mins} min</span></span><span class="chev" aria-hidden="true">${f ? '⌃' : '⌄'}</span></button><button class="btn sm pri" data-act="brstart" data-k="${key}">▶ Start</button></div>
       ${B.caution ? `<p class="caution">⚠ ${B.caution}</p>` : ''}
       ${!f ? '' : `<p>${B.desc}</p>
       ${B.sound ? `<label class="mute" style="font-size:.85rem;display:flex;gap:.5rem;align-items:center">Sound <select id="brsilentbg" style="width:auto"><option value="" ${store.get(brKey('brsilentbg')) === '' ? 'selected' : ''}>Silence (bells only)</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${(store.get(brKey('brsilentbg')) ?? 'white') === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${store.get(brKey('brsilentbg')) === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label>` : ''}

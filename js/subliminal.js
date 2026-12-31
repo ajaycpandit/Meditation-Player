@@ -17,6 +17,14 @@ const sbEff = d => { const q = d.mode !== 'adv', o = q ? { ...d, layers: 1 } : {
   return o; };
 function sbAll(){ try { return JSON.parse(store.get(prefKey('subl')) || '{}'); } catch { return {}; } }
 function sbPut(a){ store.set(prefKey('subl'), JSON.stringify(a)); }
+/* Voice speed: one slider over the same eight speeds, with the chosen speed and what it's for */
+const SB_SPEEDS = [[0.6, 'Slowest: each word drawn out'], [0.75, 'Slower'], [0.85, 'A little slow, calm'], [1, 'Normal speaking pace'], [1.5, 'Faster: more repetitions a minute'], [2, 'Quick, still clear'], [3, 'Hard to follow: for subliminal layers'], [4, 'Very fast: for subliminal layers']];
+function sbSpeedHTML(v){
+  const i = Math.max(0, SB_SPEEDS.findIndex(x => x[0] === v)), [sp, txt] = SB_SPEEDS[i];
+  return `<span class="sbspeed"><span class="sbspv"><b>${sp}×</b> <span class="mute">${txt}</span></span>
+    <input type="range" id="sbspeedr" min="0" max="${SB_SPEEDS.length - 1}" step="1" value="${i}" aria-valuetext="${sp} times, ${txt}">
+    <span class="sbspt" aria-hidden="true"><span>0.6× slowest</span><span>4× fastest</span></span></span>`;
+}
 const sbD = () => ({ ...SB_DEF, ...(sbAll().d || {}) });
 function sbSave(patch, again = true){ const a = sbAll(); a.d = { ...sbD(), ...patch }; sbPut(a); if (again) render(); }
 const sbTracks = () => (sbAll().tracks || []).filter(t => S.dev.some(x => x.id === t.dev));
@@ -115,7 +123,7 @@ function sbVoiceStep(d){
       `<button data-act="sbvoice" data-k="${k}" aria-pressed="${d.voice === k}"><b>${t}</b><span class="mute">${s}</span></button>`).join('')}</div>
     ${panel}
     <h3>Voice effects</h3>
-    <div class="sbgrid"><span>Speed</span>${sbSeg('sbspeed', [[0.6, '0.6×'], [0.75, '0.75×'], [0.85, '0.85×'], [1, '1×'], [1.5, '1.5×'], [2, '2×'], [3, '3×'], [4, '4×']], d.speed, 'Speed')}
+    <div class="sbgrid"><label for="sbspeedr">Speed</label>${sbSpeedHTML(d.speed)}
       <span>Layers</span>${sbSeg('sblayers', [[1, '1'], [2, '2'], [3, '3']], d.layers, 'Layers')}
       <label for="sbgap">Gap between lines</label><span class="sbrange"><input type="range" id="sbgap" min="0" max="6" step="0.5" value="${d.gap}"><b>${d.gap} s</b></span>
       <label for="sbdeep">Voice</label><select id="sbdeep">${VDEPTH.map(([k, l]) => `<option value="${k}" ${String(d.deep) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -415,6 +423,7 @@ onChange(async e => {
   if (t.dataset?.sbsel){ const d = sbD(), off = { ...d.off }; if (t.checked) delete off[t.dataset.sbsel]; else off[t.dataset.sbsel] = true; sbSave({ off }); return true; }
   const num = { sbgap: 'gap', sbtdb: 'tdb', sbmvol: 'mvol', sblen: 'len', sbmin: 'min', sbmout: 'mout', sbvstart: 'vstart', sbvout: 'vout', sbdeep: 'deep' }[id];
   if (num){ sbSave({ [num]: Number(t.value) }); return true; }
+  if (id === 'sbspeedr'){ sbSave({ speed: SB_SPEEDS[Number(t.value)]?.[0] ?? 1 }); return true; }
   if (id === 'sbvdb'){ const v = Number(t.value), l = SB_LEVELS.find(x => x[3] === v); sbSave({ vdb: v, level: l ? l[0] : 'custom' }); return true; }
   if (id === 'sblr' || id === 'sbsleep'){ sbSave({ [id === 'sblr' ? 'lr' : 'sleep']: t.checked }); return true; }
   if (id === 'sbqsrc'){ sbSave({ src: t.value }); return true; }
@@ -428,7 +437,8 @@ onChange(async e => {
     toast('Saved on this phone'); return true; }
   return false;
 });
-document.addEventListener('input', e => { if (e.target.id === 'sbpaste'){ clearTimeout(S.sbPasteT); const v = e.target.value; S.sbPasteT = setTimeout(() => sbSave({ paste: v }, false), 400); }
+document.addEventListener('input', e => { if (e.target.id === 'sbspeedr'){ const [sp, txt] = SB_SPEEDS[Number(e.target.value)] || SB_SPEEDS[3]; const v = e.target.closest('.sbspeed')?.querySelector('.sbspv'); if (v) v.innerHTML = `<b>${sp}×</b> <span class="mute">${txt}</span>`; return; }   // live label while dragging; saved on release
+  if (e.target.id === 'sbpaste'){ clearTimeout(S.sbPasteT); const v = e.target.value; S.sbPasteT = setTimeout(() => sbSave({ paste: v }, false), 400); }
   const b = e.target.type === 'range' && e.target.id.startsWith('sb') && e.target.nextElementSibling; if (b && b.tagName === 'B'){ const v = Number(e.target.value), id = e.target.id;
     b.textContent = id === 'sbmvol' ? v + '%' : id === 'sbgap' || id === 'sbxf' ? v + ' s' : /db$/.test(id) ? `${v > 0 ? '+' : ''}${v} dB` : v + ' min'; } });
 

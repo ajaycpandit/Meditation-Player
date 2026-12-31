@@ -24,7 +24,7 @@ async function npSave(fn){   // change today's page: shown at once, then saved t
 }
 function npSwitch(){
   const on = store.get(prefKey('catview')) === 'np';
-  return `<div class="mesw npsw" role="group" aria-label="Catalog view">${[['cat', 'Catalog'], ['np', '📝 Notepad']].map(([k, l]) => `<button data-act="catview" data-k="${k}" aria-pressed="${(k === 'np') === on}">${l}</button>`).join('')}</div>`;
+  return `<div class="mesw nsw npsw" role="group" aria-label="Catalog view">${[['cat', 'Catalog'], ['np', '📝 Notepad']].map(([k, l]) => `<button data-act="catview" data-k="${k}" class="${(k === 'np') === on ? 'on' : ''}" aria-pressed="${(k === 'np') === on}">${l}</button>`).join('')}</div>`;
 }
 function npBody(){
   const cat = S.cfg.catalog; if (!cat) return '';

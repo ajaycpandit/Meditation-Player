@@ -195,17 +195,12 @@ function viewPlay(p){
   if (lay === 'today') return viewToday(p);
   if (lay === 'shelves') return viewShelves(p);
   const dn = DAYS[new Date().getDay()][1], plans = plansFor(p, localKey(new Date()));
-  return `
-  ${continueCard()}
-  ${rightNowCard(p)}
-  ${sbShelf()}
-  ${programCard(p)}
-  ${plans.length ? `<div class="card today"><h2>Today · ${dn}</h2>
+  const todayHTML = `${plans.length ? `<div class="card today"><h2>Today · ${dn}</h2>
     ${plans.map(({ pl }) => `<div class="row todayrow"><span class="big serif" style="flex:1;font-size:1.45rem">${esc(pl.name)} <span class="mute" style="font-family:inherit;font-size:.9rem">· ${pl.items.length} item${pl.items.length === 1 ? '' : 's'}</span></span>
-      <button class="btn pri" data-act="playpl" data-id="${pl.id}">▶ Play</button></div>`).join('')}</div>` : ''}
-  <div class="card quickbar"><label for="quick">Play by number</label>
-    <input id="quick" inputmode="numeric" placeholder="e.g. 3, 7, 12 · 4-9 · D2" value="${esc(S.quick)}">
-    <button class="btn pri" data-act="quickplay">▶ Play</button></div>
+      <button class="btn pri" data-act="playpl" data-id="${pl.id}">▶ Play</button></div>`).join('')}</div>` : ''}`;
+  return `
+  ${listenTop(listenTiles(p, todayHTML))}
+  ${sbShelf()}
   ${viewCatalog()}
   ${p.playlists.length ? `<div class="card"><h2>${esc(p.name)}'s playlists</h2>
     <ul class="list">${p.playlists.map(pl => `<li><span class="t">${esc(pl.name)} <span class="mute">· ${pl.items.length}</span></span>

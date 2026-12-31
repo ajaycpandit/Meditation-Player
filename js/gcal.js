@@ -81,8 +81,34 @@ function gcalCard(){
       <p class="mute cxsmall gcfoot">${g.cals} calendar${g.cals === 1 ? '' : 's'} · updated ${gcalT(g.at)} · <button class="linkbtn" data-act="gcalrefresh">refresh</button> · <button class="linkbtn" data-act="gcaloff">disconnect</button></p>`;
   }
   const n = g && g.day === today ? g.events.length : null, nextE = g?.events.find(e => !e.allDay && e.e > Date.now());
-  const sum = !on ? 'connect' : n == null ? '' : n ? `${n} event${n === 1 ? '' : 's'}${nextE ? (nextE.s <= Date.now() ? ` · now: ${nextE.title.slice(0, 28)}` : ` · next ${gcalT(nextE.s)} ${nextE.title.slice(0, 28)}`) : ''}` : 'nothing planned';
-  return `<details class="card gcal" ${open ? 'open' : ''} data-gcal><summary><b>📅 Today's schedule</b><span class="mute">${esc(sum)}</span></summary>${body}</details>`;
+  const sum = !on ? 'connect' : n == null ? '' : n ? `${n} event${n === 1 ? '' : 's'}` : 'nothing planned';
+  return `<details class="card gcal" ${open ? 'open' : ''} data-gcal><summary><b>📅 Today's schedule</b><span class="mute">${esc(sum)}</span>${gcalPeek(on, g, today)}</summary>${body}</details>`;
+}
+/* What the folded card shows: the next event and how soon, free time now or next, and a strip of the day's busy times */
+function gcalPeek(on, g, today){
+  let inner;
+  if (!on) inner = `<span class="gcpl mute">Connect Google Calendar to see your day here</span>`;
+  else if (S.gcalErr) inner = `<span class="gcpl">Couldn't load today · open to see why</span>`;
+  else if (!g || g.day !== today) inner = `<span class="gcpl mute">${S.gcalBusy ? 'Loading today…' : 'Open and tap Refresh to load today'}</span>`;
+  else {
+    const now = Date.now(), timed = g.events.filter(e => !e.allDay), allDay = g.events.filter(e => e.allDay);
+    const cur = timed.find(e => e.s <= now && e.e > now), nx = timed.find(e => e.s > now);
+    const mins = t => { const m = Math.round((t - now) / 6e4); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
+    const line1 = cur ? `<b>Now</b> · ${esc(cur.title)} <span class="mute">until ${gcalT(cur.e)}</span>${nx ? `<span class="mute"> · then ${gcalT(nx.s)} ${esc(nx.title.slice(0, 24))}</span>` : ''}`
+      : nx ? `<b>Next ${gcalT(nx.s)}</b> · ${esc(nx.title)} <span class="mute">(in ${mins(nx.s)})</span>`
+      : timed.length ? `<span class="mute">Nothing else on today</span>` : `<span class="mute">No timed events today</span>`;
+    const fr = g.free.find(([a, b]) => a <= now && b > now), fn = g.free.find(([a]) => a > now);
+    const line2 = fr ? `Free now until ${gcalT(fr[1])} <span class="mute">(${mins(fr[1])}${fr[1] - now >= 20 * 6e4 ? ' · time for a practice' : ''})</span>`
+      : fn ? `<span class="mute">Next free ${gcalT(fn[0])}–${gcalT(fn[1])}</span>` : '';
+    const ad = allDay.length ? `<span class="mute"> · all day: ${esc(allDay.map(e => e.title).join(', ').slice(0, 40))}</span>` : '';
+    // the strip: 6 am to 10 pm, stretched to fit earlier or later events
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0); const h = x => (x - d0) / 36e5;
+    const lo = Math.min(6, ...timed.map(e => Math.floor(h(e.s)))), hi = Math.max(22, ...timed.map(e => Math.ceil(h(e.e)))), span = Math.max(1, hi - lo);
+    const pc = x => Math.max(0, Math.min(100, (h(x) - lo) / span * 100)).toFixed(1);
+    const strip = timed.length ? `<span class="gcstrip" aria-hidden="true">${timed.map(e => `<i style="left:${pc(e.s)}%;width:${Math.max(1.2, pc(e.e) - pc(e.s)).toFixed(1)}%;background:${esc(e.col || 'var(--gold)')}"></i>`).join('')}<s style="left:${pc(now)}%"></s></span><span class="gcsl mute" aria-hidden="true"><span>${lo % 12 || 12}${lo < 12 ? ' am' : ' pm'}</span><span>${hi % 12 || 12}${hi < 12 || hi === 24 ? ' am' : ' pm'}</span></span>` : '';
+    inner = `<span class="gcpl">${line1}${ad}</span>${line2 ? `<span class="gcpl">${line2}</span>` : ''}${strip}`;
+  }
+  return `<span class="gcpeek">${inner}</span>`;
 }
 function gcalPaint(){ const c = document.querySelector('[data-gcal] .gcwait'); if (c) c.textContent = (S.gcalStep || 'Loading') + '…'; }
 async function gcalRefresh(prompt){
