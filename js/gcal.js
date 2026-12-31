@@ -76,13 +76,33 @@ function gcalCard(){
     const rows = ev.map(e => { const past = !e.allDay && e.e < now, cur = !e.allDay && e.s <= now && e.e > now;
       return `<li class="gcev${past ? ' past' : ''}${cur ? ' now' : ''}"><i style="background:${esc(e.col)}" aria-hidden="true"></i><span class="gct">${e.allDay ? 'All day' : `${gcalT(e.s)}–${gcalT(e.e)}`}</span><span class="t"><b>${esc(e.title)}</b>${cur ? ' <span class="gcnow">now</span>' : ''}<span class="mute">${esc(e.cal)}${e.where ? ' · ' + esc(e.where) : ''}</span></span></li>`; }).join('');
     const free = g.free.slice(0, 4).map(([a, b]) => { const m = Math.round((b - a) / 6e4); return `<li><span class="gct">${a <= now ? 'Now' : gcalT(a)}–${gcalT(b)}</span><span class="t">${m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : m + ' min'} free${a <= now + 6e4 ? ' · a good moment to practise' : ''}</span></li>`; }).join('');
-    body = `${ev.length ? `<ul class="gclist">${rows}</ul>` : `<p class="mute cxsmall">Nothing on your calendars today.</p>`}
-      ${free ? `<p class="gcfh">Free time</p><ul class="gcfree">${free}</ul>` : ''}
+    body = `${ev.length ? gcalTimeline(g, now) : `<p class="mute cxsmall">Nothing on your calendars today.</p>`}
       <p class="mute cxsmall gcfoot">${g.cals} calendar${g.cals === 1 ? '' : 's'} · updated ${gcalT(g.at)} · <button class="linkbtn" data-act="gcalrefresh">refresh</button> · <button class="linkbtn" data-act="gcaloff">disconnect</button></p>`;
   }
   const n = g && g.day === today ? g.events.length : null, nextE = g?.events.find(e => !e.allDay && e.e > Date.now());
   const sum = !on ? 'connect' : n == null ? '' : n ? `${n} event${n === 1 ? '' : 's'}` : 'nothing planned';
   return `<details class="card gcal" ${open ? 'open' : ''} data-gcal><summary><b>📅 Today's schedule</b><span class="mute">${esc(sum)}</span>${gcalPeek(on, g, today)}</summary>${body}</details>`;
+}
+/* Opened: today as an hour-by-hour timeline. Events are blocks at their times (side by side when they overlap), a line
+   marks now, free gaps of 15 min or more are marked, and the one you're in offers the Right now pick. All-day items sit on top. */
+function gcalTimeline(g, now){
+  const timed = g.events.filter(e => !e.allDay), allDay = g.events.filter(e => e.allDay);
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const h = x => (x - d0) / 36e5;
+  const lo = Math.max(0, Math.floor(Math.min(h(now) - 0.5, ...timed.map(e => h(e.s))))), hi = Math.min(24, Math.max(lo + 5, Math.ceil(Math.max(h(now) + 1.5, ...timed.map(e => h(e.e))))));
+  const PX = 52, y = x => ((h(x) - lo) * PX).toFixed(1), H = (hi - lo) * PX;
+  const lanes = []; const placed = timed.map(e => { let l = lanes.findIndex(end => end <= e.s); if (l < 0){ l = lanes.length; lanes.push(0); } lanes[l] = e.e; return { e, l }; });
+  const ln = Math.max(1, lanes.length);
+  const lab = k => { const hh = k % 24; return hh === 0 ? '12 am' : hh === 12 ? '12 pm' : hh < 12 ? hh + (k === lo ? ' am' : '') : (hh - 12) + (k === lo || hh === 13 && lo < 12 ? ' pm' : ''); };
+  const hours = Array.from({ length: hi - lo + 1 }, (_, i) => `<span class="gch" style="top:${i * PX}px">${lab(lo + i)}</span>`).join('');
+  const evs = placed.map(({ e, l }) => { const past = e.e < now, cur = e.s <= now && e.e > now, top = Math.max(0, y(e.s)), ht = Math.max(22, y(Math.min(e.e, d0.getTime() + hi * 36e5)) - top - 2);
+    return `<div class="gctl-ev${past ? ' past' : ''}${cur ? ' now' : ''}" style="top:${top}px;height:${ht}px;left:calc(3.1rem + (100% - 3.3rem) * ${l / ln});width:calc((100% - 3.3rem) / ${ln} - 3px);--c:${esc(e.col || 'var(--gold)')}">
+      <b>${esc(e.title)}</b>${ht > 34 ? `<small>${gcalT(e.s)}–${gcalT(e.e)}${e.where ? ' · ' + esc(e.where) : ''}</small>` : ''}</div>`; }).join('');
+  const fr = g.free.filter(([a, b]) => b > now && b - Math.max(a, now) >= 15 * 6e4 && h(a) < hi).map(([a, b]) => { const s0 = Math.max(a, now), m = Math.round((b - s0) / 6e4), top = y(s0), ht = Math.max(24, y(Math.min(b, d0.getTime() + hi * 36e5)) - top - 2);
+    return `<div class="gctl-free" style="top:${top}px;height:${ht}px"><span>Free ${m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : m + ' min'}</span>${a <= now ? `<button class="btn sm pri" data-act="rnplay">▶ Practise now</button>` : ''}</div>`; }).join('');
+  const nowY = h(now) >= lo && h(now) <= hi ? `<div class="gctl-now" style="top:${y(now)}px" aria-hidden="true"></div>` : '';
+  return `${allDay.length ? `<div class="gcad">${allDay.map(e => `<span style="--c:${esc(e.col || 'var(--gold)')}">${esc(e.title)}</span>`).join('')}</div>` : ''}
+    <div class="gctl" style="height:${H}px" role="list" aria-label="Today, hour by hour">${hours}${fr}${evs}${nowY}</div>
+    <ul class="vh">${timed.map(e => `<li>${gcalT(e.s)} to ${gcalT(e.e)}: ${esc(e.title)}</li>`).join('')}</ul>`;
 }
 /* What the folded card shows: the next event and how soon, free time now or next, and a strip of the day's busy times */
 function gcalPeek(on, g, today){

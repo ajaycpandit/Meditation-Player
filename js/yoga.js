@@ -225,8 +225,10 @@ function viewYoga(p){
   const mins = k => Math.max(1, Math.round(yPlanSecs(k) / 60));
   const sessions = [...Object.keys(YOGA), ...yCustom(p).map(c => 'c:' + c.id)];
   const card = k => { const s = ySession(k, p), steps = s.surya ? SURYA.map(x => x[0]) : [...new Set(yPlan(k).map(x => x.pose))];
-    return `<div class="ycard ${open === k ? 'open' : ''}"><button class="yhead" data-act="yoopen" data-k="${esc(k)}" aria-expanded="${open === k}"><span class="yic" aria-hidden="true">${s.icon}</span><span class="t"><b>${esc(s.name)}</b><span class="mute">${esc(s.sub)} · ${mins(k)} min</span></span></button>
-      ${open === k ? `<div class="yposes" aria-label="Poses">${steps.slice(0, 14).map(ps => `<span title="${esc(POSES[ps].en)}">${poseSVG(ps)}</span>`).join('')}</div>
+    const hue = { surya: 'ysun', morning: 'ymorn', evening: 'yeve', chair: 'ychair' }[k] || 'yown';
+    return `<div class="ycard ${hue} ${open === k ? 'open' : ''}"><button class="ygo" data-act="yostart" data-k="${esc(k)}" aria-label="Start ${esc(s.name)}, ${mins(k)} minutes">▶</button><button class="yhead" data-act="yoopen" data-k="${esc(k)}" aria-expanded="${open === k}"><span class="yic" aria-hidden="true">${s.icon}</span><span class="t"><b>${esc(s.name)}</b><span class="mute">${esc(s.sub)} · ${mins(k)} min</span></span></button>
+      <div class="ystrip" aria-hidden="true">${steps.slice(0, open === k ? 14 : 7).map(ps => `<span title="${esc(POSES[ps].en)}">${poseSVG(ps)}</span>`).join('')}</div>
+      ${open === k ? `
         ${s.surya ? `<div class="yopts"><label>Rounds ${sel('yrounds', [2, 4, 6, 8, 12, 16, 24].map(n => [String(n), String(n)]), yOpt('rounds', '4'))}</label>
           <label>Pace ${sel('ypace', [['1', 'Flowing · 1 breath a pose'], ['2', 'Steady · 2 breaths'], ['3', 'Slow · 3 breaths']], yOpt('pace', '1'))}</label>
           <label>Mantras ${sel('ymantra', [['say', 'Spoken and shown'], ['show', 'Shown only'], ['off', 'Off']], yOpt('mantra', 'say'))}</label></div>
@@ -330,24 +332,35 @@ function figureSVG(j, opts = {}){
   // torso: one capsule, or a few along the curve when the spine bends
   let torso = '';
   if (j.C){ let prev = j.N; for (let i = 1; i <= 6; i++){ const t = i / 6, mt = 1 - t, q = [mt * mt * j.N[0] + 2 * mt * t * j.C[0] + t * t * j.P[0], mt * mt * j.N[1] + 2 * mt * t * j.C[1] + t * t * j.P[1]]; torso += (torso ? '|' : '') + capsule(prev, q, 7.6 - 1.2 * (i - 1) / 5, 7.6 - 1.2 * i / 5 + (i === 6 ? 0.2 : 0)); prev = q; } }
-  else torso = capsule(j.N, j.P, 7.6, 6.6);
+  else torso = capsule(j.N, j.P, 8.2, 6.6);
   const neckBase = [j.N[0] + (j.H[0] - j.N[0]) * 0.25, j.N[1] + (j.H[1] - j.N[1]) * 0.25];
   let prop = '';
   if (j.prop === 'chair'){ const m = j.dir < 0; const x = v => m ? 120 - v : v; prop = `<g class="yprop2"><path d="M${x(36)} 64H${x(66)}" stroke-width="3.2"/><path d="M${x(38)} 64V94M${x(64)} 64V94" stroke-width="2.4"/><path d="M${x(37)} 64V30" stroke-width="3"/></g>`; }
   if (j.prop === 'chairF') prop = `<g class="yprop2"><rect x="40" y="28" width="40" height="32" rx="4" class="yback"/><path d="M38 64H82" stroke-width="3.2"/><path d="M41 64V94M79 64V94" stroke-width="2.4"/></g>`;
   if (j.prop === 'wall') prop = `<g class="yprop2"><path d="M${j.dir < 0 ? 36 : 84} 22V94" stroke-width="3"/></g>`;
   const minx = Math.min(j.H[0], j.P[0], j.fl[1][0], j.nl[1][0], j.fa[1][0], j.na[1][0]) - 8, maxx = Math.max(j.H[0], j.P[0], j.fl[1][0], j.nl[1][0], j.fa[1][0], j.na[1][0]) + 8;
-  return `<svg class="ysvg y2 ${opts.cls || ''}" viewBox="0 -12 120 112" role="img" aria-label="${esc(opts.label || '')}">
-    <defs><linearGradient id="${id}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="yg1"/><stop offset="1" class="yg2"/></linearGradient></defs>
+  // illustrated figure: skin, hair in a bun, a top with short sleeves and leggings; far limbs a shade darker (behind)
+  const P = (d, c) => d.split('|').map(x => `<path class="${c}" d="${x}"/>`).join('');
+  const mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const arm = (seg, f) => P(capsule(j.N, seg[0], 3.4, 2.8), f ? 'yskinF' : 'yskin') + P(capsule(seg[0], seg[1], 2.8, 2.1), f ? 'yskinF' : 'yskin')
+    + P(capsule(j.N, mid(j.N, seg[0], 0.5), 3.9, 3.5), f ? 'ytopF' : 'ytop') + P(hand(seg[1]), f ? 'yskinF' : 'yskin');
+  const leg = (seg, f) => P(capsule(j.P, seg[0], 4.8, 3.7) + '|' + capsule(seg[0], seg[1], 3.7, 2.6), f ? 'ylegF' : 'yleg') + P(foot(seg[1], seg[0]), f ? 'yskinF' : 'yskin');
+  // head: the hair shows as a cap at the back and a bun, turned with the head (upside down in a forward bend)
+  const hv = [j.H[0] - j.N[0], j.H[1] - j.N[1]], hl = Math.hypot(...hv) || 1, u = [hv[0] / hl, hv[1] / hl];
+  const back = j.front ? [0, 0] : (j.dir > 0 ? [u[1], -u[0]] : [-u[1], u[0]]);
+  const cap = [j.H[0] + back[0] * 1.3 + u[0] * 1.1, j.H[1] + back[1] * 1.3 + u[1] * 1.1], bun = j.front ? [j.H[0] + u[0] * 6.4, j.H[1] + u[1] * 6.4] : [j.H[0] + back[0] * 5.2 + u[0] * 3.2, j.H[1] + back[1] * 5.2 + u[1] * 3.2];
+  const pelvis = capsule(mid(j.P, j.C || j.N, 0.16), j.P, 6.3, 6.1);   // leggings come up to the waist
+  return `<svg class="ysvg y2 yill ${opts.cls || ''}" viewBox="0 -12 120 112" role="img" aria-label="${esc(opts.label || '')}">
     <rect class="ymat" x="4" y="94.2" width="112" height="3.4" rx="1.7"/><ellipse class="yshadow" cx="${((minx + maxx) / 2).toFixed(1)}" cy="95" rx="${Math.max(10, (maxx - minx) / 2).toFixed(1)}" ry="2.2"/>${prop}
-    <g class="yfar" fill-rule="nonzero">${[limb(j.N, j.fa, 3.3, 2.7, 2.1), hand(j.fa[1]), limb(j.P, j.fl, 4.6, 3.5, 2.5), foot(j.fl[1], j.fl[0])].flatMap(d => d.split('|')).map(d => `<path d="${d}"/>`).join('')}</g>
-    <g class="ynear" fill="url(#${id}n)">${[torso, limb(j.P, j.nl, 4.8, 3.6, 2.6), foot(j.nl[1], j.nl[0]), capsule(neckBase, j.H, 2.9, 2.6)].flatMap(d => d.split('|')).map(d => `<path d="${d}"/>`).join('')}
-      <circle cx="${j.H[0].toFixed(2)}" cy="${j.H[1].toFixed(2)}" r="6.6"/>${[limb(j.N, j.na, 3.4, 2.8, 2.2), hand(j.na[1])].flatMap(d => d.split('|')).map(d => `<path d="${d}"/>`).join('')}</g></svg>`;
+    <g class="yfarg">${leg(j.fl, 1)}${arm(j.fa, 1)}</g>
+    <g class="ynearg">${P(torso.split('|').map(d => d).join('|'), 'ytop')}${P(pelvis, 'yleg')}${leg(j.nl, 0)}
+      ${P(capsule(neckBase, j.H, 2.7, 2.5), 'yskin')}<circle class="yhair" cx="${bun[0].toFixed(2)}" cy="${bun[1].toFixed(2)}" r="2.9"/><circle class="yhair" cx="${cap[0].toFixed(2)}" cy="${cap[1].toFixed(2)}" r="6.6"/>
+      <circle class="yskin" cx="${j.H[0].toFixed(2)}" cy="${j.H[1].toFixed(2)}" r="6.1"/>${arm(j.na, 0)}</g></svg>`;
 }
 let yFigN = 0;   // each drawing gets its own gradient id
 function poseSVG(k, opts = {}){ return figureSVG(poseJoints(k, opts.side, opts.frame ? 1 : 0), { ...opts, id: opts.id || 'p' + (++yFigN), label: POSES[k]?.en }); }
 const yCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* the figure on the session screen: glides from the last pose into the next (0.9 s), and in Cat–Cow
+/* the figure on the session screen: glides from the last pose into the next (1.2 s, eased), and in Cat–Cow
    moves continuously with the breath. Drawn about 30 times a second only while something moves. */
 function yogaFigLoop(){
   const y = S.yo; if (!y || y.done) return;
@@ -359,6 +372,6 @@ function yogaFigLoop(){
     t = yCalm() ? (w < 0.5 ? 0 : 1) : (1 - Math.cos(2 * Math.PI * w)) / 2; }       // breathing in → cow, out → cat
   if (!y.anim && !P0.frames && !y.figDirty) return;
   let j = poseJoints(st.pose, st.side, t);
-  if (y.anim){ const k = Math.min(1, (now - y.anim.t0) / 900), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; j = lerpJ(y.anim.from, j, e); if (k >= 1) y.anim = null; }
+  if (y.anim){ const k = Math.min(1, (now - y.anim.t0) / 1200), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; j = lerpJ(y.anim.from, j, e); if (k >= 1) y.anim = null; }
   $('#yos-fig').innerHTML = figureSVG(j, { id: 'yos', cls: 'big', label: P0.en }); y.lastJ = j; y.lastDraw = now; y.figDirty = false;
 }

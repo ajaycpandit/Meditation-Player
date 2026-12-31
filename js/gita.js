@@ -16,7 +16,7 @@ function gtPrefs(){
   const d = store.get(prefKey('gita')); let o = {}; try { o = d ? JSON.parse(d) : {}; } catch {}
   if (o.cards && (o.cset || 1) < GITA_CARDS_SET){ const had = new Set(o.cards), removed = new Set(o.rm || []);
     o.cards = [...o.cards, ...GITA_CARDS.slice(25).filter(k => !had.has(k) && !removed.has(k))]; o.cset = GITA_CARDS_SET; try { store.set(prefKey('gita'), JSON.stringify(o)); } catch {} }
-  return { cards: o.cards || GITA_CARDS.slice(), cset: o.cards ? o.cset || 1 : GITA_CARDS_SET, rm: o.rm || [], bm: o.bm || [], last: o.last || null, lang: ['en', 'mr', 'both'].includes(o.lang) ? o.lang : 'both', sa: o.sa !== false, tr: !!o.tr };
+  return { cards: o.cards || GITA_CARDS.slice(), cset: o.cards ? o.cset || 1 : GITA_CARDS_SET, rm: o.rm || [], bm: o.bm || [], last: o.last || null, lang: ['en', 'mr', 'both'].includes(o.lang) ? o.lang : 'both', sa: o.sa !== false, tr: !!o.tr, xen: !!o.xen, xmr: !!o.xmr };   // xen/xmr: longer explanations open (each language on its own)
 }
 function gtSave(fn){ const o = gtPrefs(); fn(o); store.set(prefKey('gita'), JSON.stringify(o)); }
 /* ---------- the text ---------- */
@@ -37,13 +37,29 @@ function gtMeaning(x, lang = gtPrefs().lang){
   if (lang === 'mr') return `<p class="gtmr" lang="mr">${esc(mr || en)}</p>`;
   return `<p class="gten">${esc(en)}</p>${mr ? `<p class="gtmr" lang="mr">${esc(mr)}</p>` : ''}`;
 }
+/* Longer explanations (gita/more/c<N>.json, written for this app): fetched for a chapter when it's first shown, then kept.
+   Under each short meaning, an English and a Marathi one, each folding on its own; the last open/folded choice for each
+   language is remembered (o.xen / o.xmr). Chapters not written yet simply show the short meaning. */
+const GITA_MORE = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]), GMORE_V = 2;
+function gtMore(c){
+  S.gtMore ||= {}; if (!GITA_MORE.has(c) || S.gtMore[c] || S.gtMoreP?.[c]) return S.gtMore[c] || null;
+  (S.gtMoreP ||= {})[c] = fetch(`gita/more/c${c}.json?v=${GMORE_V}`).then(r => r.ok ? r.json() : null).then(d => { if (d?.x){ S.gtMore[c] = d.x; if (document.querySelector('.gv')) render(); } })
+    .catch(() => {}).finally(() => { delete S.gtMoreP[c]; });
+  return null;
+}
+function gtExplain(x, o){
+  const m = gtMore(x[0])?.[String(x[1])]; if (!m) return '';
+  const en = o.lang !== 'mr' && m[0], mr = o.lang !== 'en' && m[1];
+  return `${en ? `<details class="gtx" data-gx="en" ${o.xen ? 'open' : ''}><summary>Explanation</summary><p>${esc(m[0])}</p></details>` : ''}${mr ? `<details class="gtx" data-gx="mr" lang="mr" ${o.xmr ? 'open' : ''}><summary>सविस्तर अर्थ</summary><p>${esc(m[1])}</p></details>` : ''}`;
+}
+document.addEventListener('toggle', e => { const d = e.target; if (!d.classList?.contains('gtx') || !e.isTrusted) return; const k = d.dataset.gx === 'mr' ? 'xmr' : 'xen'; if (!!gtPrefs()[k] !== d.open) gtSave(o => { o[k] = d.open; }); }, true);
 function gtVerseHTML(x, o, { actions = true, big = false } = {}){
   const k = gtKey(x), inCards = o.cards.includes(k), bm = o.bm.includes(k);
   return `<div class="gv${big ? ' big' : ''}" id="gv-${x[0]}-${x[1]}" data-k="${k}">
     <div class="gvh"><b class="gvn">${k}</b>${actions ? `<span class="gvact"><button class="iconbtn" data-act="gtsay" data-k="${k}" aria-label="Read verse ${k} aloud">🔊</button><button class="iconbtn" data-act="gtbm" data-k="${k}" aria-pressed="${bm}" aria-label="${bm ? 'Remove bookmark' : 'Bookmark'} ${k}">${bm ? '🔖' : '📑'}</button><button class="iconbtn" data-act="gtcard" data-k="${k}" aria-pressed="${inCards}" aria-label="${inCards ? 'Remove from' : 'Add to'} my cards">${inCards ? '★' : '☆'}</button></span>` : ''}</div>
     ${o.sa ? `<p class="gtsa" lang="sa">${esc(x[2]).replace(/\n/g, '<br>')}</p>` : ''}
     ${o.tr ? `<p class="gttr">${esc(x[3]).replace(/\n/g, '<br>')}</p>` : ''}
-    ${gtMeaning(x, o.lang)}</div>`;
+    ${gtMeaning(x, o.lang)}${actions ? gtExplain(x, o) : ''}</div>`;
 }
 /* verse of the day: the same for everyone on a given day, from the verses that have meanings */
 function gtToday(){

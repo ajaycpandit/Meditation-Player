@@ -75,22 +75,31 @@ async function ttsSynth(id, text){
   }
   const ort = await ttsOrt(), cfg = await (await ttsFetch(ttsPath(id) + '.json')).json();
   S.ttsGlue ||= await import(TTS_GLUE);
-  const ids = await new Promise(async (ok, no) => {
-    try { (await S.ttsGlue.createPiperPhonemize({ print: l => ok(JSON.parse(l).phoneme_ids), printErr: l => no(new Error(l)),
-      locateFile: f => f.endsWith('.wasm') ? TTS_PH + '.wasm' : f.endsWith('.data') ? TTS_PH + '.data' : f })).callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text: text.trim() }]), '--espeak_data', '/espeak-ng-data']); }
-    catch (e){ no(e); } });
+  // the phonemizer prints one line per sentence: collect them all (it used to stop at the first, so only the first sentence was spoken)
+  const sents = await new Promise(async (ok, no) => {
+    const out = [];
+    try { (await S.ttsGlue.createPiperPhonemize({ print: l => { try { const p = JSON.parse(l).phoneme_ids; if (p?.length) out.push(p); } catch {} }, printErr: l => { if (!out.length && /error/i.test(l)) no(new Error(l)); },
+      locateFile: f => f.endsWith('.wasm') ? TTS_PH + '.wasm' : f.endsWith('.data') ? TTS_PH + '.data' : f })).callMain(['-l', cfg.espeak.voice, '--input', JSON.stringify([{ text: text.trim() }]), '--espeak_data', '/espeak-ng-data']); ok(out); }
+    catch (e){ if (out.length) ok(out); else no(e); } });
   S.ttsSess ||= new Map();
   if (!S.ttsSess.has(id)) S.ttsSess.set(id, await ort.InferenceSession.create(await (await ttsFetch(ttsPath(id))).arrayBuffer()));
-  const sess = S.ttsSess.get(id), inf = cfg.inference || {};
-  const feeds = { input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]), input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)])),
-    scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale ?? 0.667, (inf.length_scale ?? 1) * 1.08, inf.noise_w ?? 0.8])) };   // a touch slower than normal: calmer
-  if (Object.keys(cfg.speaker_id_map || {}).length) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]));
-  const { output } = await sess.run(feeds);
-  return { x: Float32Array.from(output.data), sr: cfg.audio.sample_rate };
+  const sess = S.ttsSess.get(id), inf = cfg.inference || {}, sr = cfg.audio.sample_rate, parts = [];
+  if (!sents.length) throw new Error('nothing to say');
+  for (const ids of sents){   // each sentence in turn, joined with a short breath of silence
+    const feeds = { input: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]), input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)])),
+      scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale ?? 0.667, (inf.length_scale ?? 1) * 1.08, inf.noise_w ?? 0.8])) };   // a touch slower than normal: calmer
+    if (Object.keys(cfg.speaker_id_map || {}).length) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]));
+    const { output } = await sess.run(feeds);
+    if (parts.length) parts.push(new Float32Array(Math.round(sr * 0.35)));
+    parts.push(Float32Array.from(output.data));
+  }
+  const x = new Float32Array(parts.reduce((a, q) => a + q.length, 0)); let o = 0; for (const q of parts){ x.set(q, o); o += q.length; }
+  return { x, sr };
 }
 /* the clip for one line, made once and kept on this phone */
 async function ttsLine(id, line){
-  const k = `subtts_${id}_${line.key}`, have = await idbGet('meta', k).catch(() => null); if (have?.blob) return have.blob;
+  // s2: made with every sentence (older Piper clips could stop after the first)
+  const k = isKokoro(id) ? `subtts_${id}_${line.key}` : `subtts_${id}_s2_${line.key}`, have = await idbGet('meta', k).catch(() => null); if (have?.blob) return have.blob;
   const { x, sr } = await ttsSynth(id, line.text), blob = encodeWav({ getChannelData: () => x, sampleRate: sr });
   await idbPut('meta', k, { blob, text: line.text, at: Date.now() }); return blob;
 }

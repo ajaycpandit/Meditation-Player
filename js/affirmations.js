@@ -9,6 +9,10 @@ const AFF_AREAS = [
   { k: 'career', name: 'Work & purpose', icon: '✨', c1: '#b27a12', c2: '#f3cf6b' },
   { k: 'money', name: 'Money & abundance', icon: '🌾', c1: '#1f7f86', c2: '#7fd6d0' }
 ];
+/* Your own groups (a.groups in the affirmations data): same shape as the built-in ones, shown and practised the same way */
+const AFF_G_ICONS = ['🕉', '🌸', '🔥', '🌙', '☀️', '🦋', '💎', '🌊', '🏡', '📿', '🎯', '🕊', '🧘', '📚', '🌻', '⭐'];
+const AFF_G_COLS = [['#6a4fc2', '#c3b1f7'], ['#2f8f6b', '#7fd1a6'], ['#b8436a', '#f2a0b8'], ['#b27a12', '#f3cf6b'], ['#1f7f86', '#7fd6d0'], ['#9a3d2e', '#f0997b'], ['#3c5aa8', '#9cb8f0'], ['#6b6f2a', '#d4d88a']];
+const affAreas = () => [...AFF_AREAS, ...(S.aff?.groups || []).filter(g => g && g.k && g.name)];
 const AFF_KINDS = { thanks: 'Thank you', done: 'It is done', act: 'I love doing this' };
 const AFF_FIELDS = [['partner', 'Partner\'s name', 'e.g. Priya'], ['weight', 'Healthy weight (kg)', 'e.g. 68'], ['role', 'Next role or milestone', 'e.g. Lead Engineer'], ['income', 'Monthly income goal', 'e.g. ₹3 lakh'], ['savings', 'Savings (% of income)', 'e.g. 25']];
 const AFF_STARTER = [
@@ -99,7 +103,7 @@ async function fillAff(){
   const box = $('#affcard'); if (!box || S.tab !== 'breathe') return;
   let a; try { a = S.aff = await affLoad(); } catch (e){ box.innerHTML = `<div class="card"><p class="warn">Couldn't open affirmations: ${esc(e.message)}</p></div>`; return; }
   if (!a){ box.innerHTML = `<div class="card affhero"><h2>✨ Affirmations</h2><p class="mute">Your affirmations are still inside your locked journal from an earlier version. Unlock the journal once and they'll move out; after that, Affirmations opens without unlocking.</p><button class="btn pri" data-act="affunlock">🔒 Unlock journal once</button></div>`; return; }
-  const p = curProfile(), days = affDays(p), st = affStreak(p), today = localKey(new Date()), r = affReady(a), spot = affSpot(a), ar = spot && AFF_AREAS.find(x => x.k === spot.area);
+  const p = curProfile(), days = affDays(p), st = affStreak(p), today = localKey(new Date()), r = affReady(a), spot = affSpot(a), ar = spot && affAreas().find(x => x.k === spot.area);
   const wk = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
   const focus = document.activeElement?.id, sel = focus && $('#' + focus) ? [$('#' + focus).selectionStart, $('#' + focus).selectionEnd] : null;
   const count = k => r.filter(x => x.area === k).length;
@@ -115,7 +119,7 @@ async function fillAff(){
       <button class="btn" data-act="affstart" data-k="all" ${r.length ? '' : 'disabled'}>Full · ${r.length}</button>
       ${r.some(x => x.fav) ? `<button class="btn" data-act="affstart" data-k="fav">♥ Favourites · ${r.filter(x => x.fav).length}</button>` : ''}
       <button class="btn sm" data-act="affedit" aria-expanded="${!!S.affEdit}">${S.affEdit ? 'Done' : '✎ Make them yours'}</button></div>
-    <div class="affareas" role="group" aria-label="Practise one area">${AFF_AREAS.map(x => `<button style="--a1:${x.c1};--a2:${x.c2}" data-act="affstart" data-k="area:${x.k}" ${count(x.k) ? '' : 'disabled'}><span>${x.icon}</span>${x.name}<small>${count(x.k)}</small></button>`).join('')}</div>
+    <div class="affareas" role="group" aria-label="Practise one area">${affAreas().map(x => `<button style="--a1:${x.c1};--a2:${x.c2}" data-act="affstart" data-k="area:${x.k}" ${count(x.k) ? '' : 'disabled'}><span>${x.icon}</span>${esc(x.name)}<small>${count(x.k)}</small></button>`).join('')}<button class="affnewg" data-act="affgnew">＋ New group</button></div>
     ${affSettings()}
     ${S.affEdit ? affEditor(a) : ''}
   </div>`;
@@ -157,7 +161,8 @@ function affEditor(a){
   return `<div class="affedit">
     <details ${AFF_FIELDS.some(([k]) => a.items.some(it => it.on && it.text.includes('{' + k + '}')) && !String(a.fields[k] || '').trim()) ? 'open' : ''}><summary>Your details <span class="mute">(fill the blanks in your affirmations)</span></summary>
       <div class="afffields">${AFF_FIELDS.map(([k, l, ph]) => `<label>${l}<input id="aff-f-${k}" data-afff="${k}" value="${esc(a.fields[k] || '')}" placeholder="${esc(ph)}"></label>`).join('')}</div></details>
-    <div class="affareatabs" role="tablist">${AFF_AREAS.map(x => `<button role="tab" aria-selected="${x.k === area}" class="${x.k === area ? 'on' : ''}" data-act="affarea" data-k="${x.k}">${x.icon} ${x.name}</button>`).join('')}</div>
+    <div class="affareatabs" role="tablist">${affAreas().map(x => `<button role="tab" aria-selected="${x.k === area}" class="${x.k === area ? 'on' : ''}" data-act="affarea" data-k="${x.k}">${x.icon} ${esc(x.name)}</button>`).join('')}<button class="affnewg" data-act="affgnew">＋ New group</button></div>
+    ${a.groups?.some(g => g.k === area) ? `<p class="row" style="gap:.4rem;margin:.2rem 0 .5rem"><button class="btn sm" data-act="affgedit" data-k="${area}">✎ Edit group</button><button class="btn sm" data-act="affgdel" data-k="${area}">Delete group</button></p>` : ''}
     <ul class="affitems">${items.map(it => { const miss = affMissing(it, a.fields);
       return `<li class="${it.on ? '' : 'off'}"><div class="affrowtop"><select data-affkind="${it.id}" aria-label="Kind">${Object.entries(AFF_KINDS).map(([k, l]) => `<option value="${k}" ${it.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <span class="row" style="gap:.2rem"><button class="iconbtn" data-act="afffav" data-id="${it.id}" aria-pressed="${!!it.fav}" aria-label="Favourite">${it.fav ? '♥' : '♡'}</button><label class="affon"><input type="checkbox" data-affon="${it.id}" ${it.on ? 'checked' : ''}> On</label><button class="iconbtn" data-act="affdel" data-id="${it.id}" aria-label="Delete">✕</button></span></div>
@@ -180,14 +185,14 @@ function affEditor(a){
 function affBuild(mode, a){
   const r = affReady(a);
   let list = mode === 'fav' ? r.filter(x => x.fav) : mode.startsWith('area:') ? r.filter(x => x.area === mode.slice(5)) : r;
-  if (mode === 'quick'){ const d = localKey(new Date()), seed = d.split('-').reduce((x, y) => x * 31 + Number(y), 3); list = AFF_AREAS.map(ar => { const xs = r.filter(x => x.area === ar.k), f = xs.filter(x => x.fav); const pool = f.length ? f : xs; return pool[seed % (pool.length || 1)]; }).filter(Boolean); }
+  if (mode === 'quick'){ const d = localKey(new Date()), seed = d.split('-').reduce((x, y) => x * 31 + Number(y), 3); list = affAreas().map(ar => { const xs = r.filter(x => x.area === ar.k), f = xs.filter(x => x.fav); const pool = f.length ? f : xs; return pool[seed % (pool.length || 1)]; }).filter(Boolean); }
   const order = { thanks: 0, done: 1, act: 2 };
-  return AFF_AREAS.flatMap(ar => list.filter(x => x.area === ar.k).sort((x, y) => order[x.kind] - order[y.kind]));
+  return affAreas().flatMap(ar => list.filter(x => x.area === ar.k).sort((x, y) => order[x.kind] - order[y.kind]));
 }
 function affStart(mode){
   const a = S.aff; if (!a) return; focusStart('affirm');
   let list = affBuild(mode, a); if (!list.length) return toast('Nothing to practise there yet');
-  if (affO('order') === 'shuffle') list = AFF_AREAS.flatMap(ar => list.filter(x => x.area === ar.k).map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]));
+  if (affO('order') === 'shuffle') list = affAreas().flatMap(ar => list.filter(x => x.area === ar.k).map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]));
   const rounds = Number(affO('rounds')) || 1; if (rounds > 1) list = Array.from({ length: rounds }, () => list).flat();
   ac(); if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); } catch {} if (affOpt('voice', '0') === '1'){ speakUnlock(); if (affO('tts')) affAudUnlock(); }
   S.af = { list, i: -1, rep: 0, reps: Number(affO('reps')), auto: affO('auto') === '1', voice: affO('voice') === '1', start: Date.now(), mode, seen: 0, area: null };
@@ -204,7 +209,7 @@ function affNext(dir = 1){
   if (f.i < 0) f.i = 0;
   if (f.i >= f.list.length) return affEnd(true);
   f.seen = Math.max(f.seen, f.i + 1);
-  const it = f.list[f.i], ar = AFF_AREAS.find(x => x.k === it.area), box = $('#afs');
+  const it = f.list[f.i], ar = affAreas().find(x => x.k === it.area), box = $('#afs');
   box.style.setProperty('--a1', ar.c1); box.style.setProperty('--a2', ar.c2);
   $('#afs-prog').innerHTML = f.list.map((x, j) => `<i class="${j < f.i ? 'done' : j === f.i ? 'cur' : ''}"></i>`).join('');
   const show = () => {
@@ -216,8 +221,8 @@ function affNext(dir = 1){
     $('#afs-text').setAttribute('aria-label', text);
     $('#afs-fav').textContent = it.fav ? '♥' : '♡'; $('#afs-fav').setAttribute('aria-pressed', !!it.fav);
     affReps();
-    if (f.voice) setTimeout(() => affSay(text), 500);
-    if (f.auto) affAuto(text);
+    if (f.auto && f.voice) setTimeout(() => { if (S.af === f && f.list[f.i] === it) affAuto(text); }, 500);   // auto + voice: each step waits for the voice to finish
+    else { if (f.voice) setTimeout(() => affSay(text), 500); if (f.auto) affAuto(text); }
   };
   if (f.area !== it.area && dir > 0 && affO('intro') === '1'){
     f.area = it.area; $('.afs-card').hidden = true; const intro = $('#afs-intro'); intro.hidden = false;
@@ -227,7 +232,28 @@ function affNext(dir = 1){
     S.afT = setTimeout(show, 2600);
   } else { f.area = it.area; const c = $('.afs-card'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); show(); }
 }
-function affAuto(text){ const f = S.af, words = text.split(/\s+/).length; clearTimeout(S.afT); S.afT = setTimeout(() => { if (S.af !== f || !f.auto) return; affSaid(); if (f.rep < f.reps){ if (f.voice) affSay(text); affAuto(text); } }, (1600 + words * 420) * (Number(affO('pace')) || 1) * (f.voice ? 0.9 / (Number(affO('vrate')) || 0.9) : 1)); }
+/* Auto-play. Without a voice: a pause sized to the line. With a voice: say it, wait until the voice has finished
+   (a downloaded voice can take a moment to make a line the first time), then a short pause before the next repetition
+   or line, so nothing is cut off mid-sentence. A safety timer moves on if the voice never reports the end. */
+function affAuto(text){
+  const f = S.af; if (!f) return; const words = text.split(/\s+/).length, pace = Number(affO('pace')) || 1; clearTimeout(S.afT);
+  const est = (1600 + words * 420) * pace * (f.voice ? 0.9 / (Number(affO('vrate')) || 0.9) : 1);
+  if (!f.voice){ S.afT = setTimeout(() => { if (S.af !== f || !f.auto) return; affSaid(); if (f.rep < f.reps) affAuto(text); }, est); return; }
+  const turn = S.affTurn = (S.affTurn || 0) + 1; let fired = false;
+  const after = () => { if (fired) return; fired = true; clearTimeout(guard);
+    if (S.af !== f || !f.auto || turn !== S.affTurn) return;
+    affWarm(f.list[f.i + 1]);   // make the next line while this pause runs
+    S.afT = setTimeout(() => { if (S.af !== f || !f.auto || turn !== S.affTurn) return; affSaid(); if (f.rep < f.reps) affAuto(text); }, 1000 * pace);
+  };
+  const dl = !!(affO('tts') && S.ttsHave?.has(affO('tts')) && !/[\u0900-\u097F]/.test(text));
+  const guard = setTimeout(after, dl ? Math.max(est * 2.5, 25000) : est * 1.5 + 1500);   // a downloaded voice may need time to make the line; the phone's voice sometimes never reports the end
+  affSay(text).then(after, after);
+}
+/* make the next line's clip ahead of time with the downloaded voice, so it starts without a wait */
+function affWarm(it){
+  const id = affO('tts'); if (!it || !id || !S.ttsHave?.has(id) || /[\u0900-\u097F]/.test(affMain(it, S.aff.fields))) return;
+  const t = affMain(it, S.aff.fields); S.affWarmP = (S.affWarmP || Promise.resolve()).then(() => ttsLine(id, { key: 'aff' + affHash(t), text: t })).catch(() => {});
+}
 function affReps(){ const f = S.af; $('#afs-reps').innerHTML = [...Array(f.reps)].map((_, j) => `<i class="${j < f.rep ? 'on' : ''}"></i>`).join(''); $('#afs-saidl').innerHTML = f.rep >= f.reps ? 'Next ›' : f.reps > 1 ? `I said it <small>${f.rep + 1} of ${f.reps}</small>` : 'I said it'; }
 function affSaid(){
   const f = S.af; if (!f) return;
@@ -241,19 +267,23 @@ function affSaid(){
 const affHash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 function affAudUnlock(){ try { const a = S.affAud ||= new Audio(); a.src = URL.createObjectURL(encodeWav({ data: new Float32Array(800), sampleRate: 8000 })); a.play().catch(() => {}); } catch {} }
 function affAudStop(){ try { S.affAud?.pause(); } catch {} S.affSayN = (S.affSayN || 0) + 1; }
-async function affSayTts(t, id){
+async function affSayTts(t, id){   // resolves true when the line has been spoken (or was cancelled), false if the voice failed
   const n = S.affSayN = (S.affSayN || 0) + 1;
-  try { const blob = await ttsLine(id, { key: 'aff' + affHash(t), text: t }); if (n !== S.affSayN || !S.af?.voice) return true;
-    const a = S.affAud ||= new Audio(); a.src = URL.createObjectURL(blob); a.playbackRate = (Number(affO('vrate')) || 0.9) / 0.9; a.preservesPitch = a.webkitPreservesPitch = true; await a.play(); return true; }
+  try { await (S.affWarmP || Promise.resolve());   // don't run two clips through the voice at once
+    const blob = await ttsLine(id, { key: 'aff' + affHash(t), text: t }); if (n !== S.affSayN || !S.af?.voice) return true;
+    const a = S.affAud ||= new Audio(); a.src = URL.createObjectURL(blob); a.playbackRate = (Number(affO('vrate')) || 0.9) / 0.9; a.preservesPitch = a.webkitPreservesPitch = true;
+    const done = new Promise(r => { a.onended = () => r(); a.onerror = () => r(); });
+    await a.play(); await Promise.race([done, new Promise(r => { const chk = setInterval(() => { if (n !== S.affSayN){ clearInterval(chk); r(); } }, 300); a.addEventListener('ended', () => clearInterval(chk), { once: true }); })]);
+    return true; }
   catch { return false; }
 }
-function affSay(t){
+function affSay(t){   // a promise that resolves when the line has been spoken
   const mr = /[\u0900-\u097F]/.test(t), id = mr ? (S.ttsHave?.has('ne_NP-google-medium') && affO('tts') ? 'ne_NP-google-medium' : '') : affO('tts');
-  if (id && S.ttsHave?.has(id)){ affSayTts(t, id).then(ok => { if (!ok) affSaySys(t); }); return; }   // falls back to the iPhone voice if the downloaded one fails
-  affSaySys(t);
+  if (id && S.ttsHave?.has(id)) return affSayTts(t, id).then(ok => ok ? undefined : affSaySys(t));   // falls back to the iPhone voice if the downloaded one fails
+  return affSaySys(t);
 }
-function affSaySys(t){ if (!('speechSynthesis' in window)) return; try { const u = new SpeechSynthesisUtterance(t), mr = /[\u0900-\u097F]/.test(t); u.rate = (Number(affO('vrate')) || 0.9) * (mr ? 0.95 : 1); u.pitch = 1;
-  const v = mr ? brVoiceFor('mr') : speechSynthesis.getVoices().find(v => /en-(IN|GB)/.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/.test(v.lang)); if (v){ u.voice = v; u.lang = v.lang; } else if (mr) u.lang = 'mr-IN'; speakNow(u); } catch {} }
+function affSaySys(t){ if (!('speechSynthesis' in window)) return Promise.resolve(); return new Promise(done => { try { const u = new SpeechSynthesisUtterance(t), mr = /[\u0900-\u097F]/.test(t); u.onend = u.onerror = () => done(); u.rate = (Number(affO('vrate')) || 0.9) * (mr ? 0.95 : 1); u.pitch = 1;
+  const v = mr ? brVoiceFor('mr') : speechSynthesis.getVoices().find(v => /en-(IN|GB)/.test(v.lang)) || speechSynthesis.getVoices().find(v => /^en/.test(v.lang)); if (v){ u.voice = v; u.lang = v.lang; } else if (mr) u.lang = 'mr-IN'; speakNow(u); } catch { done(); } }); }
 function affEnd(completed){
   const f = S.af; if (!f) return; focusEnd(); clearTimeout(S.afT); try { speechSynthesis.cancel(); } catch {} affAudStop();
   const secs = Math.round((Date.now() - f.start) / 1000), n = completed ? f.list.length : f.seen;
@@ -308,4 +338,44 @@ onChange(async e => {
 onChange(async e => {
   if (e.target.id === 'affbg' || e.target.id === 'affreps'){ affSetOpt(e.target.id === 'affbg' ? 'bg' : 'reps', e.target.value); affSetSum(); return true; }
   if (e.target.dataset?.affopt){ const t = e.target; affSetOpt(t.dataset.affopt, t.type === 'checkbox' ? (t.checked ? '1' : '0') : t.value); affSetSum(); return true; }
+});
+
+/* New / edit group: name, icon and colours, with a live preview */
+const affGKeep = () => { if (S.affG && $('#affgname')) S.affG.name = $('#affgname').value; };
+function affGRedraw(){ const d = S.affG; affGroupDlg(d.k, d); }
+function affGroupDlg(k, keep){
+  const g = (S.aff.groups || []).find(x => x.k === k), d = S.affG = keep || { k: g?.k || '', name: g?.name || '', icon: g?.icon || AFF_G_ICONS[0], col: g ? AFF_G_COLS.findIndex(c => c[0] === g.c1) : (S.aff.groups || []).length % AFF_G_COLS.length };
+  if (d.col < 0) d.col = 0;
+  let dl = $('#affgdlg'); if (!dl){ dl = document.createElement('dialog'); dl.id = 'affgdlg'; document.body.appendChild(dl); }
+  dl.innerHTML = `<h2>${g ? 'Edit group' : 'New affirmation group'}</h2>
+    <label class="affglbl">Name<input id="affgname" maxlength="32" placeholder="e.g. Spiritual growth" value="${esc(d.name)}"></label>
+    <p class="affglbl">Icon</p><div class="affgics" role="radiogroup" aria-label="Icon">${AFF_G_ICONS.map(ic => `<button type="button" role="radio" data-act="affgicon" data-k="${ic}" aria-checked="${ic === d.icon}">${ic}</button>`).join('')}</div>
+    <p class="affglbl">Colour</p><div class="affgcols" role="radiogroup" aria-label="Colour">${AFF_G_COLS.map(([a1, a2], i) => `<button type="button" role="radio" data-act="affgcol" data-k="${i}" aria-checked="${i === d.col}" aria-label="Colour ${i + 1}" style="background:linear-gradient(135deg,${a1},${a2})"></button>`).join('')}</div>
+    <div class="affareas affgprev"><button type="button" tabindex="-1" style="--a1:${AFF_G_COLS[d.col][0]};--a2:${AFF_G_COLS[d.col][1]}"><span>${d.icon}</span><b id="affgpn">${esc(d.name || 'New group')}</b><small>${g ? S.aff.items.filter(it => it.area === g.k).length : 0}</small></button></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-act="affgcancel">Cancel</button><button class="btn pri" data-act="affgsave">${g ? 'Save' : 'Create group'}</button></div>`;
+  if (!dl.open){ dl.showModal(); setTimeout(() => $('#affgname')?.focus(), 50); }
+}
+document.addEventListener('input', e => { if (e.target.id === 'affgname' && S.affG){ S.affG.name = e.target.value; const n = $('#affgpn'); if (n) n.textContent = e.target.value.trim() || 'New group'; } });
+onAct({
+  affgnew: async () => affGroupDlg(''),
+  affgedit: async b => affGroupDlg(b.dataset.k),
+  affgicon: async b => { affGKeep(); S.affG.icon = b.dataset.k; affGRedraw(); },
+  affgcol: async b => { affGKeep(); S.affG.col = Number(b.dataset.k); affGRedraw(); },
+  affgcancel: async () => { $('#affgdlg')?.close(); S.affG = null; },
+  affgsave: async () => {
+    const d = S.affG, a = S.aff; if (!d || !a) return; const name = ($('#affgname')?.value || d.name).trim();
+    if (!name) return toast('Give the group a name');
+    if (affAreas().some(x => x.k !== d.k && x.name.toLowerCase() === name.toLowerCase())) return toast('There is already a group with that name');
+    a.groups = Array.isArray(a.groups) ? a.groups : [];
+    const [c1, c2] = AFF_G_COLS[d.col] || AFF_G_COLS[0], g = a.groups.find(x => x.k === d.k);
+    if (g) Object.assign(g, { name, icon: d.icon, c1, c2 }); else { const k = 'g' + uid(); a.groups.push({ k, name, icon: d.icon, c1, c2 }); S.affArea = k; S.affEdit = true; }
+    $('#affgdlg')?.close(); S.affG = null; await affSave(a); fillAff(); toast(g ? 'Group saved' : `“${name}” created · add its affirmations below`);
+  },
+  affgdel: async b => {
+    const a = S.aff, g = (a.groups || []).find(x => x.k === b.dataset.k); if (!g) return;
+    const n = a.items.filter(it => it.area === g.k).length;
+    if (!confirm(`Delete the group “${g.name}”?${n ? ` Its ${n} affirmation${n === 1 ? '' : 's'} move to My affirmations.` : ''}`)) return;
+    a.items.forEach(it => { if (it.area === g.k) it.area = 'mine'; }); a.groups = a.groups.filter(x => x !== g); S.affArea = 'mine';
+    await affSave(a); fillAff(); toast('Group deleted');
+  },
 });

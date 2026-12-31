@@ -64,8 +64,8 @@ self.addEventListener('fetch', e => {
   // Only the player page itself (scope/ or scope/index.html) is kept for offline use.
   // the astronomy library (planets, eclipses): fetched the first time the Calendar needs it, then kept
   if (url.origin === self.location.origin && url.pathname.includes('/vendor/')){ e.respondWith(caches.open('fp-vendor').then(async c => { const hit = await c.match(e.request.url); if (hit) return hit; const r = await fetch(e.request); if (r.ok) c.put(e.request.url, r.clone()); return r; })); return; }
-  // the Gita text: fetched once when first opened, then kept (a new ?v= in gita.js fetches the updated file)
-  if (url.origin === self.location.origin && url.pathname.endsWith('/gita/gita.json')){ e.respondWith(caches.open('fp-gita').then(async c => { const hit = await c.match(e.request.url); if (hit) return hit; const r = await fetch(e.request); if (r.ok){ (await c.keys()).forEach(k => c.delete(k)); c.put(e.request.url, r.clone()); } return r; })); return; }
+  // the Gita text and the longer explanations (one file per chapter): fetched once, then kept; a new ?v= replaces only that file
+  if (url.origin === self.location.origin && /\/gita\/(gita|more\/c\d+)\.json$/.test(url.pathname)){ e.respondWith(caches.open('fp-gita').then(async c => { const hit = await c.match(e.request.url); if (hit) return hit; const r = await fetch(e.request); if (r.ok){ for (const k of await c.keys()) if (new URL(k.url).pathname === url.pathname) await c.delete(k); c.put(e.request.url, r.clone()); } return r; })); return; }
   if (ASSETS.includes(url.href.split(/[?#]/)[0])) { e.respondWith(asset(e.request)); return; }
   if (CODE.includes(url.href.split(/[?#]/)[0])) { e.respondWith(code(e.request)); return; }
   if (e.request.mode === 'navigate' && (url.href.split(/[?#]/)[0] === self.registration.scope || url.href.split(/[?#]/)[0] === SHELL_URL)) { e.respondWith(page(e.request)); return; }

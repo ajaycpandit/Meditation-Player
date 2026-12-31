@@ -1098,7 +1098,7 @@ body.noscroll{overflow:hidden}
 .al-skip{font-size:.85rem;color:var(--mute);margin:.4rem 0}.al-skip li{margin:.2rem 0}
 .al-done{font-size:1rem;line-height:1.5}
 
-#skipdlg,#qwaitdlg,#vwdlg{width:min(26rem,calc(100vw - 1.5rem));border:1px solid var(--line);border-radius:var(--r);background:var(--card-solid);color:var(--ink);padding:1.1rem 1.2rem 1rem;box-shadow:var(--shadow),var(--glow)}#skipdlg::backdrop{background:rgba(5,8,25,.62)}#skipdlg h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.5rem;margin:0 0 .4rem}.skiplist{margin:.3rem 0 .7rem;padding-left:1.1rem;color:var(--mute)}.skiplist li{margin:.15rem 0}
+#skipdlg,#qwaitdlg,#vwdlg,#affgdlg{width:min(26rem,calc(100vw - 1.5rem));border:1px solid var(--line);border-radius:var(--r);background:var(--card-solid);color:var(--ink);padding:1.1rem 1.2rem 1rem;box-shadow:var(--shadow),var(--glow)}#skipdlg::backdrop{background:rgba(5,8,25,.62)}#skipdlg h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.5rem;margin:0 0 .4rem}.skiplist{margin:.3rem 0 .7rem;padding-left:1.1rem;color:var(--mute)}.skiplist li{margin:.15rem 0}
 
 /* a Drive folder from your list, on the Play page */
 .ci.cifolder .ci-main{align-items:center}
@@ -2212,3 +2212,60 @@ body.look-modern .pxrow>.pxallbtn{font-weight:700}
 .brsum .bricon{width:2.6rem;height:2.6rem;flex:none;margin-right:.65rem}
 .brsum{display:flex;align-items:center}
 .brsum .t{min-width:0}.brsum .t .mute{white-space:normal;overflow:visible;text-overflow:clip}
+.sbcb .sbarea{display:inline;margin-right:.3rem}
+
+/* your own affirmation groups: + New group tile and the group dialog */
+.affareas .affnewg,.affareatabs .affnewg{border:1.5px dashed var(--line);background:none;color:var(--mute);font:inherit;font-weight:600;border-radius:14px;cursor:pointer}
+.affareas .affnewg{min-height:3.2rem;display:flex;align-items:center;justify-content:center}
+.affareatabs .affnewg{padding:.45rem .8rem;border-radius:999px;white-space:nowrap;flex:none}
+.affglbl{display:block;font-size:.8rem;color:var(--mute);margin:.6rem 0 .3rem}
+.affglbl input{display:block;width:100%;margin-top:.3rem;box-sizing:border-box}
+.affgics{display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem}
+.affgics button{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--chip);font-size:1.2rem;padding:0;cursor:pointer}
+.affgics button[aria-checked=true]{border-color:var(--gold);box-shadow:0 0 0 1.5px var(--gold)}
+.affgcols{display:flex;gap:.45rem;flex-wrap:wrap}
+.affgcols button{width:2rem;height:2rem;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
+.affgcols button[aria-checked=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.affgprev{margin:.9rem 0 .6rem;grid-template-columns:1fr!important}
+.affgprev button{pointer-events:none}
+/* opened calendar card: today as a timeline (gcalTimeline) */
+.gcad{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .6rem}
+.gcad span{font-size:.78rem;padding:.25rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.gctl{position:relative;margin:.9rem 0 .4rem}
+.gctl .gch{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--line);font-size:.68rem;line-height:1;color:var(--mute);white-space:nowrap}
+.gctl .gch{padding-top:.15rem}
+.gctl-ev{position:absolute;box-sizing:border-box;border-radius:10px;padding:.3rem .5rem;overflow:hidden;font-size:.8rem;line-height:1.25;background:color-mix(in srgb,var(--c) 24%,var(--card));border-left:3px solid var(--c)}
+.gctl-ev b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gctl-ev small{display:block;color:var(--mute);font-size:.7rem}
+.gctl-ev.past{opacity:.5}
+.gctl-ev.now{box-shadow:0 0 0 1.5px var(--c)}
+.gctl-free{position:absolute;left:3.1rem;right:.2rem;box-sizing:border-box;border:1px dashed color-mix(in srgb,#1d9e75 60%,transparent);border-radius:10px;padding:.25rem .5rem;display:flex;align-items:center;justify-content:space-between;gap:.4rem;font-size:.76rem;color:#3fbf94;overflow:hidden}
+.gctl-free .btn.sm{min-height:1.8rem;padding:0 .6rem;font-size:.74rem}
+.gctl-now{position:absolute;left:2.7rem;right:0;height:2px;background:var(--gold);z-index:2}
+.gctl-now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.gctl{margin-bottom:1.3rem}
+/* ===== Yoga: illustrated figure (skin, hair, top, leggings) and coloured sequence cards with a pose strip ===== */
+.yill{--yskin:#e6b08a;--yskinF:#c48a66;--yhairc:#2a1e18;--ytopc:#2f9a92;--ytopF:#227470;--ylegc:#433f8f;--ylegF:#302d6b}
+.yill .yskin{fill:var(--yskin)}.yill .yskinF{fill:var(--yskinF)}.yill .yhair{fill:var(--yhairc)}
+.yill .ytop{fill:var(--ytopc)}.yill .ytopF{fill:var(--ytopF)}.yill .yleg{fill:var(--ylegc)}.yill .ylegF{fill:var(--ylegF)}
+.ycard{position:relative;border-radius:16px;overflow:hidden;border:0;background:linear-gradient(135deg,var(--yc1),var(--yc2));color:#fff}
+.ycard.ysun{--yc1:#a8611c;--yc2:#d9a44a}.ycard.ymorn{--yc1:#2a7a62;--yc2:#5fb88e}.ycard.yeve{--yc1:#332d7e;--yc2:#6c63c9}.ycard.ychair{--yc1:#1f6f78;--yc2:#4fb3b0}.ycard.yown{--yc1:#7a3d6b;--yc2:#c27aa8}
+.ycard .yhead{color:#fff;background:none;padding-right:3.6rem}
+.ycard .yhead .mute{color:rgba(255,255,255,.82)}
+.ycard .yic{display:none}
+.ycard .ygo{position:absolute;right:.7rem;top:.7rem;width:2.5rem;height:2.5rem;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#1e1a3a;font-size:1rem;cursor:pointer;z-index:1;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.ycard .ystrip{display:flex;gap:.2rem;margin:0 .7rem .7rem;padding:.25rem .35rem;border-radius:12px;background:rgba(0,0,0,.2);overflow-x:auto;scrollbar-width:none}
+.ycard .ystrip::-webkit-scrollbar{display:none}
+.ycard .ystrip span{flex:0 0 3rem}
+.ycard .ystrip .ymat,.ycard .ystrip .yshadow{display:none}
+.ycard.open{color:var(--ink)}
+.ycard.open>*:not(.yhead):not(.ygo):not(.ystrip){background:var(--card-solid,var(--card));color:var(--ink);margin:0;padding:.7rem .8rem}
+.ycard.open>.row:last-child{padding-bottom:.8rem}
+/* Gita: longer explanations under each verse (English and Marathi fold separately) */
+.gtx{margin:.45rem 0 0;border-left:2px solid color-mix(in srgb,var(--gold) 55%,transparent);padding-left:.65rem}
+.gtx>summary{cursor:pointer;font-size:.8rem;color:var(--gold);font-weight:600;list-style:none;padding:.2rem 0}
+.gtx>summary::-webkit-details-marker{display:none}
+.gtx>summary::before{content:"▸ ";display:inline-block;transition:transform .15s}
+.gtx[open]>summary::before{content:"▾ "}
+.gtx>p{margin:.25rem 0 .2rem;font-size:.92rem;line-height:1.6;color:var(--ink)}
+.gtx[lang=mr]>p{font-size:.95rem;line-height:1.75}
