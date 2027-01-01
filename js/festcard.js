@@ -80,7 +80,8 @@ function festTodayCard(p){
   const key = festKey(0), d = keyToDate(key), day = festDay(p, key), tm = festDay(p, festKey(1)), nx = festNext(p, key, tm.ev.length ? 1 : 0);
   const g = S.gcalDays?.[key]; let gl = '';
   if (g){ const now = Date.now(), timed = typeof gcalTimed === 'function' ? gcalTimed(g) : [], up = timed.find(e => e.de > now);
-    gl = `📅 ${g.events.length ? `${g.events.length} on your calendar${up ? ` · next ${up.kind === 'out' ? 'out ' + gcalT(up.e) : up.kind === 'in' ? 'in ' + gcalT(up.s) : gcalT(up.s)} ${esc(up.title.slice(0, 28))}` : ''}` : 'Nothing on your calendar'}`; }
+    const evn = g.events.filter(e => !e.stay && !e.bday).length;
+    gl = `📅 ${evn ? `${evn} on your calendar${up ? ` · next ${up.kind === 'out' ? 'out ' + gcalT(up.e) : up.kind === 'in' ? 'in ' + gcalT(up.s) : gcalT(up.s)} ${esc(up.title.slice(0, 28))}` : ''}` : 'Nothing on your calendar'}`; }
   return `<section class="card festtoday" aria-label="Today's day">
     <div class="festth"><span class="mute">Today · <span lang="mr">${PJ_WDM[d.getDay()]} · ${esc(pjTithiLong(info))}</span></span><button class="linkbtn" data-act="festcal" data-key="${key}">Calendar ›</button></div>
     ${day.n ? `<ul class="festlist">${day.ev.map(e => festEvHTML(e, key, info, false)).join('')}${day.fam.map(festFamHTML).join('')}</ul>` : `<p class="festnone">No festival today</p>`}

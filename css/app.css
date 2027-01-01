@@ -2411,3 +2411,9 @@ h2.foldh:has(.sico){display:flex;align-items:center}
 .mmpick{width:100%;text-align:left;display:grid;gap:.1rem;padding:.55rem .7rem;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer}
 .mmpick .mute{font-size:.78rem}
 .mmsb{display:block;margin:.1rem 0 .5rem;font-size:.85rem}
+/* calendar card: stays grouped */
+.gcs-h{margin:.55rem 0 .15rem;font-size:.78rem;font-weight:700;letter-spacing:.02em;opacity:.8}
+.gcs-h.in{color:#7fd1a6}.gcs-h.out{color:#ffb199}
+.gcsec[data-gcs=ev] .gclay{margin-top:.5rem}
+.gcag{margin-left:5rem}
+.gcag-t,.gcag-now span{left:-6.3rem;width:4.9rem}

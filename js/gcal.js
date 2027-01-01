@@ -53,7 +53,9 @@ async function gcalLoad(key = gcalShown()){
     .catch(() => [])));
   S.gcalCals = cals; if (typeof gcsLoad === 'function'){ S.gcalStep = 'Finding who\'s staying'; gcalPaint(); await gcsLoad(cals).catch(() => {}); }
   const events = all.flat().sort((a, b) => (gcalTop(b) - gcalTop(a)) || a.ds - b.ds);
-  const g = { day: key, events, free: gcalFree(events, d0), at: Date.now(), cals: cals.length };
+  if (typeof gcsIsStayEv === 'function') for (const e of events) e.stay = gcsIsStayEv(e, t0);
+  const free = gcalFree(events.filter(e => !e.stay), d0);   // free time is worked out from the Events list only, so no gap appears without a reason
+  const g = { day: key, events, free, at: Date.now(), cals: cals.length };
   (S.gcalDays ||= {})[key] = g; if (key === gcalShown()) S.gcal = g;
 }
 function gcalEv(e, c, t0, t1){
@@ -65,7 +67,7 @@ function gcalEv(e, c, t0, t1){
   return { title: e.summary || '(busy)', cal: c.summaryOverride || c.summary || '', col: c.backgroundColor || '#8f98ef', allDay, kind, s, e: en, ds, de, where: e.location || '', bday: typeof gcsIsBday === 'function' && gcsIsBday(e, c) };
 }
 const gcalTop = e => e.kind === 'allday' || e.kind === 'stay' ? 1 : 0;   // shown above the timeline, not in it
-const gcalTimed = g => g.events.filter(e => !gcalTop(e));
+const gcalTimed = g => g.events.filter(e => !gcalTop(e) && !e.stay);   // stays have their own section (gcstays.js)
 const gcalDT = ms => new Date(ms).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 /* the time words for one event on this day */
 function gcalWhen(e){
@@ -109,11 +111,14 @@ function gcalCard(){
     : `<p class="mute cxsmall">Google's calendar permission lasts about an hour. Signing in to the app (the yellow bar) renews it too; or tap Load.</p><p><button class="btn sm pri" data-act="gcalrefresh">↻ Load ${isToday ? 'today' : 'this day'}</button></p>`;
   else {
     const now = Date.now(), ev = g.events;
-    body = `${ev.length ? gcalTimeline(g, now) : `<p class="mute cxsmall">Nothing on your calendars ${isToday ? 'today' : 'this day'}.</p>`}${typeof gcsSections === 'function' ? gcsSections(g.day) : ''}
+    // three sections: who's staying, the day's other events (Agenda / Ribbon, free time), birthdays
+    const others = ev.filter(e => !e.stay && !e.bday), evOpen = store.get(prefKey('gcsopen_ev')) !== '0';
+    const evSec = `<details class="gcsec" data-gcs="ev" ${evOpen ? 'open' : ''}><summary><b>📅 Events</b> <span class="mute">${others.length ? `${others.length} event${others.length === 1 ? '' : 's'}` : 'nothing else planned'}</span></summary>${gcalTimeline(g, now)}</details>`;
+    body = `${typeof gcsStayHTML === 'function' ? gcsStayHTML(g.day) : ''}${evSec}${typeof gcsBdayHTML === 'function' ? gcsBdayHTML(g.day) : ''}
       <p class="mute cxsmall gcfoot">${g.cals} calendar${g.cals === 1 ? '' : 's'} · updated ${gcalT(g.at)} · <button class="linkbtn" data-act="gcalrefresh">refresh</button> · <button class="linkbtn" data-act="gcaloff">disconnect</button></p>`;
   }
-  const n = g ? g.events.length : null;
-  const sum = !on ? 'connect' : n == null ? '' : n ? `${n} event${n === 1 ? '' : 's'}` : 'nothing planned';
+  const n = g ? g.events.filter(e => !e.stay && !e.bday).length : null, here = g && typeof gcsOn === 'function' ? gcsOn(g.day).length : 0;
+  const sum = !on ? 'connect' : n == null ? '' : (n ? `${n} event${n === 1 ? '' : 's'}` : 'no events') + (here ? ` · ${here} staying` : '');
   return `<details class="card gcal" ${open ? 'open' : ''} data-gcal><summary><b>📅 ${isToday ? 'Today\'s schedule' : `Schedule · ${esc(dayName || dateTxt)}`}</b><span class="mute">${esc(sum)}</span>${gcalPeek(on, g, key)}</summary>${nav}${body}</details>`;
 }
 /* Opened: the day in one of two layouts (pref 'gclay', per profile; ⇄ on the card):
@@ -139,7 +144,7 @@ function gcalRowBits(e, key){
 }
 function gcalTimeline(g, now){
   // birthdays and whole-day stays have their own sections below (gcstays.js), so they aren't repeated as chips
-  const key = g.day, top = g.events.filter(e => gcalTop(e) && !e.bday && !(e.kind === 'stay' && S.gcs)), timed = gcalTimed(g), d0 = gcalKeyD(key).getTime(), inDay = now >= d0 && now < d0 + 864e5;
+  const key = g.day, top = g.events.filter(e => gcalTop(e) && !e.bday && !e.stay), timed = gcalTimed(g), d0 = gcalKeyD(key).getTime(), inDay = now >= d0 && now < d0 + 864e5;
   const chips = top.length ? `<div class="gcchips">${top.map(e => `<span style="--c:${esc(e.col || 'var(--gold)')}">${esc(e.title)}${e.kind === 'stay' ? ` <small>· ${esc(gcalStay(e, key))}</small>` : ''}</span>`).join('')}</div>` : '';
   const lay = gcalLay(), sw = `<div class="gclay" role="group" aria-label="Layout">${[['agenda', 'Agenda'], ['ribbon', 'Ribbon']].map(([k, l]) => `<button class="${lay === k ? 'on' : ''}" data-act="gclay" data-k="${k}" aria-pressed="${lay === k}">${l}</button>`).join('')}</div>`;
   // a day with only all-day items or stays still gets its layout (now, free time), so the switch always shows a difference
@@ -182,7 +187,7 @@ function gcalPeek(on, g, key){
   else if (S.gcalErr) inner = `<span class="gcpl">Couldn't load · open to see why</span>`;
   else if (!g) inner = `<span class="gcpl mute">${S.gcalBusy ? 'Loading…' : 'Open and tap Load'}</span>`;
   else {
-    const now = isToday ? Date.now() : gcalKeyD(key).getTime(), timed = gcalTimed(g), top = g.events.filter(gcalTop);
+    const now = isToday ? Date.now() : gcalKeyD(key).getTime(), timed = gcalTimed(g), top = g.events.filter(e => gcalTop(e) && !e.stay && !e.bday);
     const cur = isToday && timed.find(e => e.ds <= now && e.de > now), nx = timed.find(e => e.ds > now);
     const mins = t => { const m = Math.round((t - now) / 6e4); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
     const short = e => e.kind === 'in' ? `In ${gcalT(e.s)}` : e.kind === 'out' ? `Out ${gcalT(e.e)}` : gcalT(e.s);

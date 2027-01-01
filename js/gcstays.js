@@ -35,7 +35,7 @@ async function gcsLoad(cals){
     const inW = GCS_IN.test(title), outW = GCS_OUT.test(title);
     const spans = !allDay ? new Date(s).toDateString() !== new Date(en - 1).toDateString() : (en - s) > 864e5 + 36e5;
     // one event for the whole stay: timed across days anywhere; all-day over several days only in a chosen calendar or with a stay-like title
-    if (spans && !(inW && !outW) && !(outW && !inW) && (!allDay || pick || /board|stay|dog|pet|kennel/i.test(title + ' ' + (c.summary || '')))){ stays.push({ name: gcsName(title), title, in: s, out: en, col: c.backgroundColor, allDay, one: true }); continue; }
+    if (spans && !(inW && !outW) && !(outW && !inW) && (!allDay || pick || /board|stay|dog|pet|kennel/i.test(title + ' ' + (c.summary || '')))){ stays.push({ name: gcsName(title), title, in: s, out: allDay ? en - 864e5 : en, col: c.backgroundColor, allDay, one: true }); continue; }   // an all-day event's end date is the day AFTER it ends (Google), so the check-out day is one earlier
     if (inW !== outW) singles.push({ kind: inW ? 'in' : 'out', name: gcsName(title), key: gcsKey(gcsName(title)), at: s, col: c.backgroundColor, allDay, strong: GCS_STRONG.test(title) });
   }
   // pair each check-in with the next check-out for the same name
@@ -60,22 +60,33 @@ function gcsOn(key){
 }
 const gcsNight = (s, key) => { if (s.in == null || s.out == null) return ''; const day = x => { const d = new Date(x); d.setHours(0, 0, 0, 0); return d.getTime(); };
   const n = Math.round((day(s.out) - day(s.in)) / 864e5), k = Math.round((gcalKeyD(key).getTime() - day(s.in)) / 864e5) + 1; return n ? `night ${Math.min(Math.max(k, 1), n)} of ${n}` : 'same day'; };
-function gcsSections(key){
+/* is this day's event part of a stay (its check-in, check-out, or the stay itself)? — those show in 🐾 Staying, not in 📅 Events */
+function gcsIsStayEv(e, t0){
+  if (e.kind === 'in' || e.kind === 'out' || e.kind === 'stay') return true;
+  if (!S.gcs) return false; const k = gcsKey(gcsName(e.title));
+  return S.gcs.stays.some(x => gcsKey(x.name) === k && (x.in === e.s || x.out === e.s || (x.one && x.in <= t0 && x.out >= t0)));
+}
+function gcsStayHTML(key){
   if (!S.gcs) return '';
-  const st = gcsOn(key), d0 = gcalKeyD(key).getTime(), bd = S.gcs.bdays.filter(b => b.at >= d0 && b.at < d0 + 15 * 864e5);
-  const ins = st.filter(s => s.inToday).length, outs = st.filter(s => s.outToday).length;
-  const op = k => store.get(prefKey('gcsopen_' + k)) !== '0';
-  const rows = st.map(s => `<li class="gcs-row${s.outToday ? ' out' : ''}" style="--c:${esc(s.col || 'var(--gold)')}"><b>${esc(s.name)}</b>${s.inToday ? ' <span class="gctag">In today</span>' : ''}${s.outToday ? ' <span class="gctag gcout">Out today</span>' : ''}
-      <span class="gcs-when"><span>In ${s.in == null ? '<i>before ' + esc(gcsDT(d0 - 30 * 864e5, true)) + '</i>' : esc(gcsDT(s.in, s.inAllDay || s.allDay))}</span><span>Out ${s.out == null ? '<i>not on the calendar yet</i>' : esc(gcsDT(s.out, s.outAllDay || s.allDay))}</span></span>
-      ${gcsNight(s, key) ? `<small>${gcsNight(s, key)}</small>` : ''}</li>`).join('');
+  const st = gcsOn(key), d0 = gcalKeyD(key).getTime(), op = store.get(prefKey('gcsopen_stay')) !== '0';
+  const ins = st.filter(s => s.inToday), outs = st.filter(s => s.outToday && !s.inToday), stay = st.filter(s => !s.inToday && !s.outToday);
+  const when = (ms, ad) => esc(gcsDT(ms, ad));
+  const row = s => `<li class="gcs-row${s.outToday ? ' out' : ''}" style="--c:${esc(s.col || 'var(--gold)')}"><b>${esc(s.name)}</b>
+      <span class="gcs-when"><span>In ${s.in == null ? '<i>before ' + esc(gcsDT(d0 - 30 * 864e5, true)) + '</i>' : when(s.in, s.inAllDay || s.allDay)}</span><span>Out ${s.out == null ? '<i>not on the calendar yet</i>' : when(s.out, s.outAllDay || s.allDay)}</span></span>
+      ${gcsNight(s, key) ? `<small>${gcsNight(s, key)}</small>` : ''}</li>`;
+  const grp = (t, list, cls) => list.length ? `<h4 class="gcs-h ${cls}">${t} · ${list.length}</h4><ul class="gcs-list">${list.map(row).join('')}</ul>` : '';
   const cals = S.gcalCals || [];
   const src = `<label class="gcs-src mute">Stays from <select data-gcstaycal><option value="">Auto (all calendars)</option>${cals.filter(c => !gcsIsBdayCal(c)).map(c => `<option value="${esc(c.id)}" ${gcsCal() === c.id ? 'selected' : ''}>${esc(c.summaryOverride || c.summary || c.id)}</option>`).join('')}</select></label>`;
-  const bdRows = bd.map(b => { const n = Math.round((new Date(b.at).setHours(0, 0, 0, 0) - d0) / 864e5);
+  return `<details class="gcsec" data-gcs="stay" ${op ? 'open' : ''}><summary><b>🐾 Staying</b> <span class="mute">${st.length ? `${st.length} here${ins.length ? ` · ${ins.length} in` : ''}${outs.length ? ` · ${outs.length} out` : ''}` : 'nobody'}</span></summary>
+      ${st.length ? grp('Checking in', ins, 'in') + grp('Checking out', outs, 'out') + grp('Staying', stay, 'stay') : `<p class="mute cxsmall">No stays on this day. Stays are events running from check-in to check-out, or pairs named like "Max check in" / "Max check out".</p>`}${src}</details>`;
+}
+function gcsBdayHTML(key){
+  if (!S.gcs) return '';
+  const d0 = gcalKeyD(key).getTime(), bd = S.gcs.bdays.filter(b => b.at >= d0 && b.at < d0 + 15 * 864e5);
+  const rows = bd.map(b => { const n = Math.round((new Date(b.at).setHours(0, 0, 0, 0) - d0) / 864e5);
     return `<li class="gcs-row" style="--c:${esc(b.col || '#f4a3c0')}"><b>${esc(b.name)}</b> <span class="mute">${n === 0 ? '🎉 today' : n === 1 ? 'tomorrow' : esc(new Date(b.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}</span></li>`; }).join('');
-  return `<details class="gcsec" data-gcs="stay" ${op('stay') ? 'open' : ''}><summary><b>🐾 Staying</b> <span class="mute">${st.length ? `${st.length}${ins ? ` · ${ins} in` : ''}${outs ? ` · ${outs} out` : ''}` : 'nobody'}</span></summary>
-      ${st.length ? `<ul class="gcs-list">${rows}</ul>` : `<p class="mute cxsmall">No stays on this day. Stays are events running from check-in to check-out, or pairs named like "Max check in" / "Max check out".</p>`}${src}</details>
-    <details class="gcsec" data-gcs="bday" ${store.get(prefKey('gcsopen_bday')) === '1' ? 'open' : ''}><summary><b>🎂 Birthdays</b> <span class="mute">${bd.length ? (bd.some(b => new Date(b.at).setHours(0, 0, 0, 0) === d0) ? 'today! · ' : '') + bd.length + ' in the next 2 weeks' : 'none in the next 2 weeks'}</span></summary>
-      ${bd.length ? `<ul class="gcs-list">${bdRows}</ul>` : `<p class="mute cxsmall">Birthdays come from Google's Birthdays calendar (turn it on in Google Calendar), or events with "birthday" in the title.</p>`}</details>`;
+  return `<details class="gcsec" data-gcs="bday" ${store.get(prefKey('gcsopen_bday')) === '1' ? 'open' : ''}><summary><b>🎂 Birthdays</b> <span class="mute">${bd.length ? (bd.some(b => new Date(b.at).setHours(0, 0, 0, 0) === d0) ? 'today! · ' : '') + bd.length + ' in the next 2 weeks' : 'none in the next 2 weeks'}</span></summary>
+      ${bd.length ? `<ul class="gcs-list">${rows}</ul>` : `<p class="mute cxsmall">Birthdays come from Google's Birthdays calendar (turn it on in Google Calendar), or events with "birthday" in the title.</p>`}</details>`;
 }
 /* one line for the Today card on the Today tab */
 function gcsTodayLine(){
