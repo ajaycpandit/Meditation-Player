@@ -2351,3 +2351,9 @@ h2.foldh:has(.sico){display:flex;align-items:center}
 .gcag{margin-left:4.6rem}
 .gcag-t,.gcag-now span{left:-5.9rem;width:4.5rem;white-space:nowrap}
 .gcrb-free .dt{background:transparent;border:1.5px dashed var(--mute,#999)}
+/* time left today */
+.tdayh{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.pxleft{text-transform:none;letter-spacing:0;font-weight:500;font-size:.8rem;opacity:.85;margin-left:auto;font-family:inherit}
+.pxgreet .pxleft{margin-left:0}
+.affsetplay{gap:.35rem;align-items:center;flex-wrap:wrap;margin-top:.45rem}
+.affsetplay .mute{font-size:.82rem;margin-right:.2rem}

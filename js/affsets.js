@@ -280,11 +280,15 @@ function affSetsHTML(a){
         <div class="affsetcols"><section><h4>English</h4><ol>${s.l.map(x => `<li>${esc(x[0])}</li>`).join('')}</ol></section>
           <section lang="mr"><h4>मराठी</h4><ol>${s.l.map(x => `<li>${esc(x[1])}</li>`).join('')}</ol></section></div>
         <div class="row affsetbtns">${added ? `<button class="btn sm" data-act="affsetgo" data-k="${s.k}">Open the group</button>` : `<button class="btn sm pri" data-act="affsetadd" data-k="${s.k}">＋ Add as a group</button>`}
-          <button class="btn sm" data-act="affsetsb" data-k="${s.k}">🎧 Make a subliminal from it</button></div></details></li>`; }).join('')}</ul></details>`;
+          <button class="btn sm" data-act="affsetsb" data-k="${s.k}">🎧 Make a subliminal from it</button></div>
+        <div class="row affsetplay" role="group" aria-label="Play this set, read aloud"><span class="mute">▶ Play aloud · ${pxFmt(s.l.length * Math.max(1, Number(affO('reps')) || 1) * 7)}</span>${[['en', 'English'], ['mr', 'मराठी'], ['both', 'Both']].map(([l, n]) => `<button class="btn sm${l === 'en' ? ' pri' : ''}" data-act="affsetplay" data-k="${s.k}" data-l="${l}"${l === 'mr' ? ' lang="mr"' : ''}>${n}</button>`).join('')}</div></details></li>`; }).join('')}</ul></details>`;
 }
 async function affSetEnsure(k){ const a = S.aff, s = AFF_SETS.find(x => x.k === k); if (!a || !s) return null; if (affAddSet(a, s)) await affSave(a); return s; }
 onAct({
   affsetadd: async b => { try { const s = await affSetEnsure(b.dataset.k); if (s) toast(`Added "${s.t}" as a group`); } catch (e){ toast('Not saved: ' + e.message); } fillAff(); },
+  /* read the set aloud, moving on by itself, in the language picked (the Affirmations language switch follows it) */
+  affsetplay: async b => { let s; try { s = await affSetEnsure(b.dataset.k); } catch (e){ return toast('Not saved: ' + e.message); } if (!s) return;
+    affSetOpt('lang', b.dataset.l); fillAff(); affStart('area:' + affSetGroupKey(s), { auto: true, voice: true }); },
   affsetgo: async b => { const s = AFF_SETS.find(x => x.k === b.dataset.k); if (!s) return; S.affArea = affSetGroupKey(s); S.affEdit = true; fillAff(); document.querySelector('.affedit')?.scrollIntoView({ block: 'start' }); },
   affsetsb: async b => { let s; try { s = await affSetEnsure(b.dataset.k); } catch (e){ return toast('Not saved: ' + e.message); } if (!s) return;
     sbSave({ src: 'grp:' + affSetGroupKey(s), off: {}, name: s.t }, false); store.set(prefKey('pxtab'), 'sub');

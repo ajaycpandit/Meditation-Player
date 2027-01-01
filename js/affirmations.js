@@ -115,8 +115,8 @@ async function fillAff(){
     ${a.items.some(x => x.mr?.trim()) ? `<div class="seg afflang" role="group" aria-label="Language">${[['en', 'English'], ['mr', 'मराठी'], ['both', 'Both']].map(([k, l]) => `<button data-act="afflang" data-k="${k}" aria-pressed="${affLang() === k}">${l}</button>`).join('')}</div>` : ''}
     <div class="weekdots" aria-label="Last 7 days" style="position:relative">${wk.map(d => `<span><i class="${days.has(localKey(d)) ? 'on' : ''} ${localKey(d) === today ? 'today' : ''}">${days.has(localKey(d)) ? '✓' : ''}</i>${DAYS[d.getDay()][1].slice(0, 2)}</span>`).join('')}</div>
     <div class="row affgo">
-      <button class="btn pri" data-act="affstart" data-k="quick" ${r.length ? '' : 'disabled'}>▶ Quick · one per area</button>
-      <button class="btn" data-act="affstart" data-k="all" ${r.length ? '' : 'disabled'}>Full · ${r.length}</button>
+      <button class="btn pri" data-act="affstart" data-k="quick" ${r.length ? '' : 'disabled'}>▶ Quick · one per area · ${pxFmt(pxAffSecs('quick'))}</button>
+      <button class="btn" data-act="affstart" data-k="all" ${r.length ? '' : 'disabled'}>Full · ${r.length} · ${pxFmt(pxAffSecs('all'))}</button>
       ${r.some(x => x.fav) ? `<button class="btn" data-act="affstart" data-k="fav">♥ Favourites · ${r.filter(x => x.fav).length}</button>` : ''}
       <button class="btn sm" data-act="affedit" aria-expanded="${!!S.affEdit}">${S.affEdit ? 'Done' : '✎ Make them yours'}</button></div>
     <div class="affareas" role="group" aria-label="Practise one area">${affAreas().map(x => `<button style="--a1:${x.c1};--a2:${x.c2}" data-act="affstart" data-k="area:${x.k}" ${count(x.k) ? '' : 'disabled'}><span>${x.icon}</span>${esc(x.name)}<small>${count(x.k)}</small></button>`).join('')}<button class="affnewg" data-act="affgnew">＋ New group</button></div>
@@ -195,13 +195,13 @@ function affBuild(mode, a){
   const order = { thanks: 0, done: 1, act: 2 };
   return affAreas().flatMap(ar => list.filter(x => x.area === ar.k).sort((x, y) => order[x.kind] - order[y.kind]));
 }
-function affStart(mode){
+function affStart(mode, over = {}){   // over: { auto, voice } for this session only (the sets' ▶ Play)
   const a = S.aff; if (!a) return; focusStart('affirm');
   let list = affBuild(mode, a); if (!list.length) return toast('Nothing to practise there yet');
   if (affO('order') === 'shuffle') list = affAreas().flatMap(ar => list.filter(x => x.area === ar.k).map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]));
   const rounds = Number(affO('rounds')) || 1; if (rounds > 1) list = Array.from({ length: rounds }, () => list).flat();
-  ac(); if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); } catch {} if (affOpt('voice', '0') === '1'){ speakUnlock(); if (affO('tts') || (typeof vxPrefs === 'function' && Object.values(vxPrefs()).some(Boolean))) affAudUnlock(); }
-  S.af = { list, i: -1, rep: 0, reps: Number(affO('reps')), auto: affO('auto') === '1', voice: affO('voice') === '1', start: Date.now(), mode, seen: 0, area: null };
+  ac(); if ('speechSynthesis' in window) try { speechSynthesis.getVoices(); } catch {} if (affOpt('voice', '0') === '1' || over.voice){ speakUnlock(); if (affO('tts') || (typeof vxPrefs === 'function' && Object.values(vxPrefs()).some(Boolean))) affAudUnlock(); }
+  S.af = { list, i: -1, rep: 0, reps: Number(affO('reps')), auto: affO('auto') === '1', voice: affO('voice') === '1', start: Date.now(), mode, seen: 0, area: null, ...over };
   $('#afs').hidden = false; document.body.style.overflow = 'hidden'; $('#afs-done').hidden = true; $('.afs-main').hidden = false;
   affSyncToggles(); wakeOn();
   const bg = affOpt('bg', 'in:auto'); if (bg && !S.music) startMusic(bg, true);
@@ -228,7 +228,7 @@ function affNext(dir = 1){
     $('#afs-fav').textContent = it.fav ? '♥' : '♡'; $('#afs-fav').setAttribute('aria-pressed', !!it.fav);
     affReps();
     if (f.auto && f.voice) setTimeout(() => { if (S.af === f && f.list[f.i] === it) affAuto(text); }, 500);   // auto + voice: each step waits for the voice to finish
-    else { if (f.voice) setTimeout(() => affSay(text), 500); if (f.auto) affAuto(text); }
+    else { if (f.voice) setTimeout(() => affSay(text).then(() => sub && S.af === f && f.list[f.i] === it ? affSay(sub) : null), 500); if (f.auto) affAuto(text); }
   };
   if (f.area !== it.area && dir > 0 && affO('intro') === '1'){
     f.area = it.area; $('.afs-card').hidden = true; const intro = $('#afs-intro'); intro.hidden = false;
@@ -251,9 +251,11 @@ function affAuto(text){
     affWarm(f.list[f.i + 1]);   // make the next line while this pause runs
     S.afT = setTimeout(() => { if (S.af !== f || !f.auto || turn !== S.affTurn) return; affSaid(); if (f.rep < f.reps) affAuto(text); }, 1000 * pace);
   };
-  const dl = !!(affO('tts') && S.ttsHave?.has(affO('tts')) && !/[\u0900-\u097F]/.test(text));
-  const guard = setTimeout(after, dl ? Math.max(est * 2.5, 25000) : est * 1.5 + 1500);   // a downloaded voice may need time to make the line; the phone's voice sometimes never reports the end
-  affSay(text).then(after, after);
+  const vxOn = typeof vxPrefs === 'function' && Object.values(vxPrefs()).some(id => id && S.ttsHave?.has(id));
+  const dl = vxOn || !!(affO('tts') && S.ttsHave?.has(affO('tts')) && !/[\u0900-\u097F]/.test(text));
+  const sub = affSub(f.list[f.i]) || '';   // "Both": the Marathi line is read after the English one
+  const guard = setTimeout(after, (dl ? Math.max(est * 2.5, 25000) : est * 1.5 + 1500) * (sub ? 2 : 1));   // a downloaded voice may need time to make the line; the phone's voice sometimes never reports the end
+  affSay(text).then(() => sub && S.af === f && turn === S.affTurn ? affSay(sub) : null).then(after, after);
 }
 /* make the next line's clip ahead of time with the downloaded voice, so it starts without a wait */
 function affWarm(it){

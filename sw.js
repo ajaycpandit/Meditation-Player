@@ -14,7 +14,7 @@ const SHELL_URL = new URL('index.html', self.registration.scope).href;
 const ASSETS = ['manifest.webmanifest', 'icons/icon.svg', 'icons/icon-32.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png']
   .map(p => new URL(p, self.registration.scope).href);
 // The app's code. Keep this list in step with the <script>/<link> tags in index.html (see README → Code structure).
-const CODE = ['css/app.css', ...['core', 'google', 'drive', 'player', 'views', 'breathe', 'affirmations', 'affsets', 'voice', 'meditate', 'jap', 'yoga', 'points', 'words', 'music', 'gita', 'ptabs', 'device',
+const CODE = ['css/app.css', ...['core', 'google', 'drive', 'player', 'views', 'breathe', 'affirmations', 'affsets', 'voice', 'meditate', 'jap', 'yoga', 'points', 'words', 'music', 'gita', 'pxtime', 'ptabs', 'device',
   'journal-store', 'journal', 'translate', 'indictrans', 'settings', 'offline', 'catalog', 'notepad', 'listentop', 'catimport', 'smartpl', 'sbseq', 'pxall', 'gcal', 'playerlayout', 'addlist', 'youtube', 'history', 'place', 'goals', 'practice', 'panchang', 'pjday', 'calendar', 'calview', 'festcard', 'modern', 'sbaudio', 'subliminal', 'sbtts', 'voices', 'kundali', 'calsearch', 'events', 'app'].map(n => `js/${n}.js`)]
   .map(p => new URL(p, self.registration.scope).href);
 

@@ -56,16 +56,16 @@ function pxToday(p){
   const snd = S.music?.k, lastSnd = store.get('fp_lastsnd') || 'in:auto';
   const ymins = (() => { try { return Math.max(1, Math.round(yPlanSecs(ykey) / 60)); } catch { return 0; } })();
   const html = `${continueCard() || ''}
-    <p class="mute pxgreet">${greet()}, ${esc(p.name)}${sk ? ` · ${sk}-day streak` : ''}<span class="pxkey"> · <i class="pxdot" aria-hidden="true"></i> waiting today</span></p>
+    <p class="mute pxgreet">${greet()}, ${esc(p.name)}${sk ? ` · ${sk}-day streak` : ''} · ${pxLeftHTML(p)}<span class="pxkey"> · <i class="pxdot" aria-hidden="true"></i> waiting today</span></p>
     ${typeof festTodayCard === 'function' ? festTodayCard(p) : ''}
     <ul class="list pxlist">
-      ${row('pts', sutra, '▶ Cards', 'ptcards')}
+      ${row('pts', sutra + ' · ≈ 2 min', '▶ Cards', 'ptcards')}
       ${row('gita', (() => { if (!S.gita){ gtLoad(); return 'Bhagavad Gita · your cards and all 18 chapters'; } const v = gtToday(); return v ? `Today · ${v[0]}.${v[1]}: ${esc(v[4])}` : 'Bhagavad Gita'; })(), '▶ Cards', 'gtcards')}
-      ${row('aff', st.aff ? 'Done today ✓' : 'Quick · one per area, about 2 min', st.aff ? 'Again' : '▶ Today', 'affstartq')}
-      ${row('jap', `${esc(japMantra(p).name)} · ${st.jt.toLocaleString()} of ${st.jg.toLocaleString()} today`, japCur() ? '▶ Continue' : '▶ Start', 'japgo')}
+      ${row('aff', st.aff ? 'Done today ✓' : `Quick · one per area · ${pxFmt(pxAffSecs('quick'))}`, st.aff ? 'Again' : '▶ Today', 'affstartq')}
+      ${row('jap', `${esc(japMantra(p).name)} · ${st.jt.toLocaleString()} of ${st.jg.toLocaleString()} today${pxJapSecs(st) ? ' · ' + pxFmt(pxJapSecs(st)) + ' left' : ''}`, japCur() ? '▶ Continue' : '▶ Start', 'japgo')}
       ${row('med', `${mdays.has(t) ? 'Done today ✓ · ' : ''}${esc(MEDS[mkey].name)} · ${medOpt('len_' + mkey, MEDS[mkey].def)} min`, '▶ Begin', 'medstart', `data-k="${mkey}"`)}
       ${row('yoga', `${ydays.has(t) ? 'Done today ✓ · ' : ''}${esc(ySession(ykey, p)?.name || 'Surya Namaskar')}${ymins ? ` · ${ymins} min` : ''}`, '▶ Start', 'yostart', `data-k="${esc(ykey)}"`)}
-      ${row('br', `${bdays.has(t) ? 'Done today ✓ · ' : ''}${esc(BREATHS[bkey].name)}${bs ? ` · ${bs}-day streak` : ''}`, '▶ Start', 'brstart', `data-k="${bkey}"`)}
+      ${row('br', `${bdays.has(t) ? 'Done today ✓ · ' : ''}${esc(BREATHS[bkey].name)} · ${pxFmt(brTotal(bkey))}${bs ? ` · ${bs}-day streak` : ''}`, '▶ Start', 'brstart', `data-k="${bkey}"`)}
       ${row('snd', snd ? '♪ Playing: ' + esc(S.music.name || pxSndName(snd)) : esc(pxSndName(lastSnd) || 'Drones, Indian music, rain and bowls'), snd ? '■ Stop' : '▶ Play', snd ? 'musicstop' : 'snd', snd ? '' : `data-k="${esc(lastSnd)}"`)}
     </ul>
     <p class="mute pxhint">Tap a practice for everything in it · swipe left or right to move between tabs</p>`;

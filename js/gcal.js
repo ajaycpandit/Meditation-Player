@@ -137,7 +137,8 @@ function gcalTimeline(g, now){
   const key = g.day, top = g.events.filter(gcalTop), timed = gcalTimed(g), d0 = gcalKeyD(key).getTime(), inDay = now >= d0 && now < d0 + 864e5;
   const chips = top.length ? `<div class="gcchips">${top.map(e => `<span style="--c:${esc(e.col || 'var(--gold)')}">${esc(e.title)}${e.kind === 'stay' ? ` <small>· ${esc(gcalStay(e, key))}</small>` : ''}</span>`).join('')}</div>` : '';
   const lay = gcalLay(), sw = `<div class="gclay" role="group" aria-label="Layout">${[['agenda', 'Agenda'], ['ribbon', 'Ribbon']].map(([k, l]) => `<button class="${lay === k ? 'on' : ''}" data-act="gclay" data-k="${k}" aria-pressed="${lay === k}">${l}</button>`).join('')}</div>`;
-  if (!timed.length) return sw + chips + `<p class="mute cxsmall">No timed events ${inDay ? 'today' : 'this day'}.</p>`;
+  // a day with only all-day items or stays still gets its layout (now, free time), so the switch always shows a difference
+  const none = timed.length ? '' : `<p class="mute cxsmall gcnone">No timed events ${inDay ? 'today' : 'this day'}${top.length ? ' — only the ones above' : ''}.</p>`;
   const free = g.free.filter(([a, b]) => b > now && b - Math.max(a, now) >= 15 * 6e4);
   const freeTxt = ([a, b]) => { const s0 = Math.max(a, now); return a <= now ? `Free until ${gcalT(b)} · ${gcalDur(b - s0)}` : `Free ${gcalT(a)} – ${gcalT(b)}`; };
   const practise = ([a]) => a <= now ? `<button class="btn sm pri" data-act="rnplay">▶ Practise now</button>` : '';
@@ -150,7 +151,7 @@ function gcalTimeline(g, now){
       const e = x.e, r = gcalRowBits(e, key), past = (e.kind === 'in' ? e.s : e.kind === 'out' ? e.e : e.e) < now;
       return `<div class="gcag-ev${past ? ' past' : ''}" style="--c:${esc(e.col || 'var(--gold)')}"><span class="gcag-t">${gcalT(x.t)}</span><span class="gcag-d" aria-hidden="true"></span>
         <b>${esc(e.title)}${r.tag ? ` <span class="gctag">${r.tag}</span>` : ''}</b><small>${esc(r.sub)}${e.where ? ' · ' + esc(e.where) : ''}</small></div>`; }).join('');
-    return sw + chips + `<div class="gcag" role="list" aria-label="The day">${rows}</div>`;
+    return sw + chips + (rows ? `<div class="gcag" role="list" aria-label="The day">${rows}</div>` : '') + none;
   }
   // ribbon: 6 am – 10 pm, stretched to fit earlier or later events
   const h = x => (x - d0) / 36e5, lo = Math.min(6, ...timed.map(e => Math.floor(h(e.ds)))), hi = Math.max(22, ...timed.map(e => Math.ceil(h(e.de)))), span = hi - lo;
@@ -163,7 +164,7 @@ function gcalTimeline(g, now){
     if (x.f) return `<div class="gcrb-row gcrb-free"><span class="tm">${x.f[0] <= now ? 'Now' : gcalT(x.f[0])}</span><span class="dt" aria-hidden="true"></span><span class="tx">Free until ${gcalT(x.f[1])} · ${gcalDur(x.f[1] - Math.max(x.f[0], now))}</span>${practise(x.f)}</div>`;
     const e = x.e, r = gcalRowBits(e, key), past = (e.kind === 'in' ? e.s : e.e) < now;
     return `<div class="gcrb-row${past ? ' past' : ''}" style="--c:${esc(e.col || 'var(--gold)')}"><span class="tm">${gcalT(x.t)}</span><span class="dt" aria-hidden="true"></span><span class="tx">${esc(e.title)}${r.tag ? ` <span class="gctag">${r.tag}</span>` : ''}<small>${esc(r.sub)}</small></span></div>`; }).join('');
-  return sw + chips + `<div class="gcrb" aria-hidden="true">${blocks}${inDay ? `<s style="left:${pc(now).toFixed(1)}%"></s>` : ''}</div><div class="gcrb-lab" aria-hidden="true">${ticks}</div><div class="gcrb-list" role="list" aria-label="The day">${rows}</div>`;
+  return sw + chips + `<div class="gcrb" aria-hidden="true">${blocks}${inDay ? `<s style="left:${pc(now).toFixed(1)}%"></s>` : ''}</div><div class="gcrb-lab" aria-hidden="true">${ticks}</div><div class="gcrb-list" role="list" aria-label="The day">${rows}</div>${none}`;
 }
 onAct({
   gclay: async b => { store.set(prefKey('gclay'), b.dataset.k === 'ribbon' ? 'ribbon' : null); render(); },

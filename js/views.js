@@ -214,11 +214,11 @@ function viewDay(p, rhythm){
   const row = (ok, title, sub, btn, extra = '') => `<li class="trow">${dot(ok)}<span class="t"><b>${title}</b><span class="mute">${sub}</span>${extra}</span>${btn}</li>`;
   const go = (label, act, more = '') => `<button class="btn sm ${label === '▶' ? 'pri' : ''}" data-act="${act}" ${more}>${label}</button>`;
   const rows = {
-    aff: row(st.aff, '✨ Affirmations', st.aff ? 'Done today' : 'Quick · one per area, about 2 min', st.aff ? go('Again', 'affstartq') : go('▶', 'affstartq')),
-    jap: row(st.jt >= st.jg, '📿 Jap · ' + esc(japMantra(p).name), `${st.jt.toLocaleString()} of ${st.jg.toLocaleString()}`, go(japCur() ? '▶ Continue' : '▶', 'japgo'), `<span class="tbar"><i style="width:${Math.min(100, st.jt / st.jg * 100)}%"></i></span>`),
+    aff: row(st.aff, '✨ Affirmations', st.aff ? 'Done today' : `Quick · one per area · ${pxFmt(pxAffSecs('quick'))}`, st.aff ? go('Again', 'affstartq') : go('▶', 'affstartq')),
+    jap: row(st.jt >= st.jg, '📿 Jap · ' + esc(japMantra(p).name), `${st.jt.toLocaleString()} of ${st.jg.toLocaleString()}${pxJapSecs(st) ? ' · ' + pxFmt(pxJapSecs(st)) + ' left' : ''}`, go(japCur() ? '▶ Continue' : '▶', 'japgo'), `<span class="tbar"><i style="width:${Math.min(100, st.jt / st.jg * 100)}%"></i></span>`),
     br: row(st.br, '🌬 ' + BREATHS[st.bk].name, st.br ? 'Done today' : `${Math.max(1, Math.round(brTotal(st.bk) / 60))} min${brStreak(p) ? ` · ${brStreak(p)}-day streak` : ''}`, go(st.br ? 'Again' : '▶', 'brstart', `data-k="${st.bk}"`)),
-    pl: st.plans.map(({ pl }) => row(false, '🎧 ' + esc(pl.name), `Today's playlist · ${pl.items.length} item${pl.items.length === 1 ? '' : 's'}`, go('▶', 'playpl', `data-id="${pl.id}"`))).join(''),
-    jr: row(false, '📖 Journal', part === 'morning' ? 'Set an intention for today' : 'Tonight\'s page', go('Write', 'gojournal'))
+    pl: st.plans.map(({ pl }) => row(false, '🎧 ' + esc(pl.name), `Today's playlist · ${pl.items.length} item${pl.items.length === 1 ? '' : 's'}${pxPlText(pl) ? ' · ' + pxPlText(pl) : ''}`, go('▶', 'playpl', `data-id="${pl.id}"`))).join(''),
+    jr: row(false, '📖 Journal', (part === 'morning' ? 'Set an intention for today' : 'Tonight\'s page') + ' · ≈ 5 min', go('Write', 'gojournal'))
   };
   const order = !rhythm ? ['aff', 'jap', 'br', 'pl', 'jr'] : { morning: ['aff', 'br', 'jr', 'pl', 'jap'], day: ['jap', 'pl', 'br', 'aff', 'jr'], evening: ['jr', 'br', 'jap', 'pl', 'aff'] }[part];
   const done = [st.aff && 'Affirmations', st.br && BREATHS[st.bk].name, st.jt >= st.jg && 'Jap'].filter(Boolean);
@@ -226,7 +226,7 @@ function viewDay(p, rhythm){
     <h2 class="serif thead">${greet()}, ${esc(p.name)}</h2>
     ${continueCard() || ''}
     ${typeof festTodayCard === 'function' ? festTodayCard(p) : ''}
-    <div class="card"><h2>${rhythm ? 'Suggested now' : 'Your day'}</h2><ul class="list tlist">${order.map(k => rows[k]).join('')}</ul></div>
+    <div class="card"><h2 class="tdayh">${rhythm ? 'Suggested now' : 'Your day'}${pxLeftHTML(p)}</h2><ul class="list tlist">${order.map(k => rows[k]).join('')}</ul></div>
     ${rhythm && done.length ? `<div class="card"><h2>Done today</h2><p style="margin:0">${done.join(' · ')}</p></div>` : ''}`;
 }
 const NTILE = { 'breathe:pts': ['🪷', 'Jeevan Sutra', 'Principles to live by'], 'breathe:yoga': ['🧘', 'Yoga', 'Guided sessions'], play: ['🎧', 'Catalog', 'Play by number'], 'breathe:gita': ['📖', 'Gita', 'Cards and all 18 chapters'], 'breathe:med': ['🕉', 'Meditate', 'Silent sitting, Ānāpānasati, Chakra'], 'breathe:snd': ['🎶', 'Sounds', 'Drones, Indian music, rain'], playlists: ['🎵', 'Playlists', 'Your playlists & calendar'], 'breathe:aff': ['✨', 'Affirmations', ''], 'breathe:jap': ['📿', 'Jap Mala', ''], 'breathe:br': ['🌬', 'Breathe', ''], journal: ['📖', 'Journal', 'Today\'s page'] };
