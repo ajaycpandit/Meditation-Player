@@ -258,7 +258,7 @@ function viewCatalog(){
         ${S.jumpOpen ? `<div class="menu jumpmenu" role="menu">${S.cfg.catalog.sections.map(sec => `<button class="mitem" role="menuitem" data-act="secjump" data-sec="${sec.id}"><span>${esc(sec.title)}</span><span class="mute">${sec.items.length}</span></button>`).join('')}</div>` : ''}</div>` : ''}
       <div class="menuwrap"><button class="tbtn icon" data-act="catmenu" aria-haspopup="menu" aria-expanded="${S.menuOpen}" aria-label="More options">⋯</button>
         ${S.menuOpen ? `<div class="menu" role="menu">
-          ${mi('catnotes', ICONS.note, 'Show notes', S.showNotes)}${mi('catintros', ICONS.introi, 'Show intros', S.showIntros)}<hr>
+          ${mi('catnotes', ICONS.note, 'Show notes', S.showNotes)}${mi('catintros', ICONS.introi, 'Show intros', S.showIntros)}${typeof shMissing === 'function' ? mi('shmissing', '∅', 'Only what I\'m missing', !!S.catMissing) : ''}<hr>
           ${catNumOK() ? mi('catnumpin', '#', 'Always show Play by number', store.get(prefKey('numpad')) === '1') + '<hr>' : ''}${mi('catsel', ICONS.check, 'Select to play…', S.catSel)}${mi('catedit', ICONS.edit, 'Edit catalog', S.catEdit)}<hr><button class="mitem" role="menuitem" data-act="alopen">＋<span>Add videos from your list</span></button><button class="mitem" role="menuitem" data-act="cimpopen">⇪<span>Import sections from text…</span></button></div>` : ''}</div>
     </div>
     ${catNumOK() && catNumOn() ? `<div class="quickbar catnum"><label for="quick">Play by number</label><input id="quick" inputmode="numeric" placeholder="e.g. 3, 7, 12 · 4-9 · D2" value="${esc(S.quick)}"><button class="btn pri" data-act="quickplay">▶ Play</button></div>` : ''}
@@ -273,12 +273,12 @@ function catBody(){
   const cat = S.cfg.catalog;
   if (!cat) return `<div class="card"><p class="mute">Setting up the catalog…</p></div>`;
   if (npOn()) return npBody();   // 📝 Notepad view of the same catalog (notepad.js)
-  const filtering = S.catF.size > 0 || S.catQ.trim() !== '';
+  const filtering = S.catF.size > 0 || S.catQ.trim() !== '' || !!S.catMissing;
   const curRef = curItem() ? refOf(curItem()) : '';
   S.lastMap = {}; const pr = curProfile(); if (pr) for (const e of allHistory(pr)) S.lastMap[e.ref] ||= e.at;
   S.moodMap = pr ? moodStats(pr) : {};
   const secs = cat.sections.map((sec, si) => {
-    const items = sec.items.filter(ci => matchCI(sec, ci));
+    const items = sec.items.filter(ci => matchCI(sec, ci) && (!S.catMissing || shMissing(ci)));
     if (filtering && !items.length && !S.catEdit) return '';
     const nums = sec.items.map(ci => resolveLink(ci.link)).filter(r => r?.kind === 'item').map(r => r.item.num);
     const tools = S.catEdit
@@ -286,7 +286,8 @@ function catBody(){
          <button class="iconbtn" data-act="secedit" data-sec="${sec.id}" title="Rename section">${ICONS.edit}</button>
          ${filtering ? '' : gripBtn('sec', si)}
          <button class="btn sm danger" data-act="secdel" data-sec="${sec.id}">Delete</button>`
-      : nums.length > 1 ? `<button class="btn pri sm" data-act="secplay" data-sec="${sec.id}">${ICONS.play} Play all ${nums.length}</button>` : '';
+      : (nums.length > 1 ? `<button class="btn pri sm" data-act="secplay" data-sec="${sec.id}">${ICONS.play} Play all ${nums.length}</button>` : '')
+        + (sec.items.length && typeof shShareHTML === 'function' ? `<button class="iconbtn secshare" data-act="secshare" data-sec="${sec.id}" title="Share this section" aria-label="Share ${esc(sec.title)}">⤴</button>` : '');
     const closed = S.collapsed.has(sec.id) && !filtering;   // a search or filter always shows its matches
     return `<section class="card catsec ${closed ? 'closed' : ''}" id="sec-${sec.id}" data-dragrow>
       <header class="sechead"><button class="secbtn" data-act="sectoggle" data-sec="${sec.id}" aria-expanded="${!closed}">
@@ -299,7 +300,7 @@ function catBody(){
   const none = filtering && !secs.trim()
     ? `<div class="card"><p class="mute">Nothing matches.${S.catF.size ? ' Meditations without those icons are hidden while a filter is on — add them with Edit catalog.' : ''}</p></div>` : '';
   const foot = S.catEdit ? `<div class="row catfoot"><button class="btn" data-act="secnew">＋ Add section</button><button class="btn" data-act="catautolink">✦ Auto-link from library</button></div>` : '';
-  return secs + (S.catEdit ? '' : ytSections()) + none + foot;
+  return (S.catEdit || typeof shBar !== 'function' ? '' : shBar()) + secs + (S.catEdit ? '' : ytSections()) + none + foot;
 }
 const catFiltering = () => S.catF.size > 0 || S.catQ.trim() !== '';
 function ciRow(sec, ci, idx, curRef){
@@ -338,7 +339,7 @@ function ciRow(sec, ci, idx, curRef){
   const isNow = !!pref && pref === curRef;
   return `<li class="ci ${!r ? 'unlinked' : ''} ${isNow ? 'now' : ''} ${selIdx >= 0 ? 'sel' : ''}" data-sec="${sec.id}" data-ci="${ci.id}" data-ref="${esc(pref)}">
     <div class="ci-main" ${S.catSel && selectable ? 'data-act="cisel"' : ''}>${rowThumb(r?.kind === 'item' ? r.item : null, ci.title, ci.part, sec.title)}<span class="part${listThumbs() && ci.part ? ' vh' : ''}">${esc(ci.part || '•')}</span>
-      <div class="ci-text"><div class="ci-title">${esc(ci.title)}</div><div class="ci-meta">${tags}<span>${status}</span>${introChip}${pref && S.lastMap?.[pref] ? `<span class="lastp">· ${relDay(S.lastMap[pref])}</span>` : ''}${pref && S.moodMap?.[pref] ? `<span class="lastp" title="Average of ${S.moodMap[pref].n} rating(s)">· ${moodFace(Math.round(S.moodMap[pref].avg))} ${S.moodMap[pref].avg}</span>` : ''}</div></div>
+      <div class="ci-text"><div class="ci-title">${esc(ci.title)}${typeof shNewBadge === 'function' ? shNewBadge(ci) : ''}</div><div class="ci-meta">${tags}<span>${status}</span>${introChip}${pref && S.lastMap?.[pref] ? `<span class="lastp">· ${relDay(S.lastMap[pref])}</span>` : ''}${pref && S.moodMap?.[pref] ? `<span class="lastp" title="Average of ${S.moodMap[pref].n} rating(s)">· ${moodFace(Math.round(S.moodMap[pref].avg))} ${S.moodMap[pref].avg}</span>` : ''}</div></div>
       ${noteBtn}${action}</div>${intro}
     ${ci.note && noteOpen ? `<div class="ci-note">${esc(ci.note)}</div>` : ''}</li>`;
 }
@@ -512,7 +513,7 @@ async function saveEditor(){
     const { sec, ci } = findCI(secId, ciId, cfg);
     if (!sec) throw new Error('that section was removed by someone else');
     if (ciId){ if (!ci) throw new Error('that meditation was removed by someone else'); Object.assign(ci, data); }
-    else sec.items.push({ id: newId, ...data });
+    else sec.items.push(shStamp({ id: newId, ...data }));   // who added it and when, for "New" (share.js)
   });
   if (ok && (S.ciOff.get(newId) || '') !== offVal){
     if (offVal) S.ciOff.set(newId, offVal); else S.ciOff.delete(newId);
@@ -609,7 +610,7 @@ onAct({
   secadd: async (b, { e, a, n, i, p }) => { openEditor(b.dataset.sec, null); },
   secnew: async (b, { e, a, n, i, p }) => { {
     const title = prompt('Name of the new section'); if (!title?.trim()) return;
-    saveCfg(cfg => { cfg.catalog.sections.push({ id: uid(), title: title.trim(), tag: '', items: [] }); }); return;
+    saveCfg(cfg => { cfg.catalog.sections.push(shStamp({ id: uid(), title: title.trim(), tag: '', items: [] })); }); return;
     } },
   secedit: async (b, { e, a, n, i, p }) => { {
     const sec = S.cfg.catalog.sections.find(s => s.id === b.dataset.sec);

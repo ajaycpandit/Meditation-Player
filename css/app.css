@@ -2357,3 +2357,57 @@ h2.foldh:has(.sico){display:flex;align-items:center}
 .pxgreet .pxleft{margin-left:0}
 .affsetplay{gap:.35rem;align-items:center;flex-wrap:wrap;margin-top:.45rem}
 .affsetplay .mute{font-size:.82rem;margin-right:.2rem}
+/* calendar card: who's staying, birthdays */
+.gcsec{border:1px solid var(--line);border-radius:12px;padding:.45rem .7rem;margin:.6rem 0 .2rem}
+.gcsec>summary{cursor:pointer;font-size:.92rem}
+.gcs-list{list-style:none;padding:0;margin:.45rem 0 .2rem;display:grid;gap:.5rem}
+.gcs-row{border-left:3px solid var(--c);padding-left:.6rem;display:grid;gap:.1rem}
+.gcs-row b{font-size:.95rem}
+.gcs-when{display:flex;flex-wrap:wrap;gap:.15rem .9rem;font-size:.8rem}
+.gcs-when i{opacity:.7}
+.gcs-row small{font-size:.74rem;opacity:.7}
+.gcs-row.out{background:linear-gradient(90deg,rgba(255,138,101,.08),transparent)}
+.gctag.gcout{border-color:rgba(255,138,101,.6);color:#ffb199}
+.gcs-src{display:flex;gap:.4rem;align-items:center;font-size:.78rem;margin:.4rem 0 .1rem}
+.gcs-src select{max-width:12rem}
+.gcs-row>.gctag{justify-self:start}
+.gcs-row>.mute{font-size:.82rem}
+/* sharing, what's new, family circle */
+.shdlg{border:1px solid var(--line);border-radius:20px;background:var(--card-solid);color:inherit;padding:0;max-width:min(28rem,92vw);width:100%}
+.shdlg::backdrop{background:rgba(5,8,20,.6)}
+.shwrap{padding:1rem 1.1rem;max-height:80vh;overflow:auto}
+.shwrap h2{margin:.2rem 0 .4rem}
+.shbtns{justify-content:flex-end;gap:.4rem;margin-top:.8rem;flex-wrap:wrap}
+.shlist{list-style:none;padding:0;margin:.5rem 0;display:grid;gap:.1rem}
+.shlist li{display:flex;align-items:center;gap:.5rem;padding:.4rem 0;border-top:1px solid var(--line);font-size:.9rem}
+.shp{width:1.8rem;opacity:.6;font-size:.8rem}.sht{flex:1;min-width:0}
+.shb{font-size:.7rem;padding:.1rem .5rem;border-radius:999px;white-space:nowrap;border:1px solid var(--line)}
+.shb.ok{color:#7fd1a6;border-color:rgba(127,209,166,.45)}.shb.need{color:#e9c46a;border-color:rgba(233,196,106,.5)}
+.shf{display:grid;gap:.25rem;margin:.5rem 0;font-size:.85rem}
+.shbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.6rem .9rem;font-size:.88rem}
+.shbar .row{gap:.4rem;flex-wrap:wrap}
+.cinew{display:inline-block;margin-left:.4rem;font-size:.66rem;font-weight:700;padding:.05rem .45rem;border-radius:999px;background:rgba(111,211,224,.16);color:#6fd3e0;border:1px solid rgba(111,211,224,.45);vertical-align:middle}
+.secshare{font-size:1rem}
+.shcircle h2{margin-bottom:.4rem}
+.shgbar{height:.5rem;border-radius:999px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden;margin:.2rem 0 .3rem}
+.shgbar i{display:block;height:100%;background:linear-gradient(90deg,#7fd1a6,#e9c46a);border-radius:999px}
+.shgoal .mute{font-size:.8rem}
+.shgot{font-size:.85rem;margin:.4rem 0;color:#ff9fb2}
+.shmembers{list-style:none;padding:0;margin:.5rem 0;display:grid;gap:.1rem}
+.shmembers li{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-top:1px solid var(--line)}
+.shav{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:700;background:rgba(143,179,255,.18);color:#8fb3ff;flex:none}
+.shm{flex:1;min-width:0;display:grid}.shm .mute{font-size:.78rem}
+/* find similar music */
+.mmprof{margin:.4rem 0 .5rem;padding-left:1.1rem;display:grid;gap:.2rem;font-size:.92rem}
+.mmdlg h3{margin:.9rem 0 .35rem;font-size:.95rem}
+.mmrank{list-style:none;padding:0;margin:0;display:grid;gap:.35rem}
+.mmrank li{display:flex;align-items:center;gap:.5rem;font-size:.88rem}
+.mmrank li>span:first-child{flex:1;min-width:0}
+.mmbar{width:5rem;height:.4rem;border-radius:999px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden;flex:none}
+.mmbar i{display:block;height:100%;background:#e9c46a}
+.mmbtns{gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.mmstep{font-weight:600;margin:.8rem 0}
+.mmpicks{list-style:none;padding:0;margin:.5rem 0;display:grid;gap:.35rem}
+.mmpick{width:100%;text-align:left;display:grid;gap:.1rem;padding:.55rem .7rem;border-radius:12px;border:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer}
+.mmpick .mute{font-size:.78rem}
+.mmsb{display:block;margin:.1rem 0 .5rem;font-size:.85rem}

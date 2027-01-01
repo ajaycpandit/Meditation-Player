@@ -88,7 +88,7 @@ function festTodayCard(p){
     <p class="festline">⚠️ Rahu kaal ${info.rahu[0]} – ${info.rahu[1]} <span class="mute">· ⭐ Abhijit ${info.abhijit[0]} – ${info.abhijit[1]}</span></p>
     ${tm.n ? `<p class="festline">➡️ Tomorrow: ${[...tm.ev.map(e => esc(e.en)), ...tm.fam.map(f => esc(f.name))].join(', ')}</p>` : ''}
     ${nx ? (() => { const n2 = festNext(p, nx.k); return `<p class="festline mute">Coming up: ${esc(nx.e.en)}, ${festWhen(nx.k, nx.i)}${n2 ? ` · ${esc(n2.e.en)}, ${festWhen(n2.k, nx.i + n2.i)}` : ''}</p>`; })() : ''}
-    ${gl ? `<p class="festline">${gl}</p>` : ''}</section>`;
+    ${gl ? `<p class="festline">${gl}</p>` : ''}${typeof gcsTodayLine === 'function' ? gcsTodayLine() : ''}</section>`;
 }
 function festSettingHTML(){ return `<label class="sbcb festset"><input type="checkbox" data-festset="1" ${festOn() ? 'checked' : ''}><span>Festival days come first<span class="mute">On a day with an Ekadashi, Chaturthi, festival or family date, the morning card shows today's and the evening card (after 5 pm) shows tomorrow's</span></span></label>`; }
 onAct({

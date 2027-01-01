@@ -51,6 +51,7 @@ async function gcalLoad(key = gcalShown()){
   const all = await Promise.all(cals.map(c => gcalApi(`/calendars/${encodeURIComponent(c.id)}/events`, { timeMin: d0.toISOString(), timeMax: d1.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: 100 })
     .then(r => (r.items || []).filter(e => e.status !== 'cancelled').map(e => gcalEv(e, c, t0, t1)))
     .catch(() => [])));
+  S.gcalCals = cals; if (typeof gcsLoad === 'function'){ S.gcalStep = 'Finding who\'s staying'; gcalPaint(); await gcsLoad(cals).catch(() => {}); }
   const events = all.flat().sort((a, b) => (gcalTop(b) - gcalTop(a)) || a.ds - b.ds);
   const g = { day: key, events, free: gcalFree(events, d0), at: Date.now(), cals: cals.length };
   (S.gcalDays ||= {})[key] = g; if (key === gcalShown()) S.gcal = g;
@@ -61,7 +62,7 @@ function gcalEv(e, c, t0, t1){
   const kind = allDay ? 'allday' : before && after ? 'stay' : after ? 'in' : before ? 'out' : '';
   // where it sits on this day's timeline: an 'in' or 'out' is a 30-minute mark starting at its in or out time
   const ds = kind === 'out' ? Math.max(t0, en) : Math.max(t0, s), de = kind === 'in' ? Math.min(t1, s + 18e5) : kind === 'out' ? Math.min(t1, en + 18e5) : Math.min(t1, en);
-  return { title: e.summary || '(busy)', cal: c.summaryOverride || c.summary || '', col: c.backgroundColor || '#8f98ef', allDay, kind, s, e: en, ds, de, where: e.location || '' };
+  return { title: e.summary || '(busy)', cal: c.summaryOverride || c.summary || '', col: c.backgroundColor || '#8f98ef', allDay, kind, s, e: en, ds, de, where: e.location || '', bday: typeof gcsIsBday === 'function' && gcsIsBday(e, c) };
 }
 const gcalTop = e => e.kind === 'allday' || e.kind === 'stay' ? 1 : 0;   // shown above the timeline, not in it
 const gcalTimed = g => g.events.filter(e => !gcalTop(e));
@@ -108,7 +109,7 @@ function gcalCard(){
     : `<p class="mute cxsmall">Google's calendar permission lasts about an hour. Signing in to the app (the yellow bar) renews it too; or tap Load.</p><p><button class="btn sm pri" data-act="gcalrefresh">↻ Load ${isToday ? 'today' : 'this day'}</button></p>`;
   else {
     const now = Date.now(), ev = g.events;
-    body = `${ev.length ? gcalTimeline(g, now) : `<p class="mute cxsmall">Nothing on your calendars ${isToday ? 'today' : 'this day'}.</p>`}
+    body = `${ev.length ? gcalTimeline(g, now) : `<p class="mute cxsmall">Nothing on your calendars ${isToday ? 'today' : 'this day'}.</p>`}${typeof gcsSections === 'function' ? gcsSections(g.day) : ''}
       <p class="mute cxsmall gcfoot">${g.cals} calendar${g.cals === 1 ? '' : 's'} · updated ${gcalT(g.at)} · <button class="linkbtn" data-act="gcalrefresh">refresh</button> · <button class="linkbtn" data-act="gcaloff">disconnect</button></p>`;
   }
   const n = g ? g.events.length : null;
@@ -129,12 +130,16 @@ function gcalStay(e, key){ const d0 = gcalKeyD(key), a = new Date(e.s); a.setHou
   const n = Math.round((d0 - a) / 864e5) + 1, of = Math.round((z - a) / 864e5) + 1; return `day ${n} of ${of} · until ${gcalRel(e.e, key)}`; }
 const gcalAt = e => e.kind === 'out' ? e.e : e.s;   // the moment an event sits at in the list
 function gcalRowBits(e, key){
+  // a "check in" / "check out" event that belongs to a stay (gcstays.js): say where the other end is
+  if (!e.kind && S.gcs && typeof gcsName === 'function'){ const nk = gcsKey(gcsName(e.title)), st = S.gcs.stays.find(x => gcsKey(x.name) === nk && (x.in === e.s || x.out === e.s));
+    if (st) return st.in === e.s ? { tag: 'In', sub: st.out == null ? 'check-out not on the calendar yet' : `staying until ${gcsDT(st.out, st.outAllDay)}` } : { tag: 'Out', sub: st.in == null ? 'leaving today' : `here since ${gcsDT(st.in, st.inAllDay)}` }; }
   if (e.kind === 'in') return { tag: 'In', sub: `until ${gcalRel(e.e, key)} ${gcalT(e.e)}` };
   if (e.kind === 'out') return { tag: 'Out', sub: `since ${gcalRel(e.s, key)} ${gcalT(e.s)}` };
   return { tag: '', sub: `${gcalDur(e.e - e.s)} · until ${gcalT(e.e)}` };
 }
 function gcalTimeline(g, now){
-  const key = g.day, top = g.events.filter(gcalTop), timed = gcalTimed(g), d0 = gcalKeyD(key).getTime(), inDay = now >= d0 && now < d0 + 864e5;
+  // birthdays and whole-day stays have their own sections below (gcstays.js), so they aren't repeated as chips
+  const key = g.day, top = g.events.filter(e => gcalTop(e) && !e.bday && !(e.kind === 'stay' && S.gcs)), timed = gcalTimed(g), d0 = gcalKeyD(key).getTime(), inDay = now >= d0 && now < d0 + 864e5;
   const chips = top.length ? `<div class="gcchips">${top.map(e => `<span style="--c:${esc(e.col || 'var(--gold)')}">${esc(e.title)}${e.kind === 'stay' ? ` <small>· ${esc(gcalStay(e, key))}</small>` : ''}</span>`).join('')}</div>` : '';
   const lay = gcalLay(), sw = `<div class="gclay" role="group" aria-label="Layout">${[['agenda', 'Agenda'], ['ribbon', 'Ribbon']].map(([k, l]) => `<button class="${lay === k ? 'on' : ''}" data-act="gclay" data-k="${k}" aria-pressed="${lay === k}">${l}</button>`).join('')}</div>`;
   // a day with only all-day items or stays still gets its layout (now, free time), so the switch always shows a difference
@@ -207,7 +212,7 @@ async function gcalRefresh(prompt){
 }
 onAct({
   gcalconnect: async () => { store.set(prefKey('gcalon'), '1'); S.gcal = null; await gcalRefresh('consent'); if (S.gcalErr && /wasn't allowed|closed/.test(S.gcalErr)){ store.set(prefKey('gcalon'), null); toast(S.gcalErr); S.gcalErr = ''; render(); } },
-  gcalrefresh: async () => { const k = gcalShown(); if (S.gcalDays) delete S.gcalDays[k]; S.gcal = null; S.gcalErr = ''; await gcalRefresh(); },
+  gcalrefresh: async () => { const k = gcalShown(); S.gcs = null; if (S.gcalDays) delete S.gcalDays[k]; S.gcal = null; S.gcalErr = ''; await gcalRefresh(); },
   gcalday: async b => { const d = Number(b.dataset.d); S.gcalOff = d ? (S.gcalOff || 0) + d : 0; S.gcalErr = ''; render();
     if (!S.gcalDays?.[gcalShown()] && !S.gcalBusy) await gcalRefresh(); },   // a tap, so Google may open its window if the permission ran out
   gcalcancel: async () => { S.gcalRun = (S.gcalRun || 0) + 1; S.gcalBusy = false; S.gcalStep = ''; S.gcalErr = 'Stopped. Tap Refresh to try again.'; render(); },

@@ -117,7 +117,7 @@ function mCatalog(){
   const cur = Math.min(S.mSec || 0, secs.length), rows = cur ? secs[cur - 1].rows : secs.flatMap(s => s.rows), shown = S.mCatAll ? rows : rows.slice(0, 6);
   return `<section class="msec"><div class="mhead"><h2>Play from the catalog</h2></div>
     <div class="mchips" role="group" aria-label="Section">${['All', ...secs.map(s => s.title)].map((t, i) => `<button data-act="mcatsec" data-k="${i}" aria-pressed="${cur === i}">${esc(t)}</button>`).join('')}</div>
-    <div class="mgrid">${shown.map(({ ci, it }) => mTile(mArt(it, ci.title), ci.title, `${it.virtual ? '' : '#' + esc(String(it.num))}${ci.part ? ' · ' + esc(ci.part) : ''}`, 'mplay', `data-n="${esc(String(it.num))}" data-t="${esc(ci.title)}"`)).join('')}</div>
+    <div class="mgrid">${shown.map(({ ci, it }) => mTile(mArt(it, ci.title), ci.title, `${it.virtual ? '' : '#' + esc(String(it.num))}${ci.part ? ' · ' + esc(ci.part) : ''}${typeof shIsNew === 'function' && shIsNew(ci) ? ' · ✦ New' : ''}`, 'mplay', `data-n="${esc(String(it.num))}" data-t="${esc(ci.title)}"`)).join('')}</div>
     ${rows.length > 6 ? `<button class="btn mmore" data-act="mcatall">${S.mCatAll ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}</section>
     ${viewCatalog()}`;
 }

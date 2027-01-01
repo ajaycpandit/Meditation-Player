@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=20270101h">
+<link rel="stylesheet" href="css/app.css?v=20270101r">
 </head>
 <body>
 <div id="authbar" hidden role="status"><span>Google sign-in expired.</span><button class="btn" data-act="reauth">Sign in again</button><button class="btn later" data-act="authlater" aria-label="Not now, hide this">Not now</button></div>
@@ -63,6 +63,7 @@
         <button class="ptool" id="ratepin" data-act="ratepin" data-l="Keep speed for this file" aria-pressed="false" aria-label="Keep this speed for this file only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 5 3 3H7l3-3z"/><path d="M12 15v5"/></svg></button>
         <button class="ptool" data-act="loop" data-l="Loop" id="loopbtn" aria-pressed="false" aria-label="Loop" title="Loop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg></button>
         <button class="ptool prif" data-act="wordstog" data-l="Words" id="wordsbtn" aria-pressed="false" aria-label="Words: show the words of this chant or mantra" title="Words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg></button>
+        <button class="ptool prif" data-act="mmcur" data-l="Similar music" aria-label="Find music like this one" title="Find similar music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
         <button class="ptool pri4 prif" data-act="sleepmenu" data-l="Sleep timer" id="sleepbtn" aria-label="Sleep timer" title="Sleep timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="sleeptxt" id="sleeptxt"></span></button>
         <button class="ptool" data-act="calm" data-l="Calm view" aria-label="Calm view" title="Calm view: a quieter, full-screen player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
         <button class="ptool pmin" data-act="minimize" data-l="Minimise" aria-label="Minimise: keep playing in a small window" title="Minimise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -231,60 +232,63 @@ const S = { token:null, tokenExp:0, folderId:null, cfg:null, cfgId:null, profile
   queue:[], qi:-1, qLabel:'', loop:false, editing:null, filter:'', quick:'', syncing:false, resumeAt:0 };
 
 </script>
-<script src="js/core.js?v=20270101h"></script>
-<script src="js/google.js?v=20270101h"></script>
-<script src="js/drive.js?v=20270101h"></script>
-<script src="js/player.js?v=20270101h"></script>
-<script src="js/views.js?v=20270101h"></script>
-<script src="js/breathe.js?v=20270101h"></script>
-<script src="js/affirmations.js?v=20270101h"></script>
-<script src="js/affsets.js?v=20270101h"></script>
-<script src="js/voice.js?v=20270101h"></script>
-<script src="js/meditate.js?v=20270101h"></script>
-<script src="js/jap.js?v=20270101h"></script>
-<script src="js/yoga.js?v=20270101h"></script>
-<script src="js/points.js?v=20270101h"></script>
-<script src="js/words.js?v=20270101h"></script>
-<script src="js/music.js?v=20270101h"></script>
-<script src="js/gita.js?v=20270101h"></script>
-<script src="js/pxtime.js?v=20270101h"></script>
-<script src="js/ptabs.js?v=20270101h"></script>
-<script src="js/device.js?v=20270101h"></script>
-<script src="js/journal-store.js?v=20270101h"></script>
-<script src="js/journal.js?v=20270101h"></script>
-<script src="js/translate.js?v=20270101h"></script>
-<script src="js/indictrans.js?v=20270101h"></script>
-<script src="js/settings.js?v=20270101h"></script>
-<script src="js/offline.js?v=20270101h"></script>
-<script src="js/catalog.js?v=20270101h"></script>
-  <script src="js/notepad.js?v=20270101h"></script>
-  <script src="js/listentop.js?v=20270101h"></script>
-<script src="js/catimport.js?v=20270101h"></script>
-<script src="js/smartpl.js?v=20270101h"></script>
-<script src="js/sbseq.js?v=20270101h"></script>
-<script src="js/pxall.js?v=20270101h"></script>
-<script src="js/gcal.js?v=20270101h"></script>
-<script src="js/playerlayout.js?v=20270101h"></script>
-<script src="js/addlist.js?v=20270101h"></script>
-<script src="js/youtube.js?v=20270101h"></script>
-<script src="js/history.js?v=20270101h"></script>
-  <script src="js/place.js?v=20270101h"></script>
-<script src="js/goals.js?v=20270101h"></script>
-<script src="js/practice.js?v=20270101h"></script>
-<script src="js/panchang.js?v=20270101h"></script>
-<script src="js/pjday.js?v=20270101h"></script>
-<script src="js/calendar.js?v=20270101h"></script>
-<script src="js/calview.js?v=20270101h"></script>
-<script src="js/festcard.js?v=20270101h"></script>
-<script src="js/modern.js?v=20270101h"></script>
-<script src="js/sbaudio.js?v=20270101h"></script>
-<script src="js/subliminal.js?v=20270101h"></script>
-<script src="js/sbtts.js?v=20270101h"></script>
-<script src="js/voices.js?v=20270101h"></script>
-<script src="js/kundali.js?v=20270101h"></script>
-<script src="js/calsearch.js?v=20270101h"></script>
-<script src="js/events.js?v=20270101h"></script>
-<script src="js/app.js?v=20270101h"></script>
+<script src="js/core.js?v=20270101r"></script>
+<script src="js/google.js?v=20270101r"></script>
+<script src="js/drive.js?v=20270101r"></script>
+<script src="js/player.js?v=20270101r"></script>
+<script src="js/views.js?v=20270101r"></script>
+<script src="js/breathe.js?v=20270101r"></script>
+<script src="js/affirmations.js?v=20270101r"></script>
+<script src="js/affsets.js?v=20270101r"></script>
+<script src="js/voice.js?v=20270101r"></script>
+<script src="js/meditate.js?v=20270101r"></script>
+<script src="js/jap.js?v=20270101r"></script>
+<script src="js/yoga.js?v=20270101r"></script>
+<script src="js/points.js?v=20270101r"></script>
+<script src="js/words.js?v=20270101r"></script>
+<script src="js/music.js?v=20270101r"></script>
+<script src="js/gita.js?v=20270101r"></script>
+<script src="js/pxtime.js?v=20270101r"></script>
+<script src="js/ptabs.js?v=20270101r"></script>
+<script src="js/device.js?v=20270101r"></script>
+<script src="js/journal-store.js?v=20270101r"></script>
+<script src="js/journal.js?v=20270101r"></script>
+<script src="js/translate.js?v=20270101r"></script>
+<script src="js/indictrans.js?v=20270101r"></script>
+<script src="js/settings.js?v=20270101r"></script>
+<script src="js/offline.js?v=20270101r"></script>
+<script src="js/catalog.js?v=20270101r"></script>
+  <script src="js/notepad.js?v=20270101r"></script>
+  <script src="js/listentop.js?v=20270101r"></script>
+<script src="js/catimport.js?v=20270101r"></script>
+<script src="js/smartpl.js?v=20270101r"></script>
+<script src="js/sbseq.js?v=20270101r"></script>
+<script src="js/pxall.js?v=20270101r"></script>
+<script src="js/gcal.js?v=20270101r"></script>
+<script src="js/gcstays.js?v=20270101r"></script>
+<script src="js/playerlayout.js?v=20270101r"></script>
+<script src="js/addlist.js?v=20270101r"></script>
+<script src="js/youtube.js?v=20270101r"></script>
+<script src="js/history.js?v=20270101r"></script>
+  <script src="js/place.js?v=20270101r"></script>
+<script src="js/goals.js?v=20270101r"></script>
+<script src="js/practice.js?v=20270101r"></script>
+<script src="js/panchang.js?v=20270101r"></script>
+<script src="js/pjday.js?v=20270101r"></script>
+<script src="js/calendar.js?v=20270101r"></script>
+<script src="js/calview.js?v=20270101r"></script>
+<script src="js/festcard.js?v=20270101r"></script>
+<script src="js/modern.js?v=20270101r"></script>
+<script src="js/sbaudio.js?v=20270101r"></script>
+<script src="js/subliminal.js?v=20270101r"></script>
+<script src="js/musmatch.js?v=20270101r"></script>
+<script src="js/sbtts.js?v=20270101r"></script>
+<script src="js/voices.js?v=20270101r"></script>
+<script src="js/kundali.js?v=20270101r"></script>
+<script src="js/calsearch.js?v=20270101r"></script>
+<script src="js/events.js?v=20270101r"></script>
+<script src="js/share.js?v=20270101r"></script>
+<script src="js/app.js?v=20270101r"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="gisLoaded()" onerror="boot({ offline: true })"></script>
 </body>
 </html>

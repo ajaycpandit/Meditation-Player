@@ -226,6 +226,7 @@ function viewDay(p, rhythm){
     <h2 class="serif thead">${greet()}, ${esc(p.name)}</h2>
     ${continueCard() || ''}
     ${typeof festTodayCard === 'function' ? festTodayCard(p) : ''}
+    ${typeof shCircleCard === 'function' ? shCircleCard(p) : ''}
     <div class="card"><h2 class="tdayh">${rhythm ? 'Suggested now' : 'Your day'}${pxLeftHTML(p)}</h2><ul class="list tlist">${order.map(k => rows[k]).join('')}</ul></div>
     ${rhythm && done.length ? `<div class="card"><h2>Done today</h2><p style="margin:0">${done.join(' · ')}</p></div>` : ''}`;
 }

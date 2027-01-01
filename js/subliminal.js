@@ -149,6 +149,7 @@ function sbSound(d){
   const chip = ([k, n]) => `<button class="sbchip" data-act="sbbed" data-k="${esc(k)}" aria-pressed="${d.bed === k}">${esc(n)}</button>`;
   const listMode = d.bmode === 'list';
   return `<h3>Sound bed</h3>
+    <button class="linkbtn mmsb" data-act="mmchoose">🎼 Match the music of one of my subliminals</button>
     ${sbSeg('sbbmode', [['one', 'One sound'], ['list', 'Music list']], listMode ? 'list' : 'one', 'One sound or a music list')}
     ${listMode ? sbSeqHTML(d, false) : `${['Built in', 'Healing tones', 'Nature', 'Noise', 'Free music', 'My music', 'None'].map(g => `<p class="sbgl">${g}</p><div class="sbchips">${(groups[g] || []).map(chip).join('')}${g === 'My music' ? `<label class="sbchip sbfile">＋ Upload music<input type="file" id="sbmfile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.caf,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav" hidden></label>` : ''}${g === 'Free music' ? `<button class="sbchip" data-act="gmopen">⬇ Get music…</button>` : ''}</div>`).join('')}
     <p class="mute sbsmall">Your own music loops for the whole track (songs up to about 10 minutes work best). Library files you've saved on this phone appear here.</p>
@@ -356,6 +357,7 @@ function sbQuick(d){
     <div class="row sbopts"><button class="btn sm" data-act="sbyou" aria-pressed="${d.you}">I am ↔ You are</button>${sbSeg('sblang', [['en', 'English'], ['mr', 'मराठी'], ['both', 'Both']], d.lang, 'Language')}</div>
     <div class="sbqpace"><span class="sbsmall">Speaking pace</span>${sbSeg('sbspeed', [[0.6, 'Slowest'], [0.75, 'Slower'], [0.85, 'Slow'], [1, 'Normal']], d.speed, 'Speaking pace')}${d.speed > 1 ? `<span class="mute sbsmall">Now ${d.speed}× (set in Advanced)</span>` : ''}</div></section>
   <section class="sbqsec sbqsnd"><div class="sbqh"><span class="sbqn" aria-hidden="true">2</span><h3>Sound</h3><span class="mute sbsmall">${d.bmode === 'list' ? 'tap to add' : 'tap again to hear'}</span></div>
+    <button class="linkbtn mmsb" data-act="mmchoose">🎼 Match the music of one of my subliminals</button>
     ${sbSeg('sbbmode', [['one', 'One sound'], ['list', 'Music list']], d.bmode === 'list' ? 'list' : 'one', 'One sound or a music list')}
     ${d.bmode === 'list' ? sbSeqHTML(d, true) : ''}
     <div class="sbtiles">${tiles.filter(([k]) => d.bmode !== 'list' || k !== 'none').map(([k, n, tag, art]) => { const on = d.bmode !== 'list' && d.bed === k, playing = on && S.sbPrev === 'bed';
