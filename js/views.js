@@ -225,6 +225,7 @@ function viewDay(p, rhythm){
   return `<p class="mute tdate">${new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}${rhythm ? ' · ' + { morning: 'start the day', day: 'a pause in the day', evening: 'wind down' }[part] : ''}</p>
     <h2 class="serif thead">${greet()}, ${esc(p.name)}</h2>
     ${continueCard() || ''}
+    ${typeof festTodayCard === 'function' ? festTodayCard(p) : ''}
     <div class="card"><h2>${rhythm ? 'Suggested now' : 'Your day'}</h2><ul class="list tlist">${order.map(k => rows[k]).join('')}</ul></div>
     ${rhythm && done.length ? `<div class="card"><h2>Done today</h2><p style="margin:0">${done.join(' · ')}</p></div>` : ''}`;
 }
@@ -516,6 +517,20 @@ const sOpenSet = () => { try { return new Set(JSON.parse(store.get('fp_sopen') |
 function settingsOpenCard(key, open = true){ const s = sOpenSet(), f = foldSet(); open ? (s.add(key), f.delete(key)) : (s.delete(key), f.add(key));
   store.set('fp_sopen', s.size ? JSON.stringify([...s]) : null); store.set('fp_folded', f.size ? JSON.stringify([...f].slice(-200)) : null); }
 const isFolded = (scope, key) => scope !== 'settings' ? foldSet().has(key) : sOpenSet().has(key) ? false : foldSet().has(key) ? true : !window.PT_SOPEN;   // never touched: folded (PT_SOPEN: set only by the test suite)
+/* Settings: a line icon in a tinted circle on each card's title (colour, SVG inside a 24×24 box) */
+const SET_ICONS = {
+  'Profile': ['#8fb3ff', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],
+  'Playlists': ['#f4a261', '<path d="M4 6h11M4 12h11M4 18h7"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M20 17.5V8l-2.5.8"/>'],
+  'YouTube channels': ['#ff7b7b', '<rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M10.2 9.6v4.8l4.2-2.4z"/>'],
+  'Phone voice': ['#7fd1a6', '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'],
+  'Family link': ['#e9c46a', '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'],
+  'Appearance': ['#c9a0ff', '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.4-.7-2.3 0-.9.8-1.6 1.7-1.6H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.3" r="1"/><circle cx="15" cy="7.6" r="1"/>'],
+  'Opening card': ['#ffb38a', '<path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 5v3M5.2 9.2l2 2M18.8 9.2l-2 2"/>'],
+  'Voices for reading aloud': ['#6fd3e0', '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>'],
+  'Do Not Disturb': ['#a3a8ff', '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'],
+  'Backup': ['#8fd18f', '<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 10a4 4 0 0 1-1 8"/><path d="M12 12v8M9 15l3-3 3 3"/>'],
+  'Account': ['#d9b38c', '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14.5 8.5l2 2"/>'],
+};
 function foldCards(v, scope){
   v.querySelectorAll('.card').forEach(c => {
     if (c.parentElement.closest('.card')) return;
@@ -523,6 +538,7 @@ function foldCards(v, scope){
     const head = h.parentElement === c ? h : h.parentElement;
     const key = scope + ':' + h.textContent.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().slice(0, 60), folded = isFolded(scope, key);
     head.classList.add('foldhead'); h.classList.add('foldh'); h.dataset.act = 'cardfold'; c.dataset.fold = key;
+    if (scope === 'settings'){ const ic = SET_ICONS[h.textContent.trim()]; if (ic && !h.querySelector('.sico')) h.insertAdjacentHTML('afterbegin', `<span class="sico" style="--ic:${ic[0]}" aria-hidden="true"><svg viewBox="0 0 24 24">${ic[1]}</svg></span>`); }
     h.insertAdjacentHTML('beforeend', `<button class="foldbtn" data-act="cardfold" aria-expanded="${!folded}" aria-label="${folded ? 'Show' : 'Fold'} this card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`);
     c.classList.toggle('folded', folded);
   });

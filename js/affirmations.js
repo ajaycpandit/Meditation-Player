@@ -126,7 +126,7 @@ async function fillAff(){
   if (focus && $('#' + focus)){ const el = $('#' + focus); el.focus(); try { el.setSelectionRange(...sel); } catch {} }
 }
 /* ---------- session settings (⚙ on the Affirmations card) ---------- */
-const AFF_DEF = { reps: '3', rounds: '1', order: 'list', intro: '1', auto: '0', pace: '1', gap: '2', voice: '0', vrate: '0.9', chime: '1', tts: '' };
+const AFF_DEF = { reps: '3', rounds: '1', order: 'list', intro: '1', auto: '0', pace: '1', gap: '2', voice: '0', vrate: '0.9', chime: '1', tts: '', ttsmr: '' };
 const affO = k => affOpt(k, AFF_DEF[k]);
 function affSettings(){
   const sel = (k, label, opts, id = '') => `<label>${label}<select ${id ? `id="${id}"` : `data-affopt="${k}"`}>${opts.map(([v, l]) => `<option value="${v}" ${affO(k) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
@@ -145,8 +145,14 @@ function affSettings(){
       ${sel('gap', 'Pause before the next one', [[1, '1 second'], [2, '2 seconds'], [4, '4 seconds'], [8, '8 seconds']])}
       <h4>Voice and sound</h4>
       ${tog('voice', 'Read each affirmation aloud')}
-      ${(() => { if (!S.ttsHave){ S.ttsHave = new Set(); ttsScan(); } const mine = TTS_VOICES.filter(([id, , l]) => l === 'en' && S.ttsHave.has(id));
-        return sel('tts', 'Voice', [['', 'iPhone voice'], ...mine.map(([id]) => [id, ttsName(id) + ' · downloaded'])]) + (mine.length ? '' : `<p class="mute" style="font-size:.8rem;margin:.1rem 0 .4rem">For a calmer voice, download one under Practice → Subliminal → Phone voice; it will show up here.</p>`); })()}
+      ${(() => { if (!S.ttsHave){ S.ttsHave = new Set(); ttsScan().then(() => { if (document.querySelector('[data-affopt="tts"]')) fillAff(); }); }
+        // every voice downloaded on this device (Settings → Voices or the Subliminal maker), by the language of the line
+        const vx = typeof vxVoice === 'function' ? vxVoice : () => '', have = TTS_VOICES.filter(([id]) => S.ttsHave.has(id));
+        const en = have.filter(([id]) => ttsLang(id) === 'en'), dv = have.filter(([id]) => ttsLang(id) !== 'en');
+        const same = l => { const id = vx(l); return `As in Settings → Voices (${id ? esc(ttsName(id)) : 'phone voice'})`; };
+        return sel('tts', 'Voice for English lines', [['', same('en')], ...en.map(([id]) => [id, esc(ttsName(id))])])
+          + sel('ttsmr', 'Voice for मराठी lines', [['', same('mr')], ...dv.map(([id]) => [id, esc(ttsName(id))])])
+          + `<p class="mute" style="font-size:.8rem;margin:.1rem 0 .4rem">${have.length ? '' : 'No voices downloaded yet. '}<button class="linkbtn" data-act="vxgo">🔊 Get or try voices</button> — English, मराठी and हिन्दी, made on this phone.</p>`; })()}
       ${sel('vrate', 'Voice speed', [['0.7', 'Slow'], ['0.8', 'Relaxed'], ['0.9', 'Normal'], ['1.05', 'Brisk']])}
       ${tog('chime', 'Chimes')}
       <label>Music <select id="affbg"><option value="" ${bg === '' ? 'selected' : ''}>None</option>${[...SOUNDS, { k: 'in:auto', name: 'Indian · for this time of day' }, { k: 'in:any', name: 'Indian · surprise me' }, ...INDIAN, ...NETSOUNDS.map(x => ({ ...x, name: '🌐 ' + x.name }))].map(x => `<option value="${x.k}" ${bg === x.k ? 'selected' : ''}>${x.name}</option>`).join('')}${musicTracks().length ? `<option value="tracks" ${bg === 'tracks' ? 'selected' : ''}>Your music</option>` : ''}</select></label>
@@ -279,7 +285,8 @@ async function affSayTts(t, id){   // resolves true when the line has been spoke
 }
 function affSay(t){   // a promise that resolves when the line has been spoken
   const vx = typeof vxVoice === 'function' ? vxVoice : () => '';
-  const mr = /[\u0900-\u097F]/.test(t), id = mr ? (vx('mr') || vx('hi') || (S.ttsHave?.has('ne_NP-google-medium') && affO('tts') ? 'ne_NP-google-medium' : '')) : (affO('tts') || vx('en'));
+  const pick = k => { const v = affO(k); return v && S.ttsHave?.has(v) ? v : ''; };
+  const mr = /[\u0900-\u097F]/.test(t), id = mr ? (pick('ttsmr') || vx('mr') || vx('hi') || (S.ttsHave?.has('ne_NP-google-medium') && affO('tts') === 'ne_NP-google-medium' ? 'ne_NP-google-medium' : '')) : (pick('tts') || vx('en'));
   if (id && S.ttsHave?.has(id)) return affSayTts(t, id).then(ok => ok ? undefined : affSaySys(t));   // falls back to the iPhone voice if the downloaded one fails
   return affSaySys(t);
 }

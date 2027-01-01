@@ -99,7 +99,7 @@ const YI = { prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14
   next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/></svg>',
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>' };
-const BREATH_WORD = { in: ['Breathe in', 'सांस लें'], out: ['Breathe out', 'सांस छोड़ें'], hold: ['Hold the breath', 'सांस रोकें'] };
+const BREATH_WORD = { in: ['Breathe in', 'सांस लें', 'श्वास घ्या'], out: ['Breathe out', 'सांस छोड़ें', 'श्वास सोडा'], hold: ['Hold the breath', 'सांस रोकें', 'श्वास रोखा'] };
 
 /* ---------- the sessions: [pose, breaths]; sided poses are done right, then left ---------- */
 const YOGA = {
@@ -143,7 +143,7 @@ const yPlanSecs = key => yPlan(key).reduce((a, s) => a + s.breaths * yBreath() +
 function yogaStart(key){
   const plan = yPlan(key), S0 = ySession(key); if (!plan.length) return toast('That sequence has no poses yet');
   focusStart('yoga'); speakUnlock(); ac();
-  S.yo = { key, S0, plan, i: -1, t0: Date.now(), paused: false, left: 0, voice: yOpt('voice', 'phone'), hi: yOpt('voice', 'phone') === 'phone-hi' };
+  S.yo = { key, S0, plan, i: -1, t0: Date.now(), paused: false, left: 0, voice: yOpt('voice', 'phone'), hi: yOpt('voice', 'phone') === 'phone-hi', mr: yOpt('voice', 'phone') === 'phone-mr' };
   let el = $('#yos'); if (!el){ el = document.createElement('div'); el.id = 'yos'; document.body.appendChild(el); }
   el.innerHTML = `<div class="yos-top"><button class="iconbtn" data-act="yoend" aria-label="End">✕</button><div class="yos-title"><b>${esc(S0.name)}</b><span id="yos-step"></span></div><span class="yos-tm" id="yos-tm"></span></div>
     <div class="yos-bar"><i id="yos-prog"></i></div>
@@ -179,12 +179,15 @@ function yogaSay(st){
   const y = S.yo, P0 = POSES[st.pose]; if (y.voice === 'off') return;
   if (y.voice === 'own'){ const id = 'yoga_' + st.pose; if (S.medRecs.has(id)){ idbGet('meta', 'medrec_' + id).then(async r => { if (!r?.blob || S.yo !== y) return; const a = S.yoAudio ||= new Audio(); a.src = await voiceUrl('med_' + id + '_' + (r.at || 0), r.blob); if (S.yo === y && !y.paused) a.play().catch(() => {}); }); return; } }
   if (!('speechSynthesis' in window)) return;
-  const hiV = pickVoice(/^hi/i), hi = y.hi && (hiV || vxHas('hi')), side = st.side ? (hi ? (st.side === 'L' ? 'बाईं ओर। ' : 'दाईं ओर। ') : (st.side === 'L' ? 'Left side. ' : 'Right side. ')) : '';
+  // spoken in English, हिन्दी or मराठी (short cues for the two Indian languages); each falls back to English when
+  // neither the phone nor Settings → Voices has a voice for it
+  const hiV = pickVoice(/^hi/i), mrV = pickVoice(/^mr/i), hi = y.hi && (hiV || vxHas('hi')), mr = y.mr && (mrV || vxHas('mr')), li = hi ? 1 : mr ? 2 : 0, dv = hi || mr;
+  const side = st.side ? [['Left side. ', 'Right side. '], ['बाईं ओर। ', 'दाईं ओर। '], ['डावीकडे. ', 'उजवीकडे. ']][li][st.side === 'L' ? 0 : 1] : '';
   let text;
-  if (y.S0.surya){ const m = yOpt('mantra', 'say') === 'say' ? (hi ? st.mdev : st.mantra) + '. ' : ''; text = m + (hi ? P0.dev : P0.sa) + '. ' + BREATH_WORD[st.br][hi ? 1 : 0] + '.'; }
-  else text = hi ? `${P0.dev}। ${side}${st.breaths} साँस तक रुकिए।` : yOpt('cues', 'full') === 'short' ? `${P0.en}. ${side}Hold for ${st.breaths} breaths.` : `${P0.en}. ${side}${P0.cue}${yGentle() && P0.mod ? ' Or, gentler: ' + P0.mod : ''}`;
-  const u = new SpeechSynthesisUtterance(text), v = hi ? hiV : pickVoice(/^en-(IN|GB)/i) || pickVoice(/^en/i);
-  if (v){ u.voice = v; u.lang = v.lang; } else if (hi) u.lang = 'hi-IN'; u.rate = y.S0.surya ? 0.92 : 0.86; u.pitch = 0.95; u.volume = 0.9;
+  if (y.S0.surya){ const m = yOpt('mantra', 'say') === 'say' ? (dv ? st.mdev : st.mantra) + '. ' : ''; text = m + (dv ? P0.dev : P0.sa) + '. ' + BREATH_WORD[st.br][li] + '.'; }
+  else text = hi ? `${P0.dev}। ${side}${st.breaths} साँस तक रुकिए।` : mr ? `${P0.dev}. ${side}${st.breaths} श्वास थांबा.` : yOpt('cues', 'full') === 'short' ? `${P0.en}. ${side}Hold for ${st.breaths} breaths.` : `${P0.en}. ${side}${P0.cue}${yGentle() && P0.mod ? ' Or, gentler: ' + P0.mod : ''}`;
+  const u = new SpeechSynthesisUtterance(text), v = hi ? hiV : mr ? mrV : pickVoice(/^en-(IN|GB)/i) || pickVoice(/^en/i);
+  if (v){ u.voice = v; u.lang = v.lang; } else if (dv) u.lang = hi ? 'hi-IN' : 'mr-IN'; u.rate = y.S0.surya ? 0.92 : 0.86; u.pitch = 0.95; u.volume = 0.9;
   speakNow(u);
 }
 function yogaTick(){
@@ -243,7 +246,7 @@ function viewYoga(p){
     ${S.yoSet ? `<div class="yopts">
       <label>Level ${sel('ylevel', [['gentle', 'Gentle (leaves out plank and chair pose, offers easier versions)'], ['strong', 'Stronger (all poses, longer holds)']], yOpt('level', 'gentle'))}</label>
       <label>One breath ${sel('ybreath', [3, 4, 5, 6, 7, 8].map(n => [String(n), n + ' seconds']), yOpt('breath', '5'))}</label>
-      <label>Voice ${sel('yvoice', [['phone', 'Spoken · English'], ['phone-hi', 'Spoken · हिन्दी (short cues)'], ['own', 'My recordings'], ['off', 'Off (bowls only)']], voice)} <button class="linkbtn" data-act="vxgo" type="button">🔊 Choose voices</button></label>
+      <label>Voice ${sel('yvoice', [['phone', 'Spoken · English'], ['phone-hi', 'Spoken · हिन्दी (short cues)'], ['phone-mr', 'Spoken · मराठी (short cues)'], ['own', 'My recordings'], ['off', 'Off (bowls only)']], voice)} <button class="linkbtn" data-act="vxgo" type="button">🔊 Choose voices</button></label>
       ${voice === 'phone' ? `<label>What it says ${sel('ycues', [['full', 'Full instructions'], ['short', 'Short: pose name, side and the hold']], yOpt('cues', 'full'))}</label>` : ''}
       ${voice.startsWith('phone') ? `<div class="vpicker">${voicePickerHTML()}</div>` : ''}
       <label>Bowl sound <select id="yobowl"><option value="">${S.medBowlBuf ? 'Your recording: ' + esc(S.medBowlName) : 'Built-in (works offline)'}</option>${NETSOUNDS.filter(x => x.cat === 'bowl').map(x => `<option value="${x.k}" ${store.get('fp_medbowlnet') === x.k ? 'selected' : ''}>🌐 ${esc(x.name)} (online)</option>`).join('')}</select></label>
@@ -333,7 +336,7 @@ function figureSVG(j, opts = {}){
   let torso = '';
   if (j.C){ let prev = j.N; for (let i = 1; i <= 6; i++){ const t = i / 6, mt = 1 - t, q = [mt * mt * j.N[0] + 2 * mt * t * j.C[0] + t * t * j.P[0], mt * mt * j.N[1] + 2 * mt * t * j.C[1] + t * t * j.P[1]]; torso += (torso ? '|' : '') + capsule(prev, q, 7.6 - 1.2 * (i - 1) / 5, 7.6 - 1.2 * i / 5 + (i === 6 ? 0.2 : 0)); prev = q; } }
   else torso = capsule(j.N, j.P, 8.2, 6.6);
-  const neckBase = [j.N[0] + (j.H[0] - j.N[0]) * 0.25, j.N[1] + (j.H[1] - j.N[1]) * 0.25];
+  const neckBase = j.front ? [j.N[0] + (j.H[0] - j.N[0]) * 0.55, j.N[1] + (j.H[1] - j.N[1]) * 0.2] : [j.N[0] + (j.H[0] - j.N[0]) * 0.25, j.N[1] + (j.H[1] - j.N[1]) * 0.25];
   let prop = '';
   if (j.prop === 'chair'){ const m = j.dir < 0; const x = v => m ? 120 - v : v; prop = `<g class="yprop2"><path d="M${x(36)} 64H${x(66)}" stroke-width="3.2"/><path d="M${x(38)} 64V94M${x(64)} 64V94" stroke-width="2.4"/><path d="M${x(37)} 64V30" stroke-width="3"/></g>`; }
   if (j.prop === 'chairF') prop = `<g class="yprop2"><rect x="40" y="28" width="40" height="32" rx="4" class="yback"/><path d="M38 64H82" stroke-width="3.2"/><path d="M41 64V94M79 64V94" stroke-width="2.4"/></g>`;
@@ -342,14 +345,22 @@ function figureSVG(j, opts = {}){
   // illustrated figure: skin, hair in a bun, a top with short sleeves and leggings; far limbs a shade darker (behind)
   const P = (d, c) => d.split('|').map(x => `<path class="${c}" d="${x}"/>`).join('');
   const mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  const arm = (seg, f) => P(capsule(j.N, seg[0], 3.4, 2.8), f ? 'yskinF' : 'yskin') + P(capsule(seg[0], seg[1], 2.8, 2.1), f ? 'yskinF' : 'yskin')
-    + P(capsule(j.N, mid(j.N, seg[0], 0.5), 3.9, 3.5), f ? 'ytopF' : 'ytop') + P(hand(seg[1]), f ? 'yskinF' : 'yskin');
-  const leg = (seg, f) => P(capsule(j.P, seg[0], 4.8, 3.7) + '|' + capsule(seg[0], seg[1], 3.7, 2.6), f ? 'ylegF' : 'yleg') + P(foot(seg[1], seg[0]), f ? 'yskinF' : 'yskin');
+  // seen from the front, arms hang from the shoulders and legs from the hip joints on their own side (not from the
+  // middle of the neck and pelvis, which made front poses look pinched); the torso is a broad, tapered shape
+  const sgn = (a, b) => (a[0] >= b[0] ? 1 : -1);
+  const sh = seg => j.front ? [j.N[0] + 9.5 * sgn(seg[0], j.N), j.N[1] + 2.5] : j.N;
+  const hip = seg => j.front ? [j.P[0] + 6.5 * sgn(seg[0], j.P), j.P[1]] : j.P;
+  const arm = (seg, f) => { const s0 = sh(seg); return P(capsule(s0, seg[0], 3.4, 2.8), f ? 'yskinF' : 'yskin') + P(capsule(seg[0], seg[1], 2.8, 2.1), f ? 'yskinF' : 'yskin')
+    + P(capsule(s0, mid(s0, seg[0], 0.5), 3.9, 3.5), f ? 'ytopF' : 'ytop') + P(hand(seg[1]), f ? 'yskinF' : 'yskin'); };
+  const leg = (seg, f) => { const h0 = hip(seg); return P(capsule(h0, seg[0], 4.8, 3.7) + '|' + capsule(seg[0], seg[1], 3.7, 2.6), f ? 'ylegF' : 'yleg') + P(foot(seg[1], seg[0]), f ? 'yskinF' : 'yskin'); };
+  const upright = j.front && !j.C && Math.abs(j.N[0] - j.P[0]) <= 12 && j.P[1] - j.N[1] > 15;
+  if (upright){ const [nx, ny] = j.N, [px, py] = j.P, tilt = (j.H[0] - nx) * 0.35;
+    torso = `M${nx - 11 + tilt} ${ny + 1}Q${nx + tilt} ${ny - 3} ${nx + 11 + tilt} ${ny + 1}Q${nx + 12.5} ${ny + 4} ${nx + 11} ${ny + 9}L${px + 8.6} ${py - 2}Q${px} ${py + 2} ${px - 8.6} ${py - 2}L${nx - 11} ${ny + 9}Q${nx - 12.5} ${ny + 4} ${nx - 11 + tilt} ${ny + 1}Z`; }
   // head: the hair shows as a cap at the back and a bun, turned with the head (upside down in a forward bend)
   const hv = [j.H[0] - j.N[0], j.H[1] - j.N[1]], hl = Math.hypot(...hv) || 1, u = [hv[0] / hl, hv[1] / hl];
   const back = j.front ? [0, 0] : (j.dir > 0 ? [u[1], -u[0]] : [-u[1], u[0]]);
   const cap = [j.H[0] + back[0] * 1.3 + u[0] * 1.1, j.H[1] + back[1] * 1.3 + u[1] * 1.1], bun = j.front ? [j.H[0] + u[0] * 6.4, j.H[1] + u[1] * 6.4] : [j.H[0] + back[0] * 5.2 + u[0] * 3.2, j.H[1] + back[1] * 5.2 + u[1] * 3.2];
-  const pelvis = capsule(mid(j.P, j.C || j.N, 0.16), j.P, 6.3, 6.1);   // leggings come up to the waist
+  const pelvis = upright ? capsule([j.P[0] - 6.8, j.P[1] + 0.5], [j.P[0] + 6.8, j.P[1] + 0.5], 5.6, 5.6) : capsule(mid(j.P, j.C || j.N, 0.16), j.P, 6.3, 6.1);   // leggings come up to the waist; from the front, across the hips
   return `<svg class="ysvg y2 yill ${opts.cls || ''}" viewBox="0 -12 120 112" role="img" aria-label="${esc(opts.label || '')}">
     <rect class="ymat" x="4" y="94.2" width="112" height="3.4" rx="1.7"/><ellipse class="yshadow" cx="${((minx + maxx) / 2).toFixed(1)}" cy="95" rx="${Math.max(10, (maxx - minx) / 2).toFixed(1)}" ry="2.2"/>${prop}
     <g class="yfarg">${leg(j.fl, 1)}${arm(j.fa, 1)}</g>

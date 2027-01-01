@@ -71,10 +71,11 @@ function vxCardHTML(){
       ${(() => { const ks = list.filter(v => v[3] === 'k'), kHave = ks.some(v => S.ttsHave.has(v[0])), kGet = dl && isKokoro(dl.id);
         const kRow = ks.length && !kHave ? `<li><span class="sbcb"><span>Kokoro voices · 6 more natural English voices<span class="mute">one download, about 90 MB, for all six</span></span></span>${kGet ? `<span class="mute cxsmall">${dl.pct}%</span>` : `<button class="btn sm" data-act="vxget" data-k="${ks[0][0]}" data-l="${lang}" ${dl ? 'disabled' : ''}>⬇ Get</button>`}</li>` : '';
         return list.filter(v => v[3] !== 'k').map(row).join('') + (kHave ? ks.map(row).join('') : kRow); })()}</ul></section>`; };
-  return `<details class="card vxcard" id="vxcard" ${S.vxOpen ? 'open' : ''} data-vxcard><summary><b>🔊 Voices for reading aloud</b><span class="mute"> · ${VX_LANGS.map(([l, n]) => `${n}: ${vxVoice(l) ? 'downloaded' : 'phone'}`).join(' · ')}</span></summary>
+  return `<div class="card vxcard" id="vxcard" data-vxcard><h2>Voices for reading aloud</h2>
+    <p class="mute">Now: ${VX_LANGS.map(([l, n]) => `${n} · ${vxVoice(l) ? esc(ttsName(vxVoice(l))) : 'phone voice'}`).join(' &nbsp;|&nbsp; ')}</p>
     <p class="mute cxsmall">Used for the Gita, Yoga, Breathing, Meditation cues, Jap Mala and Affirmations. Downloaded voices speak on this device, so nothing you read is sent anywhere; each needs internet once, then works offline. Each new line takes a moment to make the first time, then it's kept.</p>
     ${VX_LANGS.map(sect).join('')}
-    <p class="mute cxsmall">Sanskrit (Gita verses, mantras) is read with the Hindi voice if you have one, otherwise the Marathi one. The Subliminal maker has its own choice of voice.</p></details>`;
+    <p class="mute cxsmall">Sanskrit (Gita verses, mantras) is read with the Hindi voice if you have one, otherwise the Marathi one. The Subliminal maker has its own choice of voice.</p></div>`;
 }
 onAct({
   vxget: async b => { const id = b.dataset.k, lang = b.dataset.l; if (S.ttsDl) return; S.ttsDl = { id, pct: 0 }; render();
@@ -89,7 +90,6 @@ onAct({
     try { const a = S.vxAud ||= new Audio(); a.src = await vxClip(id, text); a.playbackRate = 1; await a.play(); }
     catch (e){ toast('Couldn\'t speak: ' + e.message, 6000); }
     finally { b.disabled = false; b.textContent = t0; } },
-  vxgo: async () => { S.vxOpen = true; S.tab = 'settings'; render(); setTimeout(() => document.getElementById('vxcard')?.scrollIntoView({ block: 'start' }), 60); },
+  vxgo: async () => { settingsOpenCard('settings:Voices for reading aloud', true); if (navStyle() === 'classic') S.tab = 'settings'; else setView('settings'); render(); setTimeout(() => document.getElementById('vxcard')?.scrollIntoView({ block: 'start' }), 80); },
 });
 onChange(async e => { const lang = e.target.dataset?.vxpick; if (!lang) return false; vxSet(lang, e.target.value); render(); return true; });
-document.addEventListener('toggle', e => { if (e.target?.matches?.('[data-vxcard]')) S.vxOpen = e.target.open; }, true);
