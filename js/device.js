@@ -105,6 +105,7 @@ function dragApply(kind, order, h){
   if (kind === 'ytch'){ const ids = order.map(i => (S.cfg.ytChannels || [])[i]?.id); saveCfg(cfg => { byIds(cfg.ytChannels || [], ids); }).then(() => render()); return; }
   if (kind === 'pt'){ const s = S.ptEdit?.sections.find(x => x.id === h?.dataset.ctx); if (!s) return; s.items = order.map(i => s.items[i]); ptEditRender(); return; }
   if (kind === 'yed'){ const e = S.yoEd; if (!e) return; const nm = $('#yed-name'); if (nm) e.name = nm.value; e.steps = order.map(i => e.steps[i]); render(); return; }
+  if (kind === 'pxp'){ const c = pxpCfg(); c.order = order.map(i => c.order[i]).filter(Boolean); pxpSaveCfg(c); render(); return; }
   if (kind === 'sbm'){ const d = sbD(), l = d.mlist || []; sbStopSounds(); sbSave({ mlist: order.map(i => l[i]).filter(Boolean) }); return; }
   if (kind === 'queue'){ const cur = S.queue[S.qi]; S.queue = order.map(i => S.queue[i]); S.qi = Math.max(0, S.queue.indexOf(cur)); renderPlayer(); qSave(); }
   else if (kind === 'ed'){ const nm = $('#ed-name'); if (nm) S.editing.name = nm.value; S.editing.items = order.map(i => S.editing.items[i]); refreshEditor(); }
@@ -115,7 +116,7 @@ function dragMoveBy(h, d){
   order.splice(j, 0, order.splice(k, 1)[0]); dragApply(kind, order, h);
   const sel = `.drag[data-drag="${kind}"]${ctx ? `[data-ctx="${CSS.escape(ctx)}"]` : ''}`;
   // lists edited on screen (pt, yed) re-render at once with new positions; the saved ones re-render after saving
-  setTimeout(() => (kind === 'pt' || kind === 'yed' ? document.querySelectorAll(sel)[j] : document.querySelector(`${sel}[data-i="${order[j]}"]`))?.focus(), kind === 'pt' || kind === 'yed' ? 0 : 400);
+  setTimeout(() => (kind === 'pt' || kind === 'yed' || kind === 'pxp' ? document.querySelectorAll(sel)[j] : document.querySelector(`${sel}[data-i="${order[j]}"]`))?.focus(), kind === 'pt' || kind === 'yed' ? 0 : 400);
 }
 const scrollParent = el => { for (let x = el.parentElement; x; x = x.parentElement){ const o = getComputedStyle(x).overflowY; if ((o === 'auto' || o === 'scroll') && x.scrollHeight > x.clientHeight) return x; } return null; };
 (function dragReorder(){

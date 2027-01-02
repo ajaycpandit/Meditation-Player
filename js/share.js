@@ -138,15 +138,49 @@ function shCheerCheck(){
   saveCfg(cfg => { const x = curProfile(cfg); if (x) x.cheerSeen = Date.now(); }, { quiet: true });
 }
 setInterval(() => { if (!document.hidden) shCheerCheck(); }, 4000);
-function shInviteHTML(to){
-  const p = curProfile(), plans = plansFor(p, localKey(new Date())).map(x => x.pl.name);
-  const picks = [...plans, ...S.cfg.catalog.sections.flatMap(s => s.items.filter(ci => !ci.folder).slice(0, 40).map(ci => ci.title))].slice(0, 60);
-  const who = to ? shWho(to) : '';
-  return `<h2>Invite${who ? ' ' + esc(who) : ''}</h2><p class="mute">A message from your phone, with the family link to open the app.</p>
-    <label class="shf">What<input id="shwhat" list="shwhatl" placeholder="A meditation or practice" value="${esc(plans[0] || '')}"><datalist id="shwhatl">${picks.map(t => `<option value="${esc(t)}">`).join('')}</datalist></label>
-    <label class="shf">When<input id="shwhen" type="time" value="19:00"></label>
-    <div class="row shbtns"><button class="btn" data-act="shclose">Cancel</button><button class="btn pri" data-act="shinvsend" data-to="${esc(to || '')}">${navigator.share ? 'Share…' : 'Copy message'}</button></div>`;
+/* Invite: writes a short "join me" message and hands it to your phone's share sheet (WhatsApp, Messages…). The app sends nothing itself.
+   Practice and time are tap choices; the message below them is exactly what goes out, and you can edit it. */
+function shInvWhat(){
+  const p = curProfile(), t = localKey(new Date()), out = [];
+  try { for (const x of plansFor(p, t)) out.push(x.pl.name); } catch {}
+  try { if (typeof pxpSteps === 'function') for (const st of pxpSteps(p)) out.push(st.k === 'jap' ? `jap (${japMantra(p).name})` : st.name); } catch {}
+  try { for (const e of [...profileHistory(p)].reverse()) { if (/^(breath|aff|jap):/.test(String(e.ref))) continue; if (e.title) out.push(e.title); if (out.length > 14) break; } } catch {}
+  const seen = new Set(); return out.filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 7);
 }
+const SH_WHEN = [['now', 'Now'], ['30', 'In 30 min'], ['19:00', '7:00 PM'], ['t06:00', 'Tomorrow 6 AM'], ['pick', 'Pick a time']];
+function shInvText(v){
+  const what = v.what || 'a meditation', link = location.origin + location.pathname + '#folder=' + S.folderId, T = hm => new Date(`2000-01-01T${hm}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  let when;
+  if (v.when === 'now') when = 'now';
+  else if (v.when === '30') when = 'in 30 minutes';
+  else if (v.when.startsWith('t')) when = `tomorrow at ${T(v.when.slice(1))}`;
+  else { const hm = v.when === 'pick' ? (v.pick || '19:00') : v.when, [h, m] = hm.split(':').map(Number), now = new Date(); when = `at ${T(hm)} ${h * 60 + m <= now.getHours() * 60 + now.getMinutes() ? 'tomorrow' : 'today'}`; }
+  return `${v.name ? v.name + ', j' : 'J'}oin me for ${what} ${when} 🙏\nOpen the Meditation Player here: ${link}`;
+}
+function shInviteHTML(to){
+  const who = to ? shWho(to) : '', picks = shInvWhat(), h = new Date().getHours();
+  const v = S.shInv = { to, name: who, what: picks[0] || '', when: h < 18 ? '19:00' : h < 21 ? 'now' : 't06:00', pick: '', edited: false };
+  return `<h2>Invite ${who ? esc(who) + ' ' : 'someone '}to practise with you</h2>
+    <p class="mute cxsmall">This writes a short message asking them to join you, and opens your phone's share options (WhatsApp, Messages…) so you send it yourself. The app doesn't send anything or set a reminder for them.</p>
+    <div class="shf"><span class="shl">Practice</span><div class="shchips" role="group" aria-label="Practice">${picks.map(t => `<button class="shchip${t === v.what ? ' on' : ''}" data-act="shinvwhat" data-v="${esc(t)}">${esc(t)}</button>`).join('')}<button class="shchip" data-act="shinvwhat" data-v="">Something else…</button></div>
+      <input id="shwhat" class="shin" placeholder="Type a practice" value="" hidden></div>
+    <div class="shf"><span class="shl">When</span><div class="shchips" role="group" aria-label="When">${SH_WHEN.map(([k, l]) => `<button class="shchip${k === v.when ? ' on' : ''}" data-act="shinvwhen" data-v="${k}">${l}</button>`).join('')}</div>
+      <input id="shwhen" class="shin" type="time" value="19:00" hidden></div>
+    <label class="shf"><span class="shl">Message <span class="mute">(you can change it)</span></span><textarea id="shmsg" class="shin" rows="4">${esc(shInvText(v))}</textarea></label>
+    <div class="row shbtns"><button class="btn" data-act="shclose">Cancel</button><button class="btn pri" data-act="shinvsend">${navigator.share ? 'Share…' : 'Copy message'}</button></div>`;
+}
+/* redraw the chips' on-state and, unless you've typed in the message yourself, the message */
+function shInvSync(){
+  const v = S.shInv, d = document.getElementById('shdlg'); if (!v || !d) return;
+  d.querySelectorAll('[data-act="shinvwhat"]').forEach(b => b.classList.toggle('on', v.other ? b.dataset.v === '' : b.dataset.v === v.what));
+  d.querySelectorAll('[data-act="shinvwhen"]').forEach(b => b.classList.toggle('on', b.dataset.v === v.when));
+  d.querySelector('#shwhat').hidden = !v.other; d.querySelector('#shwhen').hidden = v.when !== 'pick';
+  if (!v.edited) d.querySelector('#shmsg').value = shInvText(v);
+}
+document.addEventListener('input', e => { const v = S.shInv; if (!v) return;
+  if (e.target.id === 'shmsg') v.edited = true;
+  else if (e.target.id === 'shwhat'){ v.what = e.target.value.trim(); shInvSync(); }
+  else if (e.target.id === 'shwhen'){ v.pick = e.target.value; shInvSync(); } });
 async function shOut(text, title){
   if (navigator.share){ try { await navigator.share({ title, text }); return true; } catch (e){ if (e.name === 'AbortError') return false; } }
   try { await navigator.clipboard.writeText(text); toast('Copied'); return true; } catch { prompt('Copy this:', text); return true; }
@@ -178,10 +212,10 @@ onAct({
     const ok = await saveCfg(cfg => { (cfg.cheers ||= []).push({ id: uid(), to, from: S.profileId, at: Date.now() }); cfg.cheers = cfg.cheers.slice(-200); }, { quiet: true });
     if (ok){ toast(`❤ Sent. ${shWho(to)} will see it next time they open the app`); render(); } else b.disabled = false; },
   shinvite: async b => shDlg(shInviteHTML(b.dataset.to)),
-  shinvsend: async () => { const what = document.getElementById('shwhat')?.value.trim() || 'a meditation', t = document.getElementById('shwhen')?.value || '';
-    const when = t ? new Date(`2000-01-01T${t}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : 'today';
-    const link = location.origin + location.pathname + '#folder=' + S.folderId;
-    if (await shOut(`Join me for ${what} at ${when} today 🙏\n${link}`, 'Practise together')) shClose(); },
+  shinvwhat: async b => { const v = S.shInv; if (!v) return; v.other = b.dataset.v === ''; if (v.other){ v.what = document.getElementById('shwhat').value.trim(); shInvSync(); document.getElementById('shwhat').focus(); } else { v.what = b.dataset.v; shInvSync(); } },
+  shinvwhen: async b => { const v = S.shInv; if (!v) return; v.when = b.dataset.v; if (v.when === 'pick') v.pick = document.getElementById('shwhen').value; shInvSync(); if (v.when === 'pick') document.getElementById('shwhen').focus(); },
+  shinvsend: async () => { const msg = document.getElementById('shmsg')?.value.trim(); if (!msg) return toast('The message is empty');
+    if (await shOut(msg, 'Practise together')) shClose(); },
   shgoal: async () => { const cur = Number(S.cfg.circle?.goal) || 0, v = prompt('Sittings for the whole family this week', cur || ''); if (v == null) return; const n = Math.max(1, Math.min(500, parseInt(v, 10) || 0)); if (!n) return;
     await saveCfg(cfg => { cfg.circle = { ...(cfg.circle || {}), goal: n, by: S.profileId }; }); render(); },
   shleave: async () => { if (!confirm('Leave the family circle? Others will no longer see your practice counts.')) return; await saveCfg(cfg => { const x = curProfile(cfg); if (x) x.circle = { ...(x.circle || {}), off: true }; }); render(); },

@@ -95,6 +95,7 @@ function japStart(resume){
   if (japOpt('mode', 'slide') === 'chant' && !S.japRecUrl[(cur ? { id: cur.mid } : m).id]){ S.japSet = true; render(); toast('Record this mantra once first (Settings & your own mantra → 🎙 Record it).', 4500); return; }
   const size = cur?.size || japSize();
   S.jm = { m, total: cur?.total || 0, size, local: (cur?.total || 0) % size, pos: (cur?.total || 0) % size, elapsed: cur?.elapsed || 0, t0: Date.now(), mode: japOpt('mode', 'slide'), beads: japOpt('beads', 'rudraksha'), click: japOpt('click', '1') === '1', target: japTarget() * size, hist: [] };
+  S.jm.hitDone = S.jm.total >= S.jm.target;   // already past today's target when resuming: don't stop again
   const o = $('#jms'); o.hidden = false; o.dataset.beads = S.jm.beads; document.body.style.overflow = 'hidden'; $('#jms-done').hidden = true; $('.jms-main').hidden = false;
   $('#jms-deva').innerHTML = esc(m.deva).replace(/\n/g, '<br>'); $('#jms-deva').classList.toggle('long', m.deva.length > 30);
   $('#jms-tr').textContent = m.tr !== m.deva && m.tr !== m.name ? m.tr : '';
@@ -258,12 +259,21 @@ function japCount(){
 function japMalaDone(){
   const j = S.jm; j.turning = true; japUpdate();
   chime(196, 5, 0.2); setTimeout(() => chime(294, 5, 0.12), 250); try { navigator.vibrate?.([40, 60, 40]); } catch {}
-  const malas = j.total / j.size, hit = j.total === j.target;
-  const b = $('#jms-banner'); b.innerHTML = hit ? `🙏 Today's ${j.target / j.size > 1 ? j.target / j.size + ' rounds are' : 'round is'} complete<br><small>Continue if you like, or end with ✕</small>` : `🙏 Round ${malas} complete<br><small>Turning the mala…</small>`;
+  const malas = j.total / j.size, hit = !j.hitDone && j.total >= j.target;
+  // the rounds set in Settings are done: the modes that count by themselves (auto, chant, chant-along) stop here, as if ⏸ was pressed;
+  // ▶ carries on. (They used to announce it and keep counting.)
+  const stop = hit && ['auto', 'chant', 'along'].includes(j.mode); if (hit) j.hitDone = true; if (stop) japStopAtTarget(j);
+  const b = $('#jms-banner'); b.innerHTML = hit ? `🙏 Today's ${j.target / j.size > 1 ? j.target / j.size + ' rounds are' : 'round is'} complete<br><small>${stop ? 'Stopped here. Tap ▶ to go on, or end with ✕' : 'Continue if you like, or end with ✕'}</small>` : `🙏 Round ${malas} complete<br><small>Turning the mala…</small>`;
   b.hidden = false; b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
   setTimeout(() => { if (S.jm !== j) return; const cv = $('#jms-stage'); cv.classList.add('turn');
     setTimeout(() => { if (S.jm !== j) return; j.local = 0; j.pos = 0; j.hist = []; j.turning = false; cv.classList.remove('turn'); japDraw(); japUpdate(); }, 600); }, 1700);
-  setTimeout(() => { b.hidden = true; }, 3400);
+  setTimeout(() => { if (!j.stopped) b.hidden = true; }, 3400);
+}
+function japStopAtTarget(j){
+  j.paused = true; j.stopped = true; clearTimeout(j.autoT);
+  if (j.mode === 'chant'){ S.japAudio?.pause(); S.japAudioB?.pause(); }
+  if (j.mode === 'along'){ const a = j.along; if (a?.net) S.netEl?.pause(); else { try { mediaPause(); } catch {} } }
+  const pb = $('#jms-pause'); if (pb){ pb.textContent = '▶'; pb.setAttribute('aria-label', 'Resume'); }
 }
 function japUndo(){ const j = S.jm; if (!j || j.turning || !j.hist.length || !j.local) return; j.hist.pop(); j.total--; j.local--; japAnimTo(j.local); japUpdate(); tick();
   store.set('fp_japcur_' + S.profileId, JSON.stringify({ mid: j.m.id, total: j.total, size: j.size, elapsed: j.elapsed + (Date.now() - j.t0), day: localKey(new Date()) })); }
@@ -359,7 +369,7 @@ onAct({
   jmsclose: async (b, { e, a, n, i, p }) => { japClose(); },
   jmsundo: async (b, { e, a, n, i, p }) => { japUndo(); },
   jmsdim: async (b, { e, a, n, i, p }) => { { const on = !$('#jms').classList.contains('dim'); $('#jms').classList.toggle('dim', on); b.setAttribute('aria-pressed', on); return; } },
-  jmspause: async (b, { e, a, n, i, p }) => { { const j = S.jm; if (!j) return; j.paused = !j.paused; b.textContent = j.paused ? '▶' : '⏸'; b.setAttribute('aria-label', j.paused ? 'Resume' : 'Pause');
+  jmspause: async (b, { e, a, n, i, p }) => { { const j = S.jm; if (!j) return; j.paused = !j.paused; if (j.stopped && !j.paused){ j.stopped = false; $('#jms-banner').hidden = true; } b.textContent = j.paused ? '▶' : '⏸'; b.setAttribute('aria-label', j.paused ? 'Resume' : 'Pause');
     if (j.mode === 'chant'){ clearTimeout(j.autoT); const c = j.cur || S.japAudio; if (j.paused){ S.japAudio?.pause(); S.japAudioB?.pause(); } else if (c){ if (c.ended || c.currentTime >= (c.duration || 0) - (j.echoTail || 0) - 0.05){ c.currentTime = 0; japChantLoop(c); } c.play().catch(() => {}); } return; }   // paused between repetitions: resume with a fresh one
     if (j.mode === 'along'){ const a = j.along; if (a?.net){ j.paused ? S.netEl?.pause() : S.netEl?.play().catch(() => {}); } else { try { j.paused ? mediaPause() : mediaPlay(); } catch {} } return; }
     if (!j.paused) japAuto(); else clearTimeout(j.autoT); return; } },

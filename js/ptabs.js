@@ -69,7 +69,11 @@ function pxToday(p){
       ${row('snd', snd ? '♪ Playing: ' + esc(S.music.name || pxSndName(snd)) : esc(pxSndName(lastSnd) || 'Drones, Indian music, rain and bowls'), snd ? '■ Stop' : '▶ Play', snd ? 'musicstop' : 'snd', snd ? '' : `data-k="${esc(lastSnd)}"`)}
     </ul>
     <p class="mute pxhint">Tap a practice for everything in it · swipe left or right to move between tabs</p>`;
-  return curLook() === 'modern' ? mPxToday(p, R, st, sk) : html;
+  if (curLook() === 'modern') return mPxToday(p, R, st, sk);
+  // pxpath.js: List / Path and the time chips on top; in Path the list becomes the numbered steps; the grid under it
+  if (typeof pxpTopHTML !== 'function') return html;
+  const path = pxpLook() === 'path';
+  return html.replace('<ul class="list pxlist">', () => pxpTopHTML(p) + (path ? pxpPathHTML(p) + pxpGridHTML(p) + '<ul class="list pxlist" hidden>' : pxpGridHTML(p) + '<ul class="list pxlist">'));
 }
 /* keep the selected tab in view (centred) */
 /* Each redraw builds a new bar at its start. Put it back instantly where it was (smooth scrolling would make it slide
