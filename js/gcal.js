@@ -95,8 +95,8 @@ function gcalCard(){
   if (on && !g && gcalTokOk() && !S.gcalBusy && !S.gcalErr && S.gcalAuto !== key + S.gcalTok.t){ S.gcalAuto = key + S.gcalTok.t; gcalRefresh(); }
   const dayName = isToday ? 'Today' : key === localKey(new Date(Date.now() + 864e5)) ? 'Tomorrow' : key === localKey(new Date(Date.now() - 864e5)) ? 'Yesterday' : '';
   const dateTxt = keyToDate(key).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-  const nav = on ? `<div class="gcnav" role="group" aria-label="Choose the day"><button class="btn sm" data-act="gcalday" data-d="-1" aria-label="Previous day">‹</button>
-      <b class="gcday">${dayName ? dayName + ' · ' : ''}${esc(dateTxt)}</b>${isToday ? '' : '<button class="btn sm" data-act="gcalday" data-d="0">Today</button>'}<button class="btn sm" data-act="gcalday" data-d="1" aria-label="Next day">›</button></div>` : '';
+  // D: the day's name with a way back to today, and seven tappable days (gcsday.js) in place of the ‹ › arrows
+  const nav = on ? `<div class="gcnav"><b class="gcday">${dayName ? dayName + ' · ' : ''}${esc(dateTxt)}</b>${isToday ? '' : '<button class="btn sm" data-act="gcalday" data-d="0">Today</button>'}</div>${typeof gcsStripHTML === 'function' ? gcsStripHTML(key) : ''}` : '';
   let body;
   if (!on) body = `<p class="mute cxsmall">See your day from your Google Calendar here, with the free time between events. Read-only: the app never changes your calendar, and events stay on this phone only for as long as the app is open.</p>
     <p><button class="btn sm pri" data-act="gcalconnect">Connect Google Calendar</button></p>
@@ -114,7 +114,8 @@ function gcalCard(){
     // three sections: who's staying, the day's other events (Agenda / Ribbon, free time), birthdays
     const others = ev.filter(e => !e.stay && !e.bday), evOpen = store.get(prefKey('gcsopen_ev')) !== '0';
     const evSec = `<details class="gcsec" data-gcs="ev" ${evOpen ? 'open' : ''}><summary><b>📅 Events</b> <span class="mute">${others.length ? `${others.length} event${others.length === 1 ? '' : 's'}` : 'nothing else planned'}</span></summary>${gcalTimeline(g, now)}</details>`;
-    body = `${typeof gcsStayHTML === 'function' ? gcsStayHTML(g.day) : ''}${evSec}${typeof gcsBdayHTML === 'function' ? gcsBdayHTML(g.day) : ''}
+    if (isToday && typeof gcsNag === 'function') gcsNag();
+    body = `${typeof gcsGlanceHTML === 'function' ? gcsGlanceHTML(g, now) : ''}${typeof gcsStayHTML === 'function' ? gcsStayHTML(g.day) : ''}${evSec}${typeof gcsBdayHTML === 'function' ? gcsBdayHTML(g.day) : ''}
       <p class="mute cxsmall gcfoot">${g.cals} calendar${g.cals === 1 ? '' : 's'} · updated ${gcalT(g.at)} · <button class="linkbtn" data-act="gcalrefresh">refresh</button> · <button class="linkbtn" data-act="gcaloff">disconnect</button></p>`;
   }
   const n = g ? g.events.filter(e => !e.stay && !e.bday).length : null, here = g && typeof gcsOn === 'function' ? gcsOn(g.day).length : 0;

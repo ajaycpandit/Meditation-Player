@@ -26,7 +26,7 @@ async function gcsLoad(cals){
   const pick = gcsCal(), use = cals.filter(c => !pick || c.id === pick || gcsIsBdayCal(c));
   const all = await Promise.all(use.map(c => gcalApi(`/calendars/${encodeURIComponent(c.id)}/events`, { timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: 'true', orderBy: 'startTime', maxResults: 250 })
     .then(r => (r.items || []).filter(e => e.status !== 'cancelled').map(e => ({ e, c }))).catch(() => [])));
-  const stays = [], singles = [], bdays = [];
+  const stays = [], singles = [], bdays = [], evs = [];
   for (const { e, c } of all.flat()){
     const title = e.summary || '', allDay = !!e.start?.date;
     const s = allDay ? keyToDate(e.start.date).setHours(0, 0, 0, 0) : new Date(e.start?.dateTime).getTime();
@@ -36,7 +36,8 @@ async function gcsLoad(cals){
     const spans = !allDay ? new Date(s).toDateString() !== new Date(en - 1).toDateString() : (en - s) > 864e5 + 36e5;
     // one event for the whole stay: timed across days anywhere; all-day over several days only in a chosen calendar or with a stay-like title
     if (spans && !(inW && !outW) && !(outW && !inW) && (!allDay || pick || /board|stay|dog|pet|kennel/i.test(title + ' ' + (c.summary || '')))){ stays.push({ name: gcsName(title), title, in: s, out: allDay ? en - 864e5 : en, col: c.backgroundColor, allDay, one: true }); continue; }   // an all-day event's end date is the day AFTER it ends (Google), so the check-out day is one earlier
-    if (inW !== outW) singles.push({ kind: inW ? 'in' : 'out', name: gcsName(title), key: gcsKey(gcsName(title)), at: s, col: c.backgroundColor, allDay, strong: GCS_STRONG.test(title) });
+    if (inW === outW){ if (!spans) evs.push({ title, at: s, allDay }); continue; }   // a plain event: only its day is kept, for the dots on the seven-day strip
+    singles.push({ kind: inW ? 'in' : 'out', name: gcsName(title), key: gcsKey(gcsName(title)), at: s, col: c.backgroundColor, allDay, strong: GCS_STRONG.test(title) });
   }
   // pair each check-in with the next check-out for the same name
   singles.sort((a, b) => a.at - b.at); const used = new Set();
@@ -46,7 +47,7 @@ async function gcsLoad(cals){
     stays.push({ name: x.name, in: x.at, out: o ? o.at : null, col: x.col, inAllDay: x.allDay, outAllDay: o?.allDay });
   }
   for (const o of singles.filter(y => y.kind === 'out' && !used.has(y) && y.strong)) stays.push({ name: o.name, in: null, out: o.at, col: o.col, outAllDay: o.allDay });   // checked in before the window
-  S.gcs = { at: Date.now(), stays, bdays: bdays.sort((a, b) => a.at - b.at) };
+  S.gcs = { at: Date.now(), stays, evs, bdays: bdays.sort((a, b) => a.at - b.at) };
   return S.gcs;
 }
 const gcsDT = (ms, allDay) => ms == null ? '' : new Date(ms).toLocaleString(undefined, allDay ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -73,12 +74,12 @@ function gcsStayHTML(key){
   const when = (ms, ad) => esc(gcsDT(ms, ad));
   const row = s => `<li class="gcs-row${s.outToday ? ' out' : ''}" style="--c:${esc(s.col || 'var(--gold)')}"><b>${esc(s.name)}</b>
       <span class="gcs-when"><span>In ${s.in == null ? '<i>before ' + esc(gcsDT(d0 - 30 * 864e5, true)) + '</i>' : when(s.in, s.inAllDay || s.allDay)}</span><span>Out ${s.out == null ? '<i>not on the calendar yet</i>' : when(s.out, s.outAllDay || s.allDay)}</span></span>
-      ${gcsNight(s, key) ? `<small>${gcsNight(s, key)}</small>` : ''}</li>`;
+      ${gcsNight(s, key) ? `<small>${gcsNight(s, key)}</small>` : ''}${typeof gcsCkHTML === 'function' ? gcsCkHTML(s, key) : ''}</li>`;
   const grp = (t, list, cls) => list.length ? `<h4 class="gcs-h ${cls}">${t} · ${list.length}</h4><ul class="gcs-list">${list.map(row).join('')}</ul>` : '';
   const cals = S.gcalCals || [];
   const src = `<label class="gcs-src mute">Stays from <select data-gcstaycal><option value="">Auto (all calendars)</option>${cals.filter(c => !gcsIsBdayCal(c)).map(c => `<option value="${esc(c.id)}" ${gcsCal() === c.id ? 'selected' : ''}>${esc(c.summaryOverride || c.summary || c.id)}</option>`).join('')}</select></label>`;
   return `<details class="gcsec" data-gcs="stay" ${op ? 'open' : ''}><summary><b>🐾 Staying</b> <span class="mute">${st.length ? `${st.length} here${ins.length ? ` · ${ins.length} in` : ''}${outs.length ? ` · ${outs.length} out` : ''}` : 'nobody'}</span></summary>
-      ${st.length ? grp('Checking in', ins, 'in') + grp('Checking out', outs, 'out') + grp('Staying', stay, 'stay') : `<p class="mute cxsmall">No stays on this day. Stays are events running from check-in to check-out, or pairs named like "Max check in" / "Max check out".</p>`}${src}</details>`;
+      ${st.length ? grp('Checking in', ins, 'in') + grp('Checking out', outs, 'out') + grp('Staying', stay, 'stay') : `<p class="mute cxsmall">No stays on this day. Stays are events running from check-in to check-out, or pairs named like "Max check in" / "Max check out".</p>`}${src}</details>${typeof gcsWeekHTML === 'function' ? gcsWeekHTML(key) : ''}`;
 }
 function gcsBdayHTML(key){
   if (!S.gcs) return '';
@@ -94,5 +95,5 @@ function gcsTodayLine(){
   const d0 = gcalKeyD(k).getTime(), bt = S.gcs.bdays.filter(b => new Date(b.at).setHours(0, 0, 0, 0) === d0);
   return (st.length ? `<p class="festline">🐾 ${st.length} staying${ins ? ` · ${ins} in today` : ''}${outs ? ` · ${outs} out today` : ''}</p>` : '') + (bt.length ? `<p class="festline">🎂 ${bt.map(b => esc(b.name)).join(', ')}</p>` : '');
 }
-document.addEventListener('toggle', e => { const k = e.target?.dataset?.gcs; if (k) store.set(prefKey('gcsopen_' + k), e.target.open ? (k === 'bday' ? '1' : null) : (k === 'bday' ? null : '0')); }, true);
+document.addEventListener('toggle', e => { const k = e.target?.dataset?.gcs; if (k) { const shut = k === 'bday' || k === 'week'; store.set(prefKey('gcsopen_' + k), e.target.open ? (shut ? '1' : null) : (shut ? null : '0')); } }, true);
 onChange(async e => { if (!e.target.matches?.('[data-gcstaycal]')) return false; store.set(prefKey('gcstaycal'), e.target.value || null); S.gcs = null; const k = gcalShown(); if (S.gcalDays) delete S.gcalDays[k]; await gcalRefresh(); return true; });
